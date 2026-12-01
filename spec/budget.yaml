@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: budget
+module: budget
+status: planned
+row: ISO-9613-2-COMBINATION-EQUATIONS
+functions: [receiver_level, meteorological_correction, a_weighted_level, ground_attenuation_alternative]
+signatures: |
+  pub fn receiver_level<T: Float>(sound_power_level: T, directivity_correction: T, attenuations: &[T]) -> Result<T, Error>
+  pub fn meteorological_correction<T: Float>(c0: T, source_height: T, receiver_height: T, distance: T) -> Result<T, Error>
+  pub fn a_weighted_level<T: Float>(band_levels: &[T], a_corrections: &[T]) -> Result<T, Error>
+  pub fn ground_attenuation_alternative<T: Float>(mean_height: T, distance: T) -> Result<T, Error>
+summary: "the combination equations of the ISO 9613-2 method with every table value as a caller input: the level at the receiver, the meteorological correction, the A-weighted level from band levels, the alternative ground attenuation"
+fixture: values.tsv receiver_level
+formula: "L = Lw + Dc - sum A; Cmet = 0 for dp <= 10 (hs + hr), else C0 (1 - 10 (hs + hr)/dp); LA = 10 log10 sum 10^((L_j + A_j)/10); Agr = max(0, 4.8 - (2 hm / d)(17 + 300 / d))"
+range_note: "levels, corrections and attenuations finite (an empty attenuation slice is valid); c0 and heights finite and >= 0; distance finite and > 0; band levels not empty; corrections of the same length (else InvalidInput with the name); NoValue for a result that is not finite"
+citations:
+  - source: "ISO 9613-2, Acoustics - Attenuation of sound during propagation outdoors - Part 2: General method of calculation (the equations; not read in the seed session; C0 and the band corrections are caller inputs; the constants of the alternative ground equation are open for the owner's check)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S sums in another order, by natural logarithms and over a common denominator), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/budget.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms; check as in the fixture header (dropped where the textbook sum overflows)"
+    test: tests/budget.rs
+  - route: P
+    what: "the order of the attenuations does not change the level; Cmet is continuous at dp = 10 (hs + hr) and tends to C0; n equal bands give L + 10 log10(n); Agr is 4.8 at hm = 0 and 0 near the ground at short range; f32 agrees with f64"
+    test: tests/budget.rs
+types: [f32, f64]

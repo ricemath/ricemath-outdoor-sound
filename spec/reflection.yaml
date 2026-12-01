@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: reflection
+module: reflection
+status: planned
+row: GROUND-IMPEDANCE-AND-PLANE-WAVE-REFLECTION
+functions: [delany_bazley_impedance, plane_wave_reflection_coefficient]
+signatures: |
+  pub fn delany_bazley_impedance<T: Float>(frequency: T, flow_resistivity: T) -> Result<Complex<T>, Error>
+  pub fn plane_wave_reflection_coefficient<T: Float>(impedance: Complex<T>, cos_angle: T) -> Result<Complex<T>, Error>
+summary: "the normalized surface impedance of a porous ground by the one-parameter model of Delany and Bazley, and the plane-wave reflection coefficient of a locally reacting surface"
+fixture: values.tsv delany_bazley_impedance
+formula: "X = 1000 f / sigma; Z = 1 + 9.08 X^-0.75 - i 11.9 X^-0.73 (time convention exp(+i omega t)); R = (Z cos - 1) / (Z cos + 1), cos of the angle from the normal"
+range_note: "frequency, flow resistivity finite and > 0; impedance real part finite and >= 0, imaginary part finite; cos_angle in [0, 1] (else InvalidInput with the name); NoValue for a part that is not finite; the range of validity of the model in X was not read: the caller checks it"
+citations:
+  - source: "Delany, M. E. and Bazley, E. N., Acoustical properties of fibrous absorbent materials, Applied Acoustics (1970) (the model; the paper was not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "The reflection of a plane wave at a locally reacting surface (textbook acoustics; no source text was read)"
+    locator: "missing"
+    read: none
+  - source: "python package acoustics 0.2.6 (BSD-3-Clause), acoustics.reflection; called for route X values, source not read"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S uses exp(-p ln X) and R = 1 - 2 / (Z cos + 1)), values.tsv and its _f32 twin, both parts as the variants re and im; the bound and the complex scale of the fixture header; the error rows"
+    test: tests/reflection.rs
+  - route: X
+    what: "python package acoustics 0.2.6: reflection.impedance_delany_and_bazley and reflection.reflection_factor_plane_wave with the angle acos(cos_angle), values only; check as in the fixture header"
+    test: tests/reflection.rs
+  - route: P
+    what: "the real part of Z falls toward 1 and the imaginary part toward 0 as f / sigma rises; R = -1 at grazing incidence; |R| <= 1 for a real part of Z >= 0; Z = 1 at normal incidence gives R = 0; f32 agrees with f64"
+    test: tests/reflection.rs
+types: [f32, f64]

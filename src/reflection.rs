@@ -1,0 +1,53 @@
+//! Ground impedance and plane-wave reflection: the normalized surface impedance of a porous
+//! ground by the one-parameter model of Delany and Bazley, and the plane-wave reflection
+//! coefficient of a locally reacting surface.
+//!
+//! Status: planned. Row `GROUND-IMPEDANCE-AND-PLANE-WAVE-REFLECTION` writes this module and
+//! its test file `tests/reflection.rs`, and sets `status: implemented` in
+//! `spec/reflection.yaml`. Nothing else is in this file yet.
+//!
+//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! input rules, the citations and the routes):
+//!
+//! ```text
+//! pub fn delany_bazley_impedance<T: Float>(frequency: T, flow_resistivity: T) -> Result<Complex<T>, Error>
+//! pub fn plane_wave_reflection_coefficient<T: Float>(impedance: Complex<T>, cos_angle: T) -> Result<Complex<T>, Error>
+//! ```
+//!
+//! `Complex` is `crate::Complex` (`src/types.rs`); its doc states the time convention
+//! `exp(+i omega t)`. Units: frequency in hertz, flow resistivity in pascal second per square
+//! metre (rayl per metre); the impedance is normalized by the characteristic impedance of air.
+//! `cos_angle` is the cosine of the angle of incidence measured from the normal of the surface
+//! (1 at normal incidence, 0 at grazing incidence).
+//!
+//! ```text
+//! X = 1000 f / sigma
+//! Z = 1 + 9.08 X^-0.75 - i 11.9 X^-0.73
+//! R = (Z cos - 1) / (Z cos + 1)
+//! ```
+//!
+//! The model of Delany and Bazley has a range of validity in `X` that the source states; it
+//! was not read in the seed session, and the function computes outside it.
+//!
+//! Inputs, checked first in the order of the arguments: `frequency` and `flow_resistivity`
+//! finite and greater than 0 (`crate::error::check_positive`); `impedance` with a finite real
+//! part at least 0 and a finite imaginary part, else `Error::InvalidInput` `"impedance"`;
+//! `cos_angle` in `[0, 1]` (`crate::error::check_closed`), else `"cos_angle"`. A part that is
+//! not finite gives `Error::NoValue`.
+//!
+//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
+//! for it, `tools/oracle/mirror.py`):
+//!
+//! ```text
+//! delany_bazley_impedance:
+//!     x = 1000 (frequency / flow_resistivity)
+//!     re = 1 + 9.08 powf(x, -0.75);   im = -(11.9 powf(x, -0.73))
+//! plane_wave_reflection_coefficient (Smith's division of (a - 1) + i b by (a + 1) + i b):
+//!     a = impedance.re cos_angle;  b = impedance.im cos_angle;  p = a - 1;  c = a + 1
+//!     if |c| >= |b|:  r = b / c;  t = c + b r;  re = (p + b r) / t;  im = (b - p r) / t
+//!     else:           r = c / b;  t = c r + b;  re = (p r + b) / t;  im = (b r - p) / t
+//! ```
+//!
+//! The fixture rows hold the parts as the variants `re` and `im`, with the scale `|z| + sum of
+//! |a| |dz/da|` for both parts. A plain division by `|c + i b|^2` overflows in `f32` for the
+//! fixture impedance `1e6 - 1e6 i`.

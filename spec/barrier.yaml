@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: barrier
+module: barrier
+status: planned
+row: BARRIER-PATH-DIFFERENCE-AND-ATTENUATION
+functions: [barrier_path_difference, fresnel_number, barrier_attenuation, kurze_anderson_attenuation]
+signatures: |
+  pub fn barrier_path_difference<T: Float>(source: [T; 2], edge: [T; 2], receiver: [T; 2]) -> Result<T, Error>
+  pub fn fresnel_number<T: Float>(path_difference: T, wavelength: T) -> Result<T, Error>
+  pub fn barrier_attenuation<T: Float>(path_difference: T, wavelength: T, c2: T, c3: T, meteorological_factor: T) -> Result<T, Error>
+  pub fn kurze_anderson_attenuation<T: Float>(fresnel_number: T) -> Result<T, Error>
+summary: "the signed path difference over the top edge of a thin barrier, the Fresnel number, the barrier attenuation in the form of the ISO 9613-2 equation with caller coefficients, and the approximation of Kurze and Anderson to the curve of Maekawa"
+fixture: values.tsv barrier_path_difference
+formula: "z = +-(|SE| + |ER| - |SR|), + when the edge is above the line SR; N = 2 z / lambda; Dz = 10 log10(3 + (C2/lambda) C3 z Kmet); 5 + 20 log10(s / tanh s), s = sqrt(2 pi N), 5 at N = 0"
+range_note: "points finite, receiver x > source x; path difference finite; wavelength, c2, c3 finite and > 0; meteorological factor in (0, 1]; Fresnel number finite and >= 0 (else InvalidInput with the name); NoValue when 3 + (C2/lambda) C3 z Kmet <= 0 or a result is not finite; no upper limit of Dz is applied (a value of the standard: the caller applies it)"
+citations:
+  - source: "ISO 9613-2, Acoustics - Attenuation of sound during propagation outdoors - Part 2: General method of calculation (the form of the barrier equation; not read in the seed session; C2, C3, Kmet and the limits are caller inputs)"
+    locator: "missing"
+    read: none
+  - source: "Kurze, U. J. and Anderson, G. S., Sound attenuation by barriers, Applied Acoustics (1971); Maekawa, Z., Noise reduction by screens, Applied Acoustics (1968) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, 150 where the difference cancels (routes O and S of the generator agree: S is the cross product form and tanh by exponentials), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/barrier.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms; check as in the fixture header"
+    test: tests/barrier.rs
+  - route: P
+    what: "the path difference is 0 with the edge on the line and changes sign across it; mirror geometry gives the same value; Dz = 10 log10(3) at z = 0; Kurze-Anderson is 5 dB at N = 0 and tends to 10 log10(N) + 5 + 10 log10(2 pi) for a large N; f32 agrees with f64"
+    test: tests/barrier.rs
+types: [f32, f64]

@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: refraction
+module: refraction
+status: planned
+row: LINEAR-PROFILE-REFRACTION
+functions: [ray_radius_of_curvature, ray_height, shadow_zone_distance]
+signatures: |
+  pub fn ray_radius_of_curvature<T: Float>(sound_speed: T, gradient: T, launch_angle: T) -> Result<T, Error>
+  pub fn ray_height<T: Float>(sound_speed: T, gradient: T, launch_angle: T, distance: T) -> Result<T, Error>
+  pub fn shadow_zone_distance<T: Float>(source_height: T, receiver_height: T, sound_speed: T, gradient: T) -> Result<T, Error>
+summary: "rays of a linear sound speed profile c(z) = c0 + g z: the radius of curvature, the height at a horizontal distance, and the distance to the shadow zone for upward refraction"
+fixture: values.tsv ray_height
+formula: "R = c0 / (|g| cos theta); a = g cos theta / c0, t = a x - sin theta, z = x (2 sin theta - a x) / (cos theta + sqrt(1 - t^2)); H = c0 / |g|, x_shadow = sqrt(hs (2H - hs)) + sqrt(hr (2H - hr))"
+range_note: "sound speed finite and > 0; gradient finite; |launch angle| < pi/2; distance and heights finite and >= 0 (else InvalidInput with the name); NoValue: g = 0 (radius), the ray turns vertical before the distance (height), g >= 0 or a height >= H (shadow zone), a result that is not finite"
+citations:
+  - source: "Snell's law in a horizontally stratified medium: rays of a linear sound speed profile are arcs of circles (textbook acoustics; no source text was read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, 150 for the circle construction (routes O and S of the generator agree: O is the centre and radius of the circle, S the form without cancellation), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/refraction.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms; check as in the fixture header (dropped where the circle form cancels)"
+    test: tests/refraction.rs
+  - route: P
+    what: "g = 0 gives x tan theta; the sign of g gives the side of the curvature; the ray of a negative gradient launched horizontally from height h is at height 0 where the shadow-zone formula with hr = 0 says; the height of the point on the circle; f32 agrees with f64"
+    test: tests/refraction.rs
+types: [f32, f64]

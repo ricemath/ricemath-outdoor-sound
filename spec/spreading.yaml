@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: spreading
+module: spreading
+status: planned
+row: GEOMETRIC-SPREADING
+functions: [point_source_level, divergence_between, line_source_level, finite_line_source_level]
+signatures: |
+  pub fn point_source_level<T: Float>(sound_power_level: T, directivity_factor: T, distance: T) -> Result<T, Error>
+  pub fn divergence_between<T: Float>(reference_distance: T, distance: T) -> Result<T, Error>
+  pub fn line_source_level<T: Float>(sound_power_level: T, distance: T) -> Result<T, Error>
+  pub fn finite_line_source_level<T: Float>(sound_power_level: T, distance: T, start: T, end: T) -> Result<T, Error>
+summary: "the level of a point source with a directivity factor, the divergence between two distances, the level of an incoherent infinite line source and of a finite segment"
+fixture: values.tsv point_source_level
+formula: "Lp = Lw + 10 log10(Q / (4 pi r^2)); 20 log10(d / d0); Lp = Lw' - 10 log10(4 d); Lp = Lw' + 10 log10((atan(e/d) - atan(s/d)) / (4 pi d)); Lw re 1 pW, Lp re 20 uPa, rho c = 400 rayl, metres"
+range_note: "levels finite; directivity factor, distances finite and > 0; start finite; end finite and > start (else InvalidInput with the name); NoValue for a result that is not finite"
+citations:
+  - source: "The energy of a point source spread over a sphere and the mean-square pressure of incoherent sources (textbook acoustics; no source text was read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree: S uses natural logarithms and the quadrature of 1 / (1 + t^2) along the line), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/spreading.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms; check as in the fixture header"
+    test: tests/spreading.rs
+  - route: P
+    what: "6.02 dB less per doubling of the distance from a point source and 3.01 dB less from an infinite line; a segment from -L to L tends to the infinite line as L grows; Q = 2 adds 3.01 dB; divergence_between(a, b) = -divergence_between(b, a); f32 agrees with f64"
+    test: tests/spreading.rs
+types: [f32, f64]

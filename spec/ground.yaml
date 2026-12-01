@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ground
+module: ground
+status: planned
+row: TWO-RAY-GROUND-EFFECT
+functions: [path_length_difference, specular_cos_angle, two_ray_excess_attenuation]
+signatures: |
+  pub fn path_length_difference<T: Float>(source_height: T, receiver_height: T, distance: T) -> Result<T, Error>
+  pub fn specular_cos_angle<T: Float>(source_height: T, receiver_height: T, distance: T) -> Result<T, Error>
+  pub fn two_ray_excess_attenuation<T: Float>(source_height: T, receiver_height: T, distance: T, wavenumber: T, reflection: Complex<T>) -> Result<T, Error>
+summary: "the path length difference of the reflected and the direct ray over flat ground, the cosine of the angle of incidence of the reflected ray, and the excess attenuation of the two rays with a caller reflection coefficient"
+fixture: values.tsv two_ray_excess_attenuation
+formula: "r1 = sqrt(d^2 + (hs - hr)^2), r2 = sqrt(d^2 + (hs + hr)^2); r2 - r1 = 4 hs hr / (r1 + r2); cos = (hs + hr) / r2; A = -10 log10 |1 + Q (r1/r2) exp(-i k (r2 - r1))|^2"
+range_note: "heights finite and >= 0; distance and wavenumber finite and > 0; reflection parts finite (else InvalidInput with the name); NoValue for |1 + w| = 0 or a result that is not finite"
+citations:
+  - source: "The image source and the superposition of a direct and a reflected spherical wave (textbook acoustics; no source text was read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, 150 where the difference cancels (routes O and S of the generator agree: S is the quotient form of the difference and the sum of two complex spherical waves), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows"
+    test: tests/ground.rs
+  - route: X
+    what: "numpy 2.5.5 float64 of the textbook forms; check as in the fixture header (dropped where the textbook form cancels)"
+    test: tests/ground.rs
+  - route: P
+    what: "Q = 0 gives 0 dB; Q = 1 and k delta = 2 pi n give -20 log10(1 + r1/r2); Q = -1 at long range gives a deep attenuation; the path difference tends to 2 hs hr / d; cos tends to 0 at long range; f32 agrees with f64"
+    test: tests/ground.rs
+types: [f32, f64]
