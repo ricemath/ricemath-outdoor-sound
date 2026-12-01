@@ -1,0 +1,31 @@
+ricemath-outdoor-sound
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical relations.
+
+1. The formulas are the equations of ISO 9613-1 and ISO 9613-2 as the plan names them, the
+   one-parameter impedance model of Delany and Bazley, the approximation of Kurze and Anderson,
+   and textbook relations of acoustics (spherical spreading, incoherent line sources, the image
+   source, the reflection of a plane wave, Snell's law in a linear profile). No text source was
+   read for the seed; each is cited in spec/*.yaml as not read. No text, table or figure of a
+   standard is in this repository.
+
+2. acoustics (Python package, python-acoustics), version 0.2.6, BSD-3-Clause, archived
+   Called only for route X values of the fixtures. Its source was not read and no code of it is
+   in this repository.
+
+3. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is in
+   this repository; the generator imports it.
+
+4. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator, for route X values and for the float64 and float32 mirror of the
+   methods that sets the tolerance factors of the fixtures. No code of it is in this repository.
+
+5. scipy (Python package), version 1.18.1, BSD-3-Clause
+   Imported by the package acoustics; the generator calls no scipy function itself.
+
+6. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
