@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: ground
 module: ground
-status: planned
+status: implemented
 row: TWO-RAY-GROUND-EFFECT
 functions: [path_length_difference, specular_cos_angle, two_ray_excess_attenuation]
 signatures: |

@@ -35,8 +35,8 @@ fn replay_f32() {
 #[test]
 fn zero_reflection_is_free_field() {
     for distance in [1.0, 50.0, 1e8] {
-        let a = two_ray_excess_attenuation(2.0, 1.0, distance, 3.0, Complex::new(0.0, 0.0))
-            .unwrap();
+        let a =
+            two_ray_excess_attenuation(2.0, 1.0, distance, 3.0, Complex::new(0.0, 0.0)).unwrap();
         assert!(common::within(a.abs(), 0.0));
     }
 }
@@ -60,43 +60,58 @@ fn far_field_geometry() {
     let far = specular_cos_angle(2.0, 1.0, 1e8).unwrap();
     assert!(far > 0.0 && far < near);
     assert!(common::within(far, 3e-8));
-    assert!(common::within(path_length_difference(0.0, 1.0, 50.0).unwrap(), 0.0));
-    assert!(common::within(specular_cos_angle(0.0, 0.0, 50.0).unwrap(), 0.0));
+    assert!(common::within(
+        path_length_difference(0.0, 1.0, 50.0).unwrap(),
+        0.0
+    ));
+    assert!(common::within(
+        specular_cos_angle(0.0, 0.0, 50.0).unwrap(),
+        0.0
+    ));
 }
 
 #[test]
 fn invalid_inputs_follow_argument_order() {
     assert!(matches!(
         path_length_difference(-1.0, f64::NAN, 0.0),
-        Err(Error::InvalidInput { name: "source_height", .. })
+        Err(Error::InvalidInput {
+            name: "source_height",
+            ..
+        })
     ));
     assert!(matches!(
         specular_cos_angle(-1.0, 1.0, 50.0),
-        Err(Error::InvalidInput { name: "source_height", .. })
+        Err(Error::InvalidInput {
+            name: "source_height",
+            ..
+        })
     ));
     assert!(matches!(
         two_ray_excess_attenuation(-1.0, 1.0, 50.0, 0.0, Complex::new(f64::NAN, 0.0)),
-        Err(Error::InvalidInput { name: "source_height", .. })
+        Err(Error::InvalidInput {
+            name: "source_height",
+            ..
+        })
     ));
     assert!(matches!(
         two_ray_excess_attenuation(2.0, 1.0, 50.0, 0.0, Complex::new(f64::NAN, 0.0)),
-        Err(Error::InvalidInput { name: "wavenumber", .. })
+        Err(Error::InvalidInput {
+            name: "wavenumber",
+            ..
+        })
     ));
 }
 
 #[test]
 fn precision_agrees_at_fifty_metres() {
-    let a64 = two_ray_excess_attenuation(2.0_f64, 1.0, 50.0, 3.0, Complex::new(-0.8, 0.1))
-        .unwrap();
-    let a32 = two_ray_excess_attenuation(2.0_f32, 1.0, 50.0, 3.0, Complex::new(-0.8, 0.1))
-        .unwrap();
+    let a64 = two_ray_excess_attenuation(2.0_f64, 1.0, 50.0, 3.0, Complex::new(-0.8, 0.1)).unwrap();
+    let a32 = two_ray_excess_attenuation(2.0_f32, 1.0, 50.0, 3.0, Complex::new(-0.8, 0.1)).unwrap();
     assert!(common::within((f64::from(a32) - a64).abs(), 1e-3));
 }
 
 #[test]
 fn destructive_reflection_has_deep_minimum_and_exact_null_has_no_value() {
-    let a = two_ray_excess_attenuation(2.0, 1.0, 1e8, 3.0, Complex::new(-1.0, 0.0))
-        .unwrap();
+    let a = two_ray_excess_attenuation(2.0, 1.0, 1e8, 3.0, Complex::new(-1.0, 0.0)).unwrap();
     assert!(a > 100.0);
     assert!(matches!(
         two_ray_excess_attenuation(0.0, 1.0, 50.0, 3.0, Complex::new(-1.0, 0.0)),
