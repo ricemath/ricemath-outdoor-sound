@@ -232,14 +232,14 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
 
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
     """Return the (file, code) pairs of ruff over tools/ and tests/, or None without ruff."""
-    ruff = shutil.which("ruff")
-    if ruff is None:
+    if shutil.which("ruff") is None:
         return None
-    roots = [d for d in ("tools", "tests") if (root / d).is_dir()]
-    if not roots:
+    if not any((root / d).is_dir() for d in ("tools", "tests")):
         return set()
-    base = ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json"]
-    done = subprocess.run([*base, *roots], cwd=root, capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
+         "--output-format", "json", "tools", "tests"],
+        cwd=root, capture_output=True, text=True, check=False)
     try:
         found = json.loads(done.stdout or "[]")
     except ValueError:
