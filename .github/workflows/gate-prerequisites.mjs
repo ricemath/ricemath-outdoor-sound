@@ -161,3 +161,40 @@ test('given CFF with explicitly empty owner fields, when validated, then it pass
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
 });
+
+test('given CI workflow, when inspected, then both events run setup, tests and the gate with pinned actions', (t) => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  const commands = [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const position = workflow.indexOf(`- run: ${command}`);
+    assert.ok(position > previous, `${command} runs in order`);
+    previous = position;
+  }
+  const result = checkWorkflow(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const [label, contents] of [
+  ['malformed JSON', '{'],
+  ['missing fields', '{}'],
+]) {
+  test(`given Zenodo with ${label}, when validated, then it fails`, (t) => {
+    const result = checkRelease(t, (root) => writeFileSync(join(root, '.zenodo.json'), contents));
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
