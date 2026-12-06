@@ -116,7 +116,10 @@ fn ordinary_inputs_agree_across_types() {
             ),
         ];
         for (single, double) in pairs {
-            assert!(common::within((f64::from(single) / double - 1.0).abs(), 1e-5));
+            assert!(common::within(
+                (f64::from(single) / double - 1.0).abs(),
+                1e-5
+            ));
         }
     }
 }
