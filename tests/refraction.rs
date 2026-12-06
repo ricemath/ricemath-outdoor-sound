@@ -8,13 +8,19 @@ use ricemath_outdoor_sound::refraction::{
 };
 use ricemath_outdoor_sound::{Error, Float};
 
-fn replay_all<T: Float>() {
+fn replay_radius<T: Float>() {
     let r = common::replay::<T, _>("ray_radius_of_curvature", |_, a| {
         ray_radius_of_curvature(a[0], a[1], a[2])
     });
     assert_eq!((r.rows, r.error_rows), (36, 11));
+}
+
+fn replay_height<T: Float>() {
     let r = common::replay::<T, _>("ray_height", |_, a| ray_height(a[0], a[1], a[2], a[3]));
     assert_eq!((r.rows, r.error_rows), (86, 20));
+}
+
+fn replay_shadow<T: Float>() {
     let r = common::replay::<T, _>("shadow_zone_distance", |_, a| {
         shadow_zone_distance(a[0], a[1], a[2], a[3])
     });
@@ -22,13 +28,33 @@ fn replay_all<T: Float>() {
 }
 
 #[test]
-fn replay_f64() {
-    replay_all::<f64>();
+fn replay_radius_f64() {
+    replay_radius::<f64>();
 }
 
 #[test]
-fn replay_f32() {
-    replay_all::<f32>();
+fn replay_height_f64() {
+    replay_height::<f64>();
+}
+
+#[test]
+fn replay_shadow_f64() {
+    replay_shadow::<f64>();
+}
+
+#[test]
+fn replay_radius_f32() {
+    replay_radius::<f32>();
+}
+
+#[test]
+fn replay_height_f32() {
+    replay_height::<f32>();
+}
+
+#[test]
+fn replay_shadow_f32() {
+    replay_shadow::<f32>();
 }
 
 #[test]
@@ -105,4 +131,46 @@ fn single_precision_agrees() {
         let x64 = shadow_zone_distance(2.0_f64, 1.0, 340.0, -g64.abs()).unwrap();
         assert!(common::within((f64::from(x32) / x64 - 1.0).abs(), 1e-4));
     }
+}
+
+#[test]
+fn vertical_endpoint_and_shadow_symmetry() {
+    let endpoint = ray_height(340.0_f64, -1.0, 0.0, 340.0).unwrap();
+    assert!(common::close(endpoint, 340.0, 1.0));
+    assert!(matches!(
+        ray_height(340.0_f64, -1.0, 0.0, 341.0),
+        Err(Error::NoValue { .. })
+    ));
+    let forward = shadow_zone_distance(1.0_f64, 5.0, 340.0, -0.1).unwrap();
+    let reverse = shadow_zone_distance(5.0_f64, 1.0, 340.0, -0.1).unwrap();
+    assert!(common::close(forward, reverse, 1.0));
+}
+
+#[test]
+fn input_errors_precede_model_errors() {
+    assert!(matches!(
+        ray_radius_of_curvature(0.0_f64, 0.0, 2.0),
+        Err(Error::InvalidInput {
+            name: "sound_speed",
+            ..
+        })
+    ));
+    assert!(matches!(
+        ray_height(340.0_f64, 1.0, 2.0, -1.0),
+        Err(Error::InvalidInput {
+            name: "launch_angle",
+            ..
+        })
+    ));
+    assert!(matches!(
+        shadow_zone_distance(-1.0_f64, -1.0, 0.0, 0.0),
+        Err(Error::InvalidInput {
+            name: "source_height",
+            ..
+        })
+    ));
+    assert!(matches!(
+        shadow_zone_distance(340.0_f64, 0.0, 340.0, -1.0),
+        Err(Error::NoValue { .. })
+    ));
 }
