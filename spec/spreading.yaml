@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: spreading
 module: spreading
-status: planned
+status: implemented
 row: GEOMETRIC-SPREADING
 functions: [point_source_level, divergence_between, line_source_level, finite_line_source_level]
 signatures: |
