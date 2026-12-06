@@ -47,7 +47,11 @@ fn geometry_properties<T: Float>() {
     assert!(common::close(on_line, T::ZERO, 0.0));
     for height in [2.0, 4.0] {
         let z = barrier_path_difference(source, p(10.0, height), receiver).unwrap();
-        assert!(if height > 3.0 { z > T::ZERO } else { z < T::ZERO });
+        assert!(if height > 3.0 {
+            z > T::ZERO
+        } else {
+            z < T::ZERO
+        });
         let mirrored =
             barrier_path_difference(p(0.0, -1.0), p(10.0, -height), p(20.0, -5.0)).unwrap();
         assert!(common::close(mirrored, -z, 0.0));
@@ -64,8 +68,14 @@ fn path_sign_and_vertical_mirror() {
 fn attenuation_limits() {
     let dz = barrier_attenuation(0.0_f64, 0.5, 20.0, 1.0, 0.8).unwrap();
     assert!((dz - 10.0 * 3.0_f64.log10()).abs() < 1e-14);
-    assert_eq!(kurze_anderson_attenuation(0.0_f64).unwrap().to_bits(), 5.0_f64.to_bits());
-    assert_eq!(kurze_anderson_attenuation(0.0_f32).unwrap().to_bits(), 5.0_f32.to_bits());
+    assert_eq!(
+        kurze_anderson_attenuation(0.0_f64).unwrap().to_bits(),
+        5.0_f64.to_bits()
+    );
+    assert_eq!(
+        kurze_anderson_attenuation(0.0_f32).unwrap().to_bits(),
+        5.0_f32.to_bits()
+    );
     let n = 1e6_f64;
     let limit = 5.0 + 10.0 * (2.0 * core::f64::consts::PI * n).log10();
     assert!((kurze_anderson_attenuation(n).unwrap() - limit).abs() < 1e-6);
@@ -76,12 +86,18 @@ fn invalid_inputs_and_check_order() {
     for x in [-1.0, 0.0] {
         assert!(matches!(
             barrier_path_difference([0.0_f64, 0.0], [1.0, 2.0], [x, 0.0]),
-            Err(Error::InvalidInput { name: "receiver", .. })
+            Err(Error::InvalidInput {
+                name: "receiver",
+                ..
+            })
         ));
     }
     assert!(matches!(
         barrier_attenuation(1.0_f64, 0.5, 20.0, 1.0, 1.5),
-        Err(Error::InvalidInput { name: "meteorological_factor", .. })
+        Err(Error::InvalidInput {
+            name: "meteorological_factor",
+            ..
+        })
     ));
     assert!(matches!(
         barrier_path_difference([f64::NAN, 0.0], [f64::NAN, 0.0], [f64::NAN, 0.0]),
@@ -93,11 +109,17 @@ fn invalid_inputs_and_check_order() {
     ));
     assert!(matches!(
         fresnel_number(f64::NAN, 0.0),
-        Err(Error::InvalidInput { name: "path_difference", .. })
+        Err(Error::InvalidInput {
+            name: "path_difference",
+            ..
+        })
     ));
     assert!(matches!(
         barrier_attenuation(0.0_f64, 0.0, 0.0, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "wavelength", .. })
+        Err(Error::InvalidInput {
+            name: "wavelength",
+            ..
+        })
     ));
 }
 

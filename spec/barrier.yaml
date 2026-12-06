@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: barrier
 module: barrier
-status: planned
+status: implemented
 row: BARRIER-PATH-DIFFERENCE-AND-ATTENUATION
 functions: [barrier_path_difference, fresnel_number, barrier_attenuation, kurze_anderson_attenuation]
 signatures: |
