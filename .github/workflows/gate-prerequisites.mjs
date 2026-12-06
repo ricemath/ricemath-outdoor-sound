@@ -104,3 +104,60 @@ test('lint and microcontroller steps have no optional prerequisite paths', () =>
     assert.match(line, /SKIPPED: no C files/);
   }
 });
+
+function checkRelease(t, change = () => {}) {
+  const root = sandbox(t);
+  for (const name of ['CITATION.cff', '.zenodo.json']) {
+    const contents = readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
+    writeFileSync(join(root, name), contents);
+  }
+  change(root);
+  const title = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = source.indexOf(title);
+  assert.ok(start >= 0, 'release file check exists');
+  const end = source.indexOf('\nstep ', start + title.length);
+  assert.ok(end > start, 'release file check has a following step');
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end)}`], {
+    cwd: root, encoding: 'utf8', timeout: 1000,
+  });
+}
+
+test('given real release files, when validated, then empty owner fields pass', (t) => {
+  const result = checkRelease(t);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+  test(`given Zenodo with filled or incorrect ${field}, when validated, then it fails`, (t) => {
+    const result = checkRelease(t, (root) => {
+      const path = join(root, '.zenodo.json');
+      const data = JSON.parse(readFileSync(path, 'utf8'));
+      if (field === 'orcid') data.creators.push({ name: 'Additional creator', orcid: 'filled' });
+      else data[field] = 'filled';
+      writeFileSync(path, JSON.stringify(data));
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`given CFF with filled ${field}, when validated, then it fails`, (t) => {
+    const result = checkRelease(t, (root) => {
+      const path = join(root, 'CITATION.cff');
+      writeFileSync(path, `${readFileSync(path, 'utf8')}\n${field}: "filled"\n`);
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+test('given CFF with explicitly empty owner fields, when validated, then it passes', (t) => {
+  const result = checkRelease(t, (root) => {
+    const path = join(root, 'CITATION.cff');
+    writeFileSync(path, `${readFileSync(path, 'utf8')}\norcid: ""\ndoi: ""\ndate-released: ""\n`);
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
