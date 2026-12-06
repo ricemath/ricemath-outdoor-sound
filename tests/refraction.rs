@@ -13,9 +13,7 @@ fn replay_all<T: Float>() {
         ray_radius_of_curvature(a[0], a[1], a[2])
     });
     assert_eq!((r.rows, r.error_rows), (36, 11));
-    let r = common::replay::<T, _>("ray_height", |_, a| {
-        ray_height(a[0], a[1], a[2], a[3])
-    });
+    let r = common::replay::<T, _>("ray_height", |_, a| ray_height(a[0], a[1], a[2], a[3]));
     assert_eq!((r.rows, r.error_rows), (86, 20));
     let r = common::replay::<T, _>("shadow_zone_distance", |_, a| {
         shadow_zone_distance(a[0], a[1], a[2], a[3])
@@ -69,7 +67,10 @@ fn ray_points_lie_on_the_circle() {
             for distance in [0.0, 50.0, 200.0] {
                 let z = ray_height(340.0, gradient, angle, distance).unwrap();
                 let radial_distance = Float::hypot(distance - centre_x, z - centre_z);
-                assert!(common::within((radial_distance / radius - 1.0).abs(), 1e-10));
+                assert!(common::within(
+                    (radial_distance / radius - 1.0).abs(),
+                    1e-10
+                ));
             }
         }
     }
@@ -83,7 +84,10 @@ fn no_radius_and_invalid_angle() {
     ));
     assert!(matches!(
         ray_height(340.0_f64, 0.1, 2.0, 1.0),
-        Err(Error::InvalidInput { name: "launch_angle", .. })
+        Err(Error::InvalidInput {
+            name: "launch_angle",
+            ..
+        })
     ));
 }
 
