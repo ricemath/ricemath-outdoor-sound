@@ -13,8 +13,8 @@
 #[path = "../tests/common/mod.rs"]
 mod common;
 
-use std::io::Write;
 use core::panic::AssertUnwindSafe;
+use std::io::Write;
 use std::panic;
 use std::process::ExitCode;
 
