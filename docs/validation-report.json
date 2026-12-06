@@ -1,0 +1,83 @@
+{
+  "lint_standard_v1": {
+    "base_revision": "a8abf475b1c1f7c5e3d420d55ab825804b722058",
+    "reviewed_revision": "a8abf475b1c1f7c5e3d420d55ab825804b722058",
+    "reviewed_scope": "Inherited lint configuration and executable code at the reviewed revision; this change adds only validation documentation and worker notes.",
+    "outcome": "All inherited v1 wiring is present; no implementation change required.",
+    "toolchain": {
+      "rustc": "1.100.0 (0ef1bc386 2026-11-09)",
+      "cargo": "1.100.0 (3acc79c0c 2026-11-05)",
+      "python": "3.14.4",
+      "ruff": "0.17.3"
+    },
+    "workspace": {
+      "member_count": 1,
+      "members_inheriting_workspace_lints": 1,
+      "verification": "cargo metadata --offline --locked --no-deps --format-version 1 and lint checker R1 confirm the sole root package inherits both exact v1 workspace lint tables, with no member override. The crate forbids unsafe code; .cargo/config.toml selects tools/lint for Clippy."
+    },
+    "exceptions": {
+      "base_count": 1,
+      "declared_count": 1,
+      "actual_count": 1,
+      "growth": 0,
+      "native_rounding": {
+        "location": "src/float.rs:235",
+        "lint": "clippy::cast_possible_truncation",
+        "count": 1,
+        "reason": "the rounding of f64 to the nearest f32 is the purpose of this function",
+        "status": "Existing expect attribute, native cast, reason, and baseline unchanged."
+      },
+      "measurement": "Imported tools/lint/check_lints.py with Python isolated mode and compared rule_3_4 actual counts against read_baseline: both contain only src/float.rs with count 1; no faults."
+    },
+    "verification": [
+      {
+        "command": "cargo fmt --all --check",
+        "result": "passed in gate"
+      },
+      {
+        "command": "cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings",
+        "result": "passed in gate"
+      },
+      {
+        "command": "python3 -I tools/lint/check_lints.py",
+        "result": "lint standard v1: ok, 1 baseline exceptions"
+      },
+      {
+        "command": "python3 -I tools/lint/check_lints.py --self-test",
+        "result": "lint standard v1: self-test ok; rejects an allow attribute, weakened pedantic level, and uncounted expect attribute"
+      },
+      {
+        "command": "nice -n 10 tools/gate.sh",
+        "result": "exit 0; final line GATE GREEN"
+      }
+    ],
+    "gate_results": {
+      "fixture_manifest": "5 files match; no fixture or generator changes",
+      "spec_check": "7 specs, 25 functions, 5 implemented, all consistent",
+      "default_tests": {
+        "unit": 11,
+        "integration": 23,
+        "doctests": 6,
+        "failed": 0
+      },
+      "no_default_features_tests": {
+        "unit": 10,
+        "integration": 23,
+        "doctests": 6,
+        "failed": 0
+      },
+      "fixture_replay": "tests/absorption.rs::replay_f32 and replay_f64 passed in both feature modes; tests/replay_guard.rs passed all 13 tests in each mode",
+      "python_lint": "ruff installed and passed; checker also validated exact Ruff baseline pairs",
+      "shell_lint": "passed bash syntax checks",
+      "rustdoc": "passed with RUSTDOCFLAGS=-D warnings",
+      "microcontroller": "thumbv7em-none-eabihf installed; offline locked no-default-features build passed",
+      "not_applicable": "No C or JavaScript sources exist: C lint reports SKIPPED: no C files; JavaScript loop has no inputs. No applicable mandatory step was skipped."
+    },
+    "criteria_evidence": [
+      "Given the sole Rust workspace member, when the v1 checker, formatting and workspace Clippy run, then inheritance is verified and all pass; tools/lint/check_lints.py::rule_1 and self_test provide structural and negative checks.",
+      "Given the reviewed revision, when the declared gate runs, then it ends GATE GREEN including fixture replay; tests/absorption.rs::replay_f32 and replay_f64 prove numerical fixture agreement.",
+      "Given the documented native rounding exception, when actual counts are compared with the inherited baseline, then both totals remain 1 and native rounding is preserved; tools/lint/check_lints.py::rule_3_4 and tests/float conversions in src/float.rs::tests::conversions_constants_and_flags passed."
+    ],
+    "limits": "This verifies the inherited base, including the five implemented absorption functions. It does not claim implementation or numerical replay of the remaining stub functions."
+  }
+}
