@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: budget
 module: budget
-status: planned
+status: implemented
 row: ISO-9613-2-COMBINATION-EQUATIONS
 functions: [receiver_level, meteorological_correction, a_weighted_level, ground_attenuation_alternative]
 signatures: |

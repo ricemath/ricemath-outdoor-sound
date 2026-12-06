@@ -3,9 +3,8 @@
 //! A-weighted level from band levels, and the alternative ground attenuation. Every value of
 //! a table of the standard is a caller input.
 //!
-//! Status: planned. Row `ISO-9613-2-COMBINATION-EQUATIONS` writes this module and its test
-//! file `tests/budget.rs`, and sets `status: implemented` in `spec/budget.yaml`. Nothing else
-//! is in this file yet.
+//! Row: `ISO-9613-2-COMBINATION-EQUATIONS`. Spec: `spec/budget.yaml`.
+//! Replay and property tests: `tests/budget.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -51,3 +50,141 @@
 //! ```
 //!
 //! The textbook energy sum overflows for the fixture levels of 3500 dB (f64) and 380 dB (f32).
+
+use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
+use crate::float::Float;
+
+/// Receiver level `Lw + Dc - sum(A)` in dB, from sound power level, directivity correction,
+/// and attenuation terms in dB. All inputs must be finite; the attenuation slice may be empty.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument with a non-finite value.
+/// [`Error::NoValue`] means the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_outdoor_sound::budget::receiver_level;
+/// let l = receiver_level(100.0_f64, 3.0, &[20.0, 5.0]).unwrap();
+/// assert!((l - 78.0).abs() < 1e-12);
+/// ```
+pub fn receiver_level<T: Float>(
+    sound_power_level: T,
+    directivity_correction: T,
+    attenuations: &[T],
+) -> Result<T, Error> {
+    check_finite("sound_power_level", sound_power_level)?;
+    check_finite("directivity_correction", directivity_correction)?;
+    for &a in attenuations {
+        check_finite("attenuations", a)?;
+    }
+    let mut sum = T::ZERO;
+    for &a in attenuations {
+        sum = sum + a;
+    }
+    value((sound_power_level + directivity_correction) - sum)
+}
+
+/// Meteorological correction in dB: zero for `d <= 10 (hs + hr)`, otherwise
+/// `c0 (1 - 10 (hs + hr) / d)`. The caller supplies `c0` in dB; heights and distance
+/// are in metres. `c0` and heights must be finite and non-negative; distance finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument outside its stated domain.
+/// [`Error::NoValue`] means the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_outdoor_sound::budget::meteorological_correction;
+/// let c = meteorological_correction(3.0_f64, 2.0, 3.0, 100.0).unwrap();
+/// assert!((c - 1.5).abs() < 1e-12);
+/// ```
+pub fn meteorological_correction<T: Float>(
+    c0: T,
+    source_height: T,
+    receiver_height: T,
+    distance: T,
+) -> Result<T, Error> {
+    check_non_negative("c0", c0)?;
+    check_non_negative("source_height", source_height)?;
+    check_non_negative("receiver_height", receiver_height)?;
+    check_positive("distance", distance)?;
+    let m = T::TEN * (source_height + receiver_height);
+    value(if distance <= m {
+        T::ZERO
+    } else {
+        c0 * (T::ONE - m / distance)
+    })
+}
+
+/// A-weighted level `10 log10(sum(10^((L_j + A_j) / 10)))` in dB.
+/// Band levels and caller-supplied A corrections are finite dB values. Bands must be
+/// nonempty and the slices must have equal lengths. The largest corrected level is
+/// removed before summing energies to avoid overflow at high levels.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"band_levels"` for empty or non-finite bands, or
+/// `"a_corrections"` for a length mismatch or non-finite correction, in that order.
+/// [`Error::NoValue`] means the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_outdoor_sound::budget::a_weighted_level;
+/// let l = a_weighted_level(&[60.0_f64], &[-3.0]).unwrap();
+/// assert!((l - 57.0).abs() < 1e-12);
+/// ```
+pub fn a_weighted_level<T: Float>(band_levels: &[T], a_corrections: &[T]) -> Result<T, Error> {
+    if band_levels.is_empty() {
+        return Err(invalid("band_levels", "must not be empty"));
+    }
+    for &level in band_levels {
+        check_finite("band_levels", level)?;
+    }
+    if a_corrections.len() != band_levels.len() {
+        return Err(invalid(
+            "a_corrections",
+            "must match the number of band levels",
+        ));
+    }
+    for &correction in a_corrections {
+        check_finite("a_corrections", correction)?;
+    }
+    let mut m = T::NEG_INFINITY;
+    for (&level, &correction) in band_levels.iter().zip(a_corrections) {
+        m = m.max(level + correction);
+    }
+    let mut sum = T::ZERO;
+    for (&level, &correction) in band_levels.iter().zip(a_corrections) {
+        sum = sum + ((level + correction - m) / T::TEN).exp10();
+    }
+    value(m + T::TEN * sum.log10())
+}
+
+/// Alternative ground attenuation `max(0, 4.8 - (2 hm / d) (17 + 300 / d))` in dB.
+/// Mean height and distance are in metres. Mean height must be finite and non-negative;
+/// distance must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument outside its stated domain.
+/// [`Error::NoValue`] means the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_outdoor_sound::budget::ground_attenuation_alternative;
+/// let a = ground_attenuation_alternative(0.0_f64, 100.0).unwrap();
+/// assert!((a - 4.8).abs() < 1e-12);
+/// ```
+pub fn ground_attenuation_alternative<T: Float>(mean_height: T, distance: T) -> Result<T, Error> {
+    check_non_negative("mean_height", mean_height)?;
+    check_positive("distance", distance)?;
+    let g = T::from_f64(4.8)
+        - ((T::TWO * mean_height) / distance) * (T::from_f64(17.0) + T::from_f64(300.0) / distance);
+    value(if g > T::ZERO { g } else { T::ZERO })
+}
