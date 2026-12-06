@@ -51,7 +51,7 @@ if (existsSync(directory)) {
 }
 JS
 
-step "release files: CITATION.cff and docs/zenodo.json"
+step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PYTHON'
 import json
 import pathlib
@@ -61,7 +61,7 @@ import sys
 
 def check_release():
     cff = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
-    metadata = json.loads(pathlib.Path("docs/zenodo.json").read_text(encoding="utf-8"))
+    metadata = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
     fields = {}
     for line in cff.splitlines():
         match = re.fullmatch(r"([a-z-]+):\s*(.*?)\s*", line)
