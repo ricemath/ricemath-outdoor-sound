@@ -20,13 +20,13 @@ use std::process::ExitCode;
 
 use ricemath_outdoor_sound::{
     Error, Float, a_weighted_level, attenuation_coefficient, barrier_attenuation,
-    barrier_path_difference, delany_bazley_impedance, divergence_between,
-    finite_line_source_level, fresnel_number, ground_attenuation_alternative,
-    kurze_anderson_attenuation, line_source_level, meteorological_correction,
-    molar_concentration_water_vapour, path_length_difference, plane_wave_reflection_coefficient,
-    point_source_level, ray_height, ray_radius_of_curvature, receiver_level,
-    relaxation_frequency_nitrogen, relaxation_frequency_oxygen, saturation_pressure_ratio,
-    shadow_zone_distance, specular_cos_angle, two_ray_excess_attenuation,
+    barrier_path_difference, delany_bazley_impedance, divergence_between, finite_line_source_level,
+    fresnel_number, ground_attenuation_alternative, kurze_anderson_attenuation, line_source_level,
+    meteorological_correction, molar_concentration_water_vapour, path_length_difference,
+    plane_wave_reflection_coefficient, point_source_level, ray_height, ray_radius_of_curvature,
+    receiver_level, relaxation_frequency_nitrogen, relaxation_frequency_oxygen,
+    saturation_pressure_ratio, shadow_zone_distance, specular_cos_angle,
+    two_ray_excess_attenuation,
 };
 
 type Call<T> = Box<dyn Fn(&str, &[T]) -> Result<T, Error>>;
@@ -49,71 +49,126 @@ fn tail<T: Float>(a: &[T], i: usize) -> &[T] {
 /// The 25 functions, by name, as calls through the root path.
 fn functions<T: Float>() -> Vec<(&'static str, Call<T>)> {
     vec![
-        ("a_weighted_level", Box::new(|_, a| {
-            let (l, c) = common::halves(a);
-            a_weighted_level(l, c)
-        })),
-        ("attenuation_coefficient", Box::new(|_, a| {
-            attenuation_coefficient(g(a, 0), g(a, 1), g(a, 2), g(a, 3))
-        })),
-        ("barrier_attenuation", Box::new(|_, a| {
-            barrier_attenuation(g(a, 0), g(a, 1), g(a, 2), g(a, 3), g(a, 4))
-        })),
-        ("barrier_path_difference", Box::new(|_, a| {
-            barrier_path_difference(
-                common::point(sl(a, 0, 2)),
-                common::point(sl(a, 2, 4)),
-                common::point(sl(a, 4, 6)),
-            )
-        })),
-        ("delany_bazley_impedance", Box::new(|v, a| {
-            delany_bazley_impedance(g(a, 0), g(a, 1)).map(|z| common::part(v, z))
-        })),
-        ("divergence_between", Box::new(|_, a| divergence_between(g(a, 0), g(a, 1)))),
-        ("finite_line_source_level", Box::new(|_, a| {
-            finite_line_source_level(g(a, 0), g(a, 1), g(a, 2), g(a, 3))
-        })),
-        ("fresnel_number", Box::new(|_, a| fresnel_number(g(a, 0), g(a, 1)))),
-        ("ground_attenuation_alternative", Box::new(|_, a| {
-            ground_attenuation_alternative(g(a, 0), g(a, 1))
-        })),
-        ("kurze_anderson_attenuation", Box::new(|_, a| kurze_anderson_attenuation(g(a, 0)))),
-        ("line_source_level", Box::new(|_, a| line_source_level(g(a, 0), g(a, 1)))),
-        ("meteorological_correction", Box::new(|_, a| {
-            meteorological_correction(g(a, 0), g(a, 1), g(a, 2), g(a, 3))
-        })),
-        ("molar_concentration_water_vapour", Box::new(|_, a| {
-            molar_concentration_water_vapour(g(a, 0), g(a, 1), g(a, 2))
-        })),
-        ("path_length_difference", Box::new(|_, a| {
-            path_length_difference(g(a, 0), g(a, 1), g(a, 2))
-        })),
-        ("plane_wave_reflection_coefficient", Box::new(|v, a| {
-            plane_wave_reflection_coefficient(common::complex(sl(a, 0, 2)), g(a, 2))
-                .map(|z| common::part(v, z))
-        })),
-        ("point_source_level", Box::new(|_, a| {
-            point_source_level(g(a, 0), g(a, 1), g(a, 2))
-        })),
-        ("ray_height", Box::new(|_, a| ray_height(g(a, 0), g(a, 1), g(a, 2), g(a, 3)))),
-        ("ray_radius_of_curvature", Box::new(|_, a| {
-            ray_radius_of_curvature(g(a, 0), g(a, 1), g(a, 2))
-        })),
-        ("receiver_level", Box::new(|_, a| receiver_level(g(a, 0), g(a, 1), tail(a, 2)))),
-        ("relaxation_frequency_nitrogen", Box::new(|_, a| {
-            relaxation_frequency_nitrogen(g(a, 0), g(a, 1), g(a, 2))
-        })),
-        ("relaxation_frequency_oxygen", Box::new(|_, a| {
-            relaxation_frequency_oxygen(g(a, 0), g(a, 1))
-        })),
-        ("saturation_pressure_ratio", Box::new(|_, a| saturation_pressure_ratio(g(a, 0)))),
-        ("shadow_zone_distance", Box::new(|_, a| {
-            shadow_zone_distance(g(a, 0), g(a, 1), g(a, 2), g(a, 3))
-        })),
-        ("specular_cos_angle", Box::new(|_, a| specular_cos_angle(g(a, 0), g(a, 1), g(a, 2)))),
-        ("two_ray_excess_attenuation", Box::new(|_, a| {
-            two_ray_excess_attenuation(g(a, 0), g(a, 1), g(a, 2), g(a, 3), common::complex(sl(a, 4, 6)))
-        })),
+        (
+            "a_weighted_level",
+            Box::new(|_, a| {
+                let (l, c) = common::halves(a);
+                a_weighted_level(l, c)
+            }),
+        ),
+        (
+            "attenuation_coefficient",
+            Box::new(|_, a| attenuation_coefficient(g(a, 0), g(a, 1), g(a, 2), g(a, 3))),
+        ),
+        (
+            "barrier_attenuation",
+            Box::new(|_, a| barrier_attenuation(g(a, 0), g(a, 1), g(a, 2), g(a, 3), g(a, 4))),
+        ),
+        (
+            "barrier_path_difference",
+            Box::new(|_, a| {
+                barrier_path_difference(
+                    common::point(sl(a, 0, 2)),
+                    common::point(sl(a, 2, 4)),
+                    common::point(sl(a, 4, 6)),
+                )
+            }),
+        ),
+        (
+            "delany_bazley_impedance",
+            Box::new(|v, a| delany_bazley_impedance(g(a, 0), g(a, 1)).map(|z| common::part(v, z))),
+        ),
+        (
+            "divergence_between",
+            Box::new(|_, a| divergence_between(g(a, 0), g(a, 1))),
+        ),
+        (
+            "finite_line_source_level",
+            Box::new(|_, a| finite_line_source_level(g(a, 0), g(a, 1), g(a, 2), g(a, 3))),
+        ),
+        (
+            "fresnel_number",
+            Box::new(|_, a| fresnel_number(g(a, 0), g(a, 1))),
+        ),
+        (
+            "ground_attenuation_alternative",
+            Box::new(|_, a| ground_attenuation_alternative(g(a, 0), g(a, 1))),
+        ),
+        (
+            "kurze_anderson_attenuation",
+            Box::new(|_, a| kurze_anderson_attenuation(g(a, 0))),
+        ),
+        (
+            "line_source_level",
+            Box::new(|_, a| line_source_level(g(a, 0), g(a, 1))),
+        ),
+        (
+            "meteorological_correction",
+            Box::new(|_, a| meteorological_correction(g(a, 0), g(a, 1), g(a, 2), g(a, 3))),
+        ),
+        (
+            "molar_concentration_water_vapour",
+            Box::new(|_, a| molar_concentration_water_vapour(g(a, 0), g(a, 1), g(a, 2))),
+        ),
+        (
+            "path_length_difference",
+            Box::new(|_, a| path_length_difference(g(a, 0), g(a, 1), g(a, 2))),
+        ),
+        (
+            "plane_wave_reflection_coefficient",
+            Box::new(|v, a| {
+                plane_wave_reflection_coefficient(common::complex(sl(a, 0, 2)), g(a, 2))
+                    .map(|z| common::part(v, z))
+            }),
+        ),
+        (
+            "point_source_level",
+            Box::new(|_, a| point_source_level(g(a, 0), g(a, 1), g(a, 2))),
+        ),
+        (
+            "ray_height",
+            Box::new(|_, a| ray_height(g(a, 0), g(a, 1), g(a, 2), g(a, 3))),
+        ),
+        (
+            "ray_radius_of_curvature",
+            Box::new(|_, a| ray_radius_of_curvature(g(a, 0), g(a, 1), g(a, 2))),
+        ),
+        (
+            "receiver_level",
+            Box::new(|_, a| receiver_level(g(a, 0), g(a, 1), tail(a, 2))),
+        ),
+        (
+            "relaxation_frequency_nitrogen",
+            Box::new(|_, a| relaxation_frequency_nitrogen(g(a, 0), g(a, 1), g(a, 2))),
+        ),
+        (
+            "relaxation_frequency_oxygen",
+            Box::new(|_, a| relaxation_frequency_oxygen(g(a, 0), g(a, 1))),
+        ),
+        (
+            "saturation_pressure_ratio",
+            Box::new(|_, a| saturation_pressure_ratio(g(a, 0))),
+        ),
+        (
+            "shadow_zone_distance",
+            Box::new(|_, a| shadow_zone_distance(g(a, 0), g(a, 1), g(a, 2), g(a, 3))),
+        ),
+        (
+            "specular_cos_angle",
+            Box::new(|_, a| specular_cos_angle(g(a, 0), g(a, 1), g(a, 2))),
+        ),
+        (
+            "two_ray_excess_attenuation",
+            Box::new(|_, a| {
+                two_ray_excess_attenuation(
+                    g(a, 0),
+                    g(a, 1),
+                    g(a, 2),
+                    g(a, 3),
+                    common::complex(sl(a, 4, 6)),
+                )
+            }),
+        ),
     ]
 }
 
@@ -152,7 +207,10 @@ fn report<T: Float>(out: &mut String) -> Result<(), String> {
             r.error_rows, r.rows, r.worst, r.x_rows
         );
         if r.worst > k {
-            return Err(format!("{name}: largest error {:.3} is above the bound {k:.3}", r.worst));
+            return Err(format!(
+                "{name}: largest error {:.3} is above the bound {k:.3}",
+                r.worst
+            ));
         }
     }
     Ok(())

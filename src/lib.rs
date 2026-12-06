@@ -31,6 +31,19 @@
 //! let a_atm = alpha * 500.0;
 //! assert!(a_atm > 10.0 && a_atm < 20.0);
 //! ```
+//!
+//! One function of each function module, through the root path:
+//!
+//! ```
+//! use ricemath_outdoor_sound as r;
+//! let l = r::point_source_level(90.0_f64, 1.0, 10.0).unwrap();
+//! let t = r::delany_bazley_impedance(1000.0_f64, 20_000.0).unwrap();
+//! let d = r::path_length_difference(2.0_f64, 2.0, 50.0).unwrap();
+//! let n = r::fresnel_number(0.5_f64, 0.34).unwrap();
+//! let b = r::ray_radius_of_curvature(340.0_f64, 0.1, 0.0).unwrap();
+//! let g = r::ground_attenuation_alternative(1.5_f64, 100.0).unwrap();
+//! assert!(l.is_finite() && t.re.is_finite() && d > 0.0 && n > 0.0 && b.is_finite() && g.is_finite());
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
@@ -50,11 +63,22 @@ pub use error::Error;
 pub use float::Float;
 pub use types::Complex;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of all 25 functions of the six function modules and the seed module.
 pub use absorption::{
     attenuation_coefficient, molar_concentration_water_vapour, relaxation_frequency_nitrogen,
     relaxation_frequency_oxygen, saturation_pressure_ratio,
+};
+pub use barrier::{
+    barrier_attenuation, barrier_path_difference, fresnel_number, kurze_anderson_attenuation,
+};
+pub use budget::{
+    a_weighted_level, ground_attenuation_alternative, meteorological_correction, receiver_level,
+};
+pub use ground::{path_length_difference, specular_cos_angle, two_ray_excess_attenuation};
+pub use reflection::{delany_bazley_impedance, plane_wave_reflection_coefficient};
+pub use refraction::{ray_height, ray_radius_of_curvature, shadow_zone_distance};
+pub use spreading::{
+    divergence_between, finite_line_source_level, line_source_level, point_source_level,
 };
 
 /// The crate version, from `Cargo.toml`.
