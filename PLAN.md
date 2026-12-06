@@ -130,17 +130,17 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `absorption`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| GEOMETRIC-SPREADING | `spreading`: 4 functions | - |
-| GROUND-IMPEDANCE-AND-PLANE-WAVE-REFLECTION | `reflection`: 2 functions | - |
-| TWO-RAY-GROUND-EFFECT | `ground`: 3 functions | - |
-| BARRIER-PATH-DIFFERENCE-AND-ATTENUATION | `barrier`: 4 functions | - |
-| LINEAR-PROFILE-REFRACTION | `refraction`: 3 functions | - |
-| ISO-9613-2-COMBINATION-EQUATIONS | `budget`: 4 functions | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `absorption`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| GEOMETRIC-SPREADING | `spreading`: 4 functions | - | done |
+| GROUND-IMPEDANCE-AND-PLANE-WAVE-REFLECTION | `reflection`: 2 functions | - | done |
+| TWO-RAY-GROUND-EFFECT | `ground`: 3 functions | - | done |
+| BARRIER-PATH-DIFFERENCE-AND-ATTENUATION | `barrier`: 4 functions | - | done |
+| LINEAR-PROFILE-REFRACTION | `refraction`: 3 functions | - | done |
+| ISO-9613-2-COMBINATION-EQUATIONS | `budget`: 4 functions | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 six rows without a dependency run in parallel without conflicts.
