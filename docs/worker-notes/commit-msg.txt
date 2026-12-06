@@ -1,0 +1,5 @@
+OUTSOUND-ROOT-RE-EXPORTS-AND-VALIDATION-REPORT: root re-exports, validation report example, gate step
+
+Re-export all 25 functions at the crate root, add examples/validation_report.rs,
+regenerate docs/validation-report.json, add the gate step "validation report is current"
+and a crate doc test through the root path.
