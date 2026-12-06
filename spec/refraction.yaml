@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: refraction
 module: refraction
-status: planned
+status: implemented
 row: LINEAR-PROFILE-REFRACTION
 functions: [ray_radius_of_curvature, ray_height, shadow_zone_distance]
 signatures: |
