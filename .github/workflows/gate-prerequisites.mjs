@@ -104,3 +104,98 @@ test('lint and microcontroller steps have no optional prerequisite paths', () =>
     assert.match(line, /SKIPPED: no C files/);
   }
 });
+
+function checkRelease(t, change = () => {}) {
+  const root = sandbox(t);
+  mkdirSync(join(root, 'docs'));
+  for (const name of ['CITATION.cff', '.zenodo.json']) {
+    const contents = readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
+    writeFileSync(join(root, name), contents);
+  }
+  change(root);
+  const title = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = source.indexOf(title);
+  assert.ok(start >= 0, 'release file check exists');
+  const end = source.indexOf('\nstep ', start + title.length);
+  assert.ok(end > start, 'release file check has a following step');
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${source.slice(start, end)}`], {
+    cwd: root, encoding: 'utf8', timeout: 1000,
+  });
+}
+
+test('given real release files, when validated, then empty owner fields pass', (t) => {
+  const result = checkRelease(t);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+  test(`given Zenodo with filled or incorrect ${field}, when validated, then it fails`, (t) => {
+    const result = checkRelease(t, (root) => {
+      const path = join(root, '.zenodo.json');
+      const data = JSON.parse(readFileSync(path, 'utf8'));
+      if (field === 'orcid') data.creators.push({ name: 'Additional creator', orcid: 'filled' });
+      else data[field] = 'filled';
+      writeFileSync(path, JSON.stringify(data));
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`given CFF with filled ${field}, when validated, then it fails`, (t) => {
+    const result = checkRelease(t, (root) => {
+      const path = join(root, 'CITATION.cff');
+      writeFileSync(path, `${readFileSync(path, 'utf8')}\n${field}: "filled"\n`);
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+test('given CFF with explicitly empty owner fields, when validated, then it passes', (t) => {
+  const result = checkRelease(t, (root) => {
+    const path = join(root, 'CITATION.cff');
+    writeFileSync(path, `${readFileSync(path, 'utf8')}\norcid: ""\ndoi: ""\ndate-released: ""\n`);
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('given CI workflow, when inspected, then both events run setup, tests and the gate with pinned actions', (t) => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /node-version: 22/);
+  const commands = [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const position = workflow.indexOf(`- run: ${command}`);
+    assert.ok(position > previous, `${command} runs in order`);
+    previous = position;
+  }
+  const result = checkWorkflow(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const [label, contents] of [
+  ['malformed JSON', '{'],
+  ['missing fields', '{}'],
+]) {
+  test(`given Zenodo with ${label}, when validated, then it fails`, (t) => {
+    const result = checkRelease(t, (root) => writeFileSync(join(root, '.zenodo.json'), contents));
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}

@@ -51,6 +51,60 @@ if (existsSync(directory)) {
 }
 JS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I <<'PYTHON'
+import json
+import pathlib
+import re
+import sys
+
+
+def check_release():
+    cff = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+    metadata = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+    fields = {}
+    for line in cff.splitlines():
+        match = re.fullmatch(r"([a-z-]+):\s*(.*?)\s*", line)
+        if match:
+            key, value = match.groups()
+            if key in fields:
+                raise ValueError(f"duplicate CFF field {key}")
+            fields[key] = value
+        owner = re.fullmatch(r'\s*(?:-\s*)?(orcid|doi|date-released):\s*(.*?)\s*', line)
+        if owner and owner[2] != '""':
+            raise ValueError(f"CFF {owner[1]} must be absent or an empty quoted string")
+
+    def scalar(key):
+        value = fields[key]
+        if value.startswith('"'):
+            return json.loads(value)
+        if value.startswith("'") and value.endswith("'"):
+            return value[1:-1]
+        return value
+
+    if scalar("cff-version") != "1.2.0":
+        raise ValueError("CFF cff-version must be 1.2.0")
+    title = scalar("title")
+    if not title or metadata["title"] != title:
+        raise ValueError("release titles must be nonempty and match")
+    if scalar("license") != "MIT OR Apache-2.0" or metadata["license"] != "MIT OR Apache-2.0":
+        raise ValueError("release licenses must be MIT OR Apache-2.0")
+    for key in ("doi", "publication_date"):
+        if metadata[key] != "":
+            raise ValueError(f"Zenodo {key} must be empty")
+    if not isinstance(metadata["creators"], list) or not metadata["creators"]:
+        raise ValueError("Zenodo creators must be a nonempty list")
+    for creator in metadata["creators"]:
+        if creator["orcid"] != "":
+            raise ValueError("Zenodo creator orcid must be empty")
+
+
+try:
+    check_release()
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f"gate: ERROR: release files: {error}")
+PYTHON
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
