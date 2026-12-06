@@ -5,7 +5,6 @@
 
 #[expect(
     clippy::panic,
-    clippy::expect_used,
     clippy::indexing_slicing,
     clippy::print_stderr,
     dead_code,
@@ -15,7 +14,8 @@
 mod common;
 
 use std::io::Write;
-use std::panic::{self, AssertUnwindSafe};
+use core::panic::AssertUnwindSafe;
+use std::panic;
 use std::process::ExitCode;
 
 use ricemath_outdoor_sound::{
@@ -48,6 +48,14 @@ fn tail<T: Float>(a: &[T], i: usize) -> &[T] {
 
 /// The 25 functions, by name, as calls through the root path.
 fn functions<T: Float>() -> Vec<(&'static str, Call<T>)> {
+    let mut all = functions_a();
+    all.extend(functions_b());
+    all.extend(functions_c());
+    all
+}
+
+/// The first functions of the list.
+fn functions_a<T: Float>() -> Vec<(&'static str, Call<T>)> {
     vec![
         (
             "a_weighted_level",
@@ -94,6 +102,12 @@ fn functions<T: Float>() -> Vec<(&'static str, Call<T>)> {
             "ground_attenuation_alternative",
             Box::new(|_, a| ground_attenuation_alternative(g(a, 0), g(a, 1))),
         ),
+    ]
+}
+
+/// The middle functions of the list.
+fn functions_b<T: Float>() -> Vec<(&'static str, Call<T>)> {
+    vec![
         (
             "kurze_anderson_attenuation",
             Box::new(|_, a| kurze_anderson_attenuation(g(a, 0))),
@@ -145,6 +159,12 @@ fn functions<T: Float>() -> Vec<(&'static str, Call<T>)> {
             "relaxation_frequency_oxygen",
             Box::new(|_, a| relaxation_frequency_oxygen(g(a, 0), g(a, 1))),
         ),
+    ]
+}
+
+/// The last functions of the list.
+fn functions_c<T: Float>() -> Vec<(&'static str, Call<T>)> {
+    vec![
         (
             "saturation_pressure_ratio",
             Box::new(|_, a| saturation_pressure_ratio(g(a, 0))),
@@ -173,7 +193,7 @@ fn functions<T: Float>() -> Vec<(&'static str, Call<T>)> {
 }
 
 /// The largest bound `k` of the rows of one function.
-fn largest_k<T: Float>(table: &common::Table, name: &str) -> f64 {
+fn largest_k(table: &common::Table, name: &str) -> f64 {
     let (cf, ck) = (table.col("function"), table.col("k"));
     table
         .rows
@@ -186,7 +206,7 @@ fn largest_k<T: Float>(table: &common::Table, name: &str) -> f64 {
 
 /// The JSON object of one type; `Err` holds the text of the failed rows.
 fn report<T: Float>(out: &mut String) -> Result<(), String> {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let table = common::Table::read::<T>();
     let list = functions::<T>();
     for (i, (name, call)) in list.iter().enumerate() {
@@ -198,7 +218,7 @@ fn report<T: Float>(out: &mut String) -> Result<(), String> {
                 .or_else(|| payload.downcast_ref::<&str>().map(|s| (*s).to_string()))
                 .unwrap_or_else(|| format!("{name}: the replay failed"))
         })?;
-        let k = largest_k::<T>(&table, name);
+        let k = largest_k(&table, name);
         let sep = if i + 1 == list.len() { "" } else { "," };
         let _ = writeln!(
             out,
