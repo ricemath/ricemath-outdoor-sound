@@ -31,8 +31,7 @@ fn replay_f32() {
 }
 
 fn impedance_tends_to_air<T: Float>() {
-    let mut last = delany_bazley_impedance(T::from_f64(10.0), T::from_f64(20_000.0))
-        .unwrap();
+    let mut last = delany_bazley_impedance(T::from_f64(10.0), T::from_f64(20_000.0)).unwrap();
     for f in [100.0, 1000.0, 10_000.0, 1e6, 1e9] {
         let z = delany_bazley_impedance(T::from_f64(f), T::from_f64(20_000.0)).unwrap();
         assert!(z.re < last.re && z.re >= T::ONE);
@@ -59,8 +58,7 @@ fn reflection_limits<T: Float>() {
         assert!(common::within((r.re + T::ONE).abs().to_f64(), 0.0));
         assert!(common::within(r.im.abs().to_f64(), 0.0));
     }
-    let r = plane_wave_reflection_coefficient(Complex::new(T::ONE, T::ZERO), T::ONE)
-        .unwrap();
+    let r = plane_wave_reflection_coefficient(Complex::new(T::ONE, T::ZERO), T::ONE).unwrap();
     assert!(common::within(r.re.abs().to_f64(), 0.0));
     assert!(common::within(r.im.abs().to_f64(), 0.0));
 }
@@ -76,8 +74,8 @@ fn passive_surface<T: Float>() {
         let re = T::from_f64(f64::from(i) / 4.0);
         let im = T::from_f64(f64::from(i) - 10.0);
         for cos in [0.0, 0.01, 0.5, 1.0] {
-            let r = plane_wave_reflection_coefficient(Complex::new(re, im), T::from_f64(cos))
-                .unwrap();
+            let r =
+                plane_wave_reflection_coefficient(Complex::new(re, im), T::from_f64(cos)).unwrap();
             assert!(r.re.hypot(r.im) <= T::ONE + T::from_f64(4.0) * T::EPSILON);
         }
     }
@@ -98,22 +96,34 @@ fn invalid_inputs_are_named_in_argument_order() {
     ] {
         assert!(matches!(
             plane_wave_reflection_coefficient(z, 1.5),
-            Err(Error::InvalidInput { name: "impedance", .. })
+            Err(Error::InvalidInput {
+                name: "impedance",
+                ..
+            })
         ));
     }
     for cos in [-0.1, 1.5, f64::NAN, f64::INFINITY] {
         assert!(matches!(
             plane_wave_reflection_coefficient(Complex::new(1.0, 0.0), cos),
-            Err(Error::InvalidInput { name: "cos_angle", .. })
+            Err(Error::InvalidInput {
+                name: "cos_angle",
+                ..
+            })
         ));
     }
     assert!(matches!(
         delany_bazley_impedance(0.0, 0.0),
-        Err(Error::InvalidInput { name: "frequency", .. })
+        Err(Error::InvalidInput {
+            name: "frequency",
+            ..
+        })
     ));
     assert!(matches!(
         delany_bazley_impedance(1.0, 0.0),
-        Err(Error::InvalidInput { name: "flow_resistivity", .. })
+        Err(Error::InvalidInput {
+            name: "flow_resistivity",
+            ..
+        })
     ));
 }
 
