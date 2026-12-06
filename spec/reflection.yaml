@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: reflection
 module: reflection
-status: planned
+status: implemented
 row: GROUND-IMPEDANCE-AND-PLANE-WAVE-REFLECTION
 functions: [delany_bazley_impedance, plane_wave_reflection_coefficient]
 signatures: |
