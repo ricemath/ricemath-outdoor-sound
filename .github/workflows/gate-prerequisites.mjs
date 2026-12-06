@@ -80,7 +80,7 @@ function checkWorkflow(t, contents) {
   });
 }
 for (const contents of [undefined, '', '    - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # v4\n',
-  '      uses: owner/repo/path@ABCDEF0123456789abcdef0123456789abcdef0123 # v1\n']) {
+  '      uses: owner/repo/path@0123456789ABCDEF0123456789ABCDEF01234567 # v1\n']) {
   test(`workflow pin check accepts ${contents === undefined ? 'absent directory' : JSON.stringify(contents)}`, (t) => {
     const result = checkWorkflow(t, contents);
     assert.ifError(result.error);
