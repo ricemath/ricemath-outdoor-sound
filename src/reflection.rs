@@ -2,9 +2,8 @@
 //! ground by the one-parameter model of Delany and Bazley, and the plane-wave reflection
 //! coefficient of a locally reacting surface.
 //!
-//! Status: planned. Row `GROUND-IMPEDANCE-AND-PLANE-WAVE-REFLECTION` writes this module and
-//! its test file `tests/reflection.rs`, and sets `status: implemented` in
-//! `spec/reflection.yaml`. Nothing else is in this file yet.
+//! Implemented by row `GROUND-IMPEDANCE-AND-PLANE-WAVE-REFLECTION`; validation is in
+//! `tests/reflection.rs` and the specification is `spec/reflection.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -51,3 +50,84 @@
 //! The fixture rows hold the parts as the variants `re` and `im`, with the scale `|z| + sum of
 //! |a| |dz/da|` for both parts. A plain division by `|c + i b|^2` overflows in `f32` for the
 //! fixture impedance `1e6 - 1e6 i`.
+
+use crate::error::{check_closed, check_finite, check_non_negative, check_positive, value};
+use crate::{Complex, Error, Float};
+
+/// Returns the normalized Delany-Bazley surface impedance of porous ground.
+///
+/// For `x = 1000 * (frequency / flow_resistivity)`, the impedance is
+/// `1 + 9.08 x^(-0.75) - i 11.9 x^(-0.73)`, with time convention `exp(+i omega t)`.
+/// Frequency is in hertz and flow resistivity in Pa s/m². Both must be finite and
+/// positive. The impedance is dimensionless; the model's validity range is not enforced.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument order,
+/// or [`Error::NoValue`] if either result part is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_outdoor_sound::reflection::delany_bazley_impedance;
+/// let z = delany_bazley_impedance(1000.0_f64, 1_000_000.0)?;
+/// assert!((z.re - 10.08).abs() < 1e-12);
+/// assert!((z.im + 11.9).abs() < 1e-12);
+/// # Ok::<(), ricemath_outdoor_sound::Error>(())
+/// ```
+pub fn delany_bazley_impedance<T: Float>(
+    frequency: T,
+    flow_resistivity: T,
+) -> Result<Complex<T>, Error> {
+    check_positive("frequency", frequency)?;
+    check_positive("flow_resistivity", flow_resistivity)?;
+    let x = T::from_f64(1000.0) * (frequency / flow_resistivity);
+    let re = T::ONE + T::from_f64(9.08) * x.powf(T::from_f64(-0.75));
+    let im = -(T::from_f64(11.9) * x.powf(T::from_f64(-0.73)));
+    Ok(Complex::new(value(re)?, value(im)?))
+}
+
+/// Returns the plane-wave reflection coefficient of a locally reacting surface.
+///
+/// Computes `R = (Z cos_angle - 1) / (Z cos_angle + 1)` using Smith's complex
+/// division. `impedance` is the dimensionless normalized surface impedance: its
+/// real part must be finite and nonnegative and its imaginary part finite.
+/// `cos_angle` is dimensionless, finite, and in `[0, 1]`, for incidence from the normal.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid impedance or cosine, checked in
+/// argument order, or [`Error::NoValue`] if either result part is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_outdoor_sound::Complex;
+/// use ricemath_outdoor_sound::reflection::plane_wave_reflection_coefficient;
+/// let r = plane_wave_reflection_coefficient(Complex::new(1.0_f64, 0.0), 1.0)?;
+/// assert_eq!(r.re.to_bits(), 0.0_f64.to_bits());
+/// assert_eq!(r.im.to_bits(), 0.0_f64.to_bits());
+/// # Ok::<(), ricemath_outdoor_sound::Error>(())
+/// ```
+pub fn plane_wave_reflection_coefficient<T: Float>(
+    impedance: Complex<T>,
+    cos_angle: T,
+) -> Result<Complex<T>, Error> {
+    check_non_negative("impedance", impedance.re)?;
+    check_finite("impedance", impedance.im)?;
+    check_closed("cos_angle", cos_angle, T::ZERO, T::ONE)?;
+    let a = impedance.re * cos_angle;
+    let b = impedance.im * cos_angle;
+    let p = a - T::ONE;
+    let c = a + T::ONE;
+    let (re, im) = if c.abs() >= b.abs() {
+        let r = b / c;
+        let t = c + b * r;
+        ((p + b * r) / t, (b - p * r) / t)
+    } else {
+        let r = c / b;
+        let t = c * r + b;
+        ((p * r + b) / t, (b * r - p) / t)
+    };
+    Ok(Complex::new(value(re)?, value(im)?))
+}
