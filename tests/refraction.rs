@@ -151,7 +151,7 @@ fn check_horizontal_endpoint<T: Float>() {
         ));
         // Exact endpoints and nearby interior points remain reachable.
         let endpoint = ray_height(T::ONE, sign, T::ZERO, T::ONE).unwrap();
-        assert!(common::within((endpoint + sign).abs(), T::ZERO));
+        assert!(common::within((endpoint + sign).abs().to_f64(), 0.0));
         let inside = T::TEN * (T::ONE - T::TWO * T::EPSILON);
         assert!(ray_height(T::ONE, sign * gradient, T::ZERO, inside).is_ok());
         let outside = T::TEN * (T::ONE + T::TWO * T::EPSILON);
