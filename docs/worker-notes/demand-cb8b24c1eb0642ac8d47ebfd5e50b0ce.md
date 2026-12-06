@@ -1,0 +1,4 @@
+Implement the assigned reflection row within its three-file scope, plus these required worker notes.
+Read the plan, provenance, stub, and replay helpers before implementation.
+Add replay and property tests first and confirm they fail against the stub.
+Implement the specified formulas, then run focused checks and the project gate.
