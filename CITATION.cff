@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "ricemath-outdoor-sound"
 version: 0.1.0
-license: "MIT"
+license: "MIT OR Apache-2.0"
 authors:
   - family-names: "Rice"
     given-names: "Kevin J."

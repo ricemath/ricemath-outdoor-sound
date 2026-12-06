@@ -108,12 +108,12 @@ test('lint and microcontroller steps have no optional prerequisite paths', () =>
 function checkRelease(t, change = () => {}) {
   const root = sandbox(t);
   mkdirSync(join(root, 'docs'));
-  for (const name of ['CITATION.cff', 'docs/zenodo.json']) {
+  for (const name of ['CITATION.cff', '.zenodo.json']) {
     const contents = readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
     writeFileSync(join(root, name), contents);
   }
   change(root);
-  const title = 'step "release files: CITATION.cff and docs/zenodo.json"';
+  const title = 'step "release files: CITATION.cff and .zenodo.json"';
   const start = source.indexOf(title);
   assert.ok(start >= 0, 'release file check exists');
   const end = source.indexOf('\nstep ', start + title.length);
@@ -132,7 +132,7 @@ test('given real release files, when validated, then empty owner fields pass', (
 for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
   test(`given Zenodo with filled or incorrect ${field}, when validated, then it fails`, (t) => {
     const result = checkRelease(t, (root) => {
-      const path = join(root, 'docs/zenodo.json');
+      const path = join(root, '.zenodo.json');
       const data = JSON.parse(readFileSync(path, 'utf8'));
       if (field === 'orcid') data.creators.push({ name: 'Additional creator', orcid: 'filled' });
       else data[field] = 'filled';
@@ -193,7 +193,7 @@ for (const [label, contents] of [
   ['missing fields', '{}'],
 ]) {
   test(`given Zenodo with ${label}, when validated, then it fails`, (t) => {
-    const result = checkRelease(t, (root) => writeFileSync(join(root, 'docs/zenodo.json'), contents));
+    const result = checkRelease(t, (root) => writeFileSync(join(root, '.zenodo.json'), contents));
     assert.ifError(result.error);
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /gate: ERROR: release files:/);
