@@ -134,6 +134,35 @@ fn single_precision_agrees() {
 }
 
 #[test]
+fn horizontal_endpoint_respects_input_precision() {
+    check_horizontal_endpoint::<f32>();
+    check_horizontal_endpoint::<f64>();
+}
+
+fn check_horizontal_endpoint<T: Float>() {
+    // Given a nonbinary gradient, its exact product with ten exceeds one.
+    let gradient = T::from_f64(0.1);
+    for sign in [-T::ONE, T::ONE] {
+        // When rounding places a point beyond the circle on its endpoint,
+        // then the domain check must still reject it.
+        assert!(matches!(
+            ray_height(T::ONE, sign * gradient, T::ZERO, T::TEN),
+            Err(Error::NoValue { .. })
+        ));
+        // Exact endpoints and nearby interior points remain reachable.
+        let endpoint = ray_height(T::ONE, sign, T::ZERO, T::ONE).unwrap();
+        assert!(common::within((endpoint + sign).abs(), T::ZERO));
+        let inside = T::TEN * (T::ONE - T::TWO * T::EPSILON);
+        assert!(ray_height(T::ONE, sign * gradient, T::ZERO, inside).is_ok());
+        let outside = T::TEN * (T::ONE + T::TWO * T::EPSILON);
+        assert!(matches!(
+            ray_height(T::ONE, sign * gradient, T::ZERO, outside),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
+
+#[test]
 fn vertical_endpoint_and_shadow_symmetry() {
     let endpoint = ray_height(340.0_f64, -1.0, 0.0, 340.0).unwrap();
     assert!(common::close(endpoint, 340.0, 1.0));
