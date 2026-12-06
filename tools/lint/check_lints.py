@@ -235,13 +235,11 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
     ruff = shutil.which("ruff")
     if ruff is None:
         return None
-    targets = [str(p.relative_to(root)) for p in files(root, {".py"})
-               if p.relative_to(root).parts[0] in {"tools", "tests"}]
-    if not targets:
+    roots = [d for d in ("tools", "tests") if (root / d).is_dir()]
+    if not roots:
         return set()
-    cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
-           *targets]
-    done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    base = ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json"]
+    done = subprocess.run([*base, *roots], cwd=root, capture_output=True, text=True, check=False)
     try:
         found = json.loads(done.stdout or "[]")
     except ValueError:
