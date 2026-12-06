@@ -2,9 +2,8 @@
 //! the cosine of the angle of incidence of the reflected ray, and the excess attenuation of a
 //! direct and a reflected spherical wave with a reflection coefficient that the caller gives.
 //!
-//! Status: planned. Row `TWO-RAY-GROUND-EFFECT` writes this module and its test file
-//! `tests/ground.rs`, and sets `status: implemented` in `spec/ground.yaml`. Nothing else is in
-//! this file yet.
+//! Implemented for row `TWO-RAY-GROUND-EFFECT`; replay and property tests are in
+//! `tests/ground.rs`, with the specification in `spec/ground.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -51,3 +50,124 @@
 //!
 //! The textbook form `sqrt(...) - sqrt(...)` of the path difference cancels at long range:
 //! the fixture rows at `d = 1e4` and `d = 1e8` reject it.
+
+use crate::error::{check_finite, check_non_negative, check_positive, value};
+use crate::{Complex, Error, Float};
+
+/// Returns the reflected minus direct path length over flat ground.
+///
+/// Computes `4 hs (hr / (r1 + r2))` without subtracting nearly equal lengths,
+/// where `r1 = hypot(d, hs - hr)` and `r2 = hypot(d, hs + hr)`.
+/// Heights must be finite and non-negative; horizontal distance must be finite
+/// and positive. Inputs and output use the same length unit.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument
+/// order, or [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_outdoor_sound::ground::path_length_difference;
+/// let delta = path_length_difference(0.0_f64, 1.0, 10.0)?;
+/// assert!(delta.abs() <= f64::EPSILON); // Exactly zero for a source on the ground.
+/// # Ok::<(), ricemath_outdoor_sound::Error>(())
+/// ```
+pub fn path_length_difference<T: Float>(
+    source_height: T,
+    receiver_height: T,
+    distance: T,
+) -> Result<T, Error> {
+    check_non_negative("source_height", source_height)?;
+    check_non_negative("receiver_height", receiver_height)?;
+    check_positive("distance", distance)?;
+    let r1 = distance.hypot(source_height - receiver_height);
+    let r2 = distance.hypot(source_height + receiver_height);
+    value(T::from_f64(4.0) * source_height * (receiver_height / (r1 + r2)))
+}
+
+/// Returns the dimensionless cosine of the specular angle from the ground normal.
+///
+/// Computes `(hs + hr) / hypot(d, hs + hr)`. Heights must be finite and
+/// non-negative; horizontal distance must be finite and positive. All lengths
+/// use the same unit.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument
+/// order, or [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_outdoor_sound::ground::specular_cos_angle;
+/// let cosine = specular_cos_angle(1.0_f64, 2.0, 4.0)?;
+/// assert!((cosine - 0.6).abs() < 1e-15);
+/// # Ok::<(), ricemath_outdoor_sound::Error>(())
+/// ```
+pub fn specular_cos_angle<T: Float>(
+    source_height: T,
+    receiver_height: T,
+    distance: T,
+) -> Result<T, Error> {
+    check_non_negative("source_height", source_height)?;
+    check_non_negative("receiver_height", receiver_height)?;
+    check_positive("distance", distance)?;
+    let sum = source_height + receiver_height;
+    value(sum / distance.hypot(sum))
+}
+
+/// Returns the two-ray excess attenuation relative to the direct ray, in dB.
+///
+/// Computes `-10 log10 |1 + Q (r1/r2) exp(-i k delta)|^2`, with the stable
+/// path difference `delta = 4 hs (hr / (r1 + r2))`. Positive attenuation means
+/// a lower level. The dimensionless caller coefficient `Q` uses `exp(+i omega t)`.
+/// Heights must be finite and non-negative, horizontal distance finite and
+/// positive, and wavenumber finite and positive in radians per length unit.
+/// All lengths use the same unit; both reflection parts must be finite.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument
+/// order (either invalid reflection part names `reflection`). Returns
+/// [`Error::NoValue`] for an exact interference null or a non-finite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_outdoor_sound::{Complex, ground::two_ray_excess_attenuation};
+/// let a = two_ray_excess_attenuation(2.0_f64, 1.0, 50.0, 3.0, Complex::new(0.0, 0.0))?;
+/// assert!(a.abs() <= f64::EPSILON); // Zero reflection gives exactly zero dB.
+/// # Ok::<(), ricemath_outdoor_sound::Error>(())
+/// ```
+pub fn two_ray_excess_attenuation<T: Float>(
+    source_height: T,
+    receiver_height: T,
+    distance: T,
+    wavenumber: T,
+    reflection: Complex<T>,
+) -> Result<T, Error> {
+    check_non_negative("source_height", source_height)?;
+    check_non_negative("receiver_height", receiver_height)?;
+    check_positive("distance", distance)?;
+    check_positive("wavenumber", wavenumber)?;
+    check_finite("reflection", reflection.re)?;
+    check_finite("reflection", reflection.im)?;
+    let r1 = distance.hypot(source_height - receiver_height);
+    let r2 = distance.hypot(source_height + receiver_height);
+    let delta = T::from_f64(4.0) * source_height * (receiver_height / (r1 + r2));
+    let rho = r1 / r2;
+    let phi = wavenumber * delta;
+    let c = phi.cos();
+    let s = phi.sin();
+    let wr = rho * (reflection.re * c + reflection.im * s);
+    let wi = rho * (reflection.im * c - reflection.re * s);
+    let u = T::TWO * wr + (wr * wr + wi * wi);
+    value(if u > -T::HALF {
+        -(T::TEN / T::LN_10) * u.ln_1p()
+    } else {
+        let m = (T::ONE + wr) * (T::ONE + wr) + wi * wi;
+        -T::TEN * m.log10()
+    })
+}
