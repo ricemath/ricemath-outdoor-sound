@@ -1,7 +1,9 @@
 # PLAN: ricemath-outdoor-sound
 
-Status 2026-12-01: repository seeded (shared API, `absorption` with tests, oracle and fixtures of every
-planned function, stubs and specs, lint standard v1, gate). The rows below are drafted for the SkyBuild
+Status: 0.1.0 ready for the owner's publish (2026-12-06). All rows below are done; the owner steps are in
+`docs/release-checklist-0.1.md`. History: on 2026-12-01 the repository was seeded (shared API,
+`absorption` with tests, oracle and fixtures of every planned function, stubs and specs, lint
+standard v1, gate). The rows below were drafted for the SkyBuild
 project of this repository; a row key is written here by its tail (the service adds the project prefix
 `OUTSOUND-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
 (domains/wave-acoustics-optics.md row WAVE-2; 08-owner-decisions.md decision D13; 10-catalog-strategy.md
@@ -49,7 +51,7 @@ Outdoor sound propagation for `f32` and `f64`:
   with a caller `C0`, the A-weighted level with caller band corrections, the alternative ground
   attenuation.
 
-Owner rules: licence `MIT OR Apache-2.0`, copyright holder Kevin J. Rice; all transcendental math through
+Owner rules: licence `MIT`, copyright holder Kevin J. Rice; all transcendental math through
 `libm`; `no_std` with the default feature `std`; no allocation; no unsafe code; `publish = false` until the
 owner publishes; no dependency on another ricemath crate; dependency `libm` only, no dev-dependency; lint
 standard v1 from the first commit.
@@ -128,17 +130,17 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `absorption`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| GEOMETRIC-SPREADING | `spreading`: 4 functions | - |
-| GROUND-IMPEDANCE-AND-PLANE-WAVE-REFLECTION | `reflection`: 2 functions | - |
-| TWO-RAY-GROUND-EFFECT | `ground`: 3 functions | - |
-| BARRIER-PATH-DIFFERENCE-AND-ATTENUATION | `barrier`: 4 functions | - |
-| LINEAR-PROFILE-REFRACTION | `refraction`: 3 functions | - |
-| ISO-9613-2-COMBINATION-EQUATIONS | `budget`: 4 functions | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `absorption`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| GEOMETRIC-SPREADING | `spreading`: 4 functions | - | done |
+| GROUND-IMPEDANCE-AND-PLANE-WAVE-REFLECTION | `reflection`: 2 functions | - | done |
+| TWO-RAY-GROUND-EFFECT | `ground`: 3 functions | - | done |
+| BARRIER-PATH-DIFFERENCE-AND-ATTENUATION | `barrier`: 4 functions | - | done |
+| LINEAR-PROFILE-REFRACTION | `refraction`: 3 functions | - | done |
+| ISO-9613-2-COMBINATION-EQUATIONS | `budget`: 4 functions | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 six rows without a dependency run in parallel without conflicts.

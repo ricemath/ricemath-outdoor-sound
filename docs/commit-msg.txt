@@ -1,0 +1,8 @@
+OUTSOUND-RELEASE-0-1-DRY-RUN: README table, CHANGELOG 0.1.0, version 0.1.0, release checklist
+
+Fill the README function table from docs/validation-report.json and spec/*.yaml, set the version to
+0.1.0 (Cargo.toml, Cargo.lock, CITATION.cff, VERSION test), keep publish = false, set licence text to
+MIT as the owner decided, mark all PLAN rows done, add docs/release-checklist-0.1.md.
+tools/gate.sh: GATE GREEN. cargo package --list was refused by the permission layer and is not run.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

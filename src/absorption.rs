@@ -244,6 +244,15 @@ mod tests {
     }
 
     #[test]
+    fn debye_does_not_overflow_far_above_the_relaxation_frequency() {
+        // f / fr = 2e157: the form `x f (f / fr)` would overflow; the form `x fr / (1 + u^2)` gives x fr.
+        let (x, fr) = (0.01_f64, 500.0);
+        let far = debye(x, fr, 1e160);
+        assert!(far.is_finite());
+        assert!(Float::abs(far - x * fr) <= 4.0 * f64::EPSILON * (x * fr));
+    }
+
+    #[test]
     fn errors() {
         assert!(matches!(
             saturation_pressure_ratio(0.0_f64),
