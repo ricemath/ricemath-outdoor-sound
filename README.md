@@ -9,11 +9,10 @@ the shadow zone of a linear sound speed profile; and the combination equations o
 `no_std`, no allocation, no unsafe code, results bit-identical on every platform (all transcendental
 math through `libm`).
 
-## Status: started, nothing published
+## Status: 0.1.0 ready for the owner's publish
 
-The repository is seeded: the shared API, the absorption functions, the oracle fixtures of every planned
-function and the gate. The SkyBuild factory writes the other functions row by row (`PLAN.md`). Nothing
-is on crates.io; the crate has `publish = false`.
+All 25 functions of release 0.1 are written and tested (`PLAN.md`). Nothing is on crates.io yet; the
+crate has `publish = false` until the owner publishes (`docs/release-checklist-0.1.md`).
 
 Every function is checked against an mpmath oracle at 60 digits (two independent calculations that must
 agree), against the Python package acoustics or numpy in float64, and by properties. Each tolerance is
@@ -83,4 +82,4 @@ crates do not depend on each other.
 
 ## Licence
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+MIT. See `NOTICE` for the third-party material used to design and check it.
