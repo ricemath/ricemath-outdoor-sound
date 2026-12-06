@@ -126,10 +126,67 @@ pub fn ray_height<T: Float>(
     let a = (gradient * c) / sound_speed;
     let t = a * distance - s;
     let q = (T::ONE - t) * (T::ONE + t);
-    if q < T::ZERO {
+    if q < T::ZERO
+        || (q == T::ZERO
+            && s == T::ZERO
+            && horizontal_distance_exceeds_radius(gradient.abs(), distance, sound_speed))
+    {
         return Err(no_value("the ray turns vertical before the distance"));
     }
     value((distance * (T::TWO * s - a * distance)) / (c + q.sqrt()))
+}
+
+/// Compares the exact product `g x` with `c0` when the height discriminant rounds to zero.
+fn horizontal_distance_exceeds_radius<T: Float>(gradient: T, distance: T, speed: T) -> bool {
+    // Normalize by powers of two so splitting and partial products cannot overflow
+    // or underflow, even when the original inputs span the type's exponent range.
+    let (g, ge) = normalized(gradient);
+    let (x, xe) = normalized(distance);
+    let (mut c, mut ce) = normalized(speed);
+    let exponent = ge + xe;
+    if exponent > ce {
+        return true;
+    }
+    if exponent < ce - 1 {
+        return false;
+    }
+    if exponent < ce {
+        c = c * T::TWO;
+        ce -= 1;
+    }
+    debug_assert_eq!(exponent, ce);
+    let product = g * x;
+    if product != c {
+        return product > c;
+    }
+    // Each high part has at most half the significand bits. The partial products
+    // recover the rounding residual when the rounded product equals the speed.
+    let splitter = T::from_f64(if T::MANTISSA_DIGITS == 24 {
+        4097.0
+    } else {
+        134_217_729.0
+    });
+    let gs = splitter * g;
+    let gh = gs - (gs - g);
+    let gl = g - gh;
+    let xs = splitter * x;
+    let xh = xs - (xs - x);
+    let xl = x - xh;
+    (((gh * xh - product) + gh * xl) + gl * xh) + gl * xl > T::ZERO
+}
+
+/// Returns a positive finite value's significand in `[1, 2)` and binary exponent.
+fn normalized<T: Float>(mut value: T) -> (T, i32) {
+    let mut exponent = 0;
+    while value >= T::TWO {
+        value = value * T::HALF;
+        exponent += 1;
+    }
+    while value < T::ONE {
+        value = value * T::TWO;
+        exponent -= 1;
+    }
+    (value, exponent)
 }
 
 /// Returns the start distance of the shadow zone for upward refraction, in metres.
