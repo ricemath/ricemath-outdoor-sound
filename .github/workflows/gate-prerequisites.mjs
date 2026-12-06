@@ -27,7 +27,7 @@ function runGate(t, { missing, targets = target, rustupFails = false, component 
     let body = 'exit 0';
     if (tool === 'cargo') {
       body = component
-        ? `if [ "$1" = "${component}" ] && [ "$2" = --version ]; then exit 9; fi\n`
+        ? `if [ "$2" = --version ]; then\n  if [ "$1" = "${component}" ]; then exit 9; fi\n  exit 0\nfi\n`
         : '';
       body += 'echo "unexpected cargo invocation" >&2\nexit 73';
     }
