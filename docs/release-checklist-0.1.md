@@ -53,3 +53,29 @@ and other languages; the platform matrix of the owner decision of 2026-11-28; a 
   ignore file matches `tests/fixtures/`, so the default rule packages `tests/fixtures/values.tsv`,
   `tests/fixtures/values_f32.tsv` and `tests/fixtures/MANIFEST`, which the tests read. The owner must
   confirm this in the real list.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size`, output line on this repository:
+  `crates.io package: 35 files, archive 96942 bytes`.
+- Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step): none. The tests
+  read only `tests/fixtures/` (through `tests/common/mod.rs`), which is under `/tests/**`; no
+  `include_str!` or `include_bytes!` in `src/` reads a file.
+- `LICENSE-APACHE` is in the `include` list and in the allowed paths, but the gate step does not
+  require it: the file is not in the repository (owner decision 2026-12-06, licence MIT only). When
+  the owner adds it back, add it to `REQUIRED` of the gate step.
+- `.github/workflows/release.yml` runs `cargo publish --dry-run --locked`, which fails while
+  `publish = false` is set in `Cargo.toml`. The owner removes that guard for the first publish.
+- Owner steps for trusted publishing, after the first publish by hand:
+  1. crates.io, the crate settings of `ricemath-outdoor-sound`, Trusted Publishing: add repository
+     `ricemath/ricemath-outdoor-sound-rust`, workflow `release.yml`, environment `crates-io`.
+  2. GitHub, repository settings, Environments: make the environment `crates-io` with required
+     reviewers.
+- Proof, run once (not a gate step):
+  - `cargo package --allow-dirty --offline`, last line:
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.81s``.
+  - `cargo test --offline` in a copy of `package/ricemath-outdoor-sound-0.1.0/` of the cargo target
+    folder, in a new temporary folder outside the repository (119 passed, 0 failed), last line:
+    `all doctests ran in 0.57s; merged doctests compilation took 0.54s`.
+  - The temporary folder is in the temporary folder of the run session; the session rules forbid
+    `rm`, so the run launcher removes it.
