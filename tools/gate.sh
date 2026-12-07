@@ -128,8 +128,11 @@ def fail(message):
     sys.exit(f"gate: ERROR: crates.io package: {message}")
 
 
-run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
-                     capture_output=True, text=True, check=False)
+try:
+    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+except OSError as error:
+    fail(f"cargo package --list cannot start: {error}")
 if run.returncode != 0:
     fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
 paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
