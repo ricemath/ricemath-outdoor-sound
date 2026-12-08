@@ -1,24 +1,31 @@
 # ricemath-outdoor-sound
 
-Outdoor sound propagation in Rust for `f32` and `f64`: atmospheric absorption by the equations of
-ISO 9613-1 (saturation vapour pressure, molar concentration of water vapour, relaxation frequencies of
-oxygen and nitrogen, attenuation coefficient); the level of a point source and of an incoherent line
-source; the Delany-Bazley ground impedance and the plane-wave reflection coefficient; the two-ray ground
-effect; the path difference over a thin barrier, the Fresnel number and barrier attenuations; rays and
-the shadow zone of a linear sound speed profile; and the combination equations of the ISO 9613-2 method.
-`no_std`, no allocation, no unsafe code, results bit-identical on every platform (all transcendental
-math through `libm`).
+This crate calculates how sound travels outdoors, for Rust programs that use `f32` or `f64`.
+It is for engineers and programmers who model noise from a source to a receiver.
+It gives atmospheric absorption by the equations of ISO 9613-1 and the combination equations of the ISO 9613-2 method.
+It also gives source spreading, ground impedance and reflection, the two-ray ground effect, barriers and refraction.
 
-## Status: 0.1.0 ready for the owner's publish
+- `no_std` (turn off the default feature `std`).
+- No allocation and no unsafe code.
+- Generic over `f32` and `f64`.
+- The same bits on every platform: all transcendental math goes through `libm`.
+- One dependency: `libm`.
 
-All 25 functions of release 0.1 are written and tested (`PLAN.md`). Nothing is on crates.io yet; the
-crate has `publish = false` until the owner publishes (`docs/release-checklist-0.1.md`).
+## Install
 
-Every function is checked against an mpmath oracle at 60 digits (two independent calculations that must
-agree), against the Python package acoustics or numpy in float64, and by properties. Each tolerance is
-measured for the stated method and is tight enough that the textbook forms fail where they overflow or
-cancel (a two-ray path difference at long range, a barrier edge near the line of sight, a far line
-segment, a nearly straight ray, a frequency whose square overflows `f32`).
+```sh
+cargo add ricemath-outdoor-sound
+```
+
+Or add this line to the `[dependencies]` table of your `Cargo.toml`:
+
+```toml
+ricemath-outdoor-sound = "0.1"
+```
+
+For `no_std`, use `ricemath-outdoor-sound = { version = "0.1", default-features = false }`.
+
+## Example
 
 ```rust
 use ricemath_outdoor_sound::attenuation_coefficient;
@@ -27,25 +34,31 @@ use ricemath_outdoor_sound::attenuation_coefficient;
 let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap(); // 0.00466 dB/m
 ```
 
-Units: SI (hertz, kelvin, pascal, metre, metre per second, radian); relative humidity in percent; levels
-and attenuations in decibels.
+Units are SI: hertz, kelvin, pascal, metre, metre per second and radian.
+Relative humidity is in percent. Levels and attenuations are in decibels.
 
-## Equations only: not a substitute for the standards
+## What you can calculate
 
-This crate implements equations. It copies no text, table or figure of a standard: every value of a
-table (for example the coefficients of the barrier equation, the meteorological constant `C0`, the band
-corrections) is an input that the caller takes from the standard. The equations of ISO 9613-1 and
-ISO 9613-2 were not checked against the standard text in this release (`PLAN.md`, open decisions). The
-results are not a substitute for the judgement of a qualified engineer.
+Each module has its own page in the API documentation. The crate root re-exports all 25 functions.
+
+- `absorption`: the saturation vapour pressure, the molar concentration of water vapour, the relaxation
+  frequencies of oxygen and nitrogen, and the attenuation coefficient (ISO 9613-1).
+- `spreading`: the level of a point source, of an incoherent infinite line source and of a finite line segment.
+- `reflection`: the Delany-Bazley ground impedance and the plane-wave reflection coefficient.
+- `ground`: the path difference and the excess attenuation of the two-ray ground effect.
+- `barrier`: the path difference over a thin barrier, the Fresnel number and two barrier attenuations.
+- `refraction`: the rays of a linear sound speed profile and the distance to the shadow zone.
+- `budget`: the combination equations of the ISO 9613-2 method.
 
 ## Functions
 
-All 25 functions are re-exported at the crate root and work for `f32` and `f64`. The last two columns
-give the largest measured error of the fixture replay (`docs/validation-report.json`) in units of
-`eps * scale`, and the bound `k` that the test enforces (`PLAN.md`, point C8). The stated range is the
-input range of the spec in `spec/`: outside it a function returns `Error::InvalidInput` (the name of
-the argument) or `Error::NoValue`. The range of validity that a standard or a paper states was not
-read: the caller checks it.
+All 25 functions work for `f32` and `f64`.
+The "Stated range" column gives the input range of the spec of each function.
+Outside this range, a function returns `Error::InvalidInput` (with the name of the argument) or `Error::NoValue`.
+The crate does not check the range of validity that a standard or a paper states. The caller checks it.
+
+The last two columns give the largest measured error of the fixture replay (`docs/validation-report.json` in the repository), in units of `eps * scale`.
+Each column also gives the bound `k` that the test enforces.
 
 | Function | Gives | Stated range | f64 error / bound | f32 error / bound |
 |---|---|---|---|---|
@@ -75,11 +88,31 @@ read: the caller checks it.
 | `a_weighted_level` | A-weighted level from band levels and corrections | band levels not empty; same length corrections | 0.376 / 16 | 0.165 / 16 |
 | `ground_attenuation_alternative` | alternative ground attenuation (ISO 9613-2 form) | heights >= 0; distance > 0 | 0.833 / 16 | 0.711 / 16 |
 
+## Accuracy and validation
+
+Each function is checked in three ways:
+
+- Against an mpmath oracle at 60 digits. Two independent calculations must agree.
+- Against the Python package acoustics or numpy in float64.
+- By properties.
+
+The tolerance of each function is measured for the method that it uses.
+Each tolerance is tight. The textbook forms fail where they overflow or cancel.
+Examples are a two-ray path difference at long range, a barrier edge near the line of sight, a far line segment,
+a nearly straight ray, and a frequency whose square overflows `f32`.
+
 ## Related crate
 
-`ricemath-acoustics` gives decibel arithmetic, bands, frequency weightings and room acoustics. The two
-crates do not depend on each other.
+`ricemath-acoustics` gives decibel arithmetic, bands, frequency weightings and room acoustics.
+The two crates do not depend on each other.
 
-## Licence
+## Citations and licence
 
-MIT. See `NOTICE` for the third-party material used to design and check it.
+This crate implements equations only. It copies no text, table or figure of a standard.
+The caller takes each value of a table from the standard.
+Examples are the coefficients of the barrier equation, the meteorological constant `C0` and the band corrections.
+The equations of ISO 9613-1 and ISO 9613-2 were not checked against the standard text in this release.
+The results do not replace the judgement of a qualified engineer.
+
+The licence is MIT. See `LICENSE-MIT`.
+`NOTICE` lists the third-party material used to design and check the crate. `CITATION.cff` tells how to cite it.
