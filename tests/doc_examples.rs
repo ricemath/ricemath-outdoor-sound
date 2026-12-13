@@ -12,7 +12,10 @@ struct Example {
 }
 
 fn run_qs1() -> String {
-    format!("{:.5} dB/m", attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap_or(f64::NAN))
+    format!(
+        "{:.5} dB/m",
+        attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap_or(f64::NAN)
+    )
 }
 
 fn run_qs2() -> String {
@@ -27,7 +30,10 @@ fn run_saturation_pressure_ratio() -> String {
 }
 
 fn run_molar_concentration_water_vapour() -> String {
-    format!("{:?}", molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0))
+    format!(
+        "{:?}",
+        molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0)
+    )
 }
 
 fn run_relaxation_frequency_oxygen() -> String {
@@ -35,11 +41,17 @@ fn run_relaxation_frequency_oxygen() -> String {
 }
 
 fn run_relaxation_frequency_nitrogen() -> String {
-    format!("{:?}", relaxation_frequency_nitrogen(1.0_f64, 293.15, 101_325.0))
+    format!(
+        "{:?}",
+        relaxation_frequency_nitrogen(1.0_f64, 293.15, 101_325.0)
+    )
 }
 
 fn run_attenuation_coefficient() -> String {
-    format!("{:?}", attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0))
+    format!(
+        "{:?}",
+        attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0)
+    )
 }
 
 fn run_point_source_level() -> String {
@@ -55,7 +67,10 @@ fn run_line_source_level() -> String {
 }
 
 fn run_finite_line_source_level() -> String {
-    format!("{:?}", finite_line_source_level(90.0_f64, 25.0, -50.0, 50.0))
+    format!(
+        "{:?}",
+        finite_line_source_level(90.0_f64, 25.0, -50.0, 50.0)
+    )
 }
 
 fn run_delany_bazley_impedance() -> String {
@@ -63,7 +78,10 @@ fn run_delany_bazley_impedance() -> String {
 }
 
 fn run_plane_wave_reflection_coefficient() -> String {
-    format!("{:?}", plane_wave_reflection_coefficient(Complex::new(5.0_f64, -4.0), 0.5))
+    format!(
+        "{:?}",
+        plane_wave_reflection_coefficient(Complex::new(5.0_f64, -4.0), 0.5)
+    )
 }
 
 fn run_path_length_difference() -> String {
@@ -75,11 +93,17 @@ fn run_specular_cos_angle() -> String {
 }
 
 fn run_two_ray_excess_attenuation() -> String {
-    format!("{:?}", two_ray_excess_attenuation(2.0_f64, 1.5, 100.0, 18.4, Complex::new(0.8, -0.1)))
+    format!(
+        "{:?}",
+        two_ray_excess_attenuation(2.0_f64, 1.5, 100.0, 18.4, Complex::new(0.8, -0.1))
+    )
 }
 
 fn run_barrier_path_difference() -> String {
-    format!("{:?}", barrier_path_difference([0.0_f64, 1.0], [10.0, 4.0], [30.0, 1.5]))
+    format!(
+        "{:?}",
+        barrier_path_difference([0.0_f64, 1.0], [10.0, 4.0], [30.0, 1.5])
+    )
 }
 
 fn run_fresnel_number() -> String {
@@ -563,7 +587,10 @@ fn readme_blocks() -> Vec<(String, String)> {
     let mut lines = README.lines();
     while let Some(line) = lines.next() {
         if let Some(lang) = line.trim_end().strip_prefix("```") {
-            let body: Vec<&str> = lines.by_ref().take_while(|l| l.trim_end() != "```").collect();
+            let body: Vec<&str> = lines
+                .by_ref()
+                .take_while(|l| l.trim_end() != "```")
+                .collect();
             fences.push((lang.to_string(), body.join("\n")));
         }
     }
@@ -581,8 +608,14 @@ fn each_readme_example_gives_the_printed_result() {
     let blocks = readme_blocks();
     for example in examples() {
         let hit = blocks.iter().find(|(code, _)| code == example.code);
-        let (_, printed) = hit.unwrap_or_else(|| panic!("README lacks the example {}", example.key));
-        assert_eq!(&(example.run)(), printed, "wrong printed result for {}", example.key);
+        let (_, printed) =
+            hit.unwrap_or_else(|| panic!("README lacks the example {}", example.key));
+        assert_eq!(
+            &(example.run)(),
+            printed,
+            "wrong printed result for {}",
+            example.key
+        );
     }
 }
 
@@ -590,9 +623,16 @@ fn each_readme_example_gives_the_printed_result() {
 fn every_readme_example_with_output_has_a_tested_copy() {
     let known = examples();
     let blocks = readme_blocks();
-    assert_eq!(blocks.len(), known.len(), "README examples and tested copies differ");
+    assert_eq!(
+        blocks.len(),
+        known.len(),
+        "README examples and tested copies differ"
+    );
     for (code, _) in &blocks {
-        assert!(known.iter().any(|e| e.code == code), "untested README example:\n{code}");
+        assert!(
+            known.iter().any(|e| e.code == code),
+            "untested README example:\n{code}"
+        );
     }
 }
 

@@ -97,8 +97,14 @@ fn main_headings_are_in_order() {
         "## Help",
     ];
     let lines: Vec<Option<usize>> = order.iter().map(|h| heading_line(h)).collect();
-    assert!(lines.iter().all(Option::is_some), "a main heading is missing");
-    assert!(lines.windows(2).all(|w| w[0] < w[1]), "main headings are out of order");
+    assert!(
+        lines.iter().all(Option::is_some),
+        "a main heading is missing"
+    );
+    assert!(
+        lines.windows(2).all(|w| w[0] < w[1]),
+        "main headings are out of order"
+    );
     assert!(heading_line("## Other languages").is_none());
 }
 
@@ -127,11 +133,24 @@ fn no_text_about_the_work_on_the_repository() {
 fn each_function_has_a_section_with_all_parts() {
     for name in FUNCTIONS {
         let heading = format!("### `{name}`\n");
-        let start = README.find(&heading).unwrap_or_else(|| panic!("no section for {name}"));
+        let start = README
+            .find(&heading)
+            .unwrap_or_else(|| panic!("no section for {name}"));
         let rest = &README[start + heading.len()..];
         let body = rest.split("\n### `").next().unwrap_or(rest);
-        for label in ["In plain words:", "Call:", "Inputs:", "Result:", "Errors:", "Example:", "Method:"] {
-            assert!(body.contains(&format!("**{label}**")), "{name} lacks {label}");
+        for label in [
+            "In plain words:",
+            "Call:",
+            "Inputs:",
+            "Result:",
+            "Errors:",
+            "Example:",
+            "Method:",
+        ] {
+            assert!(
+                body.contains(&format!("**{label}**")),
+                "{name} lacks {label}"
+            );
         }
     }
 }
