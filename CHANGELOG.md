@@ -1,39 +1,42 @@
-# Changelog
+# Release notes
 
-## Unreleased
+## Python 0.1.1 — 2026-12-13
 
-- Python package `pyrmathoutdoorsound` (`python/`): all 25 functions in `f64` and `f32` through a pyo3 module
-  (abi3, CPython 3.11 or later), with the replay of every fixture row with equal bits. Version 0.1.1.
-- `CITATION.cff`, `.zenodo.json` and `NOTICE` name the licence of the crate: MIT.
+- The `pyrmathoutdoorsound` package brings all 25 outdoor sound functions to Python.
+- Use double precision by default, or choose single precision for each function.
+- The package uses the Rust core through a compiled module.
+  It supports CPython 3.11 and later.
 
-## 0.1.0
+## Rust 0.1.1 — 2026-12-08
 
-First release (the owner publishes; the crate has `publish = false` until then). 25 functions for `f32`
-and `f64`, all re-exported at the crate root. `no_std`, no allocation, no unsafe code.
+- This update keeps the 25-function API of Rust 0.1.0.
+  The function groups and use limits below also apply to this release.
 
-Functions by module:
+## Rust 0.1.0 — 2026-12-08
 
-- `absorption` (ISO 9613-1 equations): `saturation_pressure_ratio`, `molar_concentration_water_vapour`,
-  `relaxation_frequency_oxygen`, `relaxation_frequency_nitrogen`, `attenuation_coefficient`.
-- `spreading`: `point_source_level`, `divergence_between`, `line_source_level`,
-  `finite_line_source_level`.
-- `reflection`: `delany_bazley_impedance`, `plane_wave_reflection_coefficient`.
-- `ground`: `path_length_difference`, `specular_cos_angle`, `two_ray_excess_attenuation`.
-- `barrier`: `barrier_path_difference`, `fresnel_number`, `barrier_attenuation`,
-  `kurze_anderson_attenuation`.
-- `refraction`: `ray_radius_of_curvature`, `ray_height`, `shadow_zone_distance`.
-- `budget` (ISO 9613-2 combination equations, table values from the caller): `receiver_level`,
-  `meteorological_correction`, `a_weighted_level`, `ground_attenuation_alternative`.
+The first release gives 25 functions for outdoor sound calculations.
+Each function accepts single precision (`f32`) or double precision (`f64`).
+You can call each function directly from the crate root.
 
-Also in this release:
+- Air absorption: calculate water vapour concentration, gas relaxation frequencies,
+  and sound loss per metre with the ISO 9613-1 equations.
+- Spreading: estimate sound levels from a small source, a long line, or a line with two ends.
+- Ground reflection: estimate porous ground impedance and the reflected wave.
+- Ground paths: compare direct and reflected paths and calculate their combined sound loss.
+- Barriers: calculate the extra path over an edge and estimate the sound reduction.
+- Bent paths: calculate sound paths when sound speed changes steadily with height.
+- Combined levels: combine losses at a receiver, apply weather corrections,
+  combine frequency bands with A weighting, and estimate ground loss.
 
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, and the type
-  `Complex`.
-- Fixtures for all 25 functions with an mpmath oracle, an independent mpmath route and values of the
-  Python package acoustics or numpy; the replay of every fixture row (f64 and f32).
-- `docs/validation-report.json` and its gate step; the README table of functions with the measured
-  errors.
-- Gate with fixture, spec and lint checks (lint standard v1).
-- Licence: MIT.
-- The equations of ISO 9613-1 and ISO 9613-2 were not checked against the standard text (`PLAN.md`,
-  open decisions O1 to O3).
+The library works without the Rust standard library when you turn off the default `std` feature.
+It allocates no memory and uses no unsafe code.
+Math functions use `libm` for consistent results across platforms.
+The shared `Float` trait supports both number types.
+`Complex` holds wave size and timing data.
+`Error` reports an invalid input or a result with no finite value.
+
+The licence is MIT.
+The library supplies equations, without text or tables from standards.
+You supply table coefficients, band corrections, and application limits.
+The ISO 9613-1 and ISO 9613-2 equations have not been checked against the standard text.
+Use engineering judgement to check that a model suits your case.

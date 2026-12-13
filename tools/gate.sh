@@ -243,6 +243,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "shared user pages and page-check regression tests"
+python3 -I tools/check_pages.py && python3 -I tools/check_pages.py --self-test
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

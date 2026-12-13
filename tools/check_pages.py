@@ -4,36 +4,33 @@ import argparse
 import re
 from pathlib import Path
 
-
-
-
 LANGUAGES = (
     "**Languages:** "
-    '[Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md)'
-    ' | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go)'
-    ' | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md)'
-    ' | [JavaScript and TypeScript (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#js)'
-    ' | [C (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#c)'
-    ' | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r)'
-    ' | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl)'
-    ' | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java)'
-    ' | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada)'
-    ' | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin)'
-    ' | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran)'
-    ' | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab)'
-    ' | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp)'
-    ' | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel)'
-    ' | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php)'
-    ' | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift)'
-    ' | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)'
+    "[Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md)"
+    " | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go)"
+    " | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md)"
+    " | [JavaScript and TypeScript (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#js)"
+    " | [C (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#c)"
+    " | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r)"
+    " | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl)"
+    " | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java)"
+    " | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada)"
+    " | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin)"
+    " | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran)"
+    " | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab)"
+    " | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp)"
+    " | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel)"
+    " | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php)"
+    " | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift)"
+    " | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)"
 )
 FOOTER = (
-    '---\n'
-    '**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n'
-    '\n'
-    'Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).\n'
-    '\n'
-    '<!-- user-page -->'
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n"
+    "\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).\n"
+    "\n"
+    "<!-- user-page -->"
 )
 
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
@@ -141,22 +138,22 @@ def check(root: Path) -> list[str]:
 
 def self_test():
     """Given marked pages, when a required part changes, then name its fault."""
-    reference = {'sound_level': 'Tells you how much sound reaches a listener.'}
-    page = ('# Sample\n' + LANGUAGES + '\n## Release notes\n'
-            '### SoundLevel\n**In plain words:** ' + reference['sound_level'] + '\n\n' + FOOTER)
-    assert not check_page('sample.md', page, reference)
+    reference = {"sound_level": "Tells you how much sound reaches a listener."}
+    page = ("# Sample\n" + LANGUAGES + "\n## Release notes\n"
+            "### SoundLevel\n**In plain words:** " + reference["sound_level"] + "\n\n" + FOOTER)
+    assert not check_page("sample.md", page, reference)
     cases = [
-        (page.replace('### SoundLevel', '### Other'), 'missing function'),
-        (page.replace('reaches a listener', 'reaches a house'), 'plain words'),
-        (page.replace(FOOTER, '<!-- user-page -->'), 'footer'),
-        (page.replace('# Sample', '# Sample fixture'), 'banned text'),
-        (page.replace(LANGUAGES, ''), 'Languages'),
-        (page.replace('## Release notes', '## Changes'), 'Release notes'),
+        (page.replace("### SoundLevel", "### Other"), "missing function"),
+        (page.replace("reaches a listener", "reaches a house"), "plain words"),
+        (page.replace(FOOTER, "<!-- user-page -->"), "footer"),
+        (page.replace("# Sample", "# Sample fixture"), "banned text"),
+        (page.replace(LANGUAGES, ""), "Languages"),
+        (page.replace("## Release notes", "## Changes"), "Release notes"),
     ]
     for changed, fault in cases:
-        errors = check_page('sample.md', changed, reference)
-        assert any('sample.md:' in error and fault in error for error in errors), errors
-    print('page check: self-test passed')
+        errors = check_page("sample.md", changed, reference)
+        assert any("sample.md:" in error and fault in error for error in errors), errors
+    print("page check: self-test passed")
 
 
 def main() -> int:
