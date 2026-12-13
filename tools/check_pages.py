@@ -169,10 +169,9 @@ def self_test() -> None:
     technical = page.replace("\n\n" + FOOTER, "\n## Technical notes\nfixture\n\n" + FOOTER)
     assert not check_page("sample.md", technical, reference)
     assert check_page("sample.md", technical.replace("fixture", "fixture\n## More"), reference)
-    assert check_page("sample.md", page.replace("**In plain words:**", "**Inputs:**"),
-                      reference)
-    assert check_page("sample.md", page.replace("### SoundLevel", "### sound_level\n### SoundLevel"),
-                      reference)
+    assert check_page("sample.md", page.replace("**In plain words:**", "**Inputs:**"), reference)
+    duplicate = page.replace("### SoundLevel", "### sound_level\n### SoundLevel")
+    assert check_page("sample.md", duplicate, reference)
     assert {"attenuation_coefficient", "new", "ln_1p"} <= public_names(ROOT)
     assert not check(ROOT)
     print("page check: self-test passed")

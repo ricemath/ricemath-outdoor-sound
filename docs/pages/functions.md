@@ -652,7 +652,7 @@ A numerical domain described below explains the result; it is not a checked inpu
 
 **It fails when:** Overflow gives infinity; no error is returned.
 
-**Method:** Calls libm power with base ten.
+**Method:** Calls libm base-ten exponential.
 
 ### powf
 
