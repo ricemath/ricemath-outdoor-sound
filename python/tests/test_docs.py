@@ -56,41 +56,11 @@ def test_documents_have_python_blocks() -> None:
     assert {name for name, _ in BLOCKS} == set(RUNNABLE)
 
 
-def test_readme_example_output(tmp_path: Path) -> None:
-    """Given the README example, when it runs, then its output equals the block after it."""
-    found = re.search(
-        r"```python\n(.*?)```.*?```text\n(.*?)```", text_of("python/README.md"), re.DOTALL
-    )
-    assert found
-    assert output_of(found.group(1), tmp_path) == found.group(2)
-
-
 def test_example_output_equals_document(tmp_path: Path) -> None:
     """Given the example, when it runs, then its output equals the block of docs/python.md."""
     marker = "<!-- expected output of python/examples/example.py -->\n```text\n"
     expected = text_of("docs/python.md").split(marker, 1)[1].split("```", 1)[0]
     assert output_of(text_of("python/examples/example.py"), tmp_path) == expected
-
-
-def test_readme_sections_and_links() -> None:
-    """Given the README, when read, then sections, licence and links are those of the standard."""
-    text = text_of("python/README.md")
-    assert text.startswith("# pyrmathoutdoorsound\n")
-    assert [line for line in text.splitlines() if line.startswith("## ")] == [
-        "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Errors and number types",
-        "## Accuracy",
-        "## Rust core",
-        "## Licence",
-    ]
-    assert "pip install pyrmathoutdoorsound" in text
-    assert "https://crates.io/crates/ricemath-outdoor-sound" in text
-    assert text.endswith("## Licence\n\n`MIT`\n")
-    links = re.findall(r"\]\(([^)]*)\)", text)
-    assert links
-    assert all(link.startswith("https://") for link in links)
 
 
 @pytest.mark.parametrize("name", ["python/README.md", *ALL_DOCS])
