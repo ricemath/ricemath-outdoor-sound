@@ -26,7 +26,8 @@ LANGUAGES = (
 )
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes "
+    "this library.\n"
     "\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).\n"
     "\n"
@@ -41,13 +42,15 @@ ROOT = Path(__file__).resolve().parents[1]
 def public_names(root: Path) -> set[str]:
     """Read root exports and the callable methods of exported types."""
     source = (root / "src/lib.rs").read_text(encoding="utf-8")
-    names = set()
+    names = set(re.findall(r"^pub (?:const )?fn (\w+)", source, re.MULTILINE))
     for module, members in re.findall(r"pub use (\w+)::\{([^}]+)\};", source):
         body = (root / "src" / f"{module}.rs").read_text(encoding="utf-8")
         functions = set(re.findall(r"^pub fn (\w+)", body, re.MULTILINE))
         names.update(functions.intersection(re.findall(r"\w+", members)))
     for module, item in re.findall(r"pub use (\w+)::(\w+);", source):
         body = (root / "src" / f"{module}.rs").read_text(encoding="utf-8")
+        if re.search(rf"^pub fn {item}\b", body, re.MULTILINE):
+            names.add(item)
         if f"pub trait {item}" in body:
             body = body.split("macro_rules!", 1)[0]
             names.update(re.findall(r"^    fn (\w+)", body, re.MULTILINE))
@@ -69,7 +72,8 @@ def sections(text: str) -> list[tuple[str, str]]:
 
 def plain_words(body: str) -> str:
     """Read one nonempty paragraph after the plain-words label."""
-    match = re.search(r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body)
+    match = re.search(
+        r"\*\*In plain words:\*\*[ \t]*(?:\n)?((?![ *#])[^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body)
     return " ".join(match[1].split()) if match else ""
 
 
@@ -89,23 +93,30 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     checked = main[0] if len(main) == 2 and not re.search(r"^## ", main[1], re.MULTILINE) else text
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in checked.lower())
     if Path(path).name != "under-construction.md":
-        go = path.startswith("go/")
-        found = {}
-        for name, body in sections(text):
-            key = normalize(name, go=go)
-            if key in found:
-                errors.append(f"duplicate function: {name}")
-            found[key] = plain_words(body)
-        omitted = {normalize(name, go=go) for line in text.splitlines()
-                   if line.startswith("Not in this language: ")
-                   for name in re.findall(r"[\w:]+", line.split(": ", 1)[1])}
-        for name, paragraph in reference.items():
-            key = normalize(name)
-            if key not in found and key not in omitted:
-                errors.append(f"missing function: {name}")
-            elif key in found and (not paragraph or found[key] != paragraph):
-                errors.append(f"missing or changed plain words: {name}")
+        errors.extend(check_functions(path, text, reference))
     return [f"{path}: {error}" for error in errors]
+
+
+def check_functions(path: str, text: str, reference: dict[str, str]) -> list[str]:
+    """Check function coverage and shared prose, including explicit omissions."""
+    errors = []
+    go = path.startswith("go/")
+    found = {}
+    for name, body in sections(text):
+        key = normalize(name, go=go)
+        if key in found:
+            errors.append(f"duplicate function: {name}")
+        found[key] = plain_words(body)
+    omitted = {normalize(name, go=go) for line in text.splitlines()
+               if line.startswith("Not in this language: ")
+               for name in re.findall(r"[\w:]+", line.split(": ", 1)[1])}
+    for name, paragraph in reference.items():
+        key = normalize(name)
+        if key not in found and key not in omitted:
+            errors.append(f"missing function: {name}")
+        elif key in found and (not paragraph or found[key] != paragraph):
+            errors.append(f"missing or changed plain words: {name}")
+    return errors
 
 
 def check(root: Path) -> list[str]:
@@ -122,9 +133,9 @@ def check(root: Path) -> list[str]:
         elif not plain_words(matches[0]):
             errors.append(f"docs/pages/functions.md: missing plain words: {name}")
         else:
-            for label in ("Inputs", "Result", "It fails when", "Method"):
-                if f"**{label}:**" not in matches[0]:
-                    errors.append(f"docs/pages/functions.md: {name}: missing {label}")
+            errors.extend(f"docs/pages/functions.md: {name}: missing {label}"
+                          for label in ("Inputs", "Result", "It fails when", "Method")
+                          if f"**{label}:**" not in matches[0])
     paths = {root / name for name in ("README.md", "python/README.md", "wasm/js/README.md",
                                      "go/README.md")}
     paths.update((root / "docs").glob("*.md"))
@@ -136,7 +147,7 @@ def check(root: Path) -> list[str]:
     return errors
 
 
-def self_test():
+def self_test() -> None:
     """Given marked pages, when a required part changes, then name its fault."""
     reference = {"sound_level": "Tells you how much sound reaches a listener."}
     page = ("# Sample\n" + LANGUAGES + "\n## Release notes\n"
@@ -153,6 +164,20 @@ def self_test():
     for changed, fault in cases:
         errors = check_page("sample.md", changed, reference)
         assert any("sample.md:" in error and fault in error for error in errors), errors
+    for spelling in ("sound_level", "SoundLevel", "soundLevel"):
+        assert not check_page("sample.md", page.replace("SoundLevel", spelling), reference)
+    assert not check_page("go/README.md", page.replace("SoundLevel", "NewSoundLevel"), reference)
+    missing = page.replace("### SoundLevel", "Not in this language: sound_level\n### Other")
+    assert not check_page("sample.md", missing, reference)
+    assert not check_page("sample.md", "unmarked page", reference)
+    technical = page.replace("\n\n" + FOOTER, "\n## Technical notes\nfixture\n\n" + FOOTER)
+    assert not check_page("sample.md", technical, reference)
+    assert check_page("sample.md", technical.replace("fixture", "fixture\n## More"), reference)
+    assert check_page("sample.md", page.replace("**In plain words:**", "**Inputs:**"), reference)
+    assert check_page("sample.md", page.replace("### SoundLevel", "### sound_level\n### SoundLevel"),
+                      reference)
+    assert {"attenuation_coefficient", "new", "ln_1p"} <= public_names(ROOT)
+    assert not check(ROOT)
     print("page check: self-test passed")
 
 
