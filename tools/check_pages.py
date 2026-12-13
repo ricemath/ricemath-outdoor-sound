@@ -5,6 +5,140 @@ import re
 from pathlib import Path
 
 
+
+
+LANGUAGES = (
+    "**Languages:** "
+    '[Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md)'
+    ' | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go)'
+    ' | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md)'
+    ' | [JavaScript and TypeScript (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#js)'
+    ' | [C (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#c)'
+    ' | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r)'
+    ' | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl)'
+    ' | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java)'
+    ' | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada)'
+    ' | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin)'
+    ' | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran)'
+    ' | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab)'
+    ' | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp)'
+    ' | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel)'
+    ' | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php)'
+    ' | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift)'
+    ' | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)'
+)
+FOOTER = (
+    '---\n'
+    '**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n'
+    '\n'
+    'Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).\n'
+    '\n'
+    '<!-- user-page -->'
+)
+
+BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+          "route O", "route X", "not yet published", "names no overlap")
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def public_names(root: Path) -> set[str]:
+    """Read root exports and the callable methods of exported types."""
+    source = (root / "src/lib.rs").read_text(encoding="utf-8")
+    names = set()
+    for module, members in re.findall(r"pub use (\w+)::\{([^}]+)\};", source):
+        body = (root / "src" / f"{module}.rs").read_text(encoding="utf-8")
+        functions = set(re.findall(r"^pub fn (\w+)", body, re.MULTILINE))
+        names.update(functions.intersection(re.findall(r"\w+", members)))
+    for module, item in re.findall(r"pub use (\w+)::(\w+);", source):
+        body = (root / "src" / f"{module}.rs").read_text(encoding="utf-8")
+        if f"pub trait {item}" in body:
+            body = body.split("macro_rules!", 1)[0]
+            names.update(re.findall(r"^    fn (\w+)", body, re.MULTILINE))
+        names.update(re.findall(r"^    pub (?:const )?fn (\w+)", body, re.MULTILINE))
+    return names
+
+
+def normalize(name: str, *, go: bool = False) -> str:
+    """Match Rust, Go and camel-case spellings of a callable name."""
+    name = name.rsplit("::", 1)[-1].replace("_", "").lower()
+    return name.removeprefix("new") if go and name != "new" else name
+
+
+def sections(text: str) -> list[tuple[str, str]]:
+    """Read callable headings and their following text."""
+    parts = re.split(r"^### +`?([\w:]+)`?[^\n]*\n", text, flags=re.MULTILINE)
+    return list(zip(parts[1::2], parts[2::2], strict=True))
+
+
+def plain_words(body: str) -> str:
+    """Read one nonempty paragraph after the plain-words label."""
+    match = re.search(r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body)
+    return " ".join(match[1].split()) if match else ""
+
+
+def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
+    """Return page-specific faults; unmarked pages wait for their own editing row."""
+    if "<!-- user-page -->" not in text.splitlines():
+        return []
+    errors = []
+    if LANGUAGES not in text.splitlines():
+        errors.append("missing Languages line")
+    if not text.rstrip().endswith(FOOTER):
+        errors.append("missing or changed footer")
+    special = Path(path).name in {"functions.md", "under-construction.md"}
+    if not special and "## Release notes" not in text.splitlines():
+        errors.append("missing Release notes section")
+    main = re.split(r"^## Technical notes\s*$", text, maxsplit=1, flags=re.MULTILINE)
+    checked = main[0] if len(main) == 2 and not re.search(r"^## ", main[1], re.MULTILINE) else text
+    errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in checked.lower())
+    if Path(path).name != "under-construction.md":
+        go = path.startswith("go/")
+        found = {}
+        for name, body in sections(text):
+            key = normalize(name, go=go)
+            if key in found:
+                errors.append(f"duplicate function: {name}")
+            found[key] = plain_words(body)
+        omitted = {normalize(name, go=go) for line in text.splitlines()
+                   if line.startswith("Not in this language: ")
+                   for name in re.findall(r"[\w:]+", line.split(": ", 1)[1])}
+        for name, paragraph in reference.items():
+            key = normalize(name)
+            if key not in found and key not in omitted:
+                errors.append(f"missing function: {name}")
+            elif key in found and (not paragraph or found[key] != paragraph):
+                errors.append(f"missing or changed plain words: {name}")
+    return [f"{path}: {error}" for error in errors]
+
+
+def check(root: Path) -> list[str]:
+    """Check the canonical page and every marked page in the assigned locations."""
+    canonical = root / "docs/pages/functions.md"
+    text = canonical.read_text(encoding="utf-8")
+    entries = sections(text)
+    reference = {name: plain_words(body) for name, body in entries}
+    errors = []
+    for name in sorted(public_names(root)):
+        matches = [body for heading, body in entries if heading == name]
+        if len(matches) != 1:
+            errors.append(f"docs/pages/functions.md: expected one function section: {name}")
+        elif not plain_words(matches[0]):
+            errors.append(f"docs/pages/functions.md: missing plain words: {name}")
+        else:
+            for label in ("Inputs", "Result", "It fails when", "Method"):
+                if f"**{label}:**" not in matches[0]:
+                    errors.append(f"docs/pages/functions.md: {name}: missing {label}")
+    paths = {root / name for name in ("README.md", "python/README.md", "wasm/js/README.md",
+                                     "go/README.md")}
+    paths.update((root / "docs").glob("*.md"))
+    paths.update((root / "docs/pages").glob("*.md"))
+    for path in sorted(paths):
+        if path.is_file():
+            errors.extend(check_page(path.relative_to(root).as_posix(),
+                                     path.read_text(encoding="utf-8"), reference))
+    return errors
+
+
 def self_test():
     """Given marked pages, when a required part changes, then name its fault."""
     reference = {'sound_level': 'Tells you how much sound reaches a listener.'}
@@ -25,5 +159,23 @@ def self_test():
     print('page check: self-test passed')
 
 
-if __name__ == '__main__':
-    self_test()
+def main() -> int:
+    """Run the page check or its fast regression tests."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true")
+    if parser.parse_args().self_test:
+        self_test()
+        return 0
+    try:
+        errors = check(ROOT)
+    except (OSError, ValueError) as error:
+        errors = [f"page check: {error}"]
+    for error in errors:
+        print(error)
+    if not errors:
+        print("page check: passed")
+    return int(bool(errors))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
