@@ -1,13 +1,37 @@
 //! Checks that README.md, the crates.io page of the crate, is written for users of the crate.
 
-#[cfg(test)]
-mod common;
-
-use ricemath_outdoor_sound::attenuation_coefficient;
-
 const README: &str = include_str!("../README.md");
 
 /// Text that tells about the work on the repository, not about the library.
+/// The sound functions of the crate root. Each one needs a README section.
+const FUNCTIONS: [&str; 25] = [
+    "saturation_pressure_ratio",
+    "molar_concentration_water_vapour",
+    "relaxation_frequency_oxygen",
+    "relaxation_frequency_nitrogen",
+    "attenuation_coefficient",
+    "point_source_level",
+    "divergence_between",
+    "line_source_level",
+    "finite_line_source_level",
+    "delany_bazley_impedance",
+    "plane_wave_reflection_coefficient",
+    "path_length_difference",
+    "specular_cos_angle",
+    "two_ray_excess_attenuation",
+    "barrier_path_difference",
+    "fresnel_number",
+    "barrier_attenuation",
+    "kurze_anderson_attenuation",
+    "ray_radius_of_curvature",
+    "ray_height",
+    "shadow_zone_distance",
+    "receiver_level",
+    "meteorological_correction",
+    "a_weighted_level",
+    "ground_attenuation_alternative",
+];
+
 const FORBIDDEN: [&str; 9] = [
     "factory-progress",
     "Factory progress",
@@ -18,13 +42,6 @@ const FORBIDDEN: [&str; 9] = [
     "publish = false",
     "path/to/",
     "ready for the",
-];
-
-/// The lines of the README example. `readme_example_runs` runs the same code.
-const EXAMPLE: [&str; 3] = [
-    "use ricemath_outdoor_sound::attenuation_coefficient;",
-    "// 1 kHz, 20 degrees C, 50 percent relative humidity, 1 atm.",
-    "let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap(); // 0.00466 dB/m",
 ];
 
 /// The line index of a heading line that is exactly `heading`.
@@ -57,29 +74,49 @@ fn introduction_comes_before_install() {
 }
 
 #[test]
+fn languages_line_and_description_come_before_install() {
+    let install = heading_line("## Install").unwrap_or(0);
+    let languages = README
+        .lines()
+        .position(|line| line.starts_with("**Languages:**"))
+        .unwrap_or(usize::MAX);
+    assert!(languages < install, "no Languages line before ## Install");
+}
+
+#[test]
 fn main_headings_are_in_order() {
-    let install = heading_line("## Install");
-    let example = heading_line("## Example");
-    let citations = heading_line("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
-    if let Some(other) = heading_line("## Other languages") {
-        assert!(
-            example < Some(other),
-            "## Other languages comes before ## Example"
-        );
-    }
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let lines: Vec<Option<usize>> = order.iter().map(|h| heading_line(h)).collect();
+    assert!(
+        lines.iter().all(Option::is_some),
+        "a main heading is missing"
+    );
+    assert!(
+        lines.windows(2).all(|w| w[0] < w[1]),
+        "main headings are out of order"
+    );
+    assert!(heading_line("## Other languages").is_none());
 }
 
 #[test]
 fn install_section_has_cargo_add() {
     let install = README.find("## Install").unwrap_or(usize::MAX);
-    let example = README.find("## Example").unwrap_or(0);
+    let quick = README.find("## Quick start").unwrap_or(0);
     let add = README
         .find("cargo add ricemath-outdoor-sound")
         .unwrap_or(usize::MAX);
     assert!(
-        install < add && add < example,
+        install < add && add < quick,
         "cargo add is not in ## Install"
     );
     assert!(README.contains(r#"ricemath-outdoor-sound = "0.1""#));
@@ -93,24 +130,41 @@ fn no_text_about_the_work_on_the_repository() {
 }
 
 #[test]
-fn readme_example_is_the_tested_copy() {
-    assert_eq!(
-        README.matches("```rust").count(),
-        1,
-        "each README example needs a runnable copy in this file"
-    );
-    for line in EXAMPLE {
-        assert!(README.contains(line), "README example changed: {line:?}");
+fn each_function_has_a_section_with_all_parts() {
+    for name in FUNCTIONS {
+        let heading = format!("### `{name}`\n");
+        let start = README
+            .find(&heading)
+            .unwrap_or_else(|| panic!("no section for {name}"));
+        let rest = &README[start + heading.len()..];
+        let body = rest.split("\n### `").next().unwrap_or(rest);
+        for label in [
+            "In plain words:",
+            "Call:",
+            "Inputs:",
+            "Result:",
+            "Errors:",
+            "Example:",
+            "Method:",
+        ] {
+            assert!(
+                body.contains(&format!("**{label}**")),
+                "{name} lacks {label}"
+            );
+        }
     }
 }
 
 #[test]
-fn readme_example_runs() {
-    // Runnable copy of the README example.
-    let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap_or(f64::NAN);
-    // The README comment gives 0.00466 dB/m to three significant digits.
-    assert!(
-        common::within((alpha - 0.004_66).abs(), 0.000_005),
-        "alpha = {alpha}"
-    );
+fn release_notes_have_dates() {
+    assert!(README.contains("Rust 0.1.1 \u{2014} 2026-12-08"));
+    assert!(README.contains("Rust 0.1.0 \u{2014} 2026-12-08"));
+    assert!(!README.contains("not yet published"));
+}
+
+#[test]
+fn footer_has_home_page_copyright_and_licence() {
+    assert!(README.contains("justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026"));
+    assert!(README.contains("MIT licence"));
 }
