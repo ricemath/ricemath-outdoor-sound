@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Python package `pyrmathoutdoorsound` (`python/`): all 25 functions in `f64` and `f32` through a pyo3 module
+  (abi3, CPython 3.11 or later), with the replay of every fixture row with equal bits. Version 0.1.1.
+- `CITATION.cff`, `.zenodo.json` and `NOTICE` name the licence of the crate: MIT.
+
 ## 0.1.0
 
 First release (the owner publishes; the crate has `publish = false` until then). 25 functions for `f32`

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathoutdoorsound"
+version = "0.1.1"
+description = "Outdoor sound propagation with a Rust core: atmospheric absorption, spreading, ground effect, barriers and refraction."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE-MIT"]
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["acoustics", "noise", "outdoor sound", "propagation", "iso-9613"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-outdoor-sound"
+Documentation = "https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-outdoor-sound"
+Issues = "https://github.com/ricemath/ricemath-outdoor-sound/issues"
+Install = "https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-outdoor-sound/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+# The wheel holds the compiled pyo3 module pyrmathoutdoorsound/_native_pyo3 (abi3, Python 3.11 or
+# later) and the Python files of the package.
+bindings = "pyo3"
+module-name = "pyrmathoutdoorsound._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmathoutdoorsound"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+include = ["pyrmathoutdoorsound/py.typed", "pyrmathoutdoorsound/__init__.pyi"]
+exclude = ["pyo3/**", "tests/**", "examples/**"]
