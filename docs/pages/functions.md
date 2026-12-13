@@ -48,6 +48,21 @@ You can then compare the result with a case that has a wall between the pump and
 - **Kelvin (K):** the temperature unit whose zero is absolute zero; add 273.15 to degrees Celsius.
 - **Pascal (Pa):** the unit of pressure.
 - **Finite:** a number that is neither infinite nor NaN, which means “not a number”.
+- **Precision:** the amount of detail that a stored number can retain.
+- **f32 and f64:** Rust floating-point types that use 32 bits and 64 bits respectively.
+- **Boolean:** a value that is either true or false.
+- **Porous:** containing spaces through which air can move.
+- **Coefficient:** a number that scales a quantity in a calculation.
+- **Linear profile:** a model in which a quantity changes by the same amount for each step in height.
+- **Spherical spreading:** the decrease in sound level as energy spreads over larger spheres around a source.
+- **Quotient:** the result of dividing one number by another.
+- **Cross product:** a calculation from two directions that measures their signed spread in the plane.
+- **Sine:** an angle measure that gives the vertical part of a unit-length direction from horizontal.
+- **Square root:** a number that gives the input when multiplied by itself.
+- **Quadrant:** one of the four regions formed by horizontal and vertical axes.
+- **Domain:** the set of inputs for which a mathematical expression has a defined value.
+- **Overflow:** a result too large for the chosen number type.
+- **libm:** the math library used for operations such as logarithms and square roots.
 - **Floating point:** a number format with limited precision and a limited size range.
 - **Logarithm:** the power needed to make a given number from a fixed base.
 - **Exponential:** a fixed base raised to a given power.
