@@ -5,8 +5,7 @@ import re
 from pathlib import Path
 
 LANGUAGES = (
-    "**Languages:** "
-    "[Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md)"
+    "**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md)"
     " | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go)"
     " | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md)"
     " | [JavaScript and TypeScript (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#js)"
@@ -27,13 +26,10 @@ LANGUAGES = (
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes "
-    "this library.\n"
-    "\n"
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).\n"
-    "\n"
+    "this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).\n\n"
     "<!-- user-page -->"
 )
-
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
 ROOT = Path(__file__).resolve().parents[1]
@@ -173,7 +169,8 @@ def self_test() -> None:
     technical = page.replace("\n\n" + FOOTER, "\n## Technical notes\nfixture\n\n" + FOOTER)
     assert not check_page("sample.md", technical, reference)
     assert check_page("sample.md", technical.replace("fixture", "fixture\n## More"), reference)
-    assert check_page("sample.md", page.replace("**In plain words:**", "**Inputs:**"), reference)
+    assert check_page("sample.md", page.replace("**In plain words:**", "**Inputs:**"),
+                      reference)
     assert check_page("sample.md", page.replace("### SoundLevel", "### sound_level\n### SoundLevel"),
                       reference)
     assert {"attenuation_coefficient", "new", "ln_1p"} <= public_names(ROOT)
