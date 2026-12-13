@@ -98,37 +98,111 @@ The last two columns give the largest measured error of each function against re
 
 | Function | Gives | Stated range | Largest error, `f64` / limit | Largest error, `f32` / limit |
 |---|---|---|---|---|
-| [`saturation_pressure_ratio`](#saturation_pressure_ratio) | saturation vapour pressure ratio (ISO 9613-1) | temperature, pressure finite and > 0 | 0.899 / 16 | 0.614 / 16 |
-| [`molar_concentration_water_vapour`](#molar_concentration_water_vapour) | molar concentration of water vapour, percent | humidity in [0, 100] percent; temperature, pressure > 0 | 0.843 / 16 | 0.571 / 16 |
-| [`relaxation_frequency_oxygen`](#relaxation_frequency_oxygen) | relaxation frequency of oxygen, Hz | molar concentration >= 0; pressure > 0 | 0.338 / 16 | 0.206 / 16 |
-| [`relaxation_frequency_nitrogen`](#relaxation_frequency_nitrogen) | relaxation frequency of nitrogen, Hz | molar concentration >= 0; temperature, pressure > 0 | 0.745 / 16 | 0.337 / 16 |
-| [`attenuation_coefficient`](#attenuation_coefficient) | pure-tone atmospheric attenuation, dB/m | frequency, temperature, pressure > 0; humidity in [0, 100] percent | 1.228 / 16 | 0.850 / 16 |
-| [`point_source_level`](#point_source_level) | level of a point source with a directivity factor | levels finite; directivity factor, distance > 0 | 0.524 / 16 | 0.448 / 16 |
-| [`divergence_between`](#divergence_between) | spreading difference between two distances, dB | distances finite and > 0 | 0.000 / 16 | 0.145 / 16 |
-| [`line_source_level`](#line_source_level) | level of an incoherent infinite line source | level finite; distance > 0 | 0.000 / 16 | 0.342 / 16 |
-| [`finite_line_source_level`](#finite_line_source_level) | level of a finite line segment | start finite; end > start; distance > 0 | 0.636 / 16 | 0.495 / 16 |
-| [`delany_bazley_impedance`](#delany_bazley_impedance) | normalized impedance of a porous ground | frequency, flow resistivity finite and > 0 | 0.359 / 16 | 0.547 / 16 |
-| [`plane_wave_reflection_coefficient`](#plane_wave_reflection_coefficient) | plane-wave reflection coefficient of a locally reacting surface | impedance real part >= 0; cos of angle in [0, 1] | 0.463 / 16 | 0.439 / 16 |
-| [`path_length_difference`](#path_length_difference) | reflected minus direct path over flat ground | heights >= 0; distance > 0 | 0.182 / 16 | 0.216 / 16 |
-| [`specular_cos_angle`](#specular_cos_angle) | cosine of the angle of incidence of the reflected ray | heights >= 0; distance > 0 | 0.500 / 16 | 0.259 / 16 |
-| [`two_ray_excess_attenuation`](#two_ray_excess_attenuation) | excess attenuation of two rays, caller reflection coefficient | heights >= 0; distance, wavenumber > 0 | 0.980 / 16 | 0.863 / 16 |
-| [`barrier_path_difference`](#barrier_path_difference) | signed path difference over a thin barrier edge | points finite; receiver x > source x | 0.159 / 16 | 0.182 / 16 |
-| [`fresnel_number`](#fresnel_number) | Fresnel number | path difference finite; wavelength > 0 | 0.000 / 16 | 0.086 / 16 |
-| [`barrier_attenuation`](#barrier_attenuation) | barrier attenuation, ISO 9613-2 form, caller coefficients | wavelength, `c2`, `c3` > 0; meteorological factor in (0, 1] | 0.759 / 16 | 0.580 / 16 |
-| [`kurze_anderson_attenuation`](#kurze_anderson_attenuation) | Kurze-Anderson approximation of the Maekawa curve | Fresnel number >= 0 | 0.857 / 16 | 1.473 / 16 |
-| [`ray_radius_of_curvature`](#ray_radius_of_curvature) | radius of a ray in a linear sound speed profile | sound speed > 0; gradient not 0 | 0.316 / 16 | 0.165 / 16 |
-| [`ray_height`](#ray_height) | ray height at a horizontal distance | sound speed > 0; abs(launch angle) < pi/2; distance >= 0 | 0.333 / 16 | 0.272 / 16 |
-| [`shadow_zone_distance`](#shadow_zone_distance) | distance to the shadow zone, upward refraction | sound speed > 0; gradient < 0; heights >= 0 | 0.564 / 16 | 0.348 / 16 |
-| [`receiver_level`](#receiver_level) | level at the receiver (ISO 9613-2 combination) | levels, corrections finite | 0.000 / 16 | 0.100 / 16 |
-| [`meteorological_correction`](#meteorological_correction) | meteorological correction, caller `C0` | `c0`, heights >= 0; distance > 0 | 0.094 / 16 | 0.224 / 16 |
-| [`a_weighted_level`](#a_weighted_level) | A-weighted level from band levels and corrections | band levels not empty; same length corrections | 0.376 / 16 | 0.165 / 16 |
-| [`ground_attenuation_alternative`](#ground_attenuation_alternative) | alternative ground attenuation (ISO 9613-2 form) | heights >= 0; distance > 0 | 0.833 / 16 | 0.711 / 16 |
+| [`temperature`](#temperature) | `T` | K | air temperature | finite and greater than 0 |
+| [`relative_humidity`](#relative_humidity) | `T` | % | air moisture relative to saturation | finite, from 0 to 100 inclusive |
+| [`temperature`](#temperature) | `T` | K | air temperature | finite and greater than 0 |
+| [`pressure`](#pressure) | `T` | Pa | air pressure | finite and greater than 0 |
+| [`molar_concentration`](#molar_concentration) | `T` | % | water molecule share | finite and at least 0 |
+| [`pressure`](#pressure) | `T` | Pa | air pressure | finite and greater than 0 |
+| [`molar_concentration`](#molar_concentration) | `T` | % | water molecule share | finite and at least 0 |
+| [`temperature`](#temperature) | `T` | K | air temperature | finite and greater than 0 |
+| [`pressure`](#pressure) | `T` | Pa | air pressure | finite and greater than 0 |
+| [`frequency`](#frequency) | `T` | Hz | sound frequency | finite and greater than 0 |
+| [`temperature`](#temperature) | `T` | K | air temperature | finite and greater than 0 |
+| [`relative_humidity`](#relative_humidity) | `T` | % | air moisture relative to saturation | finite, from 0 to 100 inclusive |
+| [`pressure`](#pressure) | `T` | Pa | air pressure | finite and greater than 0 |
+| [`sound_power_level`](#sound_power_level) | `T` | dB re 1 pW | source sound power level | any finite value |
+| [`directivity_factor`](#directivity_factor) | `T` | no unit | power ratio in the receiver direction compared with an equal source in all directions | finite and greater than 0 |
+| [`distance`](#distance) | `T` | m | distance from the source | finite and greater than 0 |
+| [`reference_distance`](#reference_distance) | `T` | m | starting source-to-receiver distance | finite and greater than 0 |
+| [`distance`](#distance) | `T` | m | distance from the source | finite and greater than 0 |
+| [`sound_power_level`](#sound_power_level) | `T` | dB re 1 pW per m | sound power level per metre of line | any finite value |
+| [`distance`](#distance) | `T` | m | perpendicular distance to the line | finite and greater than 0 |
+| [`sound_power_level`](#sound_power_level) | `T` | dB re 1 pW per m | sound power level per metre of line | any finite value |
+| [`distance`](#distance) | `T` | m | perpendicular distance to the line | finite and greater than 0 |
+| [`start`](#start) | `T` | m | first endpoint along the line, measured from the nearest point to the receiver | any finite value |
+| [`end`](#end) | `T` | m | second endpoint in the same coordinates | finite and greater than `start` |
+| [`frequency`](#frequency) | `T` | Hz | sound frequency | finite and greater than 0 |
+| [`flow_resistivity`](#flow_resistivity) | `T` | Pa s/m² | resistance to air flow through the ground | finite and greater than 0 |
+| [`impedance`](#impedance) | `Complex<T>` | no unit | complex normalized surface impedance | finite real part at least 0 and any finite imaginary part |
+| [`cos_angle`](#cos_angle) | `T` | no unit | cosine of the incoming angle from the surface normal | finite, from 0 to 1 inclusive |
+| [`source_height`](#source_height) | `T` | m | source height above ground | finite and at least 0 |
+| [`receiver_height`](#receiver_height) | `T` | m | receiver height above ground | finite and at least 0 |
+| [`distance`](#distance) | `T` | m | horizontal source-to-receiver distance | finite and greater than 0 |
+| [`source_height`](#source_height) | `T` | m | source height above ground | finite and at least 0 |
+| [`receiver_height`](#receiver_height) | `T` | m | receiver height above ground | finite and at least 0 |
+| [`distance`](#distance) | `T` | m | horizontal source-to-receiver distance | finite and greater than 0 |
+| [`source_height`](#source_height) | `T` | m | source height above ground | finite and at least 0 |
+| [`receiver_height`](#receiver_height) | `T` | m | receiver height above ground | finite and at least 0 |
+| [`distance`](#distance) | `T` | m | horizontal source-to-receiver distance | finite and greater than 0 |
+| [`wavenumber`](#wavenumber) | `T` | rad/m | phase change per metre of travel | finite and greater than 0 |
+| [`reflection`](#reflection) | `Complex<T>` | no unit | complex reflected-wave coefficient | each part can be any finite value |
+| [`source`](#source) | `[T; 2]` | m | source coordinates `[x, y]` | each coordinate finite |
+| [`edge`](#edge) | `[T; 2]` | m | barrier edge coordinates `[x, y]` | each coordinate finite |
+| [`receiver`](#receiver) | `[T; 2]` | m | listener coordinates `[x, y]` | each finite, with receiver x greater than source x |
+| [`path_difference`](#path_difference) | `T` | m | signed extra path length | any finite value |
+| [`wavelength`](#wavelength) | `T` | m | sound wavelength, in the same length unit as the path difference | finite and greater than 0 |
+| [`path_difference`](#path_difference) | `T` | m | signed extra path length | any finite value |
+| [`wavelength`](#wavelength) | `T` | m | sound wavelength, in the same length unit as the path difference | finite and greater than 0 |
+| [`c2`](#c2) | `T` | no unit | caller-supplied barrier coefficient | finite and greater than 0 |
+| [`c3`](#c3) | `T` | no unit | caller-supplied barrier coefficient | finite and greater than 0 |
+| [`meteorological_factor`](#meteorological_factor) | `T` | no unit | caller-supplied weather factor | finite, greater than 0 and at most 1 |
+| [`fresnel_number`](#fresnel_number) | `T` | no unit | extra path measure relative to the wavelength | finite and at least 0 |
+| [`sound_speed`](#sound_speed) | `T` | m/s | sound speed at the reference height | finite and greater than 0 |
+| [`gradient`](#gradient) | `T` | 1/s | change in sound speed per metre of height | any finite value |
+| [`launch_angle`](#launch_angle) | `T` | rad | initial ray angle above horizontal | finite and strictly between -pi/2 and pi/2 |
+| [`sound_speed`](#sound_speed) | `T` | m/s | sound speed at the reference height | finite and greater than 0 |
+| [`gradient`](#gradient) | `T` | 1/s | change in sound speed per metre of height | any finite value |
+| [`launch_angle`](#launch_angle) | `T` | rad | initial ray angle above horizontal | finite and strictly between -pi/2 and pi/2 |
+| [`distance`](#distance) | `T` | m | horizontal distance from the launch point | finite and at least 0 |
+| [`source_height`](#source_height) | `T` | m | source height above ground | finite and at least 0 |
+| [`receiver_height`](#receiver_height) | `T` | m | receiver height above ground | finite and at least 0 |
+| [`sound_speed`](#sound_speed) | `T` | m/s | sound speed at the reference height | finite and greater than 0 |
+| [`gradient`](#gradient) | `T` | 1/s | change in sound speed per metre of height | any finite value |
+| [`sound_power_level`](#sound_power_level) | `T` | dB re 1 pW | source sound power level | any finite value |
+| [`directivity_correction`](#directivity_correction) | `T` | dB | level change in the receiver direction | any finite value |
+| [`attenuations`](#attenuations) | `&[T]` | dB | list of level losses; each entry finite, including negative values | an empty list is valid |
+| [`c0`](#c0) | `T` | dB | caller-supplied weather constant | finite and at least 0 |
+| [`source_height`](#source_height) | `T` | m | source height above ground | finite and at least 0 |
+| [`receiver_height`](#receiver_height) | `T` | m | receiver height above ground | finite and at least 0 |
+| [`distance`](#distance) | `T` | m | horizontal source-to-receiver distance | finite and greater than 0 |
+| [`band_levels`](#band_levels) | `&[T]` | dB | nonempty list of sound levels | each entry finite |
+| [`a_corrections`](#a_corrections) | `&[T]` | dB | hearing corrections in matching band order | each entry finite and list length equal to `band_levels` |
+| [`mean_height`](#mean_height) | `T` | m | mean sound path height above ground | finite and at least 0 |
+| [`distance`](#distance) | `T` | m | distance from the source | finite and greater than 0 |
+| [`re`](#re) | `T` | caller-chosen unit | real part | any value of type T, with no check |
+| [`im`](#im) | `T` | same unit | imaginary part | any value of type T, with no check |
+| [`v`](#v) | `f64` | none | any f64 value, including NaN and infinities | none |
+| [`self`](#self) | `Self` | none | any value of T | none |
+| [`self`](#self) | `Self` | input unit | any value; its unit is retained | none |
+| [`self`](#self) | `Self` | input unit | any values in the same unit | none |
+| [`other`](#other) | `Self` | input unit | any values in the same unit | none |
+| [`self`](#self) | `Self` | input unit | any values in the same unit | none |
+| [`other`](#other) | `Self` | input unit | any values in the same unit | none |
+| [`self`](#self) | `Self` | none | any value; nonnegative values have real roots | none |
+| [`self`](#self) | `Self` | input unit | any value, with no unit | none |
+| [`self`](#self) | `Self` | input unit | any value, with no unit | none |
+| [`self`](#self) | `Self` | input unit | any value, with no unit; positive values have finite real logarithms | none |
+| [`self`](#self) | `Self` | input unit | any value, with no unit; finite values greater than -1 have finite real results | none |
+| [`self`](#self) | `Self` | input unit | any value, with no unit; positive values have finite real logarithms | none |
+| [`self`](#self) | `Self` | input unit | any value, with no unit | none |
+| [`self`](#self) | `Self` | input unit | any values; use a base with no unit for a general real power | none |
+| [`y`](#y) | `Self` | input unit | any values; use a base with no unit for a general real power | none |
+| [`self`](#self) | `Self` | none | any value; finite angles have real results | none |
+| [`self`](#self) | `Self` | none | any value; finite angles have real results | none |
+| [`self`](#self) | `Self` | input unit | any value, with no unit | none |
+| [`self`](#self) | `Self` | input unit | vertical coordinate; `other`: horizontal coordinate; any values in the same unit | none |
+| [`self`](#self) | `Self` | input unit | any values in the same length unit | none |
+| [`other`](#other) | `Self` | input unit | any values in the same length unit | none |
+| [`self`](#self) | `Self` | input unit | any value, in any unit | none |
+| [`self`](#self) | `Self` | input unit | any value, in any unit | none |
 
 **Air absorption**
 
 ### `saturation_pressure_ratio`
 
 - **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
+
 - **Call:**
 
 ```rust
@@ -162,6 +236,7 @@ Ok(0.023060749597593348)
 ### `molar_concentration_water_vapour`
 
 - **In plain words:** Tells you what share of the air molecules are water. Use it to turn a humidity reading into an input for the gas calculations.
+
 - **Call:**
 
 ```rust
@@ -201,6 +276,7 @@ Ok(1.1530374798796674)
 ### `relaxation_frequency_oxygen`
 
 - **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
+
 - **Call:**
 
 ```rust
@@ -238,6 +314,7 @@ Ok(29648.730409777138)
 ### `relaxation_frequency_nitrogen`
 
 - **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
+
 - **Call:**
 
 ```rust
@@ -277,6 +354,7 @@ Ok(289.0)
 ### `attenuation_coefficient`
 
 - **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
+
 - **Call:**
 
 ```rust
@@ -320,6 +398,7 @@ Ok(0.004664731873821476)
 ### `point_source_level`
 
 - **In plain words:** Tells you the sound level at a chosen distance from a small source. Use it for a source that is small compared with that distance.
+
 - **Call:**
 
 ```rust
@@ -359,6 +438,7 @@ Ok(55.028501273058666)
 ### `divergence_between`
 
 - **In plain words:** Tells you how much the level from a small source drops when the listener moves. Use it to compare two distances.
+
 - **Call:**
 
 ```rust
@@ -396,6 +476,7 @@ Ok(20.0)
 ### `line_source_level`
 
 - **In plain words:** Tells you the sound level beside a very long line of sources. Use it when the separate sources add sound energy without a fixed timing relation.
+
 - **Call:**
 
 ```rust
@@ -430,6 +511,7 @@ Ok(70.0)
 ### `finite_line_source_level`
 
 - **In plain words:** Tells you the sound level beside a line of sources with two ends. Use it when the length of the line matters.
+
 - **Call:**
 
 ```rust
@@ -473,6 +555,7 @@ Ok(68.48086084389936)
 ### `delany_bazley_impedance`
 
 - **In plain words:** Estimates how a porous ground surface responds to sound. Use it before you calculate how much sound the surface reflects.
+
 - **Call:**
 
 ```rust
@@ -510,6 +593,7 @@ Ok(Complex { re: 1.482901267442605, im: -0.6843824406559281 })
 ### `plane_wave_reflection_coefficient`
 
 - **In plain words:** Tells you how much of a wave a ground surface reflects and how its timing changes. Use it when you know the ground response and the angle at which sound meets it.
+
 - **Call:**
 
 ```rust
@@ -549,6 +633,7 @@ Ok(Complex { re: 0.5692307692307693, im: -0.24615384615384617 })
 ### `path_length_difference`
 
 - **In plain words:** Tells you how much farther sound travels when it reflects from flat ground. Use it to compare the reflected path with the direct path.
+
 - **Call:**
 
 ```rust
@@ -588,6 +673,7 @@ Ok(0.059981261480273655)
 ### `specular_cos_angle`
 
 - **In plain words:** Tells you the angle measure needed to calculate a flat ground reflection. Use it with the surface reflection function.
+
 - **Call:**
 
 ```rust
@@ -627,6 +713,7 @@ Ok(0.034978582175618625)
 ### `two_ray_excess_attenuation`
 
 - **In plain words:** Tells you how a ground reflection changes the sound level at a listener. Use it when the direct and reflected sound can strengthen or cancel each other.
+
 - **Call:**
 
 ```rust
@@ -672,6 +759,7 @@ Ok(-3.4061483895177194)
 ### `barrier_path_difference`
 
 - **In plain words:** Tells you how much farther sound must travel over a wall edge. Use it to describe the wall position before you calculate its effect.
+
 - **Call:**
 
 ```rust
@@ -711,6 +799,7 @@ Ok(0.5917845023019287)
 ### `fresnel_number`
 
 - **In plain words:** Tells you how large the detour over an edge is compared with a sound wave. Use it to prepare an input for a barrier estimate.
+
 - **Call:**
 
 ```rust
@@ -745,6 +834,7 @@ Ok(2.941176470588235)
 ### `barrier_attenuation`
 
 - **In plain words:** Estimates how much a barrier reduces sound at the listener. Use it when you supply the barrier coefficients and the weather factor for your case.
+
 - **Call:**
 
 ```rust
@@ -788,6 +878,7 @@ Ok(19.601628764353308)
 ### `kurze_anderson_attenuation`
 
 - **In plain words:** Estimates the sound reduction from a screen. Use it when you have a nonnegative Fresnel number and want the Kurze-Anderson estimate.
+
 - **Call:**
 
 ```rust
@@ -823,6 +914,7 @@ Ok(16.006578911417556)
 ### `ray_radius_of_curvature`
 
 - **In plain words:** Tells you how tightly a sound path bends when sound speed changes steadily with height. Use it to describe the size of the circular path.
+
 - **Call:**
 
 ```rust
@@ -862,6 +954,7 @@ Ok(3400.0)
 ### `ray_height`
 
 - **In plain words:** Tells you how far a sound path rises or falls at a chosen distance. Use it when sound speed changes steadily with height.
+
 - **Call:**
 
 ```rust
@@ -903,6 +996,7 @@ Ok(6.480935915545262)
 ### `shadow_zone_distance`
 
 - **In plain words:** Tells you where direct sound stops reaching the ground-level region in the upward-bending model. Use it when sound speed decreases with height.
+
 - **Call:**
 
 ```rust
@@ -946,6 +1040,7 @@ Ok(217.5857963865899)
 ### `receiver_level`
 
 - **In plain words:** Tells you the level left at the listener after the losses you supply. Use it to combine spreading, air loss, barriers, and other effects.
+
 - **Call:**
 
 ```rust
@@ -985,6 +1080,7 @@ Ok(67.0)
 ### `meteorological_correction`
 
 - **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
+
 - **Call:**
 
 ```rust
@@ -1026,6 +1122,7 @@ Ok(1.65)
 ### `a_weighted_level`
 
 - **In plain words:** Combines sound levels from several frequency bands into one level adjusted for human hearing. Use it when you supply the hearing correction for each band.
+
 - **Call:**
 
 ```rust
@@ -1063,6 +1160,7 @@ Ok(58.3377592035625)
 ### `ground_attenuation_alternative`
 
 - **In plain words:** Estimates the sound reduction due to ground with a simple height-and-distance model. Use it when the alternative ground method suits your case.
+
 - **Call:**
 
 ```rust
@@ -1104,6 +1202,7 @@ The `Complex` type holds a number with a real part and an imaginary part. Its fi
 ### `new`
 
 - **In plain words:** Stores the two parts of a complex number together. Use Complex::new when you supply a ground impedance or reflection coefficient.
+
 - **Call:**
 
 ```rust
@@ -1142,6 +1241,7 @@ The public `Float` trait supplies the methods below for `f32` and `f64`. Call th
 ### `from_f64`
 
 - **In plain words:** Converts a double precision number to the chosen number type. Use it to supply a constant in code that supports either precision.
+
 - **Call:**
 
 ```rust
@@ -1197,6 +1297,7 @@ Printed result:
 ### `to_f64`
 
 - **In plain words:** Converts a number to double precision. Use it when a caller needs an f64 value.
+
 - **Call:**
 
 ```rust
@@ -1230,6 +1331,7 @@ Printed result:
 ### `abs`
 
 - **In plain words:** Gives the size of a number without its sign. Use it to compare the size of a difference.
+
 - **Call:**
 
 ```rust
@@ -1263,6 +1365,7 @@ Printed result:
 ### `min`
 
 - **In plain words:** Chooses the smaller of two numbers. Use it to apply an upper bound.
+
 - **Call:**
 
 ```rust
@@ -1297,6 +1400,7 @@ Printed result:
 ### `max`
 
 - **In plain words:** Chooses the larger of two numbers. Use it to apply a lower bound.
+
 - **Call:**
 
 ```rust
@@ -1331,6 +1435,7 @@ Printed result:
 ### `sqrt`
 
 - **In plain words:** Gives the number whose square matches the input. Use it to recover a length from a squared length.
+
 - **Call:**
 
 ```rust
@@ -1364,6 +1469,7 @@ Printed result:
 ### `exp`
 
 - **In plain words:** Gives the natural exponential of a number. Use it when a change follows a steady growth or decay rate.
+
 - **Call:**
 
 ```rust
@@ -1397,6 +1503,7 @@ Printed result:
 ### `exp_m1`
 
 - **In plain words:** Gives the change from one in a natural exponential. Use it to keep small changes accurate.
+
 - **Call:**
 
 ```rust
@@ -1430,6 +1537,7 @@ Printed result:
 ### `ln`
 
 - **In plain words:** Gives the natural logarithm of a number. Use it to work with ratios on a logarithmic scale.
+
 - **Call:**
 
 ```rust
@@ -1463,6 +1571,7 @@ Printed result:
 ### `ln_1p`
 
 - **In plain words:** Gives the natural logarithm of one plus a number. Use it to keep a small change from one accurate.
+
 - **Call:**
 
 ```rust
@@ -1496,6 +1605,7 @@ Printed result:
 ### `log10`
 
 - **In plain words:** Gives the power of ten that matches a number. Use it to convert a positive ratio to a sound level.
+
 - **Call:**
 
 ```rust
@@ -1529,6 +1639,7 @@ Printed result:
 ### `exp10`
 
 - **In plain words:** Raises ten to the input power. Use it to convert a logarithmic value back to a ratio.
+
 - **Call:**
 
 ```rust
@@ -1562,6 +1673,7 @@ Printed result:
 ### `powf`
 
 - **In plain words:** Raises a number to a chosen power. Use it for a model that needs a power that is not a whole number.
+
 - **Call:**
 
 ```rust
@@ -1596,6 +1708,7 @@ Printed result:
 ### `sin`
 
 - **In plain words:** Gives the sine of an angle. Use it to find the vertical part of a direction.
+
 - **Call:**
 
 ```rust
@@ -1629,6 +1742,7 @@ Printed result:
 ### `cos`
 
 - **In plain words:** Gives the cosine of an angle. Use it to find the horizontal part of a direction.
+
 - **Call:**
 
 ```rust
@@ -1662,6 +1776,7 @@ Printed result:
 ### `tanh`
 
 - **In plain words:** Gives the hyperbolic tangent of a number. Use it in the barrier approximation.
+
 - **Call:**
 
 ```rust
@@ -1695,6 +1810,7 @@ Printed result:
 ### `atan2`
 
 - **In plain words:** Gives the direction angle of a point from its two coordinates. Use it to preserve the correct quadrant.
+
 - **Call:**
 
 ```rust
@@ -1728,6 +1844,7 @@ Printed result:
 ### `hypot`
 
 - **In plain words:** Gives the straight distance from two perpendicular distances. Use it without first squaring very large or small numbers.
+
 - **Call:**
 
 ```rust
@@ -1762,6 +1879,7 @@ Printed result:
 ### `is_nan`
 
 - **In plain words:** Tells you whether a number is marked as not a number. Use it to detect an invalid numerical result.
+
 - **Call:**
 
 ```rust
@@ -1795,6 +1913,7 @@ true
 ### `is_finite`
 
 - **In plain words:** Tells you whether a number is finite. Use it before accepting a calculated value.
+
 - **Call:**
 
 ```rust

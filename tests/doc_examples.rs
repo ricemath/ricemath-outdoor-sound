@@ -557,26 +557,20 @@ println!("{:?}", Float::is_finite(1.0_f64));"####,
     ]
 }
 
-/// Every rust block of the README with the text block that follows it.
+/// Every rust block of the README with the text block that directly follows it.
 fn readme_blocks() -> Vec<(String, String)> {
-    let mut found = Vec::new();
+    let mut fences: Vec<(String, String)> = Vec::new();
     let mut lines = README.lines();
     while let Some(line) = lines.next() {
-        if line.trim_end() != "```rust" {
-            continue;
+        if let Some(lang) = line.trim_end().strip_prefix("```") {
+            let body: Vec<&str> = lines.by_ref().take_while(|l| l.trim_end() != "```").collect();
+            fences.push((lang.to_string(), body.join("\n")));
         }
-        let code: Vec<&str> = lines.by_ref().take_while(|l| l.trim_end() != "```").collect();
-        let code = code.join("\n");
-        let mut output = None;
-        for next in lines.by_ref() {
-            if next.trim_end() == "```text" {
-                let body: Vec<&str> = lines.by_ref().take_while(|l| l.trim_end() != "```").collect();
-                output = Some(body.join("\n"));
-                break;
-            }
-        }
-        if let Some(output) = output {
-            found.push((code, output));
+    }
+    let mut found = Vec::new();
+    for pair in fences.windows(2) {
+        if pair[0].0 == "rust" && pair[1].0 == "text" {
+            found.push((pair[0].1.clone(), pair[1].1.clone()));
         }
     }
     found
