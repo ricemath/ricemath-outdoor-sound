@@ -84,7 +84,8 @@
 3. Every public function has a spec in `spec/` with the routes O, X and P, all three tested through
    `tests/common/` and the test file of the spec.
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
-   --locked` and needs only cargo and python3 (standard library); ruff, gcc and node run when installed.
+   --locked`. It stops when a tool is missing: `.github/workflows/gate-setup.sh` installs the tools.
+   maturin and pytest build and test the Python wheel.
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
@@ -102,4 +103,5 @@
 | `tools/oracle/` | The oracle formulas (mpmath), the float mirror (numpy) and the fixture generator |
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
-| `docs/` | Generated reports (made by rows) |
+| `docs/` | Generated reports (made by rows) and the documents of the Python package |
+| `python/` | The Python package `pyrmathoutdoorsound`: pyo3 module (`python/pyo3/`, its own workspace, the only place with the dependency pyo3), stub, tests. A new public function of the crate needs both forms here |

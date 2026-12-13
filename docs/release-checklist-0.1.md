@@ -6,9 +6,7 @@ Run the steps below in order, from the repository root, on a clean checkout of t
 ## Owner steps
 
 1. **Licence check.** The last commit on the base branch set the licence to MIT only and dropped
-   `LICENSE-APACHE`. Cargo.toml, CITATION.cff, README.md and PLAN.md say `MIT` now. `NOTICE` (not in the
-   file set of the release row) still says "MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE)" in
-   line 3: fix it before publishing.
+   `LICENSE-APACHE`. Cargo.toml, CITATION.cff, .zenodo.json, README.md, PLAN.md and `NOTICE` say `MIT`.
    - Command: `grep -rn "Apache" Cargo.toml CITATION.cff README.md PLAN.md NOTICE`
    - Expected: no line for the crate's own licence (a line for the dependency `libm` in `NOTICE`, and
      `deny.toml`, may stay).

@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck g++ gcc maturin node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -87,8 +87,9 @@ def check_release():
     title = scalar("title")
     if not title or metadata["title"] != title:
         raise ValueError("release titles must be nonempty and match")
-    if scalar("license") != "MIT OR Apache-2.0" or metadata["license"] != "MIT OR Apache-2.0":
-        raise ValueError("release licenses must be MIT OR Apache-2.0")
+    # MIT only (owner decision 2026-12-06).
+    if scalar("license") != "MIT" or metadata["license"] != "MIT":
+        raise ValueError("release licenses must be MIT")
     for key in ("doi", "publication_date"):
         if metadata[key] != "":
             raise ValueError(f"Zenodo {key} must be empty")
@@ -104,6 +105,29 @@ try:
 except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PYTHON
+
+step "Python package version equals the crate version"
+python3 -I - <<'PY_VERSION'
+import re
+from pathlib import Path
+
+
+def version(path, table):
+    text = Path(path).read_text(encoding="utf-8")
+    section = re.search(r"^\[" + table + r"\]\n(.*?)(?=^\[|\Z)", text, re.MULTILINE | re.DOTALL)
+    found = re.findall(r'^version = "([^"]*)"', section.group(1) if section else "", re.MULTILINE)
+    if len(found) != 1:
+        raise SystemExit(f"package version: {path} needs one version in [{table}]")
+    return found[0]
+
+
+crate = version("Cargo.toml", "package")
+python = version("python/pyproject.toml", "project")
+binding = version("python/pyo3/Cargo.toml", "package")
+if not python == binding == crate:
+    raise SystemExit(f"package version: python/pyproject.toml has {python}, python/pyo3/Cargo.toml has"
+                     f" {binding}, Cargo.toml has {crate}")
+PY_VERSION
 
 step "crates.io package: file list and size"
 python3 -I <<'PYTHON'
@@ -157,6 +181,62 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYTHON
 
+step "PyPI: wheels.yml publishes only on a py-v tag, with trusted publishing and pinned actions"
+python3 -I - <<'PY_WHEELS'
+import re
+from pathlib import Path
+
+PIN = re.compile(r"^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-f]{40} # v\S+$")
+
+
+def fail(message):
+    raise SystemExit(f"wheels.yml: {message}")
+
+
+try:
+    text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+except OSError as error:
+    raise SystemExit(f"wheels.yml: {error}") from None
+if not re.search(r'^  push:\n    tags: \["py-v\*"\]$', text, re.MULTILINE):
+    fail("the push trigger must be tags py-v*")
+if re.search(r'tags:.*"v\*"', text):
+    fail("a v* tag trigger must not start the wheels workflow")
+if not re.search(r"^  workflow_dispatch:$", text, re.MULTILINE):
+    fail("workflow_dispatch is required")
+parts = re.split(r"^  publish:$", text, flags=re.MULTILINE)
+if len(parts) != 2:
+    fail("job publish must exist once")
+head, publish = parts
+if "id-token" in head or publish.count("id-token: write") != 1:
+    fail("id-token: write belongs to the publish job only")
+if not re.search(r"^    needs: wheels$", publish, re.MULTILINE):
+    fail("job publish must need the build job wheels")
+if not re.search(r"^    if: \$\{\{ startsWith\(github\.ref, 'refs/tags/py-v'\) \}\}$", publish, re.MULTILINE):
+    fail("job publish must run only for refs/tags/py-v")
+if not re.search(r"^    runs-on: ubuntu-24\.04$", publish, re.MULTILINE):
+    fail("job publish must run on ubuntu-24.04")
+if not re.search(r"^      name: pypi$", publish, re.MULTILINE):
+    fail("job publish must use environment pypi")
+if not re.search(r"^      url: https://pypi\.org/p/pyrmathoutdoorsound$", publish, re.MULTILINE):
+    fail("the environment url must name pyrmathoutdoorsound")
+if "python/pyproject.toml" not in publish or "GITHUB_REF_NAME" not in publish:
+    fail("job publish must check the version against the tag")
+if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+    fail("job publish must publish with pypa/gh-action-pypi-publish")
+if "actions/checkout@" not in publish or publish.index("actions/checkout@") > publish.index("download-artifact@"):
+    fail("job publish must check out the repository before it downloads the wheels")
+if re.search(r"\bmacos-1[0-4]\b", text):
+    fail("retired macOS runner: use macos-15-intel or macos-15")
+if sorted(p.name for p in Path(".github/workflows").glob("*pypi*")):
+    fail("the publish job belongs to wheels.yml, not to a second workflow")
+if "secrets." in text:
+    fail("no secret is allowed: trusted publishing only")
+for line in text.splitlines():
+    if re.match(r"^\s*(?:-\s*)?uses:", line) and not PIN.match(line):
+        fail(f"action must be pinned to a 40-hex commit with a version comment: {line.strip()}")
+print("wheels.yml: publish job checked")
+PY_WHEELS
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -205,5 +285,32 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
+
+step "Python lint v1 (python/)"
+ruff check --config tools/lint/ruff.toml python
+
+step "Python: pyo3 module, fmt and clippy (python/pyo3)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+
+step "Python: wheel (maturin, pyo3 abi3) build, install in a new venv, tests with the fixture replay"
+cmp LICENSE-MIT python/LICENSE-MIT
+rm -rf target/wheels target/wheel-venv target/wheel-run
+mkdir -p target/wheel-run
+(cd python && maturin build --release --offline --locked $J --compatibility linux --quiet -o ../target/wheels)
+wheels=$(find target/wheels -name '*.whl' | sort)
+[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "wheel: want exactly one wheel, got: $wheels"
+case "$(basename "$wheels")" in
+  pyrmathoutdoorsound-0.1.1-cp311-abi3-*.whl) ;;
+  *) fail "wheel: $wheels is not a pyrmathoutdoorsound cp311-abi3 wheel" ;;
+esac
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheels"
+cargo run --offline --locked $J --quiet --example validation_report -- --fixture-results > target/wheel-run/fixture_results.tsv
+(cd target/wheel-run && env -u PYTHONPATH \
+  PYRMATHOUTDOORSOUND_WHEEL="$OLDPWD/$wheels" \
+  RICEMATH_OUTDOOR_SOUND_RESULTS="$OLDPWD/target/wheel-run/fixture_results.tsv" \
+  "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
+  "$OLDPWD/python/tests")
 
 printf '\nGATE GREEN\n'

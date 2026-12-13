@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
-const tools = ['c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'node', 'ruff', 'rustup', 'tsc'];
+const tools = ['c++', 'cargo', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'maturin', 'node', 'ruff', 'rustup', 'tsc'];
 const target = 'thumbv7em-none-eabihf';
 const source = readFileSync(gate, 'utf8');
 

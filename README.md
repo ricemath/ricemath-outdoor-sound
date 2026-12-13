@@ -106,6 +106,14 @@ a nearly straight ray, and a frequency whose square overflows `f32`.
 `ricemath-acoustics` gives decibel arithmetic, bands, frequency weightings and room acoustics.
 The two crates do not depend on each other.
 
+## Other languages
+
+### Python
+
+The repository of this crate also contains the Python package `pyrmathoutdoorsound` over the Rust core.
+It gives all 25 functions in double and single precision.
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 This crate implements equations only. It copies no text, table or figure of a standard.

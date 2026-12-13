@@ -2,6 +2,12 @@
 //! through the root re-exports of all 25 functions and prints one JSON object (sorted keys,
 //! fixed formatting). `docs/validation-report.json` holds the output; the gate compares them.
 //! A row that misses its bound makes the example print the row on stderr and exit with 1.
+//!
+//! With the argument `--fixture-results` the example prints the result of each fixture row
+//! instead, for the replay of the Python package (`python/tests/test_replay.py`). A line has the
+//! type, the function, the variant, the arguments of the fixture, the 64 bits of the result (as
+//! `f64`) and the text of the error, with tabs between them and `-` for none. The last line is
+//! `END` and the count of the lines before it.
 
 #[expect(
     clippy::panic,
@@ -236,7 +242,51 @@ fn report<T: Float>(out: &mut String) -> Result<(), String> {
     Ok(())
 }
 
+/// Writes one line for each fixture row of the type `T`; returns the count of the lines.
+fn fixture_results<T: Float>(out: &mut String) -> usize {
+    use core::fmt::Write as _;
+    let table = common::Table::read::<T>();
+    let precision = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
+    let columns = [
+        table.col("function"),
+        table.col("variant"),
+        table.col("args"),
+    ];
+    let list = functions::<T>();
+    let mut count = 0;
+    for row in &table.rows {
+        let [name, variant, args] = columns.map(|c| row.get(c).map_or("", String::as_str));
+        let Some((_, call)) = list.iter().find(|(function, _)| *function == name) else {
+            continue;
+        };
+        let (bits, error) = match call(variant, &common::args::<T>(args)) {
+            Ok(y) => (format!("{:016x}", y.to_f64().to_bits()), "-".to_string()),
+            Err(error) => ("-".to_string(), error.to_string()),
+        };
+        let _ = writeln!(
+            out,
+            "{precision}\t{name}\t{variant}\t{args}\t{bits}\t{error}"
+        );
+        count += 1;
+    }
+    count
+}
+
 fn main() -> ExitCode {
+    if std::env::args().nth(1).as_deref() == Some("--fixture-results") {
+        let mut lines = String::new();
+        let count = fixture_results::<f64>(&mut lines) + fixture_results::<f32>(&mut lines);
+        let end = format!("END {count}\n");
+        lines.push_str(&end);
+        return match std::io::stdout().write_all(lines.as_bytes()) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(_) => ExitCode::FAILURE,
+        };
+    }
     panic::set_hook(Box::new(|_| {}));
     let mut text = String::from("{\n  \"f32\": {\n");
     let mut result = report::<f32>(&mut text);
