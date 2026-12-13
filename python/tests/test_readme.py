@@ -27,7 +27,9 @@ SECTIONS = [
 LABELS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 # Each python block with the text block that follows it.
 PAIRS = re.findall(r"```python\n([^`]*)```\n\n```text\n([^`]*)```", README)
-FUNCTIONS = [n for n in ods.__all__ if n.islower() and n != "__version__" and not n.endswith("_f32")]
+FUNCTIONS = [
+    n for n in ods.__all__ if n.islower() and n != "__version__" and not n.endswith("_f32")
+]
 
 
 def output_of(code: str, folder: Path) -> str:
