@@ -604,7 +604,7 @@ fn readme_blocks() -> Vec<(String, String)> {
 #[test]
 fn each_readme_example_gives_the_printed_result() {
     let blocks = readme_blocks();
-    for example in EXAMPLES.iter() {
+    for example in &EXAMPLES {
         let hit = blocks.iter().find(|(code, _)| code == example.code);
         let (_, printed) =
             hit.unwrap_or_else(|| panic!("README lacks the example {}", example.key));
@@ -637,7 +637,7 @@ fn every_readme_example_with_output_has_a_tested_copy() {
 #[test]
 #[ignore = "prints the output of each example"]
 fn print_examples() {
-    for example in EXAMPLES.iter() {
+    for example in &EXAMPLES {
         println!("@@{}\t{}", example.key, (example.run)());
     }
 }
