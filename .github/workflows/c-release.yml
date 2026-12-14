@@ -33,10 +33,11 @@ jobs:
           rustup default 1.100.1
           rustup target add "$TARGET"
           cargo fetch --locked --target "$TARGET"
+          if [ "$RUNNER_OS" = Windows ]; then echo "PYTHON=python" >> "$GITHUB_ENV"; else echo "PYTHON=python3" >> "$GITHUB_ENV"; fi
       - name: Build and stage the libraries
         run: |
           cargo build --offline --locked --release -j 2 --target "$TARGET" -p ricemath-outdoor-sound-capi
-          version=$(python -c 'import tomllib; print(tomllib.load(open("capi/Cargo.toml", "rb"))["package"]["version"])')
+          version=$("$PYTHON" -c 'import tomllib; print(tomllib.load(open("capi/Cargo.toml", "rb"))["package"]["version"])')
           stage="ricemath-outdoor-sound-capi-$version-$TARGET"
           echo "STAGE=$stage" >> "$GITHUB_ENV"
           mkdir -p "$stage/include" "$stage/lib" dist
@@ -72,7 +73,7 @@ jobs:
           esac
       - name: Pack archives with fixed metadata
         run: |
-          python - <<'PY'
+          "$PYTHON" - <<'PY'
           import gzip, os, pathlib, tarfile, zipfile
           root = pathlib.Path(os.environ['STAGE'])
           files = sorted(p for p in root.rglob('*') if p.is_file())
