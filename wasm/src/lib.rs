@@ -33,30 +33,18 @@ impl Fault {
 /// Function numbers follow the numeric C export order.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 25] = [
-    c"saturation_pressure_ratio",
-    c"molar_concentration_water_vapour",
-    c"relaxation_frequency_oxygen",
-    c"relaxation_frequency_nitrogen",
-    c"attenuation_coefficient",
-    c"barrier_path_difference",
-    c"fresnel_number",
-    c"barrier_attenuation",
-    c"kurze_anderson_attenuation",
-    c"receiver_level",
-    c"meteorological_correction",
-    c"a_weighted_level",
-    c"ground_attenuation_alternative",
-    c"path_length_difference",
-    c"specular_cos_angle",
-    c"two_ray_excess_attenuation",
-    c"delany_bazley_impedance",
-    c"plane_wave_reflection_coefficient",
-    c"ray_radius_of_curvature",
-    c"ray_height",
-    c"shadow_zone_distance",
-    c"point_source_level",
-    c"divergence_between",
-    c"line_source_level",
+    c"saturation_pressure_ratio",     c"molar_concentration_water_vapour",
+    c"relaxation_frequency_oxygen",     c"relaxation_frequency_nitrogen",
+    c"attenuation_coefficient",     c"barrier_path_difference",
+    c"fresnel_number",     c"barrier_attenuation",
+    c"kurze_anderson_attenuation",     c"receiver_level",
+    c"meteorological_correction",     c"a_weighted_level",
+    c"ground_attenuation_alternative",     c"path_length_difference",
+    c"specular_cos_angle",     c"two_ray_excess_attenuation",
+    c"delany_bazley_impedance",     c"plane_wave_reflection_coefficient",
+    c"ray_radius_of_curvature",     c"ray_height",
+    c"shadow_zone_distance",     c"point_source_level",
+    c"divergence_between",     c"line_source_level",
     c"finite_line_source_level",
 ];
 #[rustfmt::skip]
@@ -267,6 +255,25 @@ mod tests {
         for (name, c) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), c.to_bytes()); }
         let missing: Vec<&str> = Vec::new();
         assert!(missing.is_empty(), "missing named functions: {missing:?}");
+    }
+    #[test]
+    fn framing_edges_and_success_clear_detail() {
+        for (function, args) in [(0, vec![]), (0, vec![293.15, 1.0]), (25, vec![]), (11, vec![]), (11, vec![-1.0]), (11, vec![1.5]), (11, vec![f64::NAN]), (11, vec![f64::INFINITY]), (11, vec![16_777_217.0]), (11, vec![2.0, 70.0])] {
+            for single in [false, true] {
+                STATE.with_borrow_mut(|s| { s.args.clone_from(&args); s.out = vec![123.0]; });
+                assert_eq!(if single { run::<f32>(function) } else { run::<f64>(function) }, 100);
+                STATE.with_borrow(|s| { assert_eq!(s.out.len(), 0); assert_eq!(s.detail.code, 100); });
+            }
+        }
+        assert_eq!(rm_outdoorsound_wasm_args(16_777_217), 0);
+        STATE.with_borrow(|s| { assert_eq!(s.args.len(), 0); assert_eq!(s.detail.code, 100); });
+        rm_outdoorsound_wasm_args(1);
+        STATE.with_borrow_mut(|s| s.args = vec![293.15]);
+        assert_eq!(run::<f64>(0), 0);
+        STATE.with_borrow(|s| { assert_eq!(s.detail.code, 0); assert_eq!(s.detail.set, 0); assert_eq!(s.detail.field, [0; 32]); assert_eq!(s.detail.reason, [0; 128]); });
+        let mut out = vec![1.0];
+        assert!(matches!(call::<f64>(0, &vec![0.0; MAX_ARGS + 1], &mut out), Err(Fault::BadCall(_))));
+        assert_eq!(out.len(), 0);
     }
     #[test]
     fn bad_call_clears_results() {
