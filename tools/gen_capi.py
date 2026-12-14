@@ -19,11 +19,6 @@ def required(pattern: str, text: str, item: str) -> re.Match[str]:
     return match
 
 
-def c_name(name: str) -> str:
-    """Convert a Rust mirror name to its C typedef name."""
-    return re.sub(r"(?<!^)([A-Z])", r"_\1", name).lower()
-
-
 def c_type(rust: str, mirrors: dict[str, bool], scalar: str = "f64") -> str:
     """Translate only supported Rust ABI types, rejecting all others."""
     rust = rust.strip()
@@ -45,7 +40,7 @@ def c_type(rust: str, mirrors: dict[str, bool], scalar: str = "f64") -> str:
                     message = f"unknown type {rust}"
                     raise ValueError(message)
                 suffix = "_f32" if argument == "f32" else ""
-            return c_name(match[1]) + suffix
+            return re.sub(r"(?<!^)([A-Z])", r"_\1", match[1]).lower() + suffix
     message = f"unknown type {rust}"
     raise ValueError(message)
 
@@ -71,7 +66,7 @@ def structs(source: str) -> tuple[list[str], dict[str, bool]]:
     names = set()
     for match in parsed:
         for scalar in (["f64", "f32"] if match[2] else ["f64"]):
-            name = c_name(match[1]) + ("_f32" if scalar == "f32" else "")
+            name = re.sub(r"(?<!^)([A-Z])", r"_\1", match[1]).lower() + ("_f32" if scalar == "f32" else "")
             if name in names:
                 message = f"duplicate name {name}"
                 raise ValueError(message)
@@ -86,19 +81,6 @@ def structs(source: str) -> tuple[list[str], dict[str, bool]]:
                 raise ValueError(message)
             lines.append(f"typedef struct {{ {' '.join(fields)} }} {name};")
     return lines, mirrors
-
-
-def export_params(text: str, name: str, arms: dict[str, str], mirrors: dict[str, bool],
-                  scalar: str) -> list[str]:
-    """Resolve every parameter kind using the ABI macro arms."""
-    params = []
-    for param in text.split(", "):
-        part = required(r"(\w+): (\w+)", param, name)
-        if part[2] not in arms:
-            message = f"{name}: unknown kind {part[2]}"
-            raise ValueError(message)
-        params.append(declaration(arms[part[2]].strip(), part[1], mirrors, scalar))
-    return params
 
 
 def fixed_functions(source: str, mirrors: dict[str, bool]) -> list[tuple[str, str, list[str], str]]:
@@ -125,10 +107,25 @@ def functions(source: str, mirrors: dict[str, bool]) -> list[str]:
     arms = dict(re.findall(r"\(\$t:ty, (\w+)\) => \{ ([^}]+) };", source))
     for rust in arms.values():
         c_type(rust.strip(), mirrors)
+    entries = []
+    for line in source.splitlines():
+        if line.startswith("export!("):
+            match = required(r'export!\("([^"\n]+)", (\w+), (\w+), \(([^)]*)\), .+\);',
+                             line, "export")
+            for name, scalar in ((match[2], "f64"), (match[3], "f32")):
+                params = []
+                for param in match[4].split(", "):
+                    part = required(r"(\w+): (\w+)", param, name)
+                    if part[2] not in arms:
+                        message = f"{name}: unknown kind {part[2]}"
+                        raise ValueError(message)
+                    params.append(declaration(arms[part[2]].strip(), part[1], mirrors, scalar))
+                params.append("rm_outdoorsound_error_detail * detail")
+                entries.append((name, "int32_t", params, match[1]))
+    entries.extend(fixed_functions(source, mirrors))
     lines = []
     names = set()
-
-    def emit(name: str, result: str, params: list[str], doc: str) -> None:
+    for name, result, params, doc in entries:
         if name in names:
             message = f"duplicate name {name}"
             raise ValueError(message)
@@ -137,17 +134,6 @@ def functions(source: str, mirrors: dict[str, bool]) -> list[str]:
             message = f"invalid comment for {name}"
             raise ValueError(message)
         lines.extend((f"/* {doc} */", f"{result} {name}({', '.join(params) or 'void'});"))
-
-    for line in source.splitlines():
-        if line.startswith("export!("):
-            match = required(r'export!\("([^"\n]+)", (\w+), (\w+), \(([^)]*)\), .+\);',
-                             line, "export")
-            for name, scalar in ((match[2], "f64"), (match[3], "f32")):
-                params = export_params(match[4], name, arms, mirrors, scalar)
-                params.append("rm_outdoorsound_error_detail * detail")
-                emit(name, "int32_t", params, match[1])
-    for name, result, params, doc in fixed_functions(source, mirrors):
-        emit(name, result, params, doc)
     return lines
 
 
