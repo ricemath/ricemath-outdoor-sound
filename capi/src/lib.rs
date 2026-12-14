@@ -1,9 +1,7 @@
 //! C boundary for outdoor sound propagation. Errors carry no stored state.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_outdoor_sound::Error;
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -11,7 +9,6 @@ fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_OUTDOORSOUND_OK: i32 = 0;
 /// A core `Error::InvalidInput`.
@@ -34,7 +31,6 @@ pub const RM_OUTDOORSOUND_DETAIL_INDEX: u32 = 4;
 pub const RM_OUTDOORSOUND_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// The found value is present.
 pub const RM_OUTDOORSOUND_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Optional failure details, with zero-terminated UTF-8 text.
 #[repr(C)]
 #[derive(Debug)]
@@ -58,7 +54,6 @@ pub struct RmOutdoorsoundErrorDetail {
     /// Failure explanation.
     pub reason: [c_char; 128],
 }
-
 impl Default for RmOutdoorsoundErrorDetail {
     fn default() -> Self {
         Self {
@@ -74,7 +69,6 @@ impl Default for RmOutdoorsoundErrorDetail {
         }
     }
 }
-
 /// A failure ready to cross the C boundary.
 #[derive(Debug)]
 pub struct Fault {
@@ -82,7 +76,6 @@ pub struct Fault {
     field: &'static str,
     reason: &'static str,
 }
-
 fn text<const N: usize>(s: &str) -> [c_char; N] {
     let mut out = [0; N];
     let mut end = s.len().min(N.saturating_sub(1));
@@ -94,7 +87,6 @@ fn text<const N: usize>(s: &str) -> [c_char; N] {
     }
     out
 }
-
 impl Fault {
     /// Build one detail value; absent numeric fields are zero.
     #[must_use]
@@ -107,7 +99,6 @@ impl Fault {
         }
     }
 }
-
 fn positioned(kind: i32, position: usize) -> i32 {
     i32::try_from(position)
         .ok()
@@ -116,7 +107,6 @@ fn positioned(kind: i32, position: usize) -> i32 {
         .and_then(|p| p.checked_add(kind))
         .unwrap_or(kind)
 }
-
 /// Map core argument names to C parameter positions.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
@@ -143,13 +133,11 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         },
     }
 }
-
 /// Encode the error kind and, when known, its C parameter position.
 #[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     fault_of(e, params).code
 }
-
 fn run<T>(
     checks: &[(bool, &'static str)],
     params: &[&[&str]],
@@ -173,7 +161,6 @@ fn run<T>(
     let result = call();
     result.map_err(|e| fault_of(&e, params))
 }
-
 unsafe fn put<T>(out: *mut T, result: Result<T, Fault>) -> Result<(), Fault> {
     result.map(|value| {
         // SAFETY: the boundary caller supplies a valid writable output, checked for null by run.
@@ -182,7 +169,6 @@ unsafe fn put<T>(out: *mut T, result: Result<T, Fault>) -> Result<(), Fault> {
         }
     })
 }
-
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmOutdoorsoundErrorDetail) -> i32 {
     let value = result
         .err()
@@ -196,30 +182,25 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmOutdoorsoundErrorDeta
     }
     code
 }
-
+#[rustfmt::skip]
 macro_rules! abi {
-    ($t:ty, real) => { $t }; ($t:ty, output) => { *mut $t };
+    ($t:ty, real) => { $t };
+    ($t:ty, output) => { *mut $t };
     (@put $p:ident, real, $result:ident) => { $result };
-    (@put $p:ident, output, $result:ident) => {
+    (@put $p:ident, output, $result:ident) => {{
         // SAFETY: run checked the pointer for null; the caller guarantees writable storage.
         unsafe { put($p, $result) }
-    };
+    }};
 }
+#[rustfmt::skip]
 macro_rules! null {
-    ($p:ident, real) => {
-        false
-    };
-    ($p:ident, output) => {
-        $p.is_null()
-    };
+    ($p:ident, real) => { false };
+    ($p:ident, output) => { $p.is_null() };
 }
+#[rustfmt::skip]
 macro_rules! names {
-    ($p:ident, real) => {
-        &[stringify!($p)]
-    };
-    ($p:ident, output) => {
-        &[]
-    };
+    ($p:ident, real) => { &[stringify!($p)] };
+    ($p:ident, output) => { &[] };
 }
 macro_rules! export {
     ($doc:literal, $f64:ident, $f32:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
@@ -241,7 +222,6 @@ macro_rules! export {
         }
     };
 }
-
 /// Extract the low-byte error kind.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -281,15 +261,12 @@ static VERSION: [u8; ricemath_outdoor_sound::VERSION.len() + 1] = version_bytes(
 pub extern "C" fn rm_outdoorsound_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
-
 export!("Saturation pressure ratio at temperature in kelvin.", rm_outdoorsound_saturation_pressure_ratio, rm_outdoorsound_saturation_pressure_ratio_f32, (temperature: real, out: output), ricemath_outdoor_sound::saturation_pressure_ratio(temperature));
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr;
-
     macro_rules! boundary_test {
         ($test:ident, $float:ty, $call:ident, $fixtures:literal) => {
             #[test]
@@ -313,27 +290,31 @@ mod tests {
                 .detail();
                 // SAFETY: both output pointers refer to writable, separate objects.
                 let code = unsafe { $call(temperature, &raw mut out, &raw mut detail) };
+                let expected =
+                    ricemath_outdoor_sound::saturation_pressure_ratio(temperature).expect("core");
                 assert_eq!(code, RM_OUTDOORSOUND_OK);
-                assert_eq!(
-                    out.to_bits(),
-                    ricemath_outdoor_sound::saturation_pressure_ratio(temperature)
-                        .expect("core")
-                        .to_bits()
-                );
+                assert_eq!(out.to_bits(), expected.to_bits());
                 assert_eq!(detail.code, 0);
                 assert_eq!(detail.field, [0; 32]);
+                assert_eq!(detail.reason, [0; 128]);
+                assert_eq!(
+                    (detail.set, detail.expected, detail.found, detail.index),
+                    (0, 0, 0, 0)
+                );
+                assert_eq!(
+                    (
+                        detail.expected_value.to_bits(),
+                        detail.found_value.to_bits()
+                    ),
+                    (0, 0)
+                );
                 // SAFETY: both output pointers refer to writable, separate objects.
                 let code = unsafe { $call(0.0, &raw mut out, &raw mut detail) };
                 assert_eq!(code, 257);
                 assert_eq!(detail.code, code);
                 assert_eq!(detail.field, text("temperature"));
                 assert_eq!(detail.reason, text("must be greater than 0"));
-                assert_eq!(
-                    out.to_bits(),
-                    ricemath_outdoor_sound::saturation_pressure_ratio(temperature)
-                        .expect("core")
-                        .to_bits()
-                );
+                assert_eq!(out.to_bits(), expected.to_bits());
                 // SAFETY: null is permitted for detail; out is writable.
                 assert_eq!(unsafe { $call(0.0, &raw mut out, ptr::null_mut()) }, code);
                 // SAFETY: null outputs are checked before use; detail is writable.
@@ -361,22 +342,71 @@ mod tests {
         rm_outdoorsound_saturation_pressure_ratio_f32,
         "../../tests/fixtures/values_f32.tsv"
     );
-
+    #[test]
+    fn shared_errors_and_text() {
+        let error = Error::InvalidInput {
+            name: "core_name",
+            reason: "bad",
+        };
+        assert_eq!(error_code(&error, &[&[], &["alias", "core_name"]]), 513);
+        assert_eq!(error_code(&error, &[]), 1);
+        assert_eq!(error_code(&Error::NoValue { reason: "none" }, &[]), 2);
+        assert_eq!(
+            text::<4>("éé"),
+            [
+                c_char::from_ne_bytes([0xc3]),
+                c_char::from_ne_bytes([0xa9]),
+                0,
+                0
+            ]
+        );
+        let failed = run::<()>(&[(false, "a"), (true, "b"), (true, "c")], &[], || Ok(()));
+        assert_eq!(failed.expect_err("null").field, "b");
+        for (code, name) in [
+            (0, c"ok"),
+            (257, c"invalid_input"),
+            (2, c"no_value"),
+            (515, c"null_pointer"),
+            (4, c"panic"),
+            (5, c"unknown_error"),
+            (255, c"unknown"),
+        ] {
+            assert_eq!(rm_outdoorsound_error_kind(code), code & 255);
+            // SAFETY: the query always returns a static zero-terminated string.
+            assert_eq!(
+                unsafe { core::ffi::CStr::from_ptr(rm_outdoorsound_error_kind_name(code)) },
+                name
+            );
+        }
+        // SAFETY: the version query returns a static zero-terminated string.
+        assert_eq!(
+            unsafe { core::ffi::CStr::from_ptr(rm_outdoorsound_version()) }.to_bytes(),
+            ricemath_outdoor_sound::VERSION.as_bytes()
+        );
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_is_a_fault() {
+        let fault = run::<()>(&[], &[], || panic!("test panic")).expect_err("caught panic");
+        assert_eq!(fault.code, 4);
+        assert_eq!(fault.reason, "the library had an internal error");
+    }
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmOutdoorsoundErrorDetail>(), 208);
+        macro_rules! offsets { ($($field:ident),*) => { [$(offset_of!(RmOutdoorsoundErrorDetail, $field)),*] }; }
         assert_eq!(
-            [
-                offset_of!(RmOutdoorsoundErrorDetail, code),
-                offset_of!(RmOutdoorsoundErrorDetail, set),
-                offset_of!(RmOutdoorsoundErrorDetail, expected),
-                offset_of!(RmOutdoorsoundErrorDetail, found),
-                offset_of!(RmOutdoorsoundErrorDetail, index),
-                offset_of!(RmOutdoorsoundErrorDetail, expected_value),
-                offset_of!(RmOutdoorsoundErrorDetail, found_value),
-                offset_of!(RmOutdoorsoundErrorDetail, field),
-                offset_of!(RmOutdoorsoundErrorDetail, reason)
-            ],
+            offsets!(
+                code,
+                set,
+                expected,
+                found,
+                index,
+                expected_value,
+                found_value,
+                field,
+                reason
+            ),
             [0, 4, 8, 16, 24, 32, 40, 48, 80]
         );
     }
