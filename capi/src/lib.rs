@@ -174,24 +174,49 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmOutdoorsoundErrorDeta
     }
     code
 }
+/// C argument rules: f64 is double and each generic float has an f32/float twin.
+/// Integers retain width: u64/uint64_t, i64/int64_t, usize/size_t, u32/uint32_t.
+/// A bool is int32_t (0 or 1); a slice is a pointer and size_t length, with a
+/// non-null pointer even when empty. A point points to two consecutive floats.
+/// Result structs are repr(C) mirrors converted with From; an Option result has
+/// a value and int32_t flag. A Vec result uses a caller buffer, capacity and
+/// written count. Callbacks are C function pointers with void *ctx; enums without
+/// data are int32_t codes. Outputs come last, followed by optional error detail.
 #[rustfmt::skip]
 macro_rules! abi {
     ($t:ty, real) => { $t };
     ($t:ty, output) => { *mut $t };
-    (@put $p:ident, real, $result:ident) => { $result };
+    ($t:ty, point) => { *const $t };
+    ($t:ty, slice) => { *const $t };
+    ($t:ty, length) => { usize };
+    (@point $p:ident) => {{
+        // SAFETY: run checked for null; the caller supplies two aligned readable floats.
+        unsafe { $p.cast::<[_; 2]>().read() }
+    }};
+    (@slice $p:ident, $len:ident) => {{
+        // SAFETY: run checked for null; the caller supplies a valid aligned slice of this length.
+        unsafe { core::slice::from_raw_parts($p, $len) }
+    }};
     (@put $p:ident, output, $result:ident) => {{
         // SAFETY: run checked the pointer for null; the caller guarantees writable storage.
         unsafe { put($p, $result) }
     }};
+    (@put $p:ident, $kind:ident, $result:ident) => { $result };
 }
 #[rustfmt::skip]
 macro_rules! null {
     ($p:ident, real) => { false };
     ($p:ident, output) => { $p.is_null() };
+    ($p:ident, point) => { $p.is_null() };
+    ($p:ident, slice) => { $p.is_null() };
+    ($p:ident, length) => { false };
 }
 #[rustfmt::skip]
 macro_rules! names {
     ($p:ident, real) => { &[stringify!($p)] };
+    ($p:ident, point) => { &[stringify!($p)] };
+    ($p:ident, slice) => { &[stringify!($p)] };
+    ($p:ident, length) => { &[] };
     ($p:ident, output) => { &[] };
 }
 macro_rules! export {
@@ -203,7 +228,10 @@ macro_rules! export {
         #[doc = $doc]
         ///
         /// # Safety
-        /// Non-null pointers must be aligned and valid for writes of their types.
+        /// Input points must address two aligned readable floats. Input slices must
+        /// address their stated number of aligned readable floats in one allocation;
+        /// their total size must not exceed isize::MAX. Empty slices must be non-null.
+        /// Non-null outputs must be aligned and valid for writes of their types.
         /// Output objects and detail must not overlap. Detail may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($p: abi!($t, $kind),)* detail: *mut RmOutdoorsoundErrorDetail) -> i32 {
@@ -254,6 +282,18 @@ pub extern "C" fn rm_outdoorsound_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
 export!("Saturation pressure ratio at temperature in kelvin.", rm_outdoorsound_saturation_pressure_ratio, rm_outdoorsound_saturation_pressure_ratio_f32, (temperature: real, out: output), ricemath_outdoor_sound::saturation_pressure_ratio(temperature));
+export!("Water vapour molar concentration in percent.", rm_outdoorsound_molar_concentration_water_vapour, rm_outdoorsound_molar_concentration_water_vapour_f32, (relative_humidity: real, temperature: real, pressure: real, out: output), ricemath_outdoor_sound::molar_concentration_water_vapour(relative_humidity, temperature, pressure));
+export!("Oxygen relaxation frequency in hertz.", rm_outdoorsound_relaxation_frequency_oxygen, rm_outdoorsound_relaxation_frequency_oxygen_f32, (molar_concentration: real, pressure: real, out: output), ricemath_outdoor_sound::relaxation_frequency_oxygen(molar_concentration, pressure));
+export!("Nitrogen relaxation frequency in hertz.", rm_outdoorsound_relaxation_frequency_nitrogen, rm_outdoorsound_relaxation_frequency_nitrogen_f32, (molar_concentration: real, temperature: real, pressure: real, out: output), ricemath_outdoor_sound::relaxation_frequency_nitrogen(molar_concentration, temperature, pressure));
+export!("Atmospheric attenuation coefficient in dB/m.", rm_outdoorsound_attenuation_coefficient, rm_outdoorsound_attenuation_coefficient_f32, (frequency: real, temperature: real, relative_humidity: real, pressure: real, out: output), ricemath_outdoor_sound::attenuation_coefficient(frequency, temperature, relative_humidity, pressure));
+export!("Signed path difference over a thin barrier edge.", rm_outdoorsound_barrier_path_difference, rm_outdoorsound_barrier_path_difference_f32, (source: point, edge: point, receiver: point, out: output), ricemath_outdoor_sound::barrier_path_difference(abi!(@point source), abi!(@point edge), abi!(@point receiver)));
+export!("Dimensionless Fresnel number.", rm_outdoorsound_fresnel_number, rm_outdoorsound_fresnel_number_f32, (path_difference: real, wavelength: real, out: output), ricemath_outdoor_sound::fresnel_number(path_difference, wavelength));
+export!("Barrier attenuation with caller coefficients in decibels.", rm_outdoorsound_barrier_attenuation, rm_outdoorsound_barrier_attenuation_f32, (path_difference: real, wavelength: real, c2: real, c3: real, meteorological_factor: real, out: output), ricemath_outdoor_sound::barrier_attenuation(path_difference, wavelength, c2, c3, meteorological_factor));
+export!("Kurze-Anderson attenuation in decibels.", rm_outdoorsound_kurze_anderson_attenuation, rm_outdoorsound_kurze_anderson_attenuation_f32, (fresnel_number: real, out: output), ricemath_outdoor_sound::kurze_anderson_attenuation(fresnel_number));
+export!("Receiver level in decibels.", rm_outdoorsound_receiver_level, rm_outdoorsound_receiver_level_f32, (sound_power_level: real, directivity_correction: real, attenuations: slice, attenuations_len: length, out: output), ricemath_outdoor_sound::receiver_level(sound_power_level, directivity_correction, abi!(@slice attenuations, attenuations_len)));
+export!("Meteorological correction in decibels.", rm_outdoorsound_meteorological_correction, rm_outdoorsound_meteorological_correction_f32, (c0: real, source_height: real, receiver_height: real, distance: real, out: output), ricemath_outdoor_sound::meteorological_correction(c0, source_height, receiver_height, distance));
+export!("A-weighted band energy sum in decibels.", rm_outdoorsound_a_weighted_level, rm_outdoorsound_a_weighted_level_f32, (band_levels: slice, band_levels_len: length, a_corrections: slice, a_corrections_len: length, out: output), ricemath_outdoor_sound::a_weighted_level(abi!(@slice band_levels, band_levels_len), abi!(@slice a_corrections, a_corrections_len)));
+export!("Alternative ground attenuation in decibels.", rm_outdoorsound_ground_attenuation_alternative, rm_outdoorsound_ground_attenuation_alternative_f32, (mean_height: real, distance: real, out: output), ricemath_outdoor_sound::ground_attenuation_alternative(mean_height, distance));
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
