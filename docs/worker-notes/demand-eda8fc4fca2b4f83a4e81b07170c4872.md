@@ -13,3 +13,4 @@ The temporary-copy mutation test rejected the changed saturation output and repo
 The git show output was shortened by the tool wrapper, so it was unsuitable for a byte comparison; using raw git blob content for the README check. The mutation proof passed and the gate is building its Python wheel.
 README git diff confirms exactly the required paragraph and its blank separator, with no other changes. The first gate stopped at staticcheck because its default cache is read-only; rerunning the unchanged gate with writable temporary lint caches.
 The exact README-only paragraph check passed. The second gate has passed the repeated Rust checks and rebuilt the Python wheel; waiting for Go and C checks with the writable lint caches.
+The second gate passed Go formatting, vet, staticcheck, golangci-lint and the complete Go race suite; it is now cross-building the five target platforms before the C checks.
