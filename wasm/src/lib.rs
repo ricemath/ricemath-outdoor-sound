@@ -190,7 +190,7 @@ mod tests {
                 let expected = $direct.map($pack).unwrap();
                 call::<f64>($number, args, &mut out).unwrap();
                 assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
-                assert_eq!(FUNCTION_NAMES[$number as usize].to_bytes(), stringify!($name).as_bytes());
+                assert_eq!(FUNCTION_NAMES[usize::try_from($number).unwrap()].to_bytes(), stringify!($name).as_bytes());
                 let $v: Vec<f32> = args.iter().map(|x| f32::from_f64(*x)).collect();
                 let expected = $direct.map($pack).unwrap();
                 STATE.with_borrow_mut(|s| s.args = args.to_vec());
@@ -209,7 +209,7 @@ mod tests {
         check!(8, kurze_anderson_attenuation, [1.1], |v| r::kurze_anderson_attenuation(v[0]));
         check!(9, receiver_level, [90.1, 3.1, 2.1, 4.1], |v| r::receiver_level(v[0],v[1],&v[2..]));
         check!(10, meteorological_correction, [3.1, 2.1, 1.1, 100.1], |v| r::meteorological_correction(v[0],v[1],v[2],v[3]));
-        check!(11, a_weighted_level, [2, 70.1, 65.1, -3.1, -1.1], |v| r::a_weighted_level(&v[1..3],&v[3..]));
+        check!(11, a_weighted_level, [2.0, 70.1, 65.1, -3.1, -1.1], |v| r::a_weighted_level(&v[1..3],&v[3..]));
         check!(12, ground_attenuation_alternative, [1.1, 100.1], |v| r::ground_attenuation_alternative(v[0],v[1]));
         check!(13, path_length_difference, [2.1, 1.1, 100.1], |v| r::path_length_difference(v[0],v[1],v[2]));
         check!(14, specular_cos_angle, [2.1, 1.1, 100.1], |v| r::specular_cos_angle(v[0],v[1],v[2]));
