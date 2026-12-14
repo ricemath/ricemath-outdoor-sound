@@ -380,4 +380,25 @@ if have_go "Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+mkdir -p target/capi
+
+step "C library: header names equal the exported symbols"
+require_tool nm
+nm -D --defined-only target/release/libricemath_outdoor_sound_capi.so > target/capi/symbols.txt
+awk '$3 ~ /^rm_outdoorsound_/ { print $3 }' target/capi/symbols.txt | LC_ALL=C sort > target/capi/exported.txt
+sed -n 's/^[^#]* \(rm_outdoorsound_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_outdoorsound.h | LC_ALL=C sort > target/capi/declared.txt
+diff -u target/capi/declared.txt target/capi/exported.txt
+
+step "C library: header is valid C99 and C++11"
+require_tool cc
+require_tool c++
+printf '#include "ricemath_outdoorsound.h"\n' > target/capi/header.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-c.o
+c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-cpp.o
+
 printf '\nGATE GREEN\n'
