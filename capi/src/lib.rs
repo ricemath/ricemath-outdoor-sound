@@ -399,9 +399,15 @@ mod tests {
                             line.split('\t').next() == Some(stringify!($d name))
                                 && line.split('\t').nth(3) == Some("-")
                         }) {
-                            let values: std::vec::Vec<$float> = row.split('\t').nth(2)
-                                .expect("arguments").split(';').map(|v| v.parse().expect("number")).collect();
-                            match values.as_slice() { $d pattern if !values.is_empty() => {
+                            let args = row.split('\t').nth(2).expect("arguments");
+                            let len = args.split(';').count();
+                            let mut storage: [$float; 16] = [0.0; 16];
+                            assert!(len <= storage.len());
+                            for (slot, value) in storage.iter_mut().zip(args.split(';')) {
+                                *slot = value.parse().expect("number");
+                            }
+                            let values = storage.get(..len).expect("fixture size");
+                            match values { $d pattern if !values.is_empty() => {
                             let expected = ricemath_outdoor_sound::$d name($d ($d arg),*).expect("core").to_bits();
                             let mut out: $float = -9.0;
                             let mut detail = Fault { code: 99, field: "old", reason: "old" }.detail();
