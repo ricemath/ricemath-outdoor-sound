@@ -30,7 +30,7 @@ def c_type(rust: str, mirrors: dict[str, bool], scalar: str = "f64") -> str:
     for prefix, qualifier in (("*mut ", ""), ("*const ", "const ")):
         if rust.startswith(prefix):
             return qualifier + c_type(rust[len(prefix):], mirrors, scalar) + " *"
-    if rust == "$t" or rust == "T":
+    if rust in {"$t", "T"}:
         return TYPES[scalar]
     if rust in TYPES:
         return TYPES[rust]
@@ -60,8 +60,8 @@ def declaration(rust: str, name: str, mirrors: dict[str, bool], scalar: str = "f
 
 def structs(source: str) -> tuple[list[str], dict[str, bool]]:
     """Read every repr(C) struct, preserving field order."""
-    blocks = re.findall(r"#\[repr\(C\)\](.*?)(?=^})}", source, re.MULTILINE | re.DOTALL)
-    if len(blocks) != source.count("#[repr(C)]"):
+    blocks = re.findall(r"^#\[repr\(C\)\](.*?)(?=^})}", source, re.MULTILINE | re.DOTALL)
+    if len(blocks) != len(re.findall(r"^#\[repr\(C\)\]", source, re.MULTILINE)):
         message = "cannot read repr(C) struct"
         raise ValueError(message)
     parsed = [required(r"\s*(?:#\[[^\n]+\]\s*)*pub struct (\w+)(<T>)? \{(.*)",
@@ -78,7 +78,7 @@ def structs(source: str) -> tuple[list[str], dict[str, bool]]:
             names.add(name)
             fields = []
             body = re.sub(r"(?m)^\s*///[^\n]*", "", match[3]).strip()
-            for field in body.splitlines():
+            for field in filter(str.strip, body.splitlines()):
                 found = required(r"\s*pub (\w+): (.+),", field, match[1])
                 fields.append(declaration(found[2], found[1], mirrors, scalar) + ";")
             if not fields:
@@ -86,6 +86,38 @@ def structs(source: str) -> tuple[list[str], dict[str, bool]]:
                 raise ValueError(message)
             lines.append(f"typedef struct {{ {' '.join(fields)} }} {name};")
     return lines, mirrors
+
+
+def export_params(text: str, name: str, arms: dict[str, str], mirrors: dict[str, bool],
+                  scalar: str) -> list[str]:
+    """Resolve every parameter kind using the ABI macro arms."""
+    params = []
+    for param in text.split(", "):
+        part = required(r"(\w+): (\w+)", param, name)
+        if part[2] not in arms:
+            message = f"{name}: unknown kind {part[2]}"
+            raise ValueError(message)
+        params.append(declaration(arms[part[2]].strip(), part[1], mirrors, scalar))
+    return params
+
+
+def fixed_functions(source: str, mirrors: dict[str, bool]) -> list[tuple[str, str, list[str], str]]:
+    """Read the signatures and documentation of fixed C utilities."""
+    fixed = re.findall(r'(?m)^/// ([^\n]+)\n(?:#\[[^\n]+\]\n)*'
+                       r'pub (?:unsafe )?extern "C" fn (rm_outdoorsound_\w+)([^\n]*)', source)
+    if len(fixed) != len(re.findall(r'^pub (?:unsafe )?extern "C" fn ', source, re.MULTILINE)):
+        message = "cannot read fixed C function"
+        raise ValueError(message)
+    entries = []
+    for doc, name, tail in fixed:
+        match = required(r"\(([^)]*)\) -> ([^{]+) \{", tail, name)
+        params = []
+        if match[1]:
+            for param in match[1].split(", "):
+                part = required(r"(\w+): (.+)", param, name)
+                params.append(declaration(part[2], part[1], mirrors))
+        entries.append((name, c_type(match[2].strip(), mirrors), params, doc))
+    return entries
 
 
 def functions(source: str, mirrors: dict[str, bool]) -> list[str]:
@@ -111,25 +143,11 @@ def functions(source: str, mirrors: dict[str, bool]) -> list[str]:
             match = required(r'export!\("([^"\n]+)", (\w+), (\w+), \(([^)]*)\), .+\);',
                              line, "export")
             for name, scalar in ((match[2], "f64"), (match[3], "f32")):
-                params = []
-                for param in match[4].split(", "):
-                    part = required(r"(\w+): (\w+)", param, name)
-                    if part[2] not in arms:
-                        message = f"{name}: unknown kind {part[2]}"
-                        raise ValueError(message)
-                    params.append(declaration(arms[part[2]].strip(), part[1], mirrors, scalar))
+                params = export_params(match[4], name, arms, mirrors, scalar)
                 params.append("rm_outdoorsound_error_detail * detail")
                 emit(name, "int32_t", params, match[1])
-    fixed = re.findall(r'(?m)^pub (?:unsafe )?extern "C" fn (rm_outdoorsound_\w+)([^\n]*)',
-                       source)
-    for name, tail in fixed:
-        match = required(r"\(([^)]*)\) -> ([^{]+) \{", tail, name)
-        params = []
-        if match[1]:
-            for param in match[1].split(", "):
-                part = required(r"(\w+): (.+)", param, name)
-                params.append(declaration(part[2], part[1], mirrors))
-        emit(name, c_type(match[2].strip(), mirrors), params, "C ABI utility.")
+    for name, result, params, doc in fixed_functions(source, mirrors):
+        emit(name, result, params, doc)
     return lines
 
 
@@ -152,7 +170,7 @@ def generate(source: str) -> str:
     return "\n".join([
         "/* Generated by python3 -I tools/gen_capi.py. Do not edit by hand. */",
         "#ifndef RICEMATH_OUTDOORSOUND_H", "#define RICEMATH_OUTDOORSOUND_H",
-        "#include <stddef.h>", "#include <stdint.h>", '#ifdef __cplusplus', 'extern "C" {',
+        "#include <stddef.h>", "#include <stdint.h>", "#ifdef __cplusplus", 'extern "C" {',
         "#endif", "/* Return code: low byte is the kind; upper bits encode the 1-based",
         " * C parameter position when known (code = kind + 256 * position).",
         " * Kinds: OK, INVALID_INPUT, NO_VALUE, NULL_POINTER, PANIC, UNKNOWN_ERROR.",
