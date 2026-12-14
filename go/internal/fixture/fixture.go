@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -18,7 +19,12 @@ type Table struct {
 // Read reads a fixture file. Lines that start with # are skipped; the first other line
 // holds the column names. A row with another field count is an error.
 func Read(path string) (*Table, error) {
-	f, err := os.Open(path) //nolint:gosec // reason: the path is a fixture path chosen by the test
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return nil, fmt.Errorf("fixture: %w", err)
+	}
+	defer func() { _ = root.Close() }()
+	f, err := root.Open(filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("fixture: %w", err)
 	}
