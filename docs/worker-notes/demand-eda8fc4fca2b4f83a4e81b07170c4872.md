@@ -5,3 +5,4 @@ I will run the focused Go checks and the repository gate without changing the pl
 Added the document tests first; checking their expected failure before adding the document and examples.
 Both document tests failed on the absent document as intended. Added all five examples, the API document and the exact README paragraph; running focused race tests next.
 The focused race tests and full gate are running. The document covers all 25 function mappings, errors, units, fixture tolerances, FMA rounding and cross-build commands.
+Lint found an unrestricted file-read helper and a slice capacity suggestion; changed the helper to a rooted read and preallocated the two outputs. Tool caches also need writable temporary directories.

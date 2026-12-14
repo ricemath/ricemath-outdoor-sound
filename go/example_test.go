@@ -15,6 +15,7 @@ func ExampleSaturationPressureRatio() {
 	}
 	fmt.Printf("Saturation pressure ratio: %.10g\n", ratio)
 	// docs:end
+
 	// Output:
 	// Saturation pressure ratio: 2.223511691e-20
 }
@@ -60,6 +61,7 @@ func Example_errors() {
 	}
 	fmt.Printf("Error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// Invalid input: true
 	// Argument: temperature

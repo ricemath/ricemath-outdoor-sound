@@ -13,7 +13,12 @@ import (
 
 func readDocFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	root, err := os.OpenRoot("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	data, err := root.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,14 +56,14 @@ func docOutputDifference(doc, want string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
-	source := readDocFile(t, "example_test.go")
-	marked := regexp.MustCompile(`(?ms)^\t// docs:start\n(.*?)^\t// docs:end\n\t// Output:\n(.*?)^}`).FindAllStringSubmatch(source, -1)
+	doc := readDocFile(t, "docs/go.md")
+	source := readDocFile(t, "go/example_test.go")
+	marked := regexp.MustCompile(`(?ms)^\t// docs:start\n(.*?)^\t// docs:end\n\n\t// Output:\n(.*?)^}`).FindAllStringSubmatch(source, -1)
 	if len(marked) != 2 {
 		t.Fatalf("example_test.go: got %d marked examples, want 2", len(marked))
 	}
 	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```").FindAllStringSubmatch(doc, -1)
-	var outputs []string
+	outputs := make([]string, 0, len(marked))
 	for _, example := range marked {
 		code := unindentExample(example[1])
 		found := false
@@ -87,7 +92,7 @@ func TestDocsGoOutputDifferenceNamesLine(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := readDocFile(t, "docs/go.md")
 	file, err := parser.ParseFile(token.NewFileSet(), "spreading_test.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
