@@ -83,10 +83,13 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func TestDocsGoOutputDifferenceNamesLine(t *testing.T) {
 	prefix := "<!-- expected output of go/example_test.go -->\n\n```text\n"
-	for _, output := range []string{"changed", "", "expected\nextra"} {
-		diff := docOutputDifference(prefix+output+"\n```\n", "expected")
-		if !strings.Contains(diff, "docs/go.md:") || !strings.Contains(diff, "output") {
-			t.Fatalf("missing line diagnostic for %q: %s", output, diff)
+	for _, tc := range []struct {
+		output string
+		line   int
+	}{{"changed", 4}, {"", 4}, {"expected\nextra", 5}} {
+		diff := docOutputDifference(prefix+tc.output+"\n```\n", "expected")
+		if !strings.Contains(diff, fmt.Sprintf("docs/go.md:%d:", tc.line)) || !strings.Contains(diff, "output") {
+			t.Fatalf("missing line diagnostic for %q: %s", tc.output, diff)
 		}
 	}
 }
