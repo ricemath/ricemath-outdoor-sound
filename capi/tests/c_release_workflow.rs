@@ -1,7 +1,5 @@
 //! Given the release files, verify packaging and reject unsafe release mutations.
-#[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
+#![cfg(test)]
 
 use std::{fs, path::PathBuf};
 
@@ -15,14 +13,20 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read(relative: &str) -> Result<String, std::io::Error> {
-    fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join(relative))
+    fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(relative),
+    )
 }
 
 fn valid(text: &str) -> bool {
     let Some((build, release)) = text.split_once("\n  release:\n") else {
         return false;
     };
-    let pins = text.lines().filter_map(|line| line.trim().strip_prefix("- uses: "));
+    let pins = text
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("- uses: "));
     let mut count = 0;
     for action in pins {
         count += 1;
@@ -58,13 +62,15 @@ fn valid(text: &str) -> bool {
 }
 
 #[test]
-fn given_workflow_when_checked_then_all_targets_and_tag_only_release() -> Result<(), Box<dyn std::error::Error>> {
+fn given_workflow_when_checked_then_all_targets_and_tag_only_release()
+-> Result<(), Box<dyn std::error::Error>> {
     assert!(valid(&read(".github/workflows/c-release.yml")?));
     Ok(())
 }
 
 #[test]
-fn given_manual_release_or_unpinned_action_when_checked_then_rejected() -> Result<(), Box<dyn std::error::Error>> {
+fn given_manual_release_or_unpinned_action_when_checked_then_rejected()
+-> Result<(), Box<dyn std::error::Error>> {
     let workflow = read(".github/workflows/c-release.yml")?;
     for replacement in [
         "    if: ${{ startsWith(github.ref, 'refs/tags/v') }}",
@@ -74,10 +80,12 @@ fn given_manual_release_or_unpinned_action_when_checked_then_rejected() -> Resul
     ] {
         assert!(!valid(&workflow.replace(RELEASE_IF, replacement)));
     }
-    assert!(!valid(&workflow.replace(
-        "3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1"
-    )));
-    assert!(!valid(&workflow.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "")));
+    assert!(!valid(
+        &workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1")
+    ));
+    assert!(!valid(
+        &workflow.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "")
+    ));
     for target in TARGETS {
         assert!(!valid(&workflow.replace(target, "missing-target")));
     }
@@ -85,7 +93,8 @@ fn given_manual_release_or_unpinned_action_when_checked_then_rejected() -> Resul
 }
 
 #[test]
-fn given_document_when_read_then_archives_and_verification_are_documented() -> Result<(), Box<dyn std::error::Error>> {
+fn given_document_when_read_then_archives_and_verification_are_documented()
+-> Result<(), Box<dyn std::error::Error>> {
     let doc = read("docs/c-api.md")?;
     for required in [
         "## Prebuilt archives",
@@ -94,7 +103,10 @@ fn given_document_when_read_then_archives_and_verification_are_documented() -> R
         "sha256sum -c SHA256SUMS.txt",
         ".tar.gz",
         ".zip",
-    ].into_iter().chain(TARGETS) {
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(doc.contains(required), "missing documentation: {required}");
     }
     Ok(())
