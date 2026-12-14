@@ -11,3 +11,4 @@ Adjusted the rooted file reader for Go 1.24 (Open plus ReadAll). Added exact lin
 All five examples and three document tests now pass with the race detector; staticcheck and golangci-lint pass with writable cache paths. The Go addition is 204 lines, below the 400-line limit.
 The temporary-copy mutation test rejected the changed saturation output and reported docs/go.md:203. Checking the README against the dependency head revealed a difference that needs comparison with the actual starting snapshot.
 The git show output was shortened by the tool wrapper, so it was unsuitable for a byte comparison; using raw git blob content for the README check. The mutation proof passed and the gate is building its Python wheel.
+README git diff confirms exactly the required paragraph and its blank separator, with no other changes. The first gate stopped at staticcheck because its default cache is read-only; rerunning the unchanged gate with writable temporary lint caches.
