@@ -1,4 +1,202 @@
-//! C boundary tests and implementation for outdoor sound propagation.
+//! C boundary for outdoor sound propagation. Errors carry no stored state.
+#![cfg_attr(not(feature = "std"), no_std)]
+
+use core::ffi::c_char;
+use ricemath_outdoor_sound::Error;
+
+#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[panic_handler]
+fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
+    loop { core::hint::spin_loop(); }
+}
+
+/// Success.
+pub const RM_OUTDOORSOUND_OK: i32 = 0;
+/// A core `Error::InvalidInput`.
+pub const RM_OUTDOORSOUND_INVALID_INPUT: i32 = 1;
+/// A core `Error::NoValue`.
+pub const RM_OUTDOORSOUND_NO_VALUE: i32 = 2;
+/// A required pointer is null.
+pub const RM_OUTDOORSOUND_NULL_POINTER: i32 = 3;
+/// An internal panic was caught.
+pub const RM_OUTDOORSOUND_PANIC: i32 = 4;
+/// An unrecognized core error.
+pub const RM_OUTDOORSOUND_UNKNOWN_ERROR: i32 = 5;
+/// The expected count is present.
+pub const RM_OUTDOORSOUND_DETAIL_EXPECTED: u32 = 1;
+/// The found count is present.
+pub const RM_OUTDOORSOUND_DETAIL_FOUND: u32 = 2;
+/// The index is present.
+pub const RM_OUTDOORSOUND_DETAIL_INDEX: u32 = 4;
+/// The expected value is present.
+pub const RM_OUTDOORSOUND_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The found value is present.
+pub const RM_OUTDOORSOUND_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Optional failure details, with zero-terminated UTF-8 text.
+#[repr(C)]
+#[derive(Debug, Default)]
+pub struct RmOutdoorsoundErrorDetail {
+    /// Full return code.
+    pub code: i32,
+    /// Presence bits for numeric fields.
+    pub set: u32,
+    /// Expected count.
+    pub expected: u64,
+    /// Actual count.
+    pub found: u64,
+    /// Failing element index.
+    pub index: u64,
+    /// Expected numeric value.
+    pub expected_value: f64,
+    /// Actual numeric value.
+    pub found_value: f64,
+    /// Argument name.
+    pub field: [c_char; 32],
+    /// Failure explanation.
+    pub reason: [c_char; 128],
+}
+
+/// A failure ready to cross the C boundary.
+#[derive(Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+fn text<const N: usize>(s: &str) -> [c_char; N] {
+    let mut out = [0; N];
+    let mut end = s.len().min(N.saturating_sub(1));
+    while !s.is_char_boundary(end) { end -= 1; }
+    for (slot, byte) in out.iter_mut().zip(s.bytes().take(end)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+    out
+}
+
+impl Fault {
+    /// Build one detail value; absent numeric fields are zero.
+    #[must_use]
+    pub fn detail(&self) -> RmOutdoorsoundErrorDetail {
+        RmOutdoorsoundErrorDetail { code: self.code, field: text(self.field), reason: text(self.reason), ..Default::default() }
+    }
+}
+
+fn positioned(kind: i32, position: usize) -> i32 {
+    i32::try_from(position).ok().and_then(|p| p.checked_add(1))
+        .and_then(|p| p.checked_mul(256)).and_then(|p| p.checked_add(kind)).unwrap_or(kind)
+}
+
+/// Map core argument names to C parameter positions.
+#[must_use]
+pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
+    match *e {
+        Error::InvalidInput { name, reason } => Fault {
+            code: params.iter().position(|names| names.contains(&name))
+                .map_or(RM_OUTDOORSOUND_INVALID_INPUT, |p| positioned(RM_OUTDOORSOUND_INVALID_INPUT, p)),
+            field: name, reason,
+        },
+        Error::NoValue { reason } => Fault { code: RM_OUTDOORSOUND_NO_VALUE, field: "", reason },
+        _ => Fault { code: RM_OUTDOORSOUND_UNKNOWN_ERROR, field: "", reason: "unknown error" },
+    }
+}
+
+/// Encode the error kind and, when known, its C parameter position.
+#[must_use]
+pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 { fault_of(e, params).code }
+
+fn run<T>(checks: &[(bool, &'static str)], params: &[&[&str]], call: impl FnOnce() -> Result<T, Error>) -> Result<T, Fault> {
+    if let Some((position, (_, name))) = checks.iter().enumerate().find(|(_, (null, _))| *null) {
+        return Err(Fault { code: positioned(RM_OUTDOORSOUND_NULL_POINTER, position), field: name, reason: "the pointer is null" });
+    }
+    #[cfg(feature = "std")]
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
+        code: RM_OUTDOORSOUND_PANIC, field: "", reason: "the library had an internal error",
+    })?;
+    #[cfg(not(feature = "std"))]
+    let result = call();
+    result.map_err(|e| fault_of(&e, params))
+}
+
+unsafe fn put<T>(out: *mut T, result: Result<T, Fault>) -> Result<(), Fault> {
+    result.map(|value| {
+        // SAFETY: the boundary caller supplies a valid writable output, checked for null by run.
+        unsafe { out.write(value); }
+    })
+}
+
+unsafe fn finish(result: Result<(), Fault>, detail: *mut RmOutdoorsoundErrorDetail) -> i32 {
+    let value = result.err().map_or_else(RmOutdoorsoundErrorDetail::default, |fault| fault.detail());
+    let code = value.code;
+    if !detail.is_null() {
+        // SAFETY: the boundary caller supplies a writable, aligned detail object or null.
+        unsafe { detail.write(value); }
+    }
+    code
+}
+
+macro_rules! abi {
+    ($t:ty, real) => { $t }; ($t:ty, output) => { *mut $t };
+}
+macro_rules! null {
+    ($p:ident, real) => { false }; ($p:ident, output) => { $p.is_null() };
+}
+macro_rules! names {
+    ($p:ident, real) => { &[stringify!($p)] }; ($p:ident, output) => { &[] };
+}
+macro_rules! export {
+    ($doc:literal, $f64:ident, $f32:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
+        export!(@one $doc, $f64, f64, ($($p: $kind),*), $body);
+        export!(@one $doc, $f32, f32, ($($p: $kind),*), $body);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, ($($p:ident: $kind:ident),*), $body:expr) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for writes of their types.
+        /// Output objects and detail must not overlap. Detail may be null.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($p: abi!($t, $kind),)* detail: *mut RmOutdoorsoundErrorDetail) -> i32 {
+            let result = run(&[$((null!($p, $kind), stringify!($p))),*], &[$(names!($p, $kind)),*], || $body);
+            // SAFETY: run checked out for null; the caller guarantees validity and separation.
+            let result = unsafe { put(out, result) };
+            // SAFETY: the caller guarantees detail is writable or null and separate from outputs.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+/// Extract the low-byte error kind.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_outdoorsound_error_kind(code: i32) -> i32 { code & 255 }
+/// Return a static, zero-terminated kind name.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_outdoorsound_error_kind_name(code: i32) -> *const c_char {
+    match rm_outdoorsound_error_kind(code) {
+        0 => c"ok", 1 => c"invalid_input", 2 => c"no_value", 3 => c"null_pointer",
+        4 => c"panic", 5 => c"unknown_error", _ => c"unknown",
+    }.as_ptr()
+}
+const fn version_bytes<const N: usize>() -> [u8; N] {
+    let mut out = [0; N];
+    let mut source = ricemath_outdoor_sound::VERSION.as_bytes();
+    let mut target = out.as_mut_slice();
+    while let ([byte, rest @ ..], [slot, tail @ ..]) = (source, target) {
+        *slot = *byte; source = rest; target = tail;
+    }
+    out
+}
+static VERSION: [u8; ricemath_outdoor_sound::VERSION.len() + 1] = version_bytes();
+/// Return the static, zero-terminated core version.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_outdoorsound_version() -> *const c_char { VERSION.as_ptr().cast() }
+
+export!("Saturation pressure ratio at temperature in kelvin.", rm_outdoorsound_saturation_pressure_ratio, rm_outdoorsound_saturation_pressure_ratio_f32, (temperature: real, out: output), ricemath_outdoor_sound::saturation_pressure_ratio(temperature));
+
 
 #[cfg(test)]
 mod tests {

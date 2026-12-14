@@ -1,0 +1,22 @@
+[package]
+name = "ricemath-outdoor-sound-capi"
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "C ABI for outdoor sound propagation equations."
+
+[lib]
+name = "ricemath_outdoor_sound_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-outdoor-sound = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-outdoor-sound/std"]
+
+[lints]
+workspace = true
