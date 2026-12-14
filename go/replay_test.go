@@ -33,6 +33,7 @@ func readTable[T Float](t testing.TB) table {
 	ensure(t, err == nil, "%s: %v", name, err)
 	return table{name, tb}
 }
+
 func (tb table) col(t testing.TB, column string) int {
 	t.Helper()
 	ensure(t, tb.Col(column) >= 0, "%s: no column %s", tb.name, column)
@@ -64,12 +65,14 @@ func args[T Float](t testing.TB, field string) []T {
 	}
 	return out
 }
+
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 func complex[T Float](parts []T) Complex[T] { return NewComplex(parts[0], parts[1]) }
 func point[T Float](xy []T) [2]T            { return [2]T{xy[0], xy[1]} }
 func halves[T Float](a []T) ([]T, []T)      { return a[:len(a)/2], a[len(a)/2:] }
+
 func part[T Float](t testing.TB, variant string, z Complex[T]) T {
 	t.Helper()
 	ensure(t, variant == "re" || variant == "im", "not a part of a complex value: %s", variant)

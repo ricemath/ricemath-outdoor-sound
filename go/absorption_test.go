@@ -18,14 +18,12 @@ func replayAll[T Float](t *testing.T) [5][2]int {
 	return c
 }
 
-func TestReplayAbsorptionF64(t *testing.T) {
-	got, want := replayAll[float64](t), [5][2]int{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {116, 15}}
-	ensure(t, got == want, "counts %v, want %v", got, want)
-}
-
-func TestReplayAbsorptionF32(t *testing.T) {
-	got, want := replayAll[float32](t), [5][2]int{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {115, 15}}
-	ensure(t, got == want, "counts %v, want %v", got, want)
+func TestReplayAbsorption(t *testing.T) {
+	want := [5][2]int{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {116, 15}}
+	want32 := want
+	want32[4][0] = 115
+	got64, got32 := replayAll[float64](t), replayAll[float32](t)
+	ensure(t, got64 == want && got32 == want32, "counts %v %v, want %v %v", got64, got32, want, want32)
 }
 
 func must[T Float](v T, err error) T {
