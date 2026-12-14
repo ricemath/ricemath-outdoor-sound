@@ -16,7 +16,7 @@ use crate::{Error, Float};
 
 mod kernel;
 pub use kernel::batch_kernel;
-use kernel::{lanes2, lanes3, CHUNK};
+use kernel::{CHUNK, lanes2, lanes3};
 
 /// A batch call with input and output slices of different lengths.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -92,7 +92,13 @@ pub fn path_length_difference_batch<T: Float>(
     distance: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run3(path_length_difference, source_height, receiver_height, distance, out)
+    run3(
+        path_length_difference,
+        source_height,
+        receiver_height,
+        distance,
+        out,
+    )
 }
 
 /// [`specular_cos_angle`] for many inputs.
@@ -115,7 +121,13 @@ pub fn specular_cos_angle_batch<T: Float>(
     distance: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run3(specular_cos_angle, source_height, receiver_height, distance, out)
+    run3(
+        specular_cos_angle,
+        source_height,
+        receiver_height,
+        distance,
+        out,
+    )
 }
 
 /// [`fresnel_number`] for many inputs.
