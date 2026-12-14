@@ -5,3 +5,5 @@ Missing gate tools must fail under the later owner requirement.
 - 2026-12-14T23:10:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-4da44cc42f1042698deccfabef563a29.md.
 Read dispatcher, declarations, fixture reader and gate; implemented the three new files and gate/document changes. Initial missing-script check failed as expected; now running native lint and focused replay.
 Focused checks passed: 3 value exports, 26 Functions members, and all 1915 rows (958 f64 + 957 f32) have equal bits. Native clippy passed. Ran and restored the removed-member and wasm-only exchanged-arguments probes; both scripts failed as required.
+Both restored probes rejected changes: missing Functions member in 0.127 s; wasm32-only argument exchange in 0.357 s. All 29 wasm native tests passed. Full tools/gate.sh is running with CPU limits.
+Restored scripts pass in 0.082 s (types) and 0.246 s (replay); prerequisite failure paths, wrong END, truncated input, and absent-function coverage reject as expected. Gate passed prerequisite regressions, fixture integrity, formatting and workspace clippy; continuing.
