@@ -405,4 +405,22 @@ step "C library: C99 smoke test"
 require_tool cc
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
+step "C library: example of docs/c-api.md, static and shared library, output as in the document"
+require_tool cc
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c \
+  target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c \
+  -L target/release -lricemath_outdoor_sound_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marked = 1; next }
+  marked && $0 == "```text" { printing = 1; next }
+  printing && $0 == "```" { exit }
+  printing { print }
+' docs/c-api.md > target/capi/example-expected.txt
+test -s target/capi/example-expected.txt
+target/capi/example-static > target/capi/example-static.txt
+target/capi/example-shared > target/capi/example-shared.txt
+diff -u target/capi/example-expected.txt target/capi/example-static.txt
+diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
 printf '\nGATE GREEN\n'
