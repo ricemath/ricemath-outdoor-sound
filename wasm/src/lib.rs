@@ -1,4 +1,179 @@
 //! Numbered WebAssembly calls for outdoor sound propagation.
+use core::{cell::RefCell, ffi::CStr};
+use ricemath_outdoor_sound::{self as r, Float};
+use ricemath_outdoor_sound_capi::{self as capi, RmOutdoorsoundErrorDetail as Detail};
+/// Invalid function number, argument count, or list length.
+pub const RM_OUTDOORSOUND_WASM_BAD_CALL: i32 = 100;
+const MAX_ARGS: usize = 16_777_216;
+/// A call-list failure or the unchanged C representation of a core failure.
+#[derive(Debug)]
+pub enum Fault {
+    /// Invalid call framing.
+    BadCall(&'static str),
+    /// Core error with its C argument position.
+    Core(capi::Fault),
+}
+impl Fault {
+    fn detail(self) -> Detail {
+        match self {
+            Self::Core(fault) => fault.detail(),
+            Self::BadCall(reason) => {
+                let mut detail = Detail { code: RM_OUTDOORSOUND_WASM_BAD_CALL, ..Default::default() };
+                for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) { *slot = core::ffi::c_char::from_ne_bytes([byte]); }
+                detail
+            }
+        }
+    }
+}
+/// Function numbers follow the numeric C export order.
+#[rustfmt::skip]
+pub const FUNCTION_NAMES: [&CStr; 25] = [
+    c"saturation_pressure_ratio",
+    c"molar_concentration_water_vapour",
+    c"relaxation_frequency_oxygen",
+    c"relaxation_frequency_nitrogen",
+    c"attenuation_coefficient",
+    c"barrier_path_difference",
+    c"fresnel_number",
+    c"barrier_attenuation",
+    c"kurze_anderson_attenuation",
+    c"receiver_level",
+    c"meteorological_correction",
+    c"a_weighted_level",
+    c"ground_attenuation_alternative",
+    c"path_length_difference",
+    c"specular_cos_angle",
+    c"two_ray_excess_attenuation",
+    c"delany_bazley_impedance",
+    c"plane_wave_reflection_coefficient",
+    c"ray_radius_of_curvature",
+    c"ray_height",
+    c"shadow_zone_distance",
+    c"point_source_level",
+    c"divergence_between",
+    c"line_source_level",
+    c"finite_line_source_level",
+];
+#[rustfmt::skip]
+fn parameters(function: u32) -> &'static [&'static [&'static str]] {
+    match function {
+        0 => &[&["temperature"]],
+        1 => &[&["relative_humidity"], &["temperature"], &["pressure"]],
+        2 => &[&["molar_concentration"], &["pressure"]],
+        3 => &[&["molar_concentration"], &["temperature"], &["pressure"]],
+        4 => &[&["frequency"], &["temperature"], &["relative_humidity"], &["pressure"]],
+        5 => &[&["source"], &["edge"], &["receiver"]],
+        6 => &[&["path_difference"], &["wavelength"]],
+        7 => &[&["path_difference"], &["wavelength"], &["c2"], &["c3"], &["meteorological_factor"]],
+        8 => &[&["fresnel_number"]],
+        9 => &[&["sound_power_level"], &["directivity_correction"], &["attenuations"], &[]],
+        10 => &[&["c0"], &["source_height"], &["receiver_height"], &["distance"]],
+        11 => &[&["band_levels"], &[], &["a_corrections"], &[]],
+        12 => &[&["mean_height"], &["distance"]],
+        13 => &[&["source_height"], &["receiver_height"], &["distance"]],
+        14 => &[&["source_height"], &["receiver_height"], &["distance"]],
+        15 => &[&["source_height"], &["receiver_height"], &["distance"], &["wavenumber"], &["reflection"]],
+        16 => &[&["frequency"], &["flow_resistivity"]],
+        17 => &[&["impedance"], &["cos_angle"]],
+        18 => &[&["sound_speed"], &["gradient"], &["launch_angle"]],
+        19 => &[&["sound_speed"], &["gradient"], &["launch_angle"], &["distance"]],
+        20 => &[&["source_height"], &["receiver_height"], &["sound_speed"], &["gradient"]],
+        21 => &[&["sound_power_level"], &["directivity_factor"], &["distance"]],
+        22 => &[&["reference_distance"], &["distance"]],
+        23 => &[&["sound_power_level"], &["distance"]],
+        24 => &[&["sound_power_level"], &["distance"], &["start"], &["end"]],
+        _ => &[],
+    }
+}
+fn pack<T: Float>(value: T) -> Vec<f64> { vec![value.to_f64()] }
+fn pack_complex<T: Float>(value: r::Complex<T>) -> Vec<f64> { vec![value.re.to_f64(), value.im.to_f64()] }
+/// Dispatch a list without performing any acoustic calculation here.
+///
+/// # Errors
+/// Returns `BadCall` for invalid framing and `Core` for core validation failures.
+/// Results are empty on failure. Two slices use a leading first-slice length.
+#[rustfmt::skip]
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_ARGS || function >= 25 { return Err(Fault::BadCall("unknown function or oversized list")); }
+    let (split, args) = if function == 11 {
+        let (prefix, tail) = args.split_first().ok_or(Fault::BadCall("missing slice length"))?;
+        let count = prefix.to_string().parse::<usize>().map_err(|_| Fault::BadCall("slice length must be a nonnegative integer"))?;
+        if count > tail.len() { return Err(Fault::BadCall("slice length exceeds list")); }
+        (count, tail)
+    } else { (0, args) };
+    let values: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
+    let result = match (function, values.as_slice()) {
+        (0, [temperature]) => r::saturation_pressure_ratio(*temperature).map(pack),
+        (1, [relative_humidity, temperature, pressure]) => r::molar_concentration_water_vapour(*relative_humidity, *temperature, *pressure).map(pack),
+        (2, [molar_concentration, pressure]) => r::relaxation_frequency_oxygen(*molar_concentration, *pressure).map(pack),
+        (3, [molar_concentration, temperature, pressure]) => r::relaxation_frequency_nitrogen(*molar_concentration, *temperature, *pressure).map(pack),
+        (4, [frequency, temperature, relative_humidity, pressure]) => r::attenuation_coefficient(*frequency, *temperature, *relative_humidity, *pressure).map(pack),
+        (5, [source_0, source_1, edge_0, edge_1, receiver_0, receiver_1]) => r::barrier_path_difference([*source_0, *source_1], [*edge_0, *edge_1], [*receiver_0, *receiver_1]).map(pack),
+        (6, [path_difference, wavelength]) => r::fresnel_number(*path_difference, *wavelength).map(pack),
+        (7, [path_difference, wavelength, c2, c3, meteorological_factor]) => r::barrier_attenuation(*path_difference, *wavelength, *c2, *c3, *meteorological_factor).map(pack),
+        (8, [fresnel_number]) => r::kurze_anderson_attenuation(*fresnel_number).map(pack),
+        (9, [sound_power_level, directivity_correction, attenuations @ ..]) => r::receiver_level(*sound_power_level, *directivity_correction, attenuations).map(pack),
+        (10, [c0, source_height, receiver_height, distance]) => r::meteorological_correction(*c0, *source_height, *receiver_height, *distance).map(pack),
+        (11, all) => { let (bands, corrections) = all.split_at(split); r::a_weighted_level(bands, corrections).map(pack) },
+        (12, [mean_height, distance]) => r::ground_attenuation_alternative(*mean_height, *distance).map(pack),
+        (13, [source_height, receiver_height, distance]) => r::path_length_difference(*source_height, *receiver_height, *distance).map(pack),
+        (14, [source_height, receiver_height, distance]) => r::specular_cos_angle(*source_height, *receiver_height, *distance).map(pack),
+        (15, [source_height, receiver_height, distance, wavenumber, reflection_0, reflection_1]) => r::two_ray_excess_attenuation(*source_height, *receiver_height, *distance, *wavenumber, r::Complex::new(*reflection_0, *reflection_1)).map(pack),
+        (16, [frequency, flow_resistivity]) => r::delany_bazley_impedance(*frequency, *flow_resistivity).map(pack_complex),
+        (17, [impedance_0, impedance_1, cos_angle]) => r::plane_wave_reflection_coefficient(r::Complex::new(*impedance_0, *impedance_1), *cos_angle).map(pack_complex),
+        (18, [sound_speed, gradient, launch_angle]) => r::ray_radius_of_curvature(*sound_speed, *gradient, *launch_angle).map(pack),
+        (19, [sound_speed, gradient, launch_angle, distance]) => r::ray_height(*sound_speed, *gradient, *launch_angle, *distance).map(pack),
+        (20, [source_height, receiver_height, sound_speed, gradient]) => r::shadow_zone_distance(*source_height, *receiver_height, *sound_speed, *gradient).map(pack),
+        (21, [sound_power_level, directivity_factor, distance]) => r::point_source_level(*sound_power_level, *directivity_factor, *distance).map(pack),
+        (22, [reference_distance, distance]) => r::divergence_between(*reference_distance, *distance).map(pack),
+        (23, [sound_power_level, distance]) => r::line_source_level(*sound_power_level, *distance).map(pack),
+        (24, [sound_power_level, distance, start, end]) => r::finite_line_source_level(*sound_power_level, *distance, *start, *end).map(pack),
+        _ => return Err(Fault::BadCall("wrong argument count")),
+    };
+    out.extend(result.map_err(|e| Fault::Core(capi::fault_of(&e, parameters(function))))?);
+    Ok(())
+}
+#[derive(Debug, Default)]
+struct State { args: Vec<f64>, out: Vec<f64>, detail: Detail }
+std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        s.detail = call::<T>(function, &s.args, &mut s.out).err().map_or_else(Detail::default, Fault::detail);
+        s.detail.code
+    })
+}
+fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+macro_rules! export {
+    ($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $result:ty $body:block) => {
+        #[doc = $doc]
+        // SAFETY: each symbol has the documented scalar C ABI and unique export name.
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $result $body
+    };
+}
+export!("Allocate a writable f64 argument list; zero means an invalid count.", rm_outdoorsound_wasm_args(count: u32) -> u32 {
+    STATE.with_borrow_mut(|s| {
+        s.out.clear();
+        if count > 16_777_216 { s.args.clear(); s.detail = Fault::BadCall("oversized list").detail(); return 0; }
+        s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
+        s.detail = Detail::default();
+        address(s.args.as_ptr())
+    })
+});
+export!("Evaluate arguments in f64 precision.", rm_outdoorsound_wasm_call(function: u32) -> i32 { run::<f64>(function) });
+export!("Round float arguments to f32, evaluate, and widen results to f64.", rm_outdoorsound_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) });
+export!("Address of the result list, valid until the next allocation or call.", rm_outdoorsound_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.out.as_ptr())) });
+export!("Number of f64 results.", rm_outdoorsound_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)) });
+export!("Address of the C error detail record, overwritten by allocation or call.", rm_outdoorsound_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(core::ptr::from_ref(&s.detail))) });
+export!("Number of numbered operations.", rm_outdoorsound_wasm_function_count() -> u32 { 25 });
+export!("Address of a zero-terminated name, or zero for an unknown number.", rm_outdoorsound_wasm_function_name(function: u32) -> u32 {
+    usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| address(s.as_ptr()))
+});
+export!("Address of a static status kind name.", rm_outdoorsound_wasm_status_name(status: i32) -> u32 {
+    if status == RM_OUTDOORSOUND_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_outdoorsound_error_kind_name(status)) }
+});
+export!("Address of the zero-terminated core version.", rm_outdoorsound_wasm_version() -> u32 { address(capi::rm_outdoorsound_version()) });
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
