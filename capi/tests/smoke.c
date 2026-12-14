@@ -67,23 +67,13 @@ static void codes(void)
 }
 
 /* One macro writes the checks of both float types. */
-#define TYPE_CHECKS(name, T, CT, SUF)                                                              \
-    static void name(void)                                                                         \
-    {                                                                                              \
-        T out = (T)-9;                                                                             \
-        T sentinel = (T)-9;                                                                        \
-        detail_t d;                                                                                \
-        const T p3[3] = {(T)0, (T)0, (T)20};                                                       \
-        const T p3b[3] = {(T)0, (T)5, (T)0};                                                       \
-        const T p3c[3] = {(T)10, (T)0, (T)0};                                                      \
-        const T pt[2] = {(T)1, (T)0};                                                              \
-        const T pr[2] = {(T)-1, (T)0};                                                             \
-        const T att[2] = {(T)3, (T)40};                                                            \
-        const T bands[2] = {(T)80, (T)0};                                                          \
-        const T corr[2] = {(T)0, (T)0};                                                            \
-        CT z;                                                                                      \
-        (void)memset(&d, 0x55, sizeof d);                                                          \
-        /* absorption */                                                                           \
+#define TYPE_CHECKS(name, T, CT, SUF) \
+    static void name##_absorption(void) \
+    { \
+        T out = (T)-9; \
+        T sentinel = (T)-9; \
+        detail_t d; \
+        (void)memset(&d, 0x55, sizeof d); \
         CHECK(F(saturation_pressure_ratio, SUF)((T)100, &out, &d) == 0);                           \
         CHECK(out > (T)0 && d.code == 0 && d.set == 0U && d.field[0] == 0 && d.reason[0] == 0);    \
         out = sentinel;                                                                            \
@@ -103,7 +93,15 @@ static void codes(void)
         CHECK(F(relaxation_frequency_nitrogen, SUF)((T)0, (T)233.15, (T)101325, &out, &d) == 0);   \
         CHECK(F(attenuation_coefficient, SUF)((T)0.001, (T)293.15, (T)50, (T)101325, &out, &d) ==  \
               0);                                                                                  \
-        /* barrier */                                                                              \
+    } \
+    static void name##_barrier(void) \
+    { \
+        T out = (T)-9; \
+        const T p3[3] = {(T)0, (T)0, (T)20}; \
+        const T p3b[3] = {(T)0, (T)5, (T)0}; \
+        const T p3c[3] = {(T)10, (T)0, (T)0}; \
+        detail_t d; \
+        (void)memset(&d, 0x55, sizeof d); \
         CHECK(F(barrier_path_difference, SUF)(p3, p3b, p3c, &out, &d) == 0);                       \
         CHECK(F(barrier_path_difference, SUF)(p3, p3b, p3c, NULL, &d) == 1027); \
         CHECK(F(fresnel_number, SUF)((T)0, (T)1, &out, &d) == 0 && out == (T)0);                   \
@@ -113,7 +111,15 @@ static void codes(void)
         CHECK(F(kurze_anderson_attenuation, SUF)((T)0, &out, &d) == 0 && out == (T)5);             \
         CHECK(F(kurze_anderson_attenuation, SUF)((T)-0.1, &out, &d) == 257);                       \
         CHECK(strcmp(d.field, "fresnel_number") == 0);                                             \
-        /* budget */                                                                               \
+    } \
+    static void name##_budget(void) \
+    { \
+        T out = (T)-9; \
+        const T att[2] = {(T)3, (T)40}; \
+        const T bands[2] = {(T)80, (T)0}; \
+        const T corr[2] = {(T)0, (T)0}; \
+        detail_t d; \
+        (void)memset(&d, 0x55, sizeof d); \
         CHECK(F(receiver_level, SUF)((T)94.5, (T)3, att + 1, 1U, &out, &d) == 0);                  \
         CHECK(out == (T)57.5);                                                                     \
         CHECK(F(receiver_level, SUF)((T)94.5, (T)3, att + 1, 1U, NULL, &d) == 1283); \
@@ -123,7 +129,13 @@ static void codes(void)
         CHECK(out == (T)0);                                                                        \
         CHECK(F(meteorological_correction, SUF)((T)2, (T)1, (T)4, (T)0, &out, &d) == 1025);        \
         CHECK(F(a_weighted_level, SUF)(bands, 1U, corr, 1U, &out, &d) == 0 && out == (T)80);       \
-        /* ground */                                                                               \
+    } \
+    static void name##_ground(void) \
+    { \
+        T out = (T)-9; \
+        const T pr[2] = {(T)-1, (T)0}; \
+        detail_t d; \
+        (void)memset(&d, 0x55, sizeof d); \
         CHECK(F(ground_attenuation_alternative, SUF)((T)0, (T)10, &out, &d) == 0);                 \
         CHECK(F(ground_attenuation_alternative, SUF)((T)1.5, (T)0, &out, &d) == 513);              \
         CHECK(strcmp(d.field, "distance") == 0);                                                   \
@@ -131,7 +143,13 @@ static void codes(void)
         CHECK(F(specular_cos_angle, SUF)((T)1.5, (T)1.5, (T)10, &out, &d) == 0);                   \
         CHECK(F(two_ray_excess_attenuation, SUF)((T)1.5, (T)1.5, (T)10, (T)0.18, pr, &out, &d) ==  \
               0);                                                                                  \
-        /* reflection */                                                                           \
+    } \
+    static void name##_reflection(void) \
+    { \
+        const T pt[2] = {(T)1, (T)0}; \
+        CT z; \
+        detail_t d; \
+        (void)memset(&d, 0x55, sizeof d); \
         CHECK(F(delany_bazley_impedance, SUF)((T)10, (T)10000, &z, &d) == 0);                      \
         CHECK(z.re > (T)10 && z.re < (T)11 && z.im < (T)-11 && z.im > (T)-12);                     \
         CHECK(F(delany_bazley_impedance, SUF)((T)0, (T)200000, &z, &d) == 257);                    \
@@ -139,14 +157,24 @@ static void codes(void)
         CHECK(F(delany_bazley_impedance, SUF)((T)10, (T)10000, NULL, &d) == 771);                  \
         CHECK(F(plane_wave_reflection_coefficient, SUF)(pt, (T)0, &z, &d) == 0);                   \
         CHECK(z.re == (T)-1 && z.im == (T)0);                                                      \
-        /* refraction */                                                                           \
+    } \
+    static void name##_refraction(void) \
+    { \
+        T out = (T)-9; \
+        detail_t d; \
+        (void)memset(&d, 0x55, sizeof d); \
         CHECK(F(ray_radius_of_curvature, SUF)((T)343, (T)-2, (T)0, &out, &d) == 0);                \
         CHECK(out == (T)171.5);                                                                    \
         CHECK(F(ray_radius_of_curvature, SUF)((T)0, (T)-0.1, (T)0.1, &out, &d) == 257);            \
         CHECK(strcmp(d.field, "sound_speed") == 0);                                                \
         CHECK(F(ray_height, SUF)((T)343, (T)0, (T)0, (T)10, &out, &d) == 0 && out == (T)0);        \
         CHECK(F(shadow_zone_distance, SUF)((T)1.5, (T)1.5, (T)343, (T)-0.1, &out, &d) == 0);       \
-        /* spreading */                                                                            \
+    } \
+    static void name##_spreading(void) \
+    { \
+        T out = (T)-9; \
+        detail_t d; \
+        (void)memset(&d, 0x55, sizeof d); \
         CHECK(F(point_source_level, SUF)((T)94, (T)1, (T)10, &out, &d) == 0);                      \
         CHECK(F(point_source_level, SUF)((T)94, (T)0, (T)10, &out, &d) == 513);                    \
         CHECK(F(divergence_between, SUF)((T)1, (T)10, &out, &d) == 0 && out == (T)20);             \
@@ -155,6 +183,16 @@ static void codes(void)
         CHECK(F(line_source_level, SUF)((T)80, (T)10, &out, &d) == 0);                             \
         CHECK(F(finite_line_source_level, SUF)((T)0, (T)10, (T)-100, (T)100, &out, &d) == 0);      \
         CHECK(F(finite_line_source_level, SUF)((T)80, (T)0, (T)-5, (T)5, &out, &d) == 513);        \
+    } \
+    static void name(void) \
+    { \
+        name##_absorption(); \
+        name##_barrier(); \
+        name##_budget(); \
+        name##_ground(); \
+        name##_reflection(); \
+        name##_refraction(); \
+        name##_spreading(); \
     }
 
 TYPE_CHECKS(checks_f64, double, rm_outdoorsound_complex, )
