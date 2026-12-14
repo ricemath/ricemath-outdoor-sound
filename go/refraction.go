@@ -6,13 +6,11 @@ import "math"
 // sound_speed is finite and above 0 (m/s), gradient is finite (1/s), launch_angle is finite in radians with |theta| < pi/2.
 // InvalidInputError names the first invalid input in argument order; NoValueError means a zero gradient or a non-finite result.
 func RayRadiusOfCurvature[T Float](soundSpeed T, gradient T, launchAngle T) (T, error) {
-	if err := checkPositive("sound_speed", soundSpeed); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("gradient", gradient); err != nil {
-		return 0, err
-	}
-	if err := checkLaunchAngle(launchAngle); err != nil {
+	if err := firstErr(
+		checkPositive("sound_speed", soundSpeed),
+		checkFinite("gradient", gradient),
+		checkLaunchAngle(launchAngle),
+	); err != nil {
 		return 0, err
 	}
 	if gradient == 0 {
@@ -26,16 +24,12 @@ func RayRadiusOfCurvature[T Float](soundSpeed T, gradient T, launchAngle T) (T, 
 // InvalidInputError names the first invalid of sound_speed (above 0), gradient (finite), launch_angle (|theta| < pi/2)
 // and distance (at least 0); NoValueError means the ray turns vertical before the distance, or a non-finite result.
 func RayHeight[T Float](soundSpeed T, gradient T, launchAngle T, distance T) (T, error) {
-	if err := checkPositive("sound_speed", soundSpeed); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("gradient", gradient); err != nil {
-		return 0, err
-	}
-	if err := checkLaunchAngle(launchAngle); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("distance", distance); err != nil {
+	if err := firstErr(
+		checkPositive("sound_speed", soundSpeed),
+		checkFinite("gradient", gradient),
+		checkLaunchAngle(launchAngle),
+		checkNonNegative("distance", distance),
+	); err != nil {
 		return 0, err
 	}
 	s, c := sin(launchAngle), cos(launchAngle)
@@ -104,16 +98,12 @@ func normalized[T Float](v T) (T, int) {
 // InvalidInputError names the first invalid of source_height, receiver_height (at least 0), sound_speed (above 0)
 // and gradient (finite); NoValueError means a gradient of 0 or more, a height at or above H, or a non-finite result.
 func ShadowZoneDistance[T Float](sourceHeight T, receiverHeight T, soundSpeed T, gradient T) (T, error) {
-	if err := checkNonNegative("source_height", sourceHeight); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("receiver_height", receiverHeight); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("sound_speed", soundSpeed); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("gradient", gradient); err != nil {
+	if err := firstErr(
+		checkNonNegative("source_height", sourceHeight),
+		checkNonNegative("receiver_height", receiverHeight),
+		checkPositive("sound_speed", soundSpeed),
+		checkFinite("gradient", gradient),
+	); err != nil {
 		return 0, err
 	}
 	if gradient >= 0 {

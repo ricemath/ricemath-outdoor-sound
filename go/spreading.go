@@ -6,13 +6,11 @@ import "math"
 // sound_power_level is finite; directivity_factor and distance (metres) are finite and above 0.
 // InvalidInputError names the first invalid input in argument order; NoValueError means a non-finite result.
 func PointSourceLevel[T Float](soundPowerLevel T, directivityFactor T, distance T) (T, error) {
-	if err := checkFinite("sound_power_level", soundPowerLevel); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("directivity_factor", directivityFactor); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("distance", distance); err != nil {
+	if err := firstErr(
+		checkFinite("sound_power_level", soundPowerLevel),
+		checkPositive("directivity_factor", directivityFactor),
+		checkPositive("distance", distance),
+	); err != nil {
 		return 0, err
 	}
 	fourPi := T(T(math.Pi) * 4)
@@ -24,10 +22,10 @@ func PointSourceLevel[T Float](soundPowerLevel T, directivityFactor T, distance 
 // The logarithms of the separate distances are used when the ratio overflows or underflows.
 // InvalidInputError names the first invalid input in argument order; NoValueError means a non-finite result.
 func DivergenceBetween[T Float](referenceDistance T, distance T) (T, error) {
-	if err := checkPositive("reference_distance", referenceDistance); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("distance", distance); err != nil {
+	if err := firstErr(
+		checkPositive("reference_distance", referenceDistance),
+		checkPositive("distance", distance),
+	); err != nil {
 		return 0, err
 	}
 	ratio := T(distance / referenceDistance)
@@ -52,10 +50,10 @@ func minPositive[T Float]() float64 {
 // sound_power_level (dB per metre) is finite; distance (metres) is finite and above 0.
 // InvalidInputError names the first invalid input in argument order; NoValueError means a non-finite result.
 func LineSourceLevel[T Float](soundPowerLevel T, distance T) (T, error) {
-	if err := checkFinite("sound_power_level", soundPowerLevel); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("distance", distance); err != nil {
+	if err := firstErr(
+		checkFinite("sound_power_level", soundPowerLevel),
+		checkPositive("distance", distance),
+	); err != nil {
 		return 0, err
 	}
 	log104 := T(2 * math.Ln2 / math.Ln10)
@@ -67,16 +65,12 @@ func LineSourceLevel[T Float](soundPowerLevel T, distance T) (T, error) {
 // InvalidInputError names the first invalid of sound_power_level, distance, start and end (end must be above start);
 // NoValueError means a non-finite result.
 func FiniteLineSourceLevel[T Float](soundPowerLevel T, distance T, start T, end T) (T, error) {
-	if err := checkFinite("sound_power_level", soundPowerLevel); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("distance", distance); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("start", start); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("end", end); err != nil {
+	if err := firstErr(
+		checkFinite("sound_power_level", soundPowerLevel),
+		checkPositive("distance", distance),
+		checkFinite("start", start),
+		checkFinite("end", end),
+	); err != nil {
 		return 0, err
 	}
 	if end <= start {
