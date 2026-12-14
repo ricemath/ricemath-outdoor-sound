@@ -63,14 +63,14 @@ fn valid(text: &str) -> bool {
 
 #[test]
 fn given_workflow_when_checked_then_all_targets_and_tag_only_release()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     assert!(valid(&read(".github/workflows/c-release.yml")?));
     Ok(())
 }
 
 #[test]
 fn given_manual_release_or_unpinned_action_when_checked_then_rejected()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     let workflow = read(".github/workflows/c-release.yml")?;
     for replacement in [
         "    if: ${{ startsWith(github.ref, 'refs/tags/v') }}",
@@ -94,7 +94,7 @@ fn given_manual_release_or_unpinned_action_when_checked_then_rejected()
 
 #[test]
 fn given_document_when_read_then_archives_and_verification_are_documented()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     let doc = read("docs/c-api.md")?;
     for required in [
         "## Prebuilt archives",
