@@ -14,3 +14,4 @@ The git show output was shortened by the tool wrapper, so it was unsuitable for 
 README git diff confirms exactly the required paragraph and its blank separator, with no other changes. The first gate stopped at staticcheck because its default cache is read-only; rerunning the unchanged gate with writable temporary lint caches.
 The exact README-only paragraph check passed. The second gate has passed the repeated Rust checks and rebuilt the Python wheel; waiting for Go and C checks with the writable lint caches.
 The second gate passed Go formatting, vet, staticcheck, golangci-lint and the complete Go race suite; it is now cross-building the five target platforms before the C checks.
+- 2026-12-14T21:42:19Z launcher: no commit for 60 s; 556 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-eda8fc4fca2b4f83a4e81b07170c4872.md, go/docs_test.go, go/example_test.go.
