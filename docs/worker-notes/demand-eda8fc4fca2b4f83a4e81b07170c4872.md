@@ -15,3 +15,4 @@ README git diff confirms exactly the required paragraph and its blank separator,
 The exact README-only paragraph check passed. The second gate has passed the repeated Rust checks and rebuilt the Python wheel; waiting for Go and C checks with the writable lint caches.
 The second gate passed Go formatting, vet, staticcheck, golangci-lint and the complete Go race suite; it is now cross-building the five target platforms before the C checks.
 - 2026-12-14T21:42:19Z launcher: no commit for 60 s; 556 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-eda8fc4fca2b4f83a4e81b07170c4872.md, go/docs_test.go, go/example_test.go.
+Finished: the unchanged project gate exited 0 with final line GATE GREEN using writable temporary lint caches. All five examples, three document tests, the changed-output mutation proof and exact README diff check passed; no publish or git write was performed.
