@@ -319,9 +319,11 @@ cargo run --offline --locked $J --quiet --example validation_report -- --fixture
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
+skip_go_tool() { printf 'SKIPPED: %s\n' "$*"; }
+
 have_go() {
   command -v go >/dev/null 2>&1 && return 0
-  printf 'SKIPPED: go is not installed; %s\n' "$1"
+  skip_go_tool "go is not installed; $1"
   return 1
 }
 
@@ -339,7 +341,7 @@ if have_go "gofumpt and goimports"; then
       out=$("$tool" -l go)
       [ -z "$out" ] || fail "$tool -l lists: $out"
     else
-      printf 'SKIPPED: %s is not installed\n' "$tool"
+      skip_go_tool "$tool is not installed"
     fi
   done
 fi
@@ -349,12 +351,12 @@ if have_go "staticcheck and golangci-lint"; then
   if command -v staticcheck >/dev/null 2>&1; then
     (cd go && staticcheck ./...)
   else
-    printf 'SKIPPED: staticcheck is not installed\n'
+    skip_go_tool "staticcheck is not installed"
   fi
   if command -v golangci-lint >/dev/null 2>&1; then
     (cd go && golangci-lint run ./...)
   else
-    printf 'SKIPPED: golangci-lint is not installed\n'
+    skip_go_tool "golangci-lint is not installed"
   fi
 fi
 
@@ -363,7 +365,7 @@ if have_go "Go tests and benchmarks"; then
   if command -v cc >/dev/null 2>&1; then
     (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
   else
-    printf 'SKIPPED: cc is not installed; Go race detector and cgo package\n'
+    skip_go_tool "cc is not installed; Go race detector and cgo package"
     (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
   fi
 fi
