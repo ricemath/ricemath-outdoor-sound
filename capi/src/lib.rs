@@ -263,40 +263,41 @@ pub extern "C" fn rm_outdoorsound_version() -> *const c_char {
 }
 export!("Saturation pressure ratio at temperature in kelvin.", rm_outdoorsound_saturation_pressure_ratio, rm_outdoorsound_saturation_pressure_ratio_f32, (temperature: real, out: output), ricemath_outdoor_sound::saturation_pressure_ratio(temperature));
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr;
-    #[rustfmt::skip]
     macro_rules! boundary_test {
         ($test:ident, $float:ty, $call:ident, $fixtures:literal) => {
             #[test]
             fn $test() {
-                let row = include_str!($fixtures)
-                    .lines()
+                let row = include_str!($fixtures).lines()
                     .find(|line| line.starts_with("saturation_pressure_ratio\t-\t"))
                     .expect("saturation fixture");
-                let temperature: $float = row.split('\t').nth(2).expect("input").parse().expect("number");
+                let temperature: $float = row.split('\t').nth(2).expect("input")
+                    .parse().expect("number");
                 let mut out: $float = -9.0;
                 let mut detail = Fault { code: 99, field: "old", reason: "old" }.detail();
+                let expected = ricemath_outdoor_sound::saturation_pressure_ratio(temperature)
+                    .expect("core").to_bits();
                 // SAFETY: both output pointers refer to writable, separate objects.
                 let code = unsafe { $call(temperature, &raw mut out, &raw mut detail) };
-                let expected =
-                    ricemath_outdoor_sound::saturation_pressure_ratio(temperature).expect("core");
                 assert_eq!(code, RM_OUTDOORSOUND_OK);
-                assert_eq!(out.to_bits(), expected.to_bits());
+                assert_eq!(out.to_bits(), expected);
                 assert_eq!(detail.code, 0);
                 assert_eq!(detail.field, [0; 32]);
                 assert_eq!(detail.reason, [0; 128]);
                 assert_eq!((detail.set, detail.expected, detail.found, detail.index), (0, 0, 0, 0));
-                assert_eq!((detail.expected_value.to_bits(), detail.found_value.to_bits()), (0, 0));
+                let values = (detail.expected_value.to_bits(), detail.found_value.to_bits());
+                assert_eq!(values, (0, 0));
                 // SAFETY: both output pointers refer to writable, separate objects.
                 let code = unsafe { $call(0.0, &raw mut out, &raw mut detail) };
                 assert_eq!(code, 257);
                 assert_eq!(detail.code, code);
                 assert_eq!(detail.field, text("temperature"));
                 assert_eq!(detail.reason, text("must be greater than 0"));
-                assert_eq!(out.to_bits(), expected.to_bits());
+                assert_eq!(out.to_bits(), expected);
                 // SAFETY: null is permitted for detail; out is writable.
                 assert_eq!(unsafe { $call(0.0, &raw mut out, ptr::null_mut()) }, code);
                 // SAFETY: null outputs are checked before use; detail is writable.
@@ -308,59 +309,30 @@ mod tests {
             }
         };
     }
-    boundary_test!(
-        boundary_f64,
-        f64,
-        rm_outdoorsound_saturation_pressure_ratio,
-        "../../tests/fixtures/values.tsv"
-    );
-    boundary_test!(
-        boundary_f32,
-        f32,
-        rm_outdoorsound_saturation_pressure_ratio_f32,
-        "../../tests/fixtures/values_f32.tsv"
-    );
+    boundary_test!(boundary_f64, f64, rm_outdoorsound_saturation_pressure_ratio,
+        "../../tests/fixtures/values.tsv");
+    boundary_test!(boundary_f32, f32, rm_outdoorsound_saturation_pressure_ratio_f32,
+        "../../tests/fixtures/values_f32.tsv");
     #[test]
     fn shared_errors_and_text() {
-        let error = Error::InvalidInput {
-            name: "core_name",
-            reason: "bad",
-        };
+        let error = Error::InvalidInput { name: "core_name", reason: "bad" };
         assert_eq!(error_code(&error, &[&[], &["alias", "core_name"]]), 513);
         assert_eq!(error_code(&error, &[]), 1);
         assert_eq!(error_code(&Error::NoValue { reason: "none" }, &[]), 2);
-        assert_eq!(
-            text::<4>("éé"),
-            [
-                c_char::from_ne_bytes([0xc3]),
-                c_char::from_ne_bytes([0xa9]),
-                0,
-                0
-            ]
-        );
+        let utf8 = [c_char::from_ne_bytes([0xc3]), c_char::from_ne_bytes([0xa9]), 0, 0];
+        assert_eq!(text::<4>("éé"), utf8);
         let failed = run::<()>(&[(false, "a"), (true, "b"), (true, "c")], &[], || Ok(()));
         assert_eq!(failed.expect_err("null").field, "b");
-        for (code, name) in [
-            (0, c"ok"),
-            (257, c"invalid_input"),
-            (2, c"no_value"),
-            (515, c"null_pointer"),
-            (4, c"panic"),
-            (5, c"unknown_error"),
-            (255, c"unknown"),
-        ] {
+        for (code, name) in [(0, c"ok"), (257, c"invalid_input"), (2, c"no_value"),
+            (515, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"), (255, c"unknown")] {
             assert_eq!(rm_outdoorsound_error_kind(code), code & 255);
-            assert_eq!(
-                // SAFETY: the query always returns a static zero-terminated string.
-                unsafe { core::ffi::CStr::from_ptr(rm_outdoorsound_error_kind_name(code)) },
-                name
-            );
+            // SAFETY: the query always returns a static zero-terminated string.
+            let actual = unsafe { core::ffi::CStr::from_ptr(rm_outdoorsound_error_kind_name(code)) };
+            assert_eq!(actual, name);
         }
-        assert_eq!(
-            // SAFETY: the version query returns a static zero-terminated string.
-            unsafe { core::ffi::CStr::from_ptr(rm_outdoorsound_version()) }.to_bytes(),
-            ricemath_outdoor_sound::VERSION.as_bytes()
-        );
+        // SAFETY: the version query returns a static zero-terminated string.
+        let version = unsafe { core::ffi::CStr::from_ptr(rm_outdoorsound_version()) };
+        assert_eq!(version.to_bytes(), ricemath_outdoor_sound::VERSION.as_bytes());
     }
     #[cfg(feature = "std")]
     #[test]
@@ -371,8 +343,8 @@ mod tests {
     }
     #[test]
     fn detail_layout() {
-        assert_eq!(size_of::<RmOutdoorsoundErrorDetail>(), 208);
         type D = RmOutdoorsoundErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
         assert_eq!(offset_of!(D, code), 0);
         assert_eq!(offset_of!(D, set), 4);
         assert_eq!(offset_of!(D, expected), 8);
