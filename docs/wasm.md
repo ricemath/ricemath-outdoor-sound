@@ -1,0 +1,65 @@
+# WebAssembly module and JavaScript wrapper
+
+## Status
+
+| Part | Status |
+|---|---|
+| 1: numbered module ABI and native tests | Implemented |
+| 2: JavaScript wrapper | Planned |
+| 3: gate types check and fixture replay | Planned |
+| 4: wrapper guide and example | Planned |
+
+## Module ABI
+
+Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm`. The output is `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm`. The module requires no imports. It exports its linear `memory`; addresses below are unsigned 32-bit byte offsets. All lists contain little-endian f64 values, aligned to eight bytes, including the f32 call's inputs and results. The f32 call rounds each floating argument before calling the f32 core and widens each result exactly. A slice length prefix is an integer, not a floating argument. The maximum argument list has 16777216 values.
+
+All function exports below have the prefix `rm_outdoorsound_wasm_`:
+
+| Export | Arguments | Return |
+|---|---|---|
+| `args` | `count: u32` | writable argument address; zero for excessive count |
+| `call` | `function: u32` | full status: i32; f64 evaluation |
+| `call_f32` | `function: u32` | full status: i32; f32 evaluation |
+| `result_ptr` | none | result address: u32 |
+| `result_len` | none | result count: u32 |
+| `error_ptr` | none | detail record address: u32 |
+| `function_count` | none | 25: u32 |
+| `function_name` | `function: u32` | static string address, or zero for unknown number |
+| `status_name` | `status: i32` | static status kind string address |
+| `version` | none | static core version string address |
+
+Call order: allocate with `args(count)`, obtain a fresh view of `memory.buffer`, fill the list, then call `call(number)` or `call_f32(number)`. Check status before reading the result address and length. Allocation and calls can grow memory: recreate JavaScript views afterwards. Argument storage remains valid until another allocation; result storage remains valid until allocation or call. Do not retain a view across these operations. Names and version are zero-terminated UTF-8 strings. State belongs to the calling thread; do not interleave call sequences. Allocation clears results and detail. An excessive count returns zero, clears arguments/results and sets status 100. Every failed call clears the result list; a successful call clears every detail field.
+
+Status 0 means success. Core errors use the C code: low byte is the kind (1 invalid input, 2 no value, 3 null pointer, 4 panic, 5 unknown error); upper bytes encode the one-based C parameter position when known. Positions include C pointer and length parameters, and are not flattened WASM list indexes. Status 100 (`RM_OUTDOORSOUND_WASM_BAD_CALL`, name `bad_call`) means an unknown number, wrong count, invalid slice prefix, or excessive list. The safe Rust dispatcher returns `Fault::BadCall` or `Fault::Core`.
+
+The detail record is the C library record, 208 bytes, with these offsets: `code: i32 @0`, `set: u32 @4`, `expected: u64 @8`, `found: u64 @16`, `index: u64 @24`, `expected_value: f64 @32`, `found_value: f64 @40`, `field: char[32] @48`, `reason: char[128] @80`. Numeric presence bits are 1 expected, 2 found, 4 index, 8 expected_value, 16 found_value. Current core errors carry no numeric fields; absent values and presence bits are zero. Text is zero-terminated UTF-8. See [C error details](c-api.md#status-codes-and-details).
+
+Each numbered operation below returns one f64 except the two complex outputs, whose field order is `re, im`. Points flatten as `x, y`; complex inputs flatten as `re, im`. A trailing slice consumes the remaining values. For two slices, prefix the first slice with its exact nonnegative integer length; the second consumes the rest. Empty or unequal slices reach core validation. Units and model limits match the [C API](c-api.md#names-arguments-and-results). Only the 25 operations of this chain are covered; the later batch API is outside this ABI.
+
+| Number | Function | Argument list | Result list |
+|---|---|---|---|
+| 0 | `saturation_pressure_ratio` | `temperature` | `value` |
+| 1 | `molar_concentration_water_vapour` | `relative_humidity, temperature, pressure` | `value` |
+| 2 | `relaxation_frequency_oxygen` | `molar_concentration, pressure` | `value` |
+| 3 | `relaxation_frequency_nitrogen` | `molar_concentration, temperature, pressure` | `value` |
+| 4 | `attenuation_coefficient` | `frequency, temperature, relative_humidity, pressure` | `value` |
+| 5 | `barrier_path_difference` | `source.x, source.y, edge.x, edge.y, receiver.x, receiver.y` | `value` |
+| 6 | `fresnel_number` | `path_difference, wavelength` | `value` |
+| 7 | `barrier_attenuation` | `path_difference, wavelength, c2, c3, meteorological_factor` | `value` |
+| 8 | `kurze_anderson_attenuation` | `fresnel_number` | `value` |
+| 9 | `receiver_level` | `sound_power_level, directivity_correction, attenuations…` | `value` |
+| 10 | `meteorological_correction` | `c0, source_height, receiver_height, distance` | `value` |
+| 11 | `a_weighted_level` | `band_levels_len, band_levels…, a_corrections…` | `value` |
+| 12 | `ground_attenuation_alternative` | `mean_height, distance` | `value` |
+| 13 | `path_length_difference` | `source_height, receiver_height, distance` | `value` |
+| 14 | `specular_cos_angle` | `source_height, receiver_height, distance` | `value` |
+| 15 | `two_ray_excess_attenuation` | `source_height, receiver_height, distance, wavenumber, reflection.re, reflection.im` | `value` |
+| 16 | `delany_bazley_impedance` | `frequency, flow_resistivity` | `re, im` |
+| 17 | `plane_wave_reflection_coefficient` | `impedance.re, impedance.im, cos_angle` | `re, im` |
+| 18 | `ray_radius_of_curvature` | `sound_speed, gradient, launch_angle` | `value` |
+| 19 | `ray_height` | `sound_speed, gradient, launch_angle, distance` | `value` |
+| 20 | `shadow_zone_distance` | `source_height, receiver_height, sound_speed, gradient` | `value` |
+| 21 | `point_source_level` | `sound_power_level, directivity_factor, distance` | `value` |
+| 22 | `divergence_between` | `reference_distance, distance` | `value` |
+| 23 | `line_source_level` | `sound_power_level, distance` | `value` |
+| 24 | `finite_line_source_level` | `sound_power_level, distance, start, end` | `value` |

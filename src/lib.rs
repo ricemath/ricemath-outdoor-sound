@@ -53,6 +53,7 @@ mod types;
 
 pub mod absorption;
 pub mod barrier;
+pub mod batch;
 pub mod budget;
 pub mod ground;
 pub mod reflection;
