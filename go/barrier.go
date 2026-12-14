@@ -22,9 +22,11 @@ func BarrierPathDifference[T Float](source [2]T, edge [2]T, receiver [2]T) (T, e
 	a, b := hypot(ux, uy), hypot(vx, vy)
 	d := hypot(receiver[0]-source[0], receiver[1]-source[1])
 	cr, dt := T(ux*vy)-T(uy*vx), T(ux*vx)+T(uy*vy)
-	delta := T(2*(T(a*b)-dt)) / (a + b + d)
+	var delta T
 	if dt > 0 {
 		delta = T(T(2*cr)*(cr/(T(a*b)+dt))) / (a + b + d)
+	} else {
+		delta = T(2*(T(a*b)-dt)) / (a + b + d)
 	}
 	if cr < 0 {
 		return value(delta)

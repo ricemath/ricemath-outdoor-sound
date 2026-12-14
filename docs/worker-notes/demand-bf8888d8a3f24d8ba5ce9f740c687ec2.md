@@ -6,3 +6,4 @@ Run focused race tests and the configured project gate; leave commits to the lau
 Read the Rust formulas, validation order, and all property tests; wrote fixture and property tests for the eight Go functions before implementation.
 Implemented the eight functions using existing float/error helpers and explicit rounding where products feed sums; now checking the focused race suite.
 Confirmed tests fail on the base with undefined function errors; implementation and tests total 354 Go lines after formatting.
+Focused race tests are building; full gate has passed prerequisites and fixture checks and reached Rust checks. Applied repository Go formatting.

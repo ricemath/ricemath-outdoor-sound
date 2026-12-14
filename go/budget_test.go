@@ -62,8 +62,10 @@ func TestAWeightedLevelReceiverLevelSliceChecksNameFirstInvalidArgument(t *testi
 		l, c []float64
 		name string
 	}{
-		{nil, nil, "band_levels"}, {[]float64{math.NaN()}, nil, "band_levels"},
-		{[]float64{1}, nil, "a_corrections"}, {[]float64{1}, []float64{0, 0}, "a_corrections"},
+		{nil, nil, "band_levels"},
+		{[]float64{math.NaN()}, nil, "band_levels"},
+		{[]float64{1}, nil, "a_corrections"},
+		{[]float64{1}, []float64{0, 0}, "a_corrections"},
 		{[]float64{1}, []float64{math.Inf(1)}, "a_corrections"},
 	} {
 		_, err := AWeightedLevel(c.l, c.c)
