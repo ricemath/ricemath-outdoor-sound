@@ -1,0 +1,19 @@
+[package]
+name = "ricemath-outdoor-sound-wasm"
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "WebAssembly ABI for outdoor sound propagation equations. Not published."
+[lib]
+name = "ricemath_outdoor_sound_wasm"
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+ricemath-outdoor-sound = { path = "..", default-features = false }
+ricemath-outdoor-sound-capi = { path = "../capi", default-features = false }
+[features]
+default = ["std"]
+std = ["ricemath-outdoor-sound/std", "ricemath-outdoor-sound-capi/std"]
+[lints]
+workspace = true
