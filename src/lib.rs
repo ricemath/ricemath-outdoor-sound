@@ -45,7 +45,8 @@
 //! assert!(l.is_finite() && t.re.is_finite() && d > 0.0 && n > 0.0 && b.is_finite() && g.is_finite());
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod error;
 mod float;
@@ -59,6 +60,15 @@ pub mod ground;
 pub mod reflection;
 pub mod refraction;
 pub mod spreading;
+
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[expect(
+    unsafe_code,
+    reason = "AVX2 intrinsics need unsafe; this is the only module that has it"
+)]
+mod simd {
+    pub(crate) mod x86_64;
+}
 
 pub use error::Error;
 pub use float::Float;
