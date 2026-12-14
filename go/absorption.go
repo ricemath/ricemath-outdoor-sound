@@ -67,7 +67,7 @@ func SaturationPressureRatio[T Float](temperature T) (T, error) {
 	if err := checkPositive("temperature", temperature); err != nil {
 		return 0, err
 	}
-	return value(saturation(temperature) * (1 + 0x1p-40))
+	return value(saturation(temperature))
 }
 
 // MolarConcentrationWaterVapour is h = hr (psat / pr) / (pa / pr) in percent, from the
