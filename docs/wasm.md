@@ -6,7 +6,7 @@
 |---|---|
 | 1: numbered module ABI and native tests | Implemented |
 | 2: JavaScript wrapper | done |
-| 3: gate types check and fixture replay | Planned |
+| 3: gate types check and fixture replay | Implemented |
 | 4: wrapper guide and example | Planned |
 
 ## Module ABI
@@ -110,3 +110,24 @@ const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemat
 console.log(m.f64.saturationPressureRatio(293.15));
 console.log(m.f64.delanyBazleyImpedance(1000, 20000));
 ```
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` requires Node and the `wasm32-unknown-unknown` target, builds the
+release module and copies it to `target/wasm/`. A missing tool or target fails the gate.
+`wasm/tests/check-types.mjs` checks the JavaScript value exports against the declarations,
+the `Functions` members against both precision objects, and the private dependency-free package.
+
+The native example `wasm/examples/fixture_results.rs` includes both generated fixture files
+and calls the numbered dispatcher for all 958 f64 and 957 f32 rows. It validates success
+or the fixture's error kind and argument name before emitting each record.
+Records have eight tab-separated columns: `R`, precision, function number, case
+(one-based row number and variant), argument bits, result bits, full C status, and detail field.
+Bit lists use semicolons and 16 lowercase hex digits per widened f64; empty lists and
+fields use `-`. The last line is `END 1915`.
+
+`wasm/tests/replay.mjs` rejects module imports, replays every record through `load` and
+`call`, and compares all result bits (including NaNs), status codes and detail fields.
+It checks counts, row numbering and coverage of every function in both precisions, then
+compares three named members with `call`. It prints at most 20 differences and fails on
+any mismatch. Run the scripts after producing the module and native results as the gate does.
