@@ -1,0 +1,15 @@
+{
+  "name": "@ricemath/outdoor-sound",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./outdoor-sound.js",
+  "types": "./outdoor-sound.d.ts",
+  "exports": {
+    ".": {
+      "types": "./outdoor-sound.d.ts",
+      "default": "./outdoor-sound.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
