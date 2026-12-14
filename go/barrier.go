@@ -2,10 +2,9 @@ package outdoorsound
 
 import "math"
 
-// BarrierPathDifference is the signed excess path +/-(|SE| + |ER| - |SR|),
-// positive above the sight line, in the common coordinate length unit.
-// InvalidInputError names the first non-finite point or receiver when it is not
-// right of source. NoValueError means the result is not finite.
+// BarrierPathDifference is +/-(|SE| + |ER| - |SR|) in the coordinate length unit, positive above the sight line.
+// InvalidInputError names the first non-finite point or receiver if not right of source.
+// NoValueError means a non-finite result.
 func BarrierPathDifference[T Float](source [2]T, edge [2]T, receiver [2]T) (T, error) {
 	for i, p := range [3][2]T{source, edge, receiver} {
 		for _, coordinate := range p {
@@ -34,9 +33,8 @@ func BarrierPathDifference[T Float](source [2]T, edge [2]T, receiver [2]T) (T, e
 	return value(-delta)
 }
 
-// FresnelNumber is the dimensionless (2 pathDifference) / wavelength, with both
-// lengths in one unit. InvalidInputError names a non-finite path_difference or
-// non-positive/non-finite wavelength; NoValueError means a non-finite result.
+// FresnelNumber is dimensionless (2 pathDifference) / wavelength; lengths share a unit.
+// InvalidInputError names non-finite path_difference or non-positive/non-finite wavelength; NoValueError means a non-finite result.
 func FresnelNumber[T Float](pathDifference T, wavelength T) (T, error) {
 	if err := firstErr(checkFinite("path_difference", pathDifference), checkPositive("wavelength", wavelength)); err != nil {
 		return 0, err
@@ -44,11 +42,10 @@ func FresnelNumber[T Float](pathDifference T, wavelength T) (T, error) {
 	return value((2 * pathDifference) / wavelength)
 }
 
-// BarrierAttenuation is 10 log10(3 + (c2 / wavelength) c3 z Kmet) in dB.
-// The path difference z and wavelength share a length unit; coefficients are caller inputs.
-// InvalidInputError names the first non-finite argument, non-positive wavelength,
-// c2 or c3, or meteorological_factor outside (0, 1]. NoValueError means a
-// non-positive logarithm argument or non-finite result. No upper limit is applied.
+// BarrierAttenuation is 10 log10(3 + (c2 / wavelength) c3 z Kmet) dB, without an upper limit.
+// Path difference z and wavelength share a length unit; coefficients are caller inputs.
+// InvalidInputError names the first non-finite argument, non-positive wavelength/c2/c3, or meteorological_factor outside (0, 1].
+// NoValueError means a non-positive logarithm argument or non-finite result.
 func BarrierAttenuation[T Float](pathDifference T, wavelength T, c2 T, c3 T, meteorologicalFactor T) (T, error) {
 	if err := firstErr(checkFinite("path_difference", pathDifference), checkPositive("wavelength", wavelength), checkPositive("c2", c2), checkPositive("c3", c3), checkPositive("meteorological_factor", meteorologicalFactor)); err != nil {
 		return 0, err
@@ -64,9 +61,8 @@ func BarrierAttenuation[T Float](pathDifference T, wavelength T, c2 T, c3 T, met
 	return 0, noValue("the logarithm argument must be positive")
 }
 
-// KurzeAndersonAttenuation is 5 + 20 log10(s / tanh(s)) dB, s = sqrt(2 pi N),
-// or 5 dB at zero, for dimensionless N. InvalidInputError names fresnel_number
-// when non-finite or negative; NoValueError means the result is not finite.
+// KurzeAndersonAttenuation is 5 + 20 log10(s / tanh(s)) dB, s = sqrt(2 pi N), or 5 dB at dimensionless N = 0.
+// InvalidInputError names non-finite/negative fresnel_number; NoValueError means a non-finite result.
 func KurzeAndersonAttenuation[T Float](fresnelNumber T) (T, error) {
 	if err := checkNonNegative("fresnel_number", fresnelNumber); err != nil {
 		return 0, err
