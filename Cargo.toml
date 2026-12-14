@@ -31,6 +31,10 @@ simd = []
 [dependencies]
 libm = "0.2"
 
+[[bench]]
+name = "batch"
+harness = false
+
 [lints]
 workspace = true
 
