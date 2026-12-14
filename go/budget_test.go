@@ -97,3 +97,16 @@ func TestReceiverLevelMeteorologicalCorrectionAWeightedLevelGroundAttenuationAlt
 		ensure(t, math.Abs(p[0]-p[1]) < 1e-4, "precision: %v", p)
 	}
 }
+
+func TestMeteorologicalCorrectionGroundAttenuationAlternativeCheckOrder(t *testing.T) {
+	for i, name := range []string{"c0", "source_height", "receiver_height", "distance"} {
+		a := [4]float64{1, 1, 1, 1}
+		for j := i; j < len(a); j++ {
+			a[j] = math.NaN()
+		}
+		_, err := MeteorologicalCorrection(a[0], a[1], a[2], a[3])
+		namedInvalid(t, err, name)
+	}
+	_, err := GroundAttenuationAlternative(-1.0, 0)
+	namedInvalid(t, err, "mean_height")
+}

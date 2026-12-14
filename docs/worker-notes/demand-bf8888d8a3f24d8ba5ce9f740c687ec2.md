@@ -8,3 +8,5 @@ Implemented the eight functions using existing float/error helpers and explicit 
 Confirmed tests fail on the base with undefined function errors; implementation and tests total 354 Go lines after formatting.
 Focused race tests are building; full gate has passed prerequisites and fixture checks and reached Rust checks. Applied repository Go formatting.
 Preserved the Rust branch evaluation for the stable path difference. Formatting is clean; waiting for race compilation and running Go lint with two workers.
+Focused race tests passed all 342 fixture rows and every ported property test; Go lint reported zero issues. Added simultaneous-invalid-input and geometry-overflow edge cases.
+Full Go race suite passed including added validation-order and overflow cases. The full gate passed Rust/no_std tests and is building the Python binding.

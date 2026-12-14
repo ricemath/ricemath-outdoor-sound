@@ -93,3 +93,22 @@ func TestBarrierPathDifferenceFresnelNumberBarrierAttenuationKurzeAndersonAttenu
 		ensure(t, math.Abs(p[0]/p[1]-1) < 1e-4, "precision: %v", p)
 	}
 }
+
+func TestBarrierAttenuationCheckOrderAndBarrierPathDifferenceOverflow(t *testing.T) {
+	for _, c := range []struct {
+		args [5]float64
+		name string
+	}{
+		{[5]float64{math.NaN(), 0, 0, 0, 0}, "path_difference"},
+		{[5]float64{0, 1, 0, 0, 0}, "c2"},
+		{[5]float64{0, 1, 1, 0, 0}, "c3"},
+		{[5]float64{0, 1, 1, 1, 0}, "meteorological_factor"},
+	} {
+		a := c.args
+		_, err := BarrierAttenuation(a[0], a[1], a[2], a[3], a[4])
+		namedInvalid(t, err, c.name)
+	}
+	_, err := BarrierPathDifference([2]float64{-math.MaxFloat64, 0}, [2]float64{0, 1}, [2]float64{math.MaxFloat64, 0})
+	var e *NoValueError
+	ensure(t, errors.As(err, &e), "overflow: %v", err)
+}
