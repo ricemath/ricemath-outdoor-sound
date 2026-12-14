@@ -131,19 +131,33 @@ fn wrong_length_writes_nothing() {
     assert!(out.iter().all(|o| *o == mark));
 }
 
+#[cfg(target_arch = "x86_64")]
+fn avx2_present() -> bool {
+    std::arch::is_x86_feature_detected!("avx2")
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+fn avx2_present() -> bool {
+    false
+}
+
 #[test]
 fn kernel_name_and_forced_scalar() {
-    let avx2 = cfg!(all(
-        feature = "simd",
-        feature = "std",
-        target_arch = "x86_64"
-    )) && std::arch::is_x86_feature_detected!("avx2");
+    let vector = if !cfg!(all(feature = "simd", feature = "std")) {
+        "scalar"
+    } else if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else if cfg!(target_arch = "x86_64") && avx2_present() {
+        "avx2"
+    } else {
+        "scalar"
+    };
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     all::<f64>();
     all::<f32>();
     force_scalar_kernel(false);
-    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    assert_eq!(batch_kernel(), vector);
     all::<f64>();
     all::<f32>();
 }

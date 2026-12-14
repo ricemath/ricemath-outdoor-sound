@@ -101,7 +101,7 @@ test('lint and microcontroller steps have no optional prerequisite paths', () =>
   assert.doesNotMatch(source, /SKIPPED:.*(?:installed|target)/);
   assert.match(source, /cargo build --offline --locked \$J --no-default-features --target thumbv7em-none-eabihf/);
   for (const line of source.split('\n').filter((line) => line.includes('SKIPPED:'))) {
-    assert.match(line, /SKIPPED: no C files/);
+    assert.match(line, /SKIPPED: no C files|SKIPPED: no ARM64 emulator/);
   }
 });
 

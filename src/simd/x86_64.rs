@@ -9,6 +9,9 @@ use core::arch::x86_64::{
     __m256d, _mm256_add_pd, _mm256_div_pd, _mm256_loadu_pd, _mm256_storeu_pd,
 };
 
+/// The name of this kernel.
+pub(crate) const NAME: &str = "avx2";
+
 /// Whether the processor has AVX2.
 pub(crate) fn available() -> bool {
     is_x86_feature_detected!("avx2")
