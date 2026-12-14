@@ -9,3 +9,4 @@ The second gate run passed the new tests through clippy and is still running. Ac
 Local runners expose python3, so the workflow now selects python3 on Unix and python on Windows. Actionlint remains green. The Linux packaging verification is running; the full gate remains active in workspace tests.
 Linux workflow build and static/shared C examples passed. Archive contents matched the required six files; repeated tar generation was byte-identical, and zip metadata was fixed. Temporary outputs are under target/. The gate has passed workspace and no_std tests and is checking SIMD.
 The gate passed SIMD tests, documentation builds, and the microcontroller no_std build. It is building the Python binding next. Final review found no whitespace errors or unintended tracked file changes.
+Python binding fmt and clippy passed. The offline wheel build is active; the release workflow and documentation are complete. No tag, remote push, or release action was performed.
