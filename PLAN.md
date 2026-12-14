@@ -140,6 +140,7 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | LINEAR-PROFILE-REFRACTION | `refraction`: 3 functions | - | done |
 | ISO-9613-2-COMBINATION-EQUATIONS | `budget`: 4 functions | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| C-LIBRARY-1 to -7 | C library: 50 numeric functions, three queries, tests and document | core functions | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
