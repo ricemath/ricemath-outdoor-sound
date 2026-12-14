@@ -21,6 +21,16 @@ const (
 	TriplePointTemperature = 273.16
 )
 
+// firstErr is the first error that is not nil; the checks are made in argument order.
+func firstErr(errs ...error) error {
+	for _, e := range errs {
+		if e != nil {
+			return e
+		}
+	}
+	return nil
+}
+
 // saturation is psat / pr.
 func saturation[T Float](temperature T) T {
 	p := powf(fromF64[T](TriplePointTemperature)/temperature, fromF64[T](1.261))
@@ -79,10 +89,7 @@ func MolarConcentrationWaterVapour[T Float](relativeHumidity T, temperature T, p
 	if err := checkClosed("relative_humidity", relativeHumidity, 0, 100); err != nil {
 		return 0, err
 	}
-	if err := checkPositive("temperature", temperature); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("pressure", pressure); err != nil {
+	if err := firstErr(checkPositive("temperature", temperature), checkPositive("pressure", pressure)); err != nil {
 		return 0, err
 	}
 	return value(molar(relativeHumidity, temperature, pressure))
@@ -114,10 +121,7 @@ func RelaxationFrequencyNitrogen[T Float](molarConcentration T, temperature T, p
 	if err := checkNonNegative("molar_concentration", molarConcentration); err != nil {
 		return 0, err
 	}
-	if err := checkPositive("temperature", temperature); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("pressure", pressure); err != nil {
+	if err := firstErr(checkPositive("temperature", temperature), checkPositive("pressure", pressure)); err != nil {
 		return 0, err
 	}
 	return value(nitrogen(molarConcentration, temperature, pressure))
@@ -135,13 +139,8 @@ func AttenuationCoefficient[T Float](frequency T, temperature T, relativeHumidit
 	if err := checkPositive("frequency", frequency); err != nil {
 		return 0, err
 	}
-	if err := checkPositive("temperature", temperature); err != nil {
-		return 0, err
-	}
-	if err := checkClosed("relative_humidity", relativeHumidity, 0, 100); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("pressure", pressure); err != nil {
+	if err := firstErr(checkPositive("temperature", temperature), checkClosed("relative_humidity", relativeHumidity, 0, 100),
+		checkPositive("pressure", pressure)); err != nil {
 		return 0, err
 	}
 	h := molar(relativeHumidity, temperature, pressure)
