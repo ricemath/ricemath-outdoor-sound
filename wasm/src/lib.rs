@@ -7,16 +7,17 @@ mod tests {
     #[test]
     fn all_core_bits() {
         macro_rules! check {
-            ($number:expr, $name:ident, [$($arg:expr),*], |$v:ident| $direct:expr) => {{
+            ($number:expr, $name:ident, [$($arg:expr),*], |$v:ident| $direct:expr) => { check!($number, $name, [$($arg),*], |$v| $direct, pack); };
+            ($number:expr, $name:ident, [$($arg:expr),*], |$v:ident| $direct:expr, $pack:ident) => {{
                 let args: &[f64] = &[$($arg),*];
                 let mut out = Vec::new();
                 let $v: Vec<f64> = args.to_vec();
-                let expected = $direct.map(pack).unwrap();
+                let expected = $direct.map($pack).unwrap();
                 call::<f64>($number, args, &mut out).unwrap();
                 assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
                 assert_eq!(FUNCTION_NAMES[$number as usize].to_bytes(), stringify!($name).as_bytes());
                 let $v: Vec<f32> = args.iter().map(|x| f32::from_f64(*x)).collect();
-                let expected = $direct.map(pack).unwrap();
+                let expected = $direct.map($pack).unwrap();
                 STATE.with_borrow_mut(|s| s.args = args.to_vec());
                 assert_eq!(rm_outdoorsound_wasm_call_f32($number), 0);
                 STATE.with_borrow(|s| assert_eq!(s.out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>()));
@@ -38,8 +39,8 @@ mod tests {
         check!(13, path_length_difference, [2.1, 1.1, 100.1], |v| r::path_length_difference(v[0],v[1],v[2]));
         check!(14, specular_cos_angle, [2.1, 1.1, 100.1], |v| r::specular_cos_angle(v[0],v[1],v[2]));
         check!(15, two_ray_excess_attenuation, [2.1, 1.1, 100.1, 3.1, 0.5, -0.1], |v| r::two_ray_excess_attenuation(v[0],v[1],v[2],v[3],r::Complex::new(v[4],v[5])));
-        check!(16, delany_bazley_impedance, [1000.1, 20000.1], |v| r::delany_bazley_impedance(v[0],v[1]));
-        check!(17, plane_wave_reflection_coefficient, [2.1, -1.1, 0.5], |v| r::plane_wave_reflection_coefficient(r::Complex::new(v[0],v[1]),v[2]));
+        check!(16, delany_bazley_impedance, [1000.1, 20000.1], |v| r::delany_bazley_impedance(v[0],v[1]), pack_complex);
+        check!(17, plane_wave_reflection_coefficient, [2.1, -1.1, 0.5], |v| r::plane_wave_reflection_coefficient(r::Complex::new(v[0],v[1]),v[2]), pack_complex);
         check!(18, ray_radius_of_curvature, [340.1, 0.1, 0.2], |v| r::ray_radius_of_curvature(v[0],v[1],v[2]));
         check!(19, ray_height, [340.1, 0.1, 0.2, 100.1], |v| r::ray_height(v[0],v[1],v[2],v[3]));
         check!(20, shadow_zone_distance, [2.1, 1.1, 340.1, 0.1], |v| r::shadow_zone_distance(v[0],v[1],v[2],v[3]));
