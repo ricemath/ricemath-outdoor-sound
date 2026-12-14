@@ -267,6 +267,7 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr;
+    #[rustfmt::skip]
     macro_rules! boundary_test {
         ($test:ident, $float:ty, $call:ident, $fixtures:literal) => {
             #[test]
@@ -275,19 +276,9 @@ mod tests {
                     .lines()
                     .find(|line| line.starts_with("saturation_pressure_ratio\t-\t"))
                     .expect("saturation fixture");
-                let temperature: $float = row
-                    .split('\t')
-                    .nth(2)
-                    .expect("input")
-                    .parse()
-                    .expect("number");
+                let temperature: $float = row.split('\t').nth(2).expect("input").parse().expect("number");
                 let mut out: $float = -9.0;
-                let mut detail = Fault {
-                    code: 99,
-                    field: "old",
-                    reason: "old",
-                }
-                .detail();
+                let mut detail = Fault { code: 99, field: "old", reason: "old" }.detail();
                 // SAFETY: both output pointers refer to writable, separate objects.
                 let code = unsafe { $call(temperature, &raw mut out, &raw mut detail) };
                 let expected =
@@ -297,17 +288,8 @@ mod tests {
                 assert_eq!(detail.code, 0);
                 assert_eq!(detail.field, [0; 32]);
                 assert_eq!(detail.reason, [0; 128]);
-                assert_eq!(
-                    (detail.set, detail.expected, detail.found, detail.index),
-                    (0, 0, 0, 0)
-                );
-                assert_eq!(
-                    (
-                        detail.expected_value.to_bits(),
-                        detail.found_value.to_bits()
-                    ),
-                    (0, 0)
-                );
+                assert_eq!((detail.set, detail.expected, detail.found, detail.index), (0, 0, 0, 0));
+                assert_eq!((detail.expected_value.to_bits(), detail.found_value.to_bits()), (0, 0));
                 // SAFETY: both output pointers refer to writable, separate objects.
                 let code = unsafe { $call(0.0, &raw mut out, &raw mut detail) };
                 assert_eq!(code, 257);
@@ -322,11 +304,7 @@ mod tests {
                 assert_eq!(detail.field, text("out"));
                 assert_eq!(detail.reason, text("the pointer is null"));
                 // SAFETY: both null pointers are handled by the boundary.
-                assert_eq!(
-                    // SAFETY: both null pointers are handled by the boundary.
-                    unsafe { $call(temperature, ptr::null_mut(), ptr::null_mut()) },
-                    515
-                );
+                assert_eq!(unsafe { $call(temperature, ptr::null_mut(), ptr::null_mut()) }, 515);
             }
         };
     }
@@ -372,14 +350,14 @@ mod tests {
             (255, c"unknown"),
         ] {
             assert_eq!(rm_outdoorsound_error_kind(code), code & 255);
-            // SAFETY: the query always returns a static zero-terminated string.
             assert_eq!(
+                // SAFETY: the query always returns a static zero-terminated string.
                 unsafe { core::ffi::CStr::from_ptr(rm_outdoorsound_error_kind_name(code)) },
                 name
             );
         }
-        // SAFETY: the version query returns a static zero-terminated string.
         assert_eq!(
+            // SAFETY: the version query returns a static zero-terminated string.
             unsafe { core::ffi::CStr::from_ptr(rm_outdoorsound_version()) }.to_bytes(),
             ricemath_outdoor_sound::VERSION.as_bytes()
         );
@@ -394,20 +372,15 @@ mod tests {
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmOutdoorsoundErrorDetail>(), 208);
-        macro_rules! offsets { ($($field:ident),*) => { [$(offset_of!(RmOutdoorsoundErrorDetail, $field)),*] }; }
-        assert_eq!(
-            offsets!(
-                code,
-                set,
-                expected,
-                found,
-                index,
-                expected_value,
-                found_value,
-                field,
-                reason
-            ),
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
-        );
+        type D = RmOutdoorsoundErrorDetail;
+        assert_eq!(offset_of!(D, code), 0);
+        assert_eq!(offset_of!(D, set), 4);
+        assert_eq!(offset_of!(D, expected), 8);
+        assert_eq!(offset_of!(D, found), 16);
+        assert_eq!(offset_of!(D, index), 24);
+        assert_eq!(offset_of!(D, expected_value), 32);
+        assert_eq!(offset_of!(D, found_value), 40);
+        assert_eq!(offset_of!(D, field), 48);
+        assert_eq!(offset_of!(D, reason), 80);
     }
 }
