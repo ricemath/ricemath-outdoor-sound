@@ -10,3 +10,4 @@ Restored scripts pass in 0.082 s (types) and 0.246 s (replay); prerequisite fail
 Scope review: three new implementation/check files total 182 lines; gate and documentation bring the change below 400 lines. All temporary source mutations are restored; no fixtures, Cargo files, or API code changed.
 - 2026-12-14T23:14:42Z launcher: no commit for 60 s; 316 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-4da44cc42f1042698deccfabef563a29.md, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/check-types.mjs, wasm/tests/replay.mjs.
 Full gate remains active in the Rust test build; focused bit replay and declaration checks are green, and the final WebAssembly gate step remains to run.
+Workspace and no_std Rust tests and doctests passed; gate is proceeding through SIMD and language-binding checks. No implementation changes needed after the focused checks.
