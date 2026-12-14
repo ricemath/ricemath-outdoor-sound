@@ -174,14 +174,15 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmOutdoorsoundErrorDeta
     }
     code
 }
-/// C argument rules: f64 is double and each generic float has an f32/float twin.
-/// Integers retain width: u64/uint64_t, i64/int64_t, usize/size_t, u32/uint32_t.
-/// A bool is int32_t (0 or 1); a slice is a pointer and size_t length, with a
-/// non-null pointer even when empty. A point points to two consecutive floats.
-/// Result structs are repr(C) mirrors converted with From; an Option result has
-/// a value and int32_t flag. A Vec result uses a caller buffer, capacity and
-/// written count. Callbacks are C function pointers with void *ctx; enums without
-/// data are int32_t codes. Outputs come last, followed by optional error detail.
+/// C argument rules: `f64` is `double`; generic floats have an `f32`/`float` twin.
+/// Integers retain width: `u64`/`uint64_t`, `i64`/`int64_t`, `usize`/`size_t`,
+/// `u32`/`uint32_t`. A `bool` is `int32_t` (0 or 1). A slice is a pointer and
+/// `size_t` length, with a non-null pointer even when empty. A point points to
+/// two consecutive floats. Result structs are `#[repr(C)]` mirrors converted
+/// with `From`; an `Option` result has a value and `int32_t` flag. A `Vec`
+/// result uses a caller buffer, capacity and written count. Callbacks are C
+/// function pointers with `void *ctx`; enums without data are `int32_t` codes.
+/// Outputs come last, followed by optional error detail.
 #[rustfmt::skip]
 macro_rules! abi {
     ($t:ty, real) => { $t };
@@ -230,7 +231,7 @@ macro_rules! export {
         /// # Safety
         /// Input points must address two aligned readable floats. Input slices must
         /// address their stated number of aligned readable floats in one allocation;
-        /// their total size must not exceed isize::MAX. Empty slices must be non-null.
+        /// their total size must not exceed `isize::MAX`. Empty slices must be non-null.
         /// Non-null outputs must be aligned and valid for writes of their types.
         /// Output objects and detail must not overlap. Detail may be null.
         #[unsafe(no_mangle)]
@@ -393,14 +394,14 @@ mod tests {
             #[test]
             fn $test() {
                 macro_rules! valid {
-                    ($d name:ident, $d ffi:ident, [$d ($d pattern:tt)*], ($d ($d arg:expr),*), ($d ($d carg:expr),*)) => {
+                    ($d name:ident, $d ffi:ident, $d pattern:pat, ($d ($d arg:expr),*), ($d ($d carg:expr),*)) => {
                         for row in include_str!($fixtures).lines().filter(|line| {
                             line.split('\t').next() == Some(stringify!($d name))
                                 && line.split('\t').nth(3) == Some("-")
                         }) {
                             let values: std::vec::Vec<$float> = row.split('\t').nth(2)
                                 .expect("arguments").split(';').map(|v| v.parse().expect("number")).collect();
-                            let [$d ($d pattern)*] = values.as_slice() else { panic!("fixture shape") };
+                            match values.as_slice() { $d pattern if !values.is_empty() => {
                             let expected = ricemath_outdoor_sound::$d name($d ($d arg),*).expect("core").to_bits();
                             let mut out: $float = -9.0;
                             let mut detail = Fault { code: 99, field: "old", reason: "old" }.detail();
@@ -419,6 +420,7 @@ mod tests {
                             assert_eq!(detail.code, code);
                             assert_eq!(detail.field, text("out"));
                             assert_eq!(detail.reason, text("the pointer is null"));
+                            }, _ => panic!("fixture shape") }
                         }
                     };
                 }
@@ -475,7 +477,7 @@ mod tests {
             $v!(meteorological_correction, $ffi, [c0, source_height, receiver_height, distance], (*c0, *source_height, *receiver_height, *distance), (*c0, *source_height, *receiver_height, *distance));
         };
         (@valid $v:ident, a_weighted_level, $ffi:ident) => {
-            $v!(a_weighted_level, $ffi, [values @ ..],
+            $v!(a_weighted_level, $ffi, values,
                 (values.split_at(values.len() / 2).0, values.split_at(values.len() / 2).1),
                 (values.as_ptr(), values.len() / 2, values.split_at(values.len() / 2).1.as_ptr(), values.len() / 2));
         };
