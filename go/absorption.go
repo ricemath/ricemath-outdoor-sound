@@ -1,0 +1,119 @@
+package outdoorsound
+
+// Atmospheric absorption of sound by ISO 9613-1, the Go side of src/absorption.rs. Units: hertz,
+// kelvin, pascal, percent (humidity, molar concentration), decibel per metre. The functions
+// compute outside the range of validity of the standard: the caller checks it.
+
+// Reference pressure pr in pascal, reference temperature T0 and triple-point temperature T01 in kelvin.
+const (
+	ReferencePressure      = 101325.0
+	ReferenceTemperature   = 293.15
+	TriplePointTemperature = 273.16
+)
+
+func firstErr(errs ...error) error {
+	for _, e := range errs {
+		if e != nil {
+			return e
+		}
+	}
+	return nil
+}
+
+func saturation[T Float](temperature T) T {
+	p := powf(fromF64[T](TriplePointTemperature)/temperature, fromF64[T](1.261))
+	return exp10(fromF64[T](4.6151) - T(fromF64[T](6.8346)*p))
+}
+
+func molar[T Float](relativeHumidity, temperature, pressure T) T {
+	return T(relativeHumidity*saturation(temperature)) * (fromF64[T](ReferencePressure) / pressure)
+}
+
+func oxygen[T Float](h, pressure T) T {
+	q := T(fromF64[T](40400.0)*h) * ((fromF64[T](0.02) + h) / (fromF64[T](0.391) + h))
+	return (pressure / fromF64[T](ReferencePressure)) * (fromF64[T](24.0) + q)
+}
+
+func nitrogen[T Float](h, temperature, pressure T) T {
+	tau := temperature / fromF64[T](ReferenceTemperature)
+	e := exp(fromF64[T](-4.17) * (powf(tau, fromF64[T](-1.0/3.0)) - 1))
+	return T((pressure/fromF64[T](ReferencePressure))*(fromF64[T](9.0)+T(T(fromF64[T](280.0)*h)*e))) / sqrt(tau)
+}
+
+// debye is x f^2 / (fr + f^2 / fr) without overflow.
+func debye[T Float](x, fr, f T) T {
+	r := f / fr
+	if r >= 1 {
+		return T(x*fr) / (1 + T((1/r)*(1/r)))
+	}
+	return T(T(x*f)*r) / (1 + T(r*r))
+}
+
+// SaturationPressureRatio is psat / pr = 10^C, C = -6.8346 (T01 / T)^1.261 + 4.6151, at the
+// temperature in kelvin. Unit: none. Errors: InvalidInputError "temperature" (not finite and
+// greater than 0); NoValueError when the result is not finite.
+func SaturationPressureRatio[T Float](temperature T) (T, error) {
+	if err := checkPositive("temperature", temperature); err != nil {
+		return 0, err
+	}
+	return value(saturation(temperature))
+}
+
+// MolarConcentrationWaterVapour is h = hr (psat / pr) / (pa / pr) in percent. Errors:
+// InvalidInputError "relative_humidity" (not in [0, 100]), "temperature" or "pressure" (not
+// finite and greater than 0); NoValueError when the result is not finite.
+func MolarConcentrationWaterVapour[T Float](relativeHumidity T, temperature T, pressure T) (T, error) {
+	if err := checkClosed("relative_humidity", relativeHumidity, 0, 100); err != nil {
+		return 0, err
+	}
+	if err := firstErr(checkPositive("temperature", temperature), checkPositive("pressure", pressure)); err != nil {
+		return 0, err
+	}
+	return value(molar(relativeHumidity, temperature, pressure))
+}
+
+// RelaxationFrequencyOxygen is frO = (pa / pr) (24 + 4.04e4 h (0.02 + h) / (0.391 + h)) in
+// hertz. Errors: InvalidInputError "molar_concentration" (not finite and at least 0) or
+// "pressure" (not finite and greater than 0); NoValueError when the result is not finite.
+func RelaxationFrequencyOxygen[T Float](molarConcentration T, pressure T) (T, error) {
+	if err := checkNonNegative("molar_concentration", molarConcentration); err != nil {
+		return 0, err
+	}
+	if err := checkPositive("pressure", pressure); err != nil {
+		return 0, err
+	}
+	return value(oxygen(molarConcentration, pressure))
+}
+
+// RelaxationFrequencyNitrogen is frN = (pa / pr) tau^(-1/2) (9 + 280 h exp(-4.170
+// (tau^(-1/3) - 1))) in hertz. Errors: InvalidInputError "molar_concentration" (not finite
+// and at least 0), "temperature" or "pressure" (not finite and greater than 0); NoValueError
+// when the result is not finite.
+func RelaxationFrequencyNitrogen[T Float](molarConcentration T, temperature T, pressure T) (T, error) {
+	if err := checkNonNegative("molar_concentration", molarConcentration); err != nil {
+		return 0, err
+	}
+	if err := firstErr(checkPositive("temperature", temperature), checkPositive("pressure", pressure)); err != nil {
+		return 0, err
+	}
+	return value(nitrogen(molarConcentration, temperature, pressure))
+}
+
+// AttenuationCoefficient is the pure-tone attenuation coefficient alpha in decibels per metre
+// (formula in src/absorption.rs). Errors: InvalidInputError "frequency", "temperature",
+// "pressure" (not finite and greater than 0) or "relative_humidity" (not in [0, 100]);
+// NoValueError when the result is not finite.
+func AttenuationCoefficient[T Float](frequency T, temperature T, relativeHumidity T, pressure T) (T, error) {
+	if err := firstErr(checkPositive("frequency", frequency), checkPositive("temperature", temperature),
+		checkClosed("relative_humidity", relativeHumidity, 0, 100), checkPositive("pressure", pressure)); err != nil {
+		return 0, err
+	}
+	h := molar(relativeHumidity, temperature, pressure)
+	fro, frn := oxygen(h, pressure), nitrogen(h, temperature, pressure)
+	tau := temperature / fromF64[T](ReferenceTemperature)
+	classical := T(T(fromF64[T](1.84e-11)*(fromF64[T](ReferencePressure)/pressure)) * sqrt(tau))
+	xo := fromF64[T](0.01275) * exp(fromF64[T](-2239.1)/temperature)
+	xn := fromF64[T](0.1068) * exp(fromF64[T](-3352.0)/temperature)
+	relax := powf(tau, fromF64[T](-2.5)) * (debye(xo, fro, frequency) + debye(xn, frn, frequency))
+	return value(fromF64[T](8.686) * (T(frequency*(frequency*classical)) + relax))
+}
