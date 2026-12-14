@@ -12,3 +12,5 @@ Scope review: three new implementation/check files total 182 lines; gate and doc
 Full gate remains active in the Rust test build; focused bit replay and declaration checks are green, and the final WebAssembly gate step remains to run.
 Workspace and no_std Rust tests and doctests passed; gate is proceeding through SIMD and language-binding checks. No implementation changes needed after the focused checks.
 Gate passed SIMD tests, documentation and the microcontroller build, then Python binding lint/clippy. Wheel build and remaining Go/C/WebAssembly steps are in progress; no failures require code changes.
+Python wheel built and all 90 Python tests passed in 0.92 s. Gate reached Go formatting and static analysis; waiting for the C checks and final WebAssembly proof.
+First gate stopped after 258.419 s: staticcheck cache attempted a write outside the writable checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; this is an execution-environment adjustment, no gate source bypass.
