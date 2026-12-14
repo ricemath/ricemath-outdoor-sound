@@ -4,8 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-outdoor-sound/go/internal/fixture"
@@ -89,5 +91,33 @@ func TestFixtureFloats(t *testing.T) {
 	}
 	if v, err := fixture.Floats("-", ";"); err != nil || len(v) != 0 {
 		t.Fatal("empty list")
+	}
+}
+
+func TestGoGateWithoutGo(t *testing.T) {
+	gate, err := os.ReadFile("../tools/gate.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, steps, found := strings.Cut(string(gate), "skip_go_tool()")
+	if !found {
+		t.Fatal("Go gate steps missing")
+	}
+	cmd := exec.Command("/bin/bash", "-c", "set -euo pipefail\nskip_go_tool()"+steps)
+	cmd.Env = []string{"PATH=" + t.TempDir()}
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("gate without Go: %v: %s", err, output)
+	}
+	want := ""
+	for _, what := range []string{
+		"Go build and vet", "gofumpt and goimports",
+		"staticcheck and golangci-lint", "Go tests and benchmarks", "Go cross builds",
+	} {
+		want += "SKIPPED: go is not installed; " + what + "\n"
+	}
+	want += "\nGATE GREEN\n"
+	if string(output) != want {
+		t.Fatalf("output %q, want %q", output, want)
 	}
 }

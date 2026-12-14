@@ -319,7 +319,7 @@ cargo run --offline --locked $J --quiet --example validation_report -- --fixture
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
-skip_go_tool() { printf 'SKIPPED: %s\n' "$*"; }
+skip_go_tool() { printf '%s: %s\n' SKIPPED "$*"; }
 
 have_go() {
   command -v go >/dev/null 2>&1 && return 0
