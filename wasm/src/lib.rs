@@ -18,8 +18,13 @@ impl Fault {
         match self {
             Self::Core(fault) => fault.detail(),
             Self::BadCall(reason) => {
-                let mut detail = Detail { code: RM_OUTDOORSOUND_WASM_BAD_CALL, ..Default::default() };
-                for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) { *slot = core::ffi::c_char::from_ne_bytes([byte]); }
+                let mut detail = Detail {
+                    code: RM_OUTDOORSOUND_WASM_BAD_CALL,
+                    ..Default::default()
+                };
+                for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) {
+                    *slot = core::ffi::c_char::from_ne_bytes([byte]);
+                }
                 detail
             }
         }
@@ -70,8 +75,7 @@ fn parameters(function: u32) -> &'static [&'static [&'static str]] {
         10 => &[&["c0"], &["source_height"], &["receiver_height"], &["distance"]],
         11 => &[&["band_levels"], &[], &["a_corrections"], &[]],
         12 => &[&["mean_height"], &["distance"]],
-        13 => &[&["source_height"], &["receiver_height"], &["distance"]],
-        14 => &[&["source_height"], &["receiver_height"], &["distance"]],
+        13 | 14 => &[&["source_height"], &["receiver_height"], &["distance"]],
         15 => &[&["source_height"], &["receiver_height"], &["distance"], &["wavenumber"], &["reflection"]],
         16 => &[&["frequency"], &["flow_resistivity"]],
         17 => &[&["impedance"], &["cos_angle"]],
@@ -85,8 +89,12 @@ fn parameters(function: u32) -> &'static [&'static [&'static str]] {
         _ => &[],
     }
 }
-fn pack<T: Float>(value: T) -> Vec<f64> { vec![value.to_f64()] }
-fn pack_complex<T: Float>(value: r::Complex<T>) -> Vec<f64> { vec![value.re.to_f64(), value.im.to_f64()] }
+fn pack<T: Float>(value: T) -> Vec<f64> {
+    vec![value.to_f64()]
+}
+fn pack_complex<T: Float>(value: r::Complex<T>) -> Vec<f64> {
+    vec![value.re.to_f64(), value.im.to_f64()]
+}
 /// Dispatch a list without performing any acoustic calculation here.
 ///
 /// # Errors
@@ -135,15 +143,23 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     Ok(())
 }
 #[derive(Debug, Default)]
-struct State { args: Vec<f64>, out: Vec<f64>, detail: Detail }
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: Detail,
+}
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
-        s.detail = call::<T>(function, &s.args, &mut s.out).err().map_or_else(Detail::default, Fault::detail);
+        s.detail = call::<T>(function, &s.args, &mut s.out)
+            .err()
+            .map_or_else(Detail::default, Fault::detail);
         s.detail.code
     })
 }
-fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+fn address<T>(ptr: *const T) -> u32 {
+    u32::try_from(ptr as usize).unwrap_or(0)
+}
 macro_rules! export {
     ($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $result:ty $body:block) => {
         #[doc = $doc]
@@ -179,16 +195,17 @@ export!("Address of the zero-terminated core version.", rm_outdoorsound_wasm_ver
 mod tests {
     use super::*;
     // Given valid lists, both precisions must return the direct core bits for every operation.
-    #[test]
-    fn all_core_bits() {
-        macro_rules! check {
+    macro_rules! check {
             ($number:expr, $name:ident, [$($arg:expr),*], |$v:ident| $direct:expr) => { check!($number, $name, [$($arg),*], |$v| $direct, pack); };
-            ($number:expr, $name:ident, [$($arg:expr),*], |$v:ident| $direct:expr, $pack:ident) => {{
+            ($number:expr, $name:ident, [$($arg:expr),*], |$v:ident| $direct:expr, $pack:ident) => { #[test] fn $name() {
                 let args: &[f64] = &[$($arg),*];
                 let mut out = Vec::new();
                 let $v: Vec<f64> = args.to_vec();
                 let expected = $direct.map($pack).unwrap();
                 call::<f64>($number, args, &mut out).unwrap();
+                STATE.with_borrow_mut(|s| s.args = args.to_vec());
+                assert_eq!(rm_outdoorsound_wasm_call($number), 0);
+                STATE.with_borrow(|s| assert_eq!(s.out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>()));
                 assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
                 assert_eq!(FUNCTION_NAMES[usize::try_from($number).unwrap()].to_bytes(), stringify!($name).as_bytes());
                 let $v: Vec<f32> = args.iter().map(|x| f32::from_f64(*x)).collect();
@@ -196,13 +213,13 @@ mod tests {
                 STATE.with_borrow_mut(|s| s.args = args.to_vec());
                 assert_eq!(rm_outdoorsound_wasm_call_f32($number), 0);
                 STATE.with_borrow(|s| assert_eq!(s.out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>()));
-            }};
+            } };
         }
         check!(0, saturation_pressure_ratio, [293.15], |v| r::saturation_pressure_ratio(v[0]));
-        check!(1, molar_concentration_water_vapour, [70.1, 293.15, 101325.1], |v| r::molar_concentration_water_vapour(v[0],v[1],v[2]));
-        check!(2, relaxation_frequency_oxygen, [1.1, 101325.1], |v| r::relaxation_frequency_oxygen(v[0],v[1]));
-        check!(3, relaxation_frequency_nitrogen, [1.1, 293.15, 101325.1], |v| r::relaxation_frequency_nitrogen(v[0],v[1],v[2]));
-        check!(4, attenuation_coefficient, [1000.1, 293.15, 70.1, 101325.1], |v| r::attenuation_coefficient(v[0],v[1],v[2],v[3]));
+        check!(1, molar_concentration_water_vapour, [70.1, 293.15, 101_325.1], |v| r::molar_concentration_water_vapour(v[0],v[1],v[2]));
+        check!(2, relaxation_frequency_oxygen, [1.1, 101_325.1], |v| r::relaxation_frequency_oxygen(v[0],v[1]));
+        check!(3, relaxation_frequency_nitrogen, [1.1, 293.15, 101_325.1], |v| r::relaxation_frequency_nitrogen(v[0],v[1],v[2]));
+        check!(4, attenuation_coefficient, [1000.1, 293.15, 70.1, 101_325.1], |v| r::attenuation_coefficient(v[0],v[1],v[2],v[3]));
         check!(5, barrier_path_difference, [0.1, 1.1, 5.1, 3.1, 10.1, 1.1], |v| r::barrier_path_difference([v[0],v[1]],[v[2],v[3]],[v[4],v[5]]));
         check!(6, fresnel_number, [0.1, 0.34], |v| r::fresnel_number(v[0],v[1]));
         check!(7, barrier_attenuation, [0.1, 0.34, 20.1, 1.1, 0.9], |v| r::barrier_attenuation(v[0],v[1],v[2],v[3],v[4]));
@@ -218,12 +235,11 @@ mod tests {
         check!(17, plane_wave_reflection_coefficient, [2.1, -1.1, 0.5], |v| r::plane_wave_reflection_coefficient(r::Complex::new(v[0],v[1]),v[2]), pack_complex);
         check!(18, ray_radius_of_curvature, [340.1, 0.1, 0.2], |v| r::ray_radius_of_curvature(v[0],v[1],v[2]));
         check!(19, ray_height, [340.1, 0.1, 0.2, 100.1], |v| r::ray_height(v[0],v[1],v[2],v[3]));
-        check!(20, shadow_zone_distance, [2.1, 1.1, 340.1, 0.1], |v| r::shadow_zone_distance(v[0],v[1],v[2],v[3]));
+        check!(20, shadow_zone_distance, [2.1, 1.1, 340.1, -0.1], |v| r::shadow_zone_distance(v[0],v[1],v[2],v[3]));
         check!(21, point_source_level, [90.1, 1.1, 10.1], |v| r::point_source_level(v[0],v[1],v[2]));
         check!(22, divergence_between, [1.1, 10.1], |v| r::divergence_between(v[0],v[1]));
         check!(23, line_source_level, [90.1, 10.1], |v| r::line_source_level(v[0],v[1]));
         check!(24, finite_line_source_level, [90.1, 10.1, -5.1, 5.1], |v| r::finite_line_source_level(v[0],v[1],v[2],v[3]));
-    }
     #[test]
     fn c_errors_and_details() {
         for (function, args, params, error) in [
@@ -240,7 +256,7 @@ mod tests {
                 let status = if single { rm_outdoorsound_wasm_call_f32(function) } else { rm_outdoorsound_wasm_call(function) };
                 let expected = capi::fault_of(&error, &params).detail();
                 assert_eq!(status, expected.code);
-                STATE.with_borrow(|s| { assert_eq!(s.detail.field, expected.field); assert!(s.out.is_empty()); });
+                STATE.with_borrow(|s| { assert_eq!(s.detail.field, expected.field); assert_eq!(s.out.len(), 0); });
             }
         }
     }
@@ -256,7 +272,7 @@ mod tests {
     fn bad_call_clears_results() {
         let mut out = vec![99.0];
         assert!(call::<f64>(0, &[], &mut out).is_err());
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
         assert_eq!(run::<f64>(u32::MAX), RM_OUTDOORSOUND_WASM_BAD_CALL);
     }
 }
