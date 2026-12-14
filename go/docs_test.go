@@ -1,0 +1,120 @@
+package outdoorsound
+
+import (
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+func readDocFile(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func unindentExample(text string) string {
+	return strings.TrimPrefix(strings.ReplaceAll(text, "\n\t", "\n"), "\t")
+}
+
+func docOutputDifference(doc, want string) string {
+	const marker = "<!-- expected output of go/example_test.go -->\n\n```text\n"
+	_, after, found := strings.Cut(doc, marker)
+	if !found {
+		return "docs/go.md: missing expected output block"
+	}
+	got, _, closed := strings.Cut(after, "\n```")
+	if !closed {
+		return "docs/go.md: unclosed expected output block"
+	}
+	gotLines, wantLines := strings.Split(got, "\n"), strings.Split(want, "\n")
+	start := strings.Count(doc[:len(doc)-len(after)], "\n") + 1
+	for i, line := range wantLines {
+		if i >= len(gotLines) {
+			return fmt.Sprintf("docs/go.md:%d: missing output line %q", start+i, line)
+		}
+		if gotLines[i] != line {
+			return fmt.Sprintf("docs/go.md:%d: output got %q, want %q", start+i, gotLines[i], line)
+		}
+	}
+	if len(gotLines) != len(wantLines) {
+		return fmt.Sprintf("docs/go.md:%d: extra output line", start+len(wantLines))
+	}
+	return ""
+}
+
+func TestDocsGoHoldsTheExample(t *testing.T) {
+	doc := readDocFile(t, "../docs/go.md")
+	source := readDocFile(t, "example_test.go")
+	marked := regexp.MustCompile(`(?ms)^\t// docs:start\n(.*?)^\t// docs:end\n\t// Output:\n(.*?)^}`).FindAllStringSubmatch(source, -1)
+	if len(marked) != 2 {
+		t.Fatalf("example_test.go: got %d marked examples, want 2", len(marked))
+	}
+	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```").FindAllStringSubmatch(doc, -1)
+	var outputs []string
+	for _, example := range marked {
+		code := unindentExample(example[1])
+		found := false
+		for _, block := range blocks {
+			found = found || block[1] == code
+		}
+		if !found {
+			t.Errorf("docs/go.md: missing Go block:\n%s", code)
+		}
+		output := strings.TrimSuffix(unindentExample(example[2]), "\n")
+		outputs = append(outputs, strings.TrimPrefix(strings.ReplaceAll(output, "\n// ", "\n"), "// "))
+	}
+	if diff := docOutputDifference(doc, strings.Join(outputs, "\n")); diff != "" {
+		t.Error(diff)
+	}
+}
+
+func TestDocsGoOutputDifferenceNamesLine(t *testing.T) {
+	prefix := "<!-- expected output of go/example_test.go -->\n\n```text\n"
+	for _, output := range []string{"changed", "", "expected\nextra"} {
+		diff := docOutputDifference(prefix+output+"\n```\n", "expected")
+		if !strings.Contains(diff, "docs/go.md:") || !strings.Contains(diff, "output") {
+			t.Fatalf("missing line diagnostic for %q: %s", output, diff)
+		}
+	}
+}
+
+func TestDocsGoNamesEveryFunction(t *testing.T) {
+	doc := readDocFile(t, "../docs/go.md")
+	file, err := parser.ParseFile(token.NewFileSet(), "spreading_test.go", nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for _, decl := range file.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Name.Name != "TestEveryRustFunctionHasAGoFunction" {
+			continue
+		}
+		ast.Inspect(fn.Body, func(node ast.Node) bool {
+			index, ok := node.(*ast.IndexExpr)
+			if !ok {
+				return true
+			}
+			name, ok := index.X.(*ast.Ident)
+			if !ok || !ast.IsExported(name.Name) {
+				return true
+			}
+			count++
+			if !strings.Contains(doc, "`"+name.Name+"`") {
+				t.Errorf("docs/go.md: missing function %s", name.Name)
+			}
+			return true
+		})
+	}
+	if count != 25 {
+		t.Fatalf("port map: found %d functions, want 25", count)
+	}
+}
