@@ -3,3 +3,4 @@ I will keep the change to the four task files plus this required work record.
 I will first demonstrate the documentation tests fail, then add the examples and document.
 I will run the focused Go checks and the repository gate without changing the plan or dependencies.
 Added the document tests first; checking their expected failure before adding the document and examples.
+Both document tests failed on the absent document as intended. Added all five examples, the API document and the exact README paragraph; running focused race tests next.
