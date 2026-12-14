@@ -69,8 +69,8 @@ func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 func complexOf[T Float](parts []T) Complex[T] { return NewComplex(parts[0], parts[1]) }
-func point[T Float](xy []T) [2]T            { return [2]T{xy[0], xy[1]} }
-func halves[T Float](a []T) ([]T, []T)      { return a[:len(a)/2], a[len(a)/2:] }
+func point[T Float](xy []T) [2]T              { return [2]T{xy[0], xy[1]} }
+func halves[T Float](a []T) ([]T, []T)        { return a[:len(a)/2], a[len(a)/2:] }
 
 func part[T Float](t testing.TB, variant string, z Complex[T]) T {
 	t.Helper()
@@ -92,7 +92,7 @@ func finish(t testing.TB, file string, failures []string) {
 	}
 }
 
-func close[T Float](a, b T, k float64) bool {
+func near[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
