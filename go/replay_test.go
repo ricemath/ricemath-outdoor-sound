@@ -73,7 +73,6 @@ func point[T Float](xy []T) [2]T              { return [2]T{xy[0], xy[1]} }
 func halves[T Float](a []T) ([]T, []T)        { return a[:len(a)/2], a[len(a)/2:] }
 
 func part[T Float](t testing.TB, variant string, z Complex[T]) T {
-	t.Helper()
 	ensure(t, variant == "re" || variant == "im", "not a part of a complex value: %s", variant)
 	if variant == "re" {
 		return z.Re
