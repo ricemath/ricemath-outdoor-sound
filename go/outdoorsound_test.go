@@ -103,7 +103,8 @@ func TestGoGateWithoutGo(t *testing.T) {
 	if !found {
 		t.Fatal("Go gate steps missing")
 	}
-	cmd := exec.Command("/bin/bash", "-c", "set -euo pipefail\nskip_go_tool()"+steps)
+	cmd := exec.Command("/bin/bash")
+	cmd.Stdin = strings.NewReader("set -euo pipefail\nskip_go_tool()" + steps)
 	cmd.Env = []string{"PATH=" + t.TempDir()}
 	output, err := cmd.CombinedOutput()
 	if err != nil {
