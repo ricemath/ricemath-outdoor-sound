@@ -66,7 +66,8 @@ def structs(source: str) -> tuple[list[str], dict[str, bool]]:
     names = set()
     for match in parsed:
         for scalar in (["f64", "f32"] if match[2] else ["f64"]):
-            name = re.sub(r"(?<!^)([A-Z])", r"_\1", match[1]).lower() + ("_f32" if scalar == "f32" else "")
+            name = re.sub(r"(?<!^)([A-Z])", r"_\1", match[1]).lower()
+            name += "_f32" if scalar == "f32" else ""
             if name in names:
                 message = f"duplicate name {name}"
                 raise ValueError(message)
