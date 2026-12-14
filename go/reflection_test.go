@@ -11,13 +11,21 @@ func replayReflection[T Float](t *testing.T) [2][2]int {
 	set := func(i int, r report) { counts[i] = [2]int{r.Rows, r.ErrorRows} }
 	set(0, replay(t, "delany_bazley_impedance", func(v string, a []T) (T, error) {
 		z, err := DelanyBazleyImpedance(a[0], a[1])
-		return part(t, v, z), err
+		return partOf(t, v, z, err), err
 	}))
 	set(1, replay(t, "plane_wave_reflection_coefficient", func(v string, a []T) (T, error) {
 		z, err := PlaneWaveReflectionCoefficient(complexOf(a[0:2]), a[2])
-		return part(t, v, z), err
+		return partOf(t, v, z, err), err
 	}))
 	return counts
+}
+
+// partOf picks the part of z named by variant; error rows have no variant.
+func partOf[T Float](t *testing.T, variant string, z Complex[T], err error) T {
+	if err != nil {
+		return 0
+	}
+	return part(t, variant, z)
 }
 
 func TestDelanyBazleyImpedancePlaneWaveReflectionCoefficientReplay(t *testing.T) {
