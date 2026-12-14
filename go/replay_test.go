@@ -48,7 +48,6 @@ func num(t testing.TB, field string) float64 {
 }
 
 func opt(t testing.TB, field string) (float64, bool) {
-	t.Helper()
 	if field == "-" {
 		return 0, false
 	}
