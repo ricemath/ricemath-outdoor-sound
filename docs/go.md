@@ -14,11 +14,10 @@
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-outdoor-sound/go` and the package name is `outdoorsound`. It
-needs Go 1.24 or newer and uses the standard library only. There are no third-party module dependencies.
+The module path is `github.com/ricemath/ricemath-outdoor-sound/go` and the package name is `outdoorsound`. It needs Go 1.24 or newer and uses the
+standard library only. There are no third-party module dependencies.
 
-The Go module is not published. Clone this repository and use a local `replace` line in your application's
-`go.mod`, adjusting the path to your clone:
+The Go module is not published. Clone this repository and use a local `replace` line in your application's `go.mod`, adjusting the path to your clone:
 
 ```gomod
 require github.com/ricemath/ricemath-outdoor-sound/go v0.0.0
@@ -28,8 +27,8 @@ replace github.com/ricemath/ricemath-outdoor-sound/go => ../ricemath-outdoor-sou
 
 ## API
 
-Each sound function returns `(result, error)`. `Float` is `~float32 | ~float64`, including named types
-with either underlying type. Slices are `[]T`, points are `[2]T`, and complex values are `Complex[T]`.
+Each sound function returns `(result, error)`. `Float` is `~float32 | ~float64`, including named types with either underlying type. Slices are `[]T`,
+points are `[2]T`, and complex values are `Complex[T]`.
 
 | Rust function | Go function | Result unit |
 |---|---|---|
@@ -69,57 +68,50 @@ with either underlying type. Slices are `[]T`, points are `[2]T`, and complex va
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError { Name, Reason }`, `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError { Reason }`, `ErrNoValue` |
 
-Units are SI: frequency in Hz, temperature in K, pressure in Pa, distances and heights in m, sound speed in
-m/s, gradient in 1/s and angles in radians. Relative humidity and molar concentration are in percent. Geometry
-path functions accept any consistent length unit; wavelength and wavenumber must use that unit (m and rad/m in
-SI). Flow resistivity is in Pa s/m². Impedance is normalized. Levels use sound power re 1 pW (line power per
-metre) and sound pressure re 20 µPa, with the spreading model assuming `rho c = 400 rayl`. The complex time
-convention is `exp(+i omega t)`; passive impedance has a negative imaginary part. Table coefficients and band
-corrections are caller inputs. See the function comments for input domains and error conditions. The caller
-checks the validity range of the underlying acoustic model.
+Units are SI: frequency in Hz, temperature in K, pressure in Pa, distances and heights in m, sound speed in m/s, gradient in 1/s and angles in
+radians. Relative humidity and molar concentration are in percent. Geometry path functions accept any consistent length unit; wavelength and
+wavenumber must use that unit (m and rad/m in SI). Flow resistivity is in Pa s/m². Impedance is normalized. Levels use sound power re 1 pW (line power
+per metre) and sound pressure re 20 µPa, with the spreading model assuming `rho c = 400 rayl`. The complex time convention is `exp(+i omega t)`;
+passive impedance has a negative imaginary part. Table coefficients and band corrections are caller inputs. See the function comments for input
+domains and error conditions. The caller checks the validity range of the underlying acoustic model.
 
 ## Errors
 
-Use `errors.Is` with the sentinels `outdoorsound.ErrInvalidInput` and `outdoorsound.ErrNoValue`
-to identify the variant, including through errors wrapped with `%w`.
+Use `errors.Is` with the sentinels `outdoorsound.ErrInvalidInput` and `outdoorsound.ErrNoValue` to identify the variant, including through errors
+wrapped with `%w`.
 
-Use `errors.As` with a `var input *outdoorsound.InvalidInputError` or `var missing *outdoorsound.NoValueError`
-to read the details. `InvalidInputError` has `Name` and `Reason`; `NoValueError` has `Reason`. Inputs are
-checked in argument order, and the first invalid argument is named. Valid inputs can still produce a
-`NoValueError`, such as a straight ray with no finite radius.
+Use `errors.As` with a `var input *outdoorsound.InvalidInputError` or `var missing *outdoorsound.NoValueError` to read the details.
+`InvalidInputError` has `Name` and `Reason`; `NoValueError` has `Reason`. Inputs are checked in argument order, and the first invalid argument is
+named. Valid inputs can still produce a `NoValueError`, such as a straight ray with no finite radius.
 
 The error texts match Rust `Display`:
 
 - `invalid input {name}: {reason}`
 - `no value: {reason}`
 
-A successful call returns a nil error. Check the error before using the result. The error example below uses
-the first error row of `values.tsv`: `saturation_pressure_ratio(0)`, `InvalidInput:temperature`.
+A successful call returns a nil error. Check the error before using the result. The error example below uses the first error row of `values.tsv`:
+`saturation_pressure_ratio(0)`, `InvalidInput:temperature`.
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code, including the stable forms for cancelling differences and
-large inputs. The transcendental functions of Go's `math` package use different algorithms from Rust's `libm`.
-Go computes the `float32` transcendental functions in `float64` and rounds back to `float32`. A Go result can
-therefore differ from Rust in the last bits: results are not bit-identical to the Rust results.
+The Go functions take the steps of the Rust code, including the stable forms for cancelling differences and large inputs. The transcendental functions
+of Go's `math` package use different algorithms from Rust's `libm`. Go computes the `float32` transcendental functions in `float64` and rounds back to
+`float32`. A Go result can therefore differ from Rust in the last bits: results are not bit-identical to the Rust results.
 
-The Go tests hold every result within the tolerance of each fixture row, using the same bounds as the Rust
-tests. Route O checks `|y - o| <= k * eps * scale`; route X checks `|y - x| <= k * eps * scale + |x - o|`
-where an X value exists. The fixture row supplies `k` and `scale`; `eps` is `2^-52` for `float64` and `2^-23`
-for `float32`. Property tests also exercise limits and error ordering.
+The Go tests hold every result within the tolerance of each fixture row, using the same bounds as the Rust tests. Route O checks `|y - o| <= k * eps *
+scale`; route X checks `|y - x| <= k * eps * scale + |x - o|` where an X value exists. The fixture row supplies `k` and `scale`; `eps` is `2^-52` for
+`float64` and `2^-23` for `float32`. Property tests also exercise limits and error ordering.
 
-Products that feed a sum are written `T(x*y) + z`. The explicit rounding to `T` prevents an architecture from
-fusing the product and sum into an FMA.
+Products that feed a sum are written `T(x*y) + z`. The explicit rounding to `T` prevents an architecture from fusing the product and sum into an FMA.
 
 ## Tests
 
-Tests replay `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` for all 25 functions and errors.
-Examples use each function’s first successful `values.tsv` row. `TestDocsGoHoldsTheExample` checks the
-marked code and output against `go/example_test.go`; `TestDocsGoNamesEveryFunction` checks API names
-against the map in `TestEveryRustFunctionHasAGoFunction`.
+Tests replay `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` for all 25 functions and errors. Examples use each function’s first
+successful `values.tsv` row. `TestDocsGoHoldsTheExample` checks the marked code and output against `go/example_test.go`;
+`TestDocsGoNamesEveryFunction` checks API names against the map in `TestEveryRustFunctionHasAGoFunction`.
 
-Run the complete repository check from the clone root with `nice -n 10 tools/gate.sh`. The Go steps use these
-commands (from `go/` unless noted), with the module proxy disabled and the local Go toolchain:
+Run the complete repository check from the clone root with `nice -n 10 tools/gate.sh`. The Go steps use these commands (from `go/` unless noted), with
+the module proxy disabled and the local Go toolchain:
 
 ```sh
 go build ./...
@@ -136,10 +128,9 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-`golangci-lint` reads `go/.golangci.yml` (the `.golangci.yml` in that working directory). The two formatters
-must print nothing. Cross builds include big-endian linux/s390x; they build the package and do not execute
-tests on those platforms. The gate skips missing Go tools explicitly. Without a C compiler it runs the Go
-tests without the race detector, with `CGO_ENABLED=0`.
+`golangci-lint` reads `go/.golangci.yml` (the `.golangci.yml` in that working directory). The two formatters must print nothing. Cross builds include
+big-endian linux/s390x; they build the package and do not execute tests on those platforms. The gate skips missing Go tools explicitly. Without a C
+compiler it runs the Go tests without the race detector, with `CGO_ENABLED=0`.
 
 For just the document and examples, run:
 
@@ -149,9 +140,8 @@ cd go && go test -race -run 'Example|Docs' -v ./...
 
 ## Example
 
-These snippets are function bodies from `go/example_test.go`. Put them in a function with imports `"fmt"`,
-`"errors"` (for the error snippet), and `outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"`. Values
-print to 10 significant digits.
+These snippets are function bodies from `go/example_test.go`. Put them in a function with imports `"fmt"`, `"errors"` (for the error snippet), and
+`outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"`. Values print to 10 significant digits.
 
 ```go
 ratio, err := outdoorsound.SaturationPressureRatio(100.0)
