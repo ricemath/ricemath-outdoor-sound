@@ -102,13 +102,13 @@ func TestDelanyBazleyImpedancePlaneWaveReflectionCoefficientInvalidInputsAreName
 }
 
 func TestDelanyBazleyImpedancePlaneWaveReflectionCoefficientF32AgreesWithF64(t *testing.T) {
-	close := func(a float32, b float64) bool { return math.Abs(float64(a)/b-1) < 1e-5 }
+	nearRel := func(a float32, b float64) bool { return math.Abs(float64(a)/b-1) < 1e-5 }
 	for _, f := range []float32{20, 100, 1000, 20000} {
 		z32, z64 := must2(DelanyBazleyImpedance(f, 20000)), must2(DelanyBazleyImpedance(float64(f), 20000))
-		ensure(t, close(z32.Re, z64.Re) && close(z32.Im, z64.Im), "impedance at %g", f)
+		ensure(t, nearRel(z32.Re, z64.Re) && nearRel(z32.Im, z64.Im), "impedance at %g", f)
 		for _, c := range []float32{0.01, 0.5, 1} {
 			r32, r64 := must2(PlaneWaveReflectionCoefficient(z32, c)), must2(PlaneWaveReflectionCoefficient(z64, float64(c)))
-			ensure(t, close(r32.Re, r64.Re) && close(r32.Im, r64.Im), "reflection at %g %g", f, c)
+			ensure(t, nearRel(r32.Re, r64.Re) && nearRel(r32.Im, r64.Im), "reflection at %g %g", f, c)
 		}
 	}
 }
