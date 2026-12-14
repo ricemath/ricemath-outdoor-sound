@@ -14,3 +14,4 @@ Workspace and no_std Rust tests and doctests passed; gate is proceeding through 
 Gate passed SIMD tests, documentation and the microcontroller build, then Python binding lint/clippy. Wheel build and remaining Go/C/WebAssembly steps are in progress; no failures require code changes.
 Python wheel built and all 90 Python tests passed in 0.92 s. Gate reached Go formatting and static analysis; waiting for the C checks and final WebAssembly proof.
 First gate stopped after 258.419 s: staticcheck cache attempted a write outside the writable checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; this is an execution-environment adjustment, no gate source bypass.
+Full gate rerun remains active with writable cache directories. Keeping all tests enabled; waiting for the final gate result.
