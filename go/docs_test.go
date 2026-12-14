@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io"
 	"os"
 	"regexp"
 	"strings"
@@ -18,7 +19,12 @@ func readDocFile(t *testing.T, path string) string {
 		t.Fatal(err)
 	}
 	defer func() { _ = root.Close() }()
-	data, err := root.ReadFile(path)
+	file, err := root.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = file.Close() }()
+	data, err := io.ReadAll(file)
 	if err != nil {
 		t.Fatal(err)
 	}
