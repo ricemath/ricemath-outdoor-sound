@@ -18,7 +18,7 @@ func is32[T Float]() bool {
 
 // epsilon is the distance from 1 to the next larger value of T.
 func epsilon[T Float]() T {
-	var v float64 = math.Pow(2, -52)
+	v := math.Pow(2, -52)
 	if is32[T]() {
 		v = math.Pow(2, -23)
 	}
