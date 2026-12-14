@@ -259,18 +259,16 @@ test('given a cargo that exits 1, when checked, then it fails', (t) => {
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed \(exit 1\)/);
 });
 
-test('given the release workflow, when inspected, then it publishes by trusted publishing from a v tag only', (t) => {
+test('given the release workflow, when inspected, then it publishes with the organization token from a v tag only', (t) => {
   const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /^# This file has never run\./m);
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
   const checkJob = workflow.slice(workflow.indexOf('\n  check:\n'), workflow.indexOf('\n  publish-crate:\n'));
   const publishJob = workflow.slice(workflow.indexOf('\n  publish-crate:\n'));
   assert.ok(checkJob.length > 0 && publishJob.length > 0, 'both jobs exist');
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
-  assert.match(publishJob, /id-token: write/);
+  assert.doesNotMatch(workflow, /id-token/);
   assert.match(publishJob, /^    needs: check$/m);
   assert.match(publishJob, /^    environment: crates-io$/m);
   for (const command of ['bash .github/workflows/gate-setup.sh', 'nice -n 10 tools/gate.sh',
@@ -279,9 +277,8 @@ test('given the release workflow, when inspected, then it publishes by trusted p
   }
   assert.match(publishJob, /id: exists/);
   assert.match(publishJob, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-outdoor-sound/);
-  assert.match(publishJob, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publishJob, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal(publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 2);
+  assert.match(publishJob, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.equal(publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 1);
   for (const line of workflow.split('\n').filter((line) => /^\s*(?:-\s+)?uses:/.test(line))) {
     assert.match(line, /@[0-9a-f]{40} # v\S+$/);
   }

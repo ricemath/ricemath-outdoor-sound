@@ -4,23 +4,39 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathoutdoorsound"
-version = "0.1.1"
-description = "Outdoor sound propagation with a Rust core: atmospheric absorption, spreading, ground effect, barriers and refraction."
+version = "0.1.2"
+description = "Calculate how sound travels outdoors: air absorption, spreading, ground, barriers and bent sound paths."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE-MIT"]
 requires-python = ">=3.11"
 dependencies = []
-keywords = ["acoustics", "noise", "outdoor sound", "propagation", "iso-9613"]
+keywords = [
+    "acoustics",
+    "noise",
+    "outdoor sound",
+    "sound propagation",
+    "iso-9613",
+    "atmospheric absorption",
+    "noise barrier",
+    "environmental noise",
+    "rust",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]

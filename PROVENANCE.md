@@ -32,3 +32,15 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of `acoustics` while writing this repository. Nothing was downloaded.
+
+## Citations
+
+The citations of the equations. The Read column says whether the authors read the source text: `direct` (read), `via` (taken from another source) or `none` (no source text was read).
+
+| Source | Used for | Read |
+|---|---|---|
+| ISO 9613-1 | air absorption equations | none |
+| ISO 9613-2 | combination, barrier, meteorological and alternative ground equations | none |
+| Delany and Bazley (1970) | porous ground impedance | none |
+| Kurze and Anderson (1971) | barrier attenuation approximation | none |
+| Maekawa (1968) | barrier attenuation curve | none |

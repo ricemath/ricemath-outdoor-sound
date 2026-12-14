@@ -46,7 +46,7 @@
 2. The stub module doc gives the signatures and the method to write. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
 4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
-   `#[allow]` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`.
+   `#[allow]` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; the core crate keeps `#![forbid(unsafe_code)]`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
@@ -89,6 +89,7 @@
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
+7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
 
 ## 7. Where things are
 
@@ -105,3 +106,12 @@
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) and the documents of the Python package |
 | `python/` | The Python package `pyrmathoutdoorsound`: pyo3 module (`python/pyo3/`, its own workspace, the only place with the dependency pyo3), stub, tests. A new public function of the crate needs both forms here |
+
+## C library error details
+
+The last argument is an optional detail pointer; null is allowed.
+The kind, kind-name and version functions have no detail argument.
+`Fault` describes a failure; `finish` writes the whole detail once, then returns its code.
+Write outputs only on success, before writing detail; success clears all detail fields.
+Only numeric fields present in a core error set their corresponding presence bits.
+The field names the failing core argument, or the null C argument. No error state is stored.
