@@ -19,21 +19,17 @@ func replayAll[T Float](t *testing.T) [5][2]int {
 }
 
 func TestReplayAbsorptionF64(t *testing.T) {
-	if got, want := replayAll[float64](t), [5][2]int{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {116, 15}}; got != want {
-		t.Fatalf("counts %v, want %v", got, want)
-	}
+	got, want := replayAll[float64](t), [5][2]int{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {116, 15}}
+	ensure(t, got == want, "counts %v, want %v", got, want)
 }
 
 func TestReplayAbsorptionF32(t *testing.T) {
-	if got, want := replayAll[float32](t), [5][2]int{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {115, 15}}; got != want {
-		t.Fatalf("counts %v, want %v", got, want)
-	}
+	got, want := replayAll[float32](t), [5][2]int{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {115, 15}}
+	ensure(t, got == want, "counts %v, want %v", got, want)
 }
 
 func must[T Float](v T, err error) T {
-	if err != nil {
-		panic(err)
-	}
+	ensure(nil2(t0), err == nil, "")
 	return v
 }
 
@@ -89,17 +85,12 @@ func TestDebyeDoesNotOverflowFarAboveTheRelaxationFrequency(t *testing.T) {
 }
 
 func TestAbsorptionErrors(t *testing.T) {
-	check := func(name string, err error) {
-		t.Helper()
-		var in *InvalidInputError
-		ensure(t, errors.As(err, &in) && in.Name == name, "want invalid input %s, got %v", name, err)
-	}
 	_, e1 := SaturationPressureRatio(0.0)
 	_, e2 := MolarConcentrationWaterVapour(float32(100.5), 293.15, 101325)
 	_, e3 := RelaxationFrequencyOxygen(-1.0, ReferencePressure)
 	_, e4 := AttenuationCoefficient(1000.0, 293.15, 50.0, math.NaN())
-	check("temperature", e1)
-	check("relative_humidity", e2)
-	check("molar_concentration", e3)
-	check("pressure", e4)
+	for i, name := range []string{"temperature", "relative_humidity", "molar_concentration", "pressure"} {
+		var in *InvalidInputError
+		ensure(t, errors.As([]error{e1, e2, e3, e4}[i], &in) && in.Name == name, "want invalid input %s", name)
+	}
 }

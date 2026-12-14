@@ -23,8 +23,7 @@ func firstErr(errs ...error) error {
 
 func saturation[T Float](temperature T) T {
 	p := powf(fromF64[T](TriplePointTemperature)/temperature, fromF64[T](1.261))
-	c := fromF64[T](4.6151) - T(fromF64[T](6.8346)*p)
-	return exp10(c)
+	return exp10(fromF64[T](4.6151) - T(fromF64[T](6.8346)*p))
 }
 
 func molar[T Float](relativeHumidity, temperature, pressure T) T {
@@ -39,16 +38,14 @@ func oxygen[T Float](h, pressure T) T {
 func nitrogen[T Float](h, temperature, pressure T) T {
 	tau := temperature / fromF64[T](ReferenceTemperature)
 	e := exp(fromF64[T](-4.17) * (powf(tau, fromF64[T](-1.0/3.0)) - 1))
-	s := fromF64[T](9.0) + T(T(fromF64[T](280.0)*h)*e)
-	return T((pressure/fromF64[T](ReferencePressure))*s) / sqrt(tau)
+	return T((pressure/fromF64[T](ReferencePressure))*(fromF64[T](9.0)+T(T(fromF64[T](280.0)*h)*e))) / sqrt(tau)
 }
 
 // debye is x f^2 / (fr + f^2 / fr) without overflow.
 func debye[T Float](x, fr, f T) T {
 	r := f / fr
 	if r >= 1 {
-		u := 1 / r
-		return T(x*fr) / (1 + T(u*u))
+		return T(x*fr) / (1 + T((1/r)*(1/r)))
 	}
 	return T(T(x*f)*r) / (1 + T(r*r))
 }

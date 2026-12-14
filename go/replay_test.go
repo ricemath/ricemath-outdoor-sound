@@ -74,7 +74,6 @@ func args[T Float](t testing.TB, field string) []T {
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
-//nolint:revive // the name is that of the Rust helper in tests/common/mod.rs
 func complex[T Float](parts []T) Complex[T] { return NewComplex(parts[0], parts[1]) }
 func point[T Float](xy []T) [2]T            { return [2]T{xy[0], xy[1]} }
 func halves[T Float](a []T) ([]T, []T)      { return a[:len(a)/2], a[len(a)/2:] }
@@ -98,17 +97,13 @@ func finish(t testing.TB, file string, failures []string) {
 	}
 }
 
-//nolint:revive // the name is that of the Rust helper in tests/common/mod.rs
 func close[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
-// report is what a replay did.
 type report struct {
-	Rows      int     // the rows of the function
-	ErrorRows int     // the rows that must give an error
-	XRows     int     // the rows with a route X value
-	Worst     float64 // the largest route O error in units of eps * scale
+	Rows, ErrorRows, XRows int     // rows of the function, error rows, rows with a route X value
+	Worst                  float64 // the largest route O error in units of eps * scale
 }
 
 func errorOK(want string, err error) bool {
@@ -119,7 +114,6 @@ func errorOK(want string, err error) bool {
 	return errors.Is(err, ErrNoValue)
 }
 
-// replayRows runs the rows of function and gives the report and the failure lines.
 func replayRows[T Float](t testing.TB, function string, f func(variant string, a []T) (T, error)) (report, []string) {
 	t.Helper()
 	tb := readTable[T](t)
@@ -154,14 +148,13 @@ func replayRows[T Float](t testing.TB, function string, f func(variant string, a
 func checkValue(t testing.TB, at string, r []string, cols [4]int, y, e float64, rep *report) []string {
 	t.Helper()
 	var failures []string
-	o := num(t, r[cols[0]])
-	unit := e * num(t, r[cols[1]])
+	o, unit := num(t, r[cols[0]]), e*num(t, r[cols[1]])
 	bound := num(t, r[cols[2]]) * unit
 	if unit > 0 {
 		rep.Worst = math.Max(rep.Worst, math.Abs(y-o)/unit)
 	}
 	if !within(math.Abs(y-o), bound) {
-		failures = append(failures, fmt.Sprintf("%s: route O: got %g, oracle %g, error %g, bound %g", at, y, o, math.Abs(y-o), bound))
+		failures = append(failures, fmt.Sprintf("%s: route O: got %g, oracle %g, bound %g", at, y, o, bound))
 	}
 	if x, ok := opt(t, r[cols[3]]); ok {
 		rep.XRows++
@@ -172,7 +165,6 @@ func checkValue(t testing.TB, at string, r []string, cols [4]int, y, e float64, 
 	return failures
 }
 
-// replay replays function, reports all failures in one t.Errorf and logs the report.
 func replay[T Float](t *testing.T, function string, f func(variant string, a []T) (T, error)) report {
 	t.Helper()
 	rep, failures := replayRows(t, function, f)
