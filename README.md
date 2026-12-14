@@ -37,6 +37,19 @@ use ricemath_outdoor_sound::attenuation_coefficient;
 
 The sister crate `ricemath-acoustics` gives decibel arithmetic, bands, frequency weightings and room acoustics. The two crates do not depend on each other.
 
+## Optional feature `simd`
+
+The feature `simd` adds vector kernels for the batch functions. It is off by default. Turn it on with:
+
+```sh
+cargo add ricemath-outdoor-sound --features simd
+```
+
+- It gives an AVX2 kernel (x86-64) or a NEON kernel (ARM64) for `fresnel_number_batch`. The run-time check picks it, and `batch_kernel()` names it.
+- The gain is small. See `docs/benchmarks.md` for the measured table.
+- Results do not change. Each lane has the same bits as the scalar function.
+- Without the feature, the crate has no `unsafe` code.
+
 ## Quick start
 
 This program gets a result. It finds how much air absorbs a 1 kHz tone, in decibels per metre:

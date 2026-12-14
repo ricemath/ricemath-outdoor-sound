@@ -52,7 +52,12 @@ type Res = Vec<Result<f64, Error>>;
 fn three(
     n: usize,
     scalar: fn(f64, f64, f64) -> Result<f64, Error>,
-    batch: fn(&[f64], &[f64], &[f64], &mut [Result<f64, Error>]) -> Result<(), ricemath_outdoor_sound::batch::BatchError>,
+    batch: fn(
+        &[f64],
+        &[f64],
+        &[f64],
+        &mut [Result<f64, Error>],
+    ) -> Result<(), ricemath_outdoor_sound::batch::BatchError>,
     inp: [&[f64]; 3],
     res: &mut Res,
 ) -> [f64; 3] {
