@@ -11,3 +11,4 @@ Linux workflow build and static/shared C examples passed. Archive contents match
 The gate passed SIMD tests, documentation builds, and the microcontroller no_std build. It is building the Python binding next. Final review found no whitespace errors or unintended tracked file changes.
 Python binding fmt and clippy passed. The offline wheel build is active; the release workflow and documentation are complete. No tag, remote push, or release action was performed.
 The wheel built offline and all 90 Python tests passed. The gate stopped at Go staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME under target/; no source change is needed for this environment failure.
+The writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. Go race tests and cross builds remain before the final C checks.
