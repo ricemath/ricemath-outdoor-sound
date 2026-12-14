@@ -52,6 +52,14 @@ func TestComplexHelpers(t *testing.T) {
 	}
 }
 
+func TestComplexWrappersAtZero(t *testing.T) {
+	if abs(math.Copysign(0, -1)) != 0 || abs(float32(-2.5)) != 2.5 || exp(float32(0)) != 1 ||
+		expM1(0.0) != 0 || ln(1.0) != 0 || ln1p(0.0) != 0 || sin(0.0) != 0 || cos(float32(0)) != 1 ||
+		tanh(0.0) != 0 || !isNaN(math.NaN()) || isNaN(1.0) {
+		t.Fatal("wrapper values at zero")
+	}
+}
+
 func TestComplexChecks(t *testing.T) {
 	var inv *InvalidInputError
 	if checkFinite("level", -1e300) != nil || checkNonNegative("height", math.Copysign(0, -1)) != nil {
