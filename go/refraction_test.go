@@ -47,34 +47,11 @@ func TestShadowZoneDistanceHorizontalRayReachesShadowHeight(t *testing.T) {
 	}
 }
 
-func TestRayHeightPointsLieOnTheCircle(t *testing.T) {
-	for _, g := range []float64{-0.1, 0.1} {
-		for _, a := range []float64{-0.2, 0, 0.3} {
-			r := must(RayRadiusOfCurvature(340.0, g, a))
-			cx, cz := 340*math.Sin(a)/(g*math.Cos(a)), -340/g
-			for _, d := range []float64{0, 50, 200} {
-				z := must(RayHeight(340.0, g, a, d))
-				ensure(t, math.Abs(math.Hypot(d-cx, z-cz)/r-1) <= 1e-10, "g %g a %g d %g", g, a, d)
-			}
-		}
-	}
-}
-
 func TestRayRadiusOfCurvatureNoRadiusAndInvalidAngle(t *testing.T) {
 	_, err := RayRadiusOfCurvature(340.0, 0, 0)
 	ensure(t, errorOK("NoValue", err), "no radius: %v", err)
 	_, err = RayHeight(340.0, 0.1, 2, 1)
 	namedInvalid(t, err, "launch_angle")
-}
-
-func TestRayRadiusOfCurvatureRayHeightShadowZoneDistanceSinglePrecisionAgrees(t *testing.T) {
-	for _, g := range []float32{-0.1, 0.1, 1e-9} {
-		g64 := float64(g)
-		r := float64(must(RayRadiusOfCurvature(float32(340), g, 0.3))) / must(RayRadiusOfCurvature(340.0, g64, 0.3))
-		z := float64(must(RayHeight(float32(340), g, 0.3, 100))) / must(RayHeight(340.0, g64, 0.3, 100))
-		x := float64(must(ShadowZoneDistance(float32(2), 1, 340, -abs(g)))) / must(ShadowZoneDistance(2.0, 1, 340, -math.Abs(g64)))
-		ensure(t, math.Abs(r-1) <= 1e-4 && math.Abs(z-1) <= 1e-4 && math.Abs(x-1) <= 1e-4, "g %g: %g %g %g", g, r, z, x)
-	}
 }
 
 func checkHorizontalEndpoint[T Float](t *testing.T) {

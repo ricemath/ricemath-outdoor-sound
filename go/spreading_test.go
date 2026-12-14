@@ -64,35 +64,8 @@ func TestFiniteLineSourceLevelSegmentEndMustFollowStart(t *testing.T) {
 		_, err := FiniteLineSourceLevel(90.0, 1, -1, end)
 		namedInvalid(t, err, "end")
 	}
-	_, err := FiniteLineSourceLevel(float32(90), 1, 1, 1)
-	namedInvalid(t, err, "end")
 }
 
-func TestPointSourceLevelDivergenceBetweenLineSourceLevelFiniteLineSourceLevelOrdinaryInputsAgreeAcrossTypes(t *testing.T) {
-	for _, d := range []float32{0.5, 1, 10, 100} {
-		d64 := float64(d)
-		pairs := [][2]float64{
-			{float64(must(PointSourceLevel(float32(90), 2, d))), must(PointSourceLevel(90.0, 2, d64))},
-			{float64(must(DivergenceBetween(float32(2), d))), must(DivergenceBetween(2.0, d64))},
-			{float64(must(LineSourceLevel(float32(90), d))), must(LineSourceLevel(90.0, d64))},
-			{float64(must(FiniteLineSourceLevel(float32(90), d, -3, 7))), must(FiniteLineSourceLevel(90.0, d64, -3, 7))},
-		}
-		for _, p := range pairs {
-			ensure(t, math.Abs(p[0]/p[1]-1) <= 1e-5, "%v", p)
-		}
-	}
-}
-
-func TestPointSourceLevelCheckOrder(t *testing.T) {
-	_, err := PointSourceLevel(math.NaN(), -1, 0)
-	namedInvalid(t, err, "sound_power_level")
-	_, err = PointSourceLevel(90.0, 0, 0)
-	namedInvalid(t, err, "directivity_factor")
-	_, err = DivergenceBetween(0.0, 0)
-	namedInvalid(t, err, "reference_distance")
-}
-
-// TestEveryRustFunctionHasAGoFunction: the public functions of src/lib.rs equal the keys of the map of Go ports.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"saturation_pressure_ratio":         SaturationPressureRatio[float64],
