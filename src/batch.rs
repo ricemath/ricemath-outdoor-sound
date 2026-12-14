@@ -86,11 +86,11 @@ fn run3<T: Float>(
 /// assert_eq!(out[0], Ok(0.0));
 /// # Ok::<(), ricemath_outdoor_sound::batch::BatchError>(())
 /// ```
-pub fn path_length_difference_batch<T: Float>(
-    source_height: &[T],
-    receiver_height: &[T],
-    distance: &[T],
-    out: &mut [Result<T, Error>],
+pub fn path_length_difference_batch<F: Float>(
+    source_height: &[F],
+    receiver_height: &[F],
+    distance: &[F],
+    out: &mut [Result<F, Error>],
 ) -> Result<(), BatchError> {
     run3(
         path_length_difference,
@@ -115,11 +115,11 @@ pub fn path_length_difference_batch<T: Float>(
 /// assert!(out[0].is_ok());
 /// # Ok::<(), ricemath_outdoor_sound::batch::BatchError>(())
 /// ```
-pub fn specular_cos_angle_batch<T: Float>(
-    source_height: &[T],
-    receiver_height: &[T],
-    distance: &[T],
-    out: &mut [Result<T, Error>],
+pub fn specular_cos_angle_batch<F: Float>(
+    source_height: &[F],
+    receiver_height: &[F],
+    distance: &[F],
+    out: &mut [Result<F, Error>],
 ) -> Result<(), BatchError> {
     run3(
         specular_cos_angle,
@@ -144,10 +144,10 @@ pub fn specular_cos_angle_batch<T: Float>(
 /// assert_eq!(out[0], Ok(1.0));
 /// # Ok::<(), ricemath_outdoor_sound::batch::BatchError>(())
 /// ```
-pub fn fresnel_number_batch<T: Float>(
-    path_difference: &[T],
-    wavelength: &[T],
-    out: &mut [Result<T, Error>],
+pub fn fresnel_number_batch<F: Float>(
+    path_difference: &[F],
+    wavelength: &[F],
+    out: &mut [Result<F, Error>],
 ) -> Result<(), BatchError> {
     same(out.len(), path_difference.len())?;
     same(out.len(), wavelength.len())?;
