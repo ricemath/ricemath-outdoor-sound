@@ -63,26 +63,20 @@ func opt(t testing.TB, field string) (float64, bool) {
 func args[T Float](t testing.TB, field string) []T {
 	t.Helper()
 	out := []T{}
-	if field == "-" {
-		return out
-	}
 	for _, v := range strings.Split(field, ";") {
-		out = append(out, T(num(t, v)))
+		if field != "-" {
+			out = append(out, T(num(t, v)))
+		}
 	}
 	return out
 }
-
 func within(err, bound float64) bool { return err <= bound }
-
-func eps[T Float]() float64 { return float64(epsilon[T]()) }
+func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 //nolint:revive // the name is that of the Rust helper in tests/common/mod.rs
 func complex[T Float](parts []T) Complex[T] { return NewComplex(parts[0], parts[1]) }
-
-func point[T Float](xy []T) [2]T { return [2]T{xy[0], xy[1]} }
-
-func halves[T Float](a []T) ([]T, []T) { return a[:len(a)/2], a[len(a)/2:] }
-
+func point[T Float](xy []T) [2]T            { return [2]T{xy[0], xy[1]} }
+func halves[T Float](a []T) ([]T, []T)      { return a[:len(a)/2], a[len(a)/2:] }
 func part[T Float](t testing.TB, variant string, z Complex[T]) T {
 	t.Helper()
 	if variant != "re" && variant != "im" {
@@ -141,18 +135,17 @@ func replayRows[T Float](t testing.TB, function string, f func(variant string, a
 		rep.Rows++
 		at := fmt.Sprintf("%s %s variant=%s args=%s", tb.name, function, r[cv], r[ca])
 		got, err := f(r[cv], args[T](t, r[ca]))
-		if r[ce] != "-" {
+		switch {
+		case r[ce] != "-":
 			rep.ErrorRows++
 			if !errorOK(r[ce], err) {
 				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v, %v", at, r[ce], got, err))
 			}
-			continue
-		}
-		if err != nil {
+		case err != nil:
 			failures = append(failures, fmt.Sprintf("%s: expected a value, got the error %v", at, err))
-			continue
+		default:
+			failures = append(failures, checkValue(t, at, r, [4]int{co, cs, ck, cx}, float64(got), eps[T](), &rep)...)
 		}
-		failures = append(failures, checkValue(t, at, r, [4]int{co, cs, ck, cx}, float64(got), eps[T](), &rep)...)
 	}
 	if rep.Rows == 0 {
 		t.Fatalf("%s: no rows of %s", tb.name, function)
@@ -192,13 +185,11 @@ func replay[T Float](t *testing.T, function string, f func(variant string, a []T
 }
 
 func TestReplayHelpers(t *testing.T) {
-	if _, ok := opt(t, "-"); ok || len(args[float64](t, "1;2.5")) != 2 || complex([]float64{1, -2}).Im != -2 {
-		t.Fatal("opt, args or complex")
+	a, b := halves([]float64{1, 2, 3, 4})
+	if _, ok := opt(t, "-"); ok || len(args[float64](t, "1;2.5")) != 2 || complex([]float64{1, -2}).Im != -2 || len(a) != 2 || b[0] != 3 ||
+		point([]float32{3, 4})[1] != 4 || part(t, "re", NewComplex(1.0, 2.0)) != 1 {
+		t.Fatal("a helper")
 	}
-	if a, b := halves([]float64{1, 2, 3, 4}); len(a) != 2 || b[0] != 3 || point([]float32{3, 4})[1] != 4 || part(t, "re", NewComplex(1.0, 2.0)) != 1 {
-		t.Fatal("halves, point or part")
-	}
-	finish(t, "none", nil)
 }
 
 func TestReplayRejectsWrongResults(t *testing.T) {
@@ -207,7 +198,7 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 		return y * (1 + 1e-6), err
 	}
 	rep, failures := replayRows(t, "saturation_pressure_ratio", wrong)
-	if rep.Rows == 0 || len(failures) == 0 {
+	if rep.Rows == 0 || len(failures) == 0 || !strings.HasPrefix(failureText("f", failures), "failed rows") {
 		t.Fatalf("a wrong function passed: %+v", rep)
 	}
 }

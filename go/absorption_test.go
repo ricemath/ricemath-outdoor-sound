@@ -113,12 +113,12 @@ func TestAbsorptionErrors(t *testing.T) {
 			t.Fatalf("want invalid input %s, got %v", name, err)
 		}
 	}
-	_, err := SaturationPressureRatio(0.0)
-	check("temperature", err)
-	_, err = MolarConcentrationWaterVapour(float32(100.5), 293.15, 101325)
-	check("relative_humidity", err)
-	_, err = RelaxationFrequencyOxygen(-1.0, ReferencePressure)
-	check("molar_concentration", err)
-	_, err = AttenuationCoefficient(1000.0, 293.15, 50.0, math.NaN())
-	check("pressure", err)
+	_, e1 := SaturationPressureRatio(0.0)
+	_, e2 := MolarConcentrationWaterVapour(float32(100.5), 293.15, 101325)
+	_, e3 := RelaxationFrequencyOxygen(-1.0, ReferencePressure)
+	_, e4 := AttenuationCoefficient(1000.0, 293.15, 50.0, math.NaN())
+	check("temperature", e1)
+	check("relative_humidity", e2)
+	check("molar_concentration", e3)
+	check("pressure", e4)
 }

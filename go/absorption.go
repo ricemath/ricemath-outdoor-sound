@@ -4,12 +4,10 @@ package outdoorsound
 // kelvin, pascal, percent (humidity, molar concentration), decibel per metre. The functions
 // compute outside the range of validity of the standard: the caller checks it.
 
+// Reference pressure pr in pascal, reference temperature T0 and triple-point temperature T01 in kelvin.
 const (
-	// ReferencePressure is the reference pressure pr in pascal.
 	ReferencePressure = 101325.0
-	// ReferenceTemperature is the reference temperature T0 in kelvin.
 	ReferenceTemperature = 293.15
-	// TriplePointTemperature is the triple-point isotherm temperature T01 in kelvin.
 	TriplePointTemperature = 273.16
 )
 
@@ -23,25 +21,21 @@ func firstErr(errs ...error) error {
 	return nil
 }
 
-// saturation is psat / pr.
 func saturation[T Float](temperature T) T {
 	p := powf(fromF64[T](TriplePointTemperature)/temperature, fromF64[T](1.261))
 	c := fromF64[T](4.6151) - T(fromF64[T](6.8346)*p)
 	return exp10(c)
 }
 
-// molar is h in percent.
 func molar[T Float](relativeHumidity, temperature, pressure T) T {
 	return T(relativeHumidity*saturation(temperature)) * (fromF64[T](ReferencePressure) / pressure)
 }
 
-// oxygen is frO in hertz.
 func oxygen[T Float](h, pressure T) T {
 	q := T(fromF64[T](40400.0)*h) * ((fromF64[T](0.02) + h) / (fromF64[T](0.391) + h))
 	return (pressure / fromF64[T](ReferencePressure)) * (fromF64[T](24.0) + q)
 }
 
-// nitrogen is frN in hertz.
 func nitrogen[T Float](h, temperature, pressure T) T {
 	tau := temperature / fromF64[T](ReferenceTemperature)
 	e := exp(fromF64[T](-4.17) * (powf(tau, fromF64[T](-1.0/3.0)) - 1))
