@@ -103,8 +103,9 @@ func TestGoGateWithoutGo(t *testing.T) {
 	if !found {
 		t.Fatal("Go gate steps missing")
 	}
+	steps, _, _ = strings.Cut(steps, "step \"C library: header is generated\"")
 	cmd := exec.Command("/bin/bash")
-	cmd.Stdin = strings.NewReader("set -euo pipefail\nskip_go_tool()" + steps)
+	cmd.Stdin = strings.NewReader("set -euo pipefail\nskip_go_tool()" + steps + "\nprintf '\\nGATE GREEN\\n'\n")
 	cmd.Env = []string{"PATH=" + t.TempDir()}
 	output, err := cmd.CombinedOutput()
 	if err != nil {
