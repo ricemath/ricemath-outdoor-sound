@@ -16,3 +16,6 @@ Python wheel built and all 90 Python tests passed in 0.92 s. Gate reached Go for
 First gate stopped after 258.419 s: staticcheck cache attempted a write outside the writable checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; this is an execution-environment adjustment, no gate source bypass.
 Full gate rerun remains active with writable cache directories. Keeping all tests enabled; waiting for the final gate result.
 Gate rerun still active; cache relocation avoids the earlier read-only staticcheck path. Implementation and documentation remain unchanged while the full verification completes.
+Full gate PASS: exit 0, final gate line GATE GREEN, 123.901 s with writable XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/. Final step printed types check: 3 value exports, 26 Functions members; wasm replay: 1915 fixture rows with equal bits.
+Launcher commit evidence: 958 f64 + 957 f32 rows; type check 0.082 s, replay 0.246 s; removed Functions member rejected (exit 1, 0.127 s), wasm32-only exchanged point-source arguments rejected (exit 1, 0.357 s), both restored. First gate cache-environment failure: 258.419 s; no source fix needed.
+Finished: native fixture producer, type checker, replay, gate step and documentation complete; fixtures and Cargo files unchanged, no publication or git writes performed.
