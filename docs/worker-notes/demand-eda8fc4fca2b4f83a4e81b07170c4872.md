@@ -10,3 +10,4 @@ The first focused run exposed Go comment grouping that skipped two example outpu
 Adjusted the rooted file reader for Go 1.24 (Open plus ReadAll). Added exact line-number assertions for changed, missing and extra output. The gate has passed the Rust fixture replays and is continuing.
 All five examples and three document tests now pass with the race detector; staticcheck and golangci-lint pass with writable cache paths. The Go addition is 204 lines, below the 400-line limit.
 The temporary-copy mutation test rejected the changed saturation output and reported docs/go.md:203. Checking the README against the dependency head revealed a difference that needs comparison with the actual starting snapshot.
+The git show output was shortened by the tool wrapper, so it was unsuitable for a byte comparison; using raw git blob content for the README check. The mutation proof passed and the gate is building its Python wheel.
