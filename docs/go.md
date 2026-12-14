@@ -14,8 +14,7 @@
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-outdoor-sound/go` and the package name is `outdoorsound`. It needs Go 1.24 or newer and uses the
-standard library only. There are no third-party module dependencies.
+Module `github.com/ricemath/ricemath-outdoor-sound/go`, package `outdoorsound`: Go 1.24 or newer, standard library only.
 
 The Go module is not published. Clone this repository and use a local `replace` line in your application's `go.mod`, adjusting the path to your clone:
 
@@ -77,12 +76,10 @@ domains and error conditions. The caller checks the validity range of the underl
 
 ## Errors
 
-Use `errors.Is` with the sentinels `outdoorsound.ErrInvalidInput` and `outdoorsound.ErrNoValue` to identify the variant, including through errors
-wrapped with `%w`.
-
-Use `errors.As` with a `var input *outdoorsound.InvalidInputError` or `var missing *outdoorsound.NoValueError` to read the details.
-`InvalidInputError` has `Name` and `Reason`; `NoValueError` has `Reason`. Inputs are checked in argument order, and the first invalid argument is
-named. Valid inputs can still produce a `NoValueError`, such as a straight ray with no finite radius.
+Use `errors.Is` with `outdoorsound.ErrInvalidInput` or `outdoorsound.ErrNoValue` to identify the variant, also through `%w` wrappers.
+Use `errors.As` with `var input *outdoorsound.InvalidInputError` or `var missing *outdoorsound.NoValueError` to read details.
+`InvalidInputError` holds `Name` and `Reason`; `NoValueError` holds `Reason`. Checks name the first invalid argument in argument order.
+Valid inputs can produce `NoValueError`, such as a straight ray with no finite radius.
 
 The error texts match Rust `Display`:
 
@@ -98,9 +95,9 @@ The Go functions take the steps of the Rust code, including the stable forms for
 of Go's `math` package use different algorithms from Rust's `libm`. Go computes the `float32` transcendental functions in `float64` and rounds back to
 `float32`. A Go result can therefore differ from Rust in the last bits: results are not bit-identical to the Rust results.
 
-The Go tests hold every result within the tolerance of each fixture row, using the same bounds as the Rust tests. Route O checks `|y - o| <= k * eps *
-scale`; route X checks `|y - x| <= k * eps * scale + |x - o|` where an X value exists. The fixture row supplies `k` and `scale`; `eps` is `2^-52` for
-`float64` and `2^-23` for `float32`. Property tests also exercise limits and error ordering.
+The Go tests hold every result within each fixture row’s tolerance, using the same bounds as the Rust tests.
+Route O checks `|y - o| <= k * eps * scale`; route X checks `|y - x| <= k * eps * scale + |x - o|` where X exists.
+Rows supply `k` and `scale`; `eps` is `2^-52` for `float64`, `2^-23` for `float32`. Properties check limits and error ordering.
 
 Products that feed a sum are written `T(x*y) + z`. The explicit rounding to `T` prevents an architecture from fusing the product and sum into an FMA.
 
@@ -110,8 +107,7 @@ Tests replay `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` for
 successful `values.tsv` row. `TestDocsGoHoldsTheExample` checks the marked code and output against `go/example_test.go`;
 `TestDocsGoNamesEveryFunction` checks API names against the map in `TestEveryRustFunctionHasAGoFunction`.
 
-Run the complete repository check from the clone root with `nice -n 10 tools/gate.sh`. The Go steps use these commands (from `go/` unless noted), with
-the module proxy disabled and the local Go toolchain:
+Run `nice -n 10 tools/gate.sh` from the clone root. Its Go steps run these commands from `go/`, using the local toolchain with the proxy disabled:
 
 ```sh
 go build ./...
@@ -128,9 +124,8 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-`golangci-lint` reads `go/.golangci.yml` (the `.golangci.yml` in that working directory). The two formatters must print nothing. Cross builds include
-big-endian linux/s390x; they build the package and do not execute tests on those platforms. The gate skips missing Go tools explicitly. Without a C
-compiler it runs the Go tests without the race detector, with `CGO_ENABLED=0`.
+`golangci-lint` reads `go/.golangci.yml`. Both formatters must print nothing. Cross builds include big-endian linux/s390x and do not run tests.
+The gate explicitly skips missing Go tools; without a C compiler, it runs tests without the race detector, with `CGO_ENABLED=0`.
 
 For just the document and examples, run:
 
