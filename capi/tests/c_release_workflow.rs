@@ -79,7 +79,7 @@ fn given_manual_release_or_unpinned_action_when_checked_then_rejected() -> Resul
     )));
     assert!(!valid(&workflow.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "")));
     for target in TARGETS {
-        assert!(!valid(&workflow.replace(target, "missing-target"))));
+        assert!(!valid(&workflow.replace(target, "missing-target")));
     }
     Ok(())
 }
