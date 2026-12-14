@@ -68,7 +68,7 @@ func args[T Float](t testing.TB, field string) []T {
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
-func complex[T Float](parts []T) Complex[T] { return NewComplex(parts[0], parts[1]) }
+func complexOf[T Float](parts []T) Complex[T] { return NewComplex(parts[0], parts[1]) }
 func point[T Float](xy []T) [2]T            { return [2]T{xy[0], xy[1]} }
 func halves[T Float](a []T) ([]T, []T)      { return a[:len(a)/2], a[len(a)/2:] }
 
@@ -172,7 +172,7 @@ func replay[T Float](t *testing.T, function string, f func(variant string, a []T
 func TestReplayHelpers(t *testing.T) {
 	a, b := halves([]float64{1, 2, 3, 4})
 	_, ok := opt(t, "-")
-	ensure(t, !ok && len(args[float64](t, "1;2.5")) == 2 && complex([]float64{1, -2}).Im == -2 && len(a) == 2 && b[0] == 3 &&
+	ensure(t, !ok && len(args[float64](t, "1;2.5")) == 2 && complexOf([]float64{1, -2}).Im == -2 && len(a) == 2 && b[0] == 3 &&
 		point([]float32{3, 4})[1] == 4 && part(t, "re", NewComplex(1.0, 2.0)) == 1, "a helper")
 }
 

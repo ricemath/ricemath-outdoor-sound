@@ -52,19 +52,19 @@ func TestRelaxationFrequenciesScaleWithPressure(t *testing.T) {
 		o2 := must(RelaxationFrequencyOxygen(h, 100000.0))
 		n1 := must(RelaxationFrequencyNitrogen(h, 300.0, 50000.0))
 		n2 := must(RelaxationFrequencyNitrogen(h, 300.0, 100000.0))
-		ensure(t, close(o2, 2*o1, 4) && close(n2, 2*n1, 4), "h=%g", h)
+		ensure(t, near(o2, 2*o1, 4) && near(n2, 2*n1, 4), "h=%g", h)
 	}
 	o := must(RelaxationFrequencyOxygen(float32(0), 101325))
-	ensure(t, close(o, 24, 2), "oxygen %g", o)
+	ensure(t, near(o, 24, 2), "oxygen %g", o)
 	n := must(RelaxationFrequencyNitrogen(0.0, 4*293.15, 101325.0))
-	ensure(t, close(n, 4.5, 4), "nitrogen %g", n)
+	ensure(t, near(n, 4.5, 4), "nitrogen %g", n)
 }
 
 func TestMolarConcentrationIsLinearAndF32Agrees(t *testing.T) {
 	h1 := must(MolarConcentrationWaterVapour(20.0, 293.15, 101325.0))
 	h4 := must(MolarConcentrationWaterVapour(80.0, 293.15, 101325.0))
 	hp := must(MolarConcentrationWaterVapour(20.0, 293.15, 50662.5))
-	ensure(t, close(h4, 4*h1, 4) && close(hp, 2*h1, 4), "linearity: %g %g %g", h1, h4, hp)
+	ensure(t, near(h4, 4*h1, 4) && near(hp, 2*h1, 4), "linearity: %g %g %g", h1, h4, hp)
 	s := must(SaturationPressureRatio(273.16))
 	ensure(t, math.Abs(s-0.00603) < 1e-5, "saturation %g", s)
 	a64 := must(AttenuationCoefficient(2000.0, 288.15, 60.0, 101325.0))
