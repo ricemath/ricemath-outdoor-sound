@@ -2024,6 +2024,11 @@ The ISO 9613-1 and ISO 9613-2 equations have not been checked against the standa
 Use engineering judgement to check that a model suits your case.
 
 
+## C library
+
+The C library exposes 25 sound operations as 50 numeric functions in double and single precision, plus three query functions.
+It is not published; see [docs/c-api.md](docs/c-api.md) for build and link commands, status codes and a checked example.
+
 The licence is MIT. See [LICENSE-MIT](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).
 
 ## Help

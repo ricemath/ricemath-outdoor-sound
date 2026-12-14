@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- `capi/`: C library with 50 numeric functions, three queries, tests and a checked example in `docs/c-api.md`.
+
 ## Python 0.1.1 — 2026-12-13
 
 - The `pyrmathoutdoorsound` package brings all 25 outdoor sound functions to Python.
