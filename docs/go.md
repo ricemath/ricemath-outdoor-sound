@@ -174,7 +174,7 @@ fmt.Printf("Error: %v\n", err)
 <!-- expected output of go/example_test.go -->
 
 ```text
-changed
+Saturation pressure ratio: 2.223511691e-20
 Invalid input: true
 Argument: temperature
 Reason: must be greater than 0
