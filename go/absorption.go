@@ -6,8 +6,8 @@ package outdoorsound
 
 // Reference pressure pr in pascal, reference temperature T0 and triple-point temperature T01 in kelvin.
 const (
-	ReferencePressure = 101325.0
-	ReferenceTemperature = 293.15
+	ReferencePressure      = 101325.0
+	ReferenceTemperature   = 293.15
 	TriplePointTemperature = 273.16
 )
 

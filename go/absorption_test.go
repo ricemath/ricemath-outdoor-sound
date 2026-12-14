@@ -41,17 +41,13 @@ func TestAttenuationCoefficientRisesAndTendsToTheClassicalTerm(t *testing.T) {
 	last := 0.0
 	for _, f := range []float64{10, 63, 125, 500, 1000, 4000, 16000, 1e5} {
 		a := must(AttenuationCoefficient(f, 283.15, 70.0, 101325.0))
-		if !(a > last) {
-			t.Fatalf("%g: %v", f, a)
-		}
+		ensure(t, a > last, "%g: %v", f, a)
 		last = a
 	}
 	f, tk, p := 1e7, 293.15, 90000.0
 	classical := 8.686 * f * f * 1.84e-11 * (101325.0 / p) * math.Sqrt(tk/293.15)
 	a := must(AttenuationCoefficient(f, tk, 50.0, p))
-	if math.Abs(a/classical-1) >= 1e-3 {
-		t.Fatalf("classical term: %g %g", a, classical)
-	}
+	ensure(t, math.Abs(a/classical-1) < 1e-3, "classical term: %g %g", a, classical)
 }
 
 func TestRelaxationFrequenciesScaleWithPressure(t *testing.T) {
@@ -60,58 +56,43 @@ func TestRelaxationFrequenciesScaleWithPressure(t *testing.T) {
 		o2 := must(RelaxationFrequencyOxygen(h, 100000.0))
 		n1 := must(RelaxationFrequencyNitrogen(h, 300.0, 50000.0))
 		n2 := must(RelaxationFrequencyNitrogen(h, 300.0, 100000.0))
-		if !close(o2, 2*o1, 4) || !close(n2, 2*n1, 4) {
-			t.Fatalf("h=%g", h)
-		}
+		ensure(t, close(o2, 2*o1, 4) && close(n2, 2*n1, 4), "h=%g", h)
 	}
-	if o := must(RelaxationFrequencyOxygen(float32(0), 101325)); !close(o, 24, 2) {
-		t.Fatalf("oxygen %g", o)
-	}
-	if n := must(RelaxationFrequencyNitrogen(0.0, 4*293.15, 101325.0)); !close(n, 4.5, 4) {
-		t.Fatalf("nitrogen %g", n)
-	}
+	o := must(RelaxationFrequencyOxygen(float32(0), 101325))
+	ensure(t, close(o, 24, 2), "oxygen %g", o)
+	n := must(RelaxationFrequencyNitrogen(0.0, 4*293.15, 101325.0))
+	ensure(t, close(n, 4.5, 4), "nitrogen %g", n)
 }
 
 func TestMolarConcentrationIsLinearAndF32Agrees(t *testing.T) {
 	h1 := must(MolarConcentrationWaterVapour(20.0, 293.15, 101325.0))
 	h4 := must(MolarConcentrationWaterVapour(80.0, 293.15, 101325.0))
 	hp := must(MolarConcentrationWaterVapour(20.0, 293.15, 50662.5))
-	if !close(h4, 4*h1, 4) || !close(hp, 2*h1, 4) {
-		t.Fatalf("linearity: %g %g %g", h1, h4, hp)
-	}
-	if s := must(SaturationPressureRatio(273.16)); math.Abs(s-0.00603) >= 1e-5 {
-		t.Fatalf("saturation %g", s)
-	}
+	ensure(t, close(h4, 4*h1, 4) && close(hp, 2*h1, 4), "linearity: %g %g %g", h1, h4, hp)
+	s := must(SaturationPressureRatio(273.16))
+	ensure(t, math.Abs(s-0.00603) < 1e-5, "saturation %g", s)
 	a64 := must(AttenuationCoefficient(2000.0, 288.15, 60.0, 101325.0))
 	a32 := must(AttenuationCoefficient(float32(2000), 288.15, 60.0, 101325.0))
-	if math.Abs(float64(a32)/a64-1) >= 1e-5 {
-		t.Fatalf("f32 %g f64 %g", a32, a64)
-	}
+	ensure(t, math.Abs(float64(a32)/a64-1) < 1e-5, "f32 %g f64 %g", a32, a64)
 }
 
 func TestBothDebyeBranchesAgreeAtTheSwitch(t *testing.T) {
 	x, fr := 0.01, 500.0
 	below, at := debye(x, fr, fr*(1-1e-12)), debye(x, fr, fr)
-	if math.Abs(below-at) > 1e-10*at || math.Abs(at-x*fr/2) > 4*eps[float64]()*at {
-		t.Fatalf("below %g at %g", below, at)
-	}
+	ensure(t, math.Abs(below-at) <= 1e-10*at && math.Abs(at-x*fr/2) <= 4*eps[float64]()*at, "below %g at %g", below, at)
 }
 
 func TestDebyeDoesNotOverflowFarAboveTheRelaxationFrequency(t *testing.T) {
 	x, fr := 0.01, 500.0
 	far := debye(x, fr, 1e160)
-	if !isFinite(far) || math.Abs(far-x*fr) > 4*eps[float64]()*(x*fr) {
-		t.Fatalf("far %g", far)
-	}
+	ensure(t, isFinite(far) && math.Abs(far-x*fr) <= 4*eps[float64]()*(x*fr), "far %g", far)
 }
 
 func TestAbsorptionErrors(t *testing.T) {
 	check := func(name string, err error) {
 		t.Helper()
 		var in *InvalidInputError
-		if !errors.As(err, &in) || in.Name != name {
-			t.Fatalf("want invalid input %s, got %v", name, err)
-		}
+		ensure(t, errors.As(err, &in) && in.Name == name, "want invalid input %s, got %v", name, err)
 	}
 	_, e1 := SaturationPressureRatio(0.0)
 	_, e2 := MolarConcentrationWaterVapour(float32(100.5), 293.15, 101325)

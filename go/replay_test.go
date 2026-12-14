@@ -16,6 +16,13 @@ import (
 	"github.com/ricemath/ricemath-outdoor-sound/go/internal/fixture"
 )
 
+func ensure(t testing.TB, ok bool, format string, a ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatalf(format, a...)
+	}
+}
+
 type table struct {
 	name string
 	*fixture.Table
@@ -28,27 +35,21 @@ func readTable[T Float](t testing.TB) table {
 		name = "values_f32.tsv"
 	}
 	tb, err := fixture.Read("../tests/fixtures/" + name)
-	if err != nil {
-		t.Fatalf("%s: %v", name, err)
-	}
+	ensure(t, err == nil, "%s: %v", name, err)
 	return table{name, tb}
 }
 
 func (tb table) col(t testing.TB, column string) int {
 	t.Helper()
-	if i := tb.Col(column); i >= 0 {
-		return i
-	}
-	t.Fatalf("%s: no column %s", tb.name, column)
-	return 0
+	i := tb.Col(column)
+	ensure(t, i >= 0, "%s: no column %s", tb.name, column)
+	return i
 }
 
 func num(t testing.TB, field string) float64 {
 	t.Helper()
 	v, ok, err := fixture.Float(field)
-	if err != nil || !ok {
-		t.Fatalf("bad number %q: %v", field, err)
-	}
+	ensure(t, err == nil && ok, "bad number %q: %v", field, err)
 	return v
 }
 
@@ -79,9 +80,7 @@ func point[T Float](xy []T) [2]T            { return [2]T{xy[0], xy[1]} }
 func halves[T Float](a []T) ([]T, []T)      { return a[:len(a)/2], a[len(a)/2:] }
 func part[T Float](t testing.TB, variant string, z Complex[T]) T {
 	t.Helper()
-	if variant != "re" && variant != "im" {
-		t.Fatalf("not a part of a complex value: %s", variant)
-	}
+	ensure(t, variant == "re" || variant == "im", "not a part of a complex value: %s", variant)
 	if variant == "re" {
 		return z.Re
 	}
@@ -147,9 +146,7 @@ func replayRows[T Float](t testing.TB, function string, f func(variant string, a
 			failures = append(failures, checkValue(t, at, r, [4]int{co, cs, ck, cx}, float64(got), eps[T](), &rep)...)
 		}
 	}
-	if rep.Rows == 0 {
-		t.Fatalf("%s: no rows of %s", tb.name, function)
-	}
+	ensure(t, rep.Rows > 0, "%s: no rows of %s", tb.name, function)
 	return rep, failures
 }
 
@@ -186,10 +183,9 @@ func replay[T Float](t *testing.T, function string, f func(variant string, a []T
 
 func TestReplayHelpers(t *testing.T) {
 	a, b := halves([]float64{1, 2, 3, 4})
-	if _, ok := opt(t, "-"); ok || len(args[float64](t, "1;2.5")) != 2 || complex([]float64{1, -2}).Im != -2 || len(a) != 2 || b[0] != 3 ||
-		point([]float32{3, 4})[1] != 4 || part(t, "re", NewComplex(1.0, 2.0)) != 1 {
-		t.Fatal("a helper")
-	}
+	_, ok := opt(t, "-")
+	ensure(t, !ok && len(args[float64](t, "1;2.5")) == 2 && complex([]float64{1, -2}).Im == -2 && len(a) == 2 && b[0] == 3 &&
+		point([]float32{3, 4})[1] == 4 && part(t, "re", NewComplex(1.0, 2.0)) == 1, "a helper")
 }
 
 func TestReplayRejectsWrongResults(t *testing.T) {
@@ -198,7 +194,5 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 		return y * (1 + 1e-6), err
 	}
 	rep, failures := replayRows(t, "saturation_pressure_ratio", wrong)
-	if rep.Rows == 0 || len(failures) == 0 || !strings.HasPrefix(failureText("f", failures), "failed rows") {
-		t.Fatalf("a wrong function passed: %+v", rep)
-	}
+	ensure(t, len(failures) > 0 && strings.HasPrefix(failureText("f", failures), "failed rows"), "a wrong function passed: %+v", rep)
 }
