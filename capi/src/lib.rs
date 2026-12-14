@@ -54,19 +54,11 @@ pub struct RmOutdoorsoundErrorDetail {
     /// Failure explanation.
     pub reason: [c_char; 128],
 }
+#[rustfmt::skip]
 impl Default for RmOutdoorsoundErrorDetail {
     fn default() -> Self {
-        Self {
-            code: 0,
-            set: 0,
-            expected: 0,
-            found: 0,
-            index: 0,
-            expected_value: 0.0,
-            found_value: 0.0,
-            field: [0; 32],
-            reason: [0; 128],
-        }
+        Self { code: 0, set: 0, expected: 0, found: 0, index: 0,
+            expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
     }
 }
 /// A failure ready to cross the C boundary.
