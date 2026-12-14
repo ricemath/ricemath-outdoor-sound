@@ -42,9 +42,9 @@ export interface Functions {
   fresnelNumber(pathDifference: number, wavelength: number): number;
   barrierAttenuation(pathDifference: number, wavelength: number, c2: number, c3: number, meteorologicalFactor: number): number;
   kurzeAndersonAttenuation(fresnelNumber: number): number;
-  receiverLevel(soundPowerLevel: number, directivityCorrection: number, ...attenuations: number[]): number;
+  receiverLevel(soundPowerLevel: number, directivityCorrection: number, attenuations: ArrayLike<number>): number;
   meteorologicalCorrection(c0: number, sourceHeight: number, receiverHeight: number, distance: number): number;
-  aWeightedLevel(bandLevels: ArrayLike<number>, ...aCorrections: number[]): number;
+  aWeightedLevel(bandLevels: ArrayLike<number>, aCorrections: ArrayLike<number>): number;
   groundAttenuationAlternative(meanHeight: number, distance: number): number;
   pathLengthDifference(sourceHeight: number, receiverHeight: number, distance: number): number;
   specularCosAngle(sourceHeight: number, receiverHeight: number, distance: number): number;

@@ -5,7 +5,7 @@
 | Part | Status |
 |---|---|
 | 1: numbered module ABI and native tests | Implemented |
-| 2: JavaScript wrapper | Planned |
+| 2: JavaScript wrapper | done |
 | 3: gate types check and fixture replay | Planned |
 | 4: wrapper guide and example | Planned |
 
@@ -63,3 +63,50 @@ Each numbered operation below returns one f64 except the two complex outputs, wh
 | 22 | `divergence_between` | `reference_distance, distance` | `value` |
 | 23 | `line_source_level` | `sound_power_level, distance` | `value` |
 | 24 | `finite_line_source_level` | `sound_power_level, distance, start, end` | `value` |
+
+## JavaScript wrapper
+
+The files are `wasm/js/outdoor-sound.js` (ES module for Node 22 and browsers, no import, no network), `outdoor-sound.d.ts` (hand-written declarations) and `package.json`. The wrapper computes nothing: every number comes from the module.
+
+Exports: `STATUS` (frozen: the C kinds and `BAD_CALL: 100`), `OutdoorSoundError` and `load(source)`. `load` takes an `ArrayBuffer`, a typed array or a `WebAssembly.Module`, and returns `version`, `exports`, `functionNames`, `f64` and `f32`. A function number is the index of its name in `functionNames`.
+
+Each precision object has `call(name, args)` with a flat list of numbers, and one camelCase member per function. An unknown name throws status 100 with no call. Points are `{x, y}` and complex values `{re, im}`; a list argument is an array. A complex result is a frozen `{re, im}` object. Memory views are made again after each export call.
+
+`OutdoorSoundError extends Error` has `status` (full code), `code` (kind name), `input` (detail field) and `reason`.
+
+| Member | Function | Arguments |
+|---|---|---|
+| `saturationPressureRatio` | `saturation_pressure_ratio` | `temperature` |
+| `molarConcentrationWaterVapour` | `molar_concentration_water_vapour` | `relativeHumidity, temperature, pressure` |
+| `relaxationFrequencyOxygen` | `relaxation_frequency_oxygen` | `molarConcentration, pressure` |
+| `relaxationFrequencyNitrogen` | `relaxation_frequency_nitrogen` | `molarConcentration, temperature, pressure` |
+| `attenuationCoefficient` | `attenuation_coefficient` | `frequency, temperature, relativeHumidity, pressure` |
+| `barrierPathDifference` | `barrier_path_difference` | `source, edge, receiver` |
+| `fresnelNumber` | `fresnel_number` | `pathDifference, wavelength` |
+| `barrierAttenuation` | `barrier_attenuation` | `pathDifference, wavelength, c2, c3, meteorologicalFactor` |
+| `kurzeAndersonAttenuation` | `kurze_anderson_attenuation` | `fresnelNumber` |
+| `receiverLevel` | `receiver_level` | `soundPowerLevel, directivityCorrection, attenuations...` |
+| `meteorologicalCorrection` | `meteorological_correction` | `c0, sourceHeight, receiverHeight, distance` |
+| `aWeightedLevel` | `a_weighted_level` | `bandLevels[], aCorrections...` |
+| `groundAttenuationAlternative` | `ground_attenuation_alternative` | `meanHeight, distance` |
+| `pathLengthDifference` | `path_length_difference` | `sourceHeight, receiverHeight, distance` |
+| `specularCosAngle` | `specular_cos_angle` | `sourceHeight, receiverHeight, distance` |
+| `twoRayExcessAttenuation` | `two_ray_excess_attenuation` | `sourceHeight, receiverHeight, distance, wavenumber, reflection` |
+| `delanyBazleyImpedance` | `delany_bazley_impedance` | `frequency, flowResistivity` |
+| `planeWaveReflectionCoefficient` | `plane_wave_reflection_coefficient` | `impedance, cosAngle` |
+| `rayRadiusOfCurvature` | `ray_radius_of_curvature` | `soundSpeed, gradient, launchAngle` |
+| `rayHeight` | `ray_height` | `soundSpeed, gradient, launchAngle, distance` |
+| `shadowZoneDistance` | `shadow_zone_distance` | `sourceHeight, receiverHeight, soundSpeed, gradient` |
+| `pointSourceLevel` | `point_source_level` | `soundPowerLevel, directivityFactor, distance` |
+| `divergenceBetween` | `divergence_between` | `referenceDistance, distance` |
+| `lineSourceLevel` | `line_source_level` | `soundPowerLevel, distance` |
+| `finiteLineSourceLevel` | `finite_line_source_level` | `soundPowerLevel, distance, start, end` |
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/outdoor-sound.js';
+
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+console.log(m.f64.saturationPressureRatio(293.15));
+console.log(m.f64.delanyBazleyImpedance(1000, 20000));
+```
