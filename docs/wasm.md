@@ -4,14 +4,35 @@
 
 | Part | Status |
 |---|---|
-| 1: numbered module ABI and native tests | Implemented |
+| 1: numbered module ABI and native tests | done |
 | 2: JavaScript wrapper | done |
-| 3: gate types check and fixture replay | Implemented |
-| 4: wrapper guide and example | Planned |
+| 3: gate types check and fixture replay | done |
+| 4: wrapper guide and example | done |
+
+## Build
+
+The owner installs the Rust target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build the private module offline:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm`.
+The gate also copies this file to `target/wasm/ricemath_outdoor_sound_wasm.wasm`.
+
+## Rules
+
+- Use one module instance per thread. Its argument, result and error buffers are shared by calls on that instance.
+- The module's import list is empty: instantiate it with `{}`. The wrapper has no imports or network access.
+- The `f32` API rounds floating inputs to single precision in the module, evaluates the single precision core, and widens results exactly to JavaScript numbers. Slice length prefixes remain integers.
+- The argument list limit is 16777216 values, including flattened coordinates, complex parts and slice length prefixes. An oversized list fails with `bad_call`.
+- A panic traps as a `WebAssembly.RuntimeError`; it is not an `OutdoorSoundError`. Discard that instance after a trap.
+- The JavaScript package is private and is not published. Use the files from this repository.
 
 ## Module ABI
 
-Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm`. The output is `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm`. The module requires no imports. It exports its linear `memory`; addresses below are unsigned 32-bit byte offsets. All lists contain little-endian f64 values, aligned to eight bytes, including the f32 call's inputs and results. The f32 call rounds each floating argument before calling the f32 core and widens each result exactly. A slice length prefix is an integer, not a floating argument. The maximum argument list has 16777216 values.
+The module requires no imports. It exports its linear `memory`; addresses below are unsigned 32-bit byte offsets. All lists contain little-endian f64 values, aligned to eight bytes, including the f32 call's inputs and results. The f32 call rounds each floating argument before calling the f32 core and widens each result exactly. A slice length prefix is an integer, not a floating argument. The maximum argument list has 16777216 values.
 
 All function exports below have the prefix `rm_outdoorsound_wasm_`:
 
@@ -102,6 +123,13 @@ Each precision object has `call(name, args)` with a flat list of numbers, and on
 | `lineSourceLevel` | `line_source_level` | `soundPowerLevel, distance` |
 | `finiteLineSourceLevel` | `finite_line_source_level` | `soundPowerLevel, distance, start, end` |
 
+## Use from Node
+
+Use Node 22 or later. From the repository root, this ES module loads the build output;
+`load` takes bytes rather than a path. Named members return a number or a complex object,
+and a failed call throws `OutdoorSoundError` with `status`, `code`, `input` and `reason`.
+Choose `f64` or `f32` on the returned instance:
+
 ```js
 import { readFileSync } from 'node:fs';
 import { load } from './wasm/js/outdoor-sound.js';
@@ -131,3 +159,25 @@ fields use `-`. The last line is `END 1915`.
 It checks counts, row numbering and coverage of every function in both precisions, then
 compares three named members with `call`. It prints at most 20 differences and fails on
 any mismatch. Run the scripts after producing the module and native results as the gate does.
+
+## Example
+
+The [Node example](../wasm/js/example.mjs) prints five results from different modules
+and one error. All numeric results and error fields come from the module; the ray radius
+uses single precision. Run it from the repository root with the `.wasm` path:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm
+```
+
+The gate runs this script and compares its output with the following block:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+air: 0.004664731873821476 dB/m
+point source: 58.03880122969848 dB
+ground path: 0.059981261480273655 m
+barrier: 15.107026774735111 dB
+ray radius f32: 3400 m
+error: status=769 code=invalid_input input=relative_humidity reason=must be in the stated closed range
+```
