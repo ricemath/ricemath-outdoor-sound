@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `wasm/`: WebAssembly module and JavaScript wrapper with a checked Node example in `docs/wasm.md`.
+
 - `capi/`: C library with 50 numeric functions, three queries, tests and a checked example in `docs/c-api.md`.
 
 ## Python 0.1.1 — 2026-12-13

@@ -2033,6 +2033,11 @@ It is not published; see [docs/c-api.md](docs/c-api.md) for build and link comma
 
 The licence is MIT. See [LICENSE-MIT](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module provides all 25 sound functions through a JavaScript wrapper for Node and browsers, in double and single precision.
+It is not published; see [docs/wasm.md](docs/wasm.md) for build commands, usage rules and a checked example.
+
 ## Help
 
 Report a problem at [the issue tracker](https://github.com/ricemath/ricemath-outdoor-sound/issues).
