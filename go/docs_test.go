@@ -88,6 +88,21 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoOutputDifferenceNamesLine(t *testing.T) {
+	doc := readDocFile(t, "docs/go.md")
+	const outputMarker = "<!-- expected output of go/example_test.go -->\n\n```text\n"
+	before, after, found := strings.Cut(doc, outputMarker)
+	if !found {
+		t.Fatal("docs/go.md: missing expected output block")
+	}
+	want, _, _ := strings.Cut(after, "\n```")
+	first, rest, _ := strings.Cut(after, "\n")
+	changed := before + outputMarker + "changed\n" + rest
+	line := strings.Count(before+outputMarker, "\n") + 1
+	wantDiff := fmt.Sprintf("docs/go.md:%d: output got %q, want %q", line, "changed", first)
+	if diff := docOutputDifference(changed, want); diff != wantDiff {
+		t.Fatalf("changed document output: got %q, want %q", diff, wantDiff)
+	}
+
 	prefix := "<!-- expected output of go/example_test.go -->\n\n```text\n"
 	for _, tc := range []struct {
 		output string
