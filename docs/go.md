@@ -2,8 +2,6 @@
 
 ## Status
 
-Every public sound function of the Rust crate has a pure Go port.
-
 | Part | Content | Status |
 |---|---|---|
 | 1 | Package, float types, errors and fixture helpers | done |
@@ -28,18 +26,10 @@ require github.com/ricemath/ricemath-outdoor-sound/go v0.0.0
 replace github.com/ricemath/ricemath-outdoor-sound/go => ../ricemath-outdoor-sound/go
 ```
 
-Import the package with:
-
-```go
-import outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
-```
-
 ## API
 
-Each sound function returns `(result, error)`. The generic type set `Float` is `~float32 | ~float64`: use
-either precision, or a named type with that underlying type. For example,
-`SaturationPressureRatio(float32(293.15))` returns a `float32`. Slices are `[]T`, points are `[2]T`, and
-complex values are `Complex[T]`.
+Each sound function returns `(result, error)`. `Float` is `~float32 | ~float64`, including named types
+with either underlying type. Slices are `[]T`, points are `[2]T`, and complex values are `Complex[T]`.
 
 | Rust function | Go function | Result unit |
 |---|---|---|
@@ -90,9 +80,8 @@ checks the validity range of the underlying acoustic model.
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, outdoorsound.ErrInvalidInput)`
-or `errors.Is(err, outdoorsound.ErrNoValue)` to identify the variant, including through an error wrapped with
-`%w`.
+Use `errors.Is` with the sentinels `outdoorsound.ErrInvalidInput` and `outdoorsound.ErrNoValue`
+to identify the variant, including through errors wrapped with `%w`.
 
 Use `errors.As` with a `var input *outdoorsound.InvalidInputError` or `var missing *outdoorsound.NoValueError`
 to read the details. `InvalidInputError` has `Name` and `Reason`; `NoValueError` has `Reason`. Inputs are
@@ -124,11 +113,10 @@ fusing the product and sum into an FMA.
 
 ## Tests
 
-The tests replay `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` for all 25 sound functions,
-including error rows. The executable examples use the first successful `values.tsv` row for each function.
-`TestDocsGoHoldsTheExample` keeps the marked code and output below equal to `go/example_test.go`;
-`TestDocsGoNamesEveryFunction` checks the API names against the port map in
-`TestEveryRustFunctionHasAGoFunction`.
+Tests replay `tests/fixtures/values.tsv` and `tests/fixtures/values_f32.tsv` for all 25 functions and errors.
+Examples use each function’s first successful `values.tsv` row. `TestDocsGoHoldsTheExample` checks the
+marked code and output against `go/example_test.go`; `TestDocsGoNamesEveryFunction` checks API names
+against the map in `TestEveryRustFunctionHasAGoFunction`.
 
 Run the complete repository check from the clone root with `nice -n 10 tools/gate.sh`. The Go steps use these
 commands (from `go/` unless noted), with the module proxy disabled and the local Go toolchain:
