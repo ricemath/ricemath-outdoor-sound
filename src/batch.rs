@@ -8,7 +8,7 @@
 //! divide) and `fresnel_number` (multiply, divide). Left out: the functions whose time is in
 //! `log10`, `atan`, `exp` or `pow`, and the functions that reduce a slice.
 //!
-//! With the feature `simd` on x86_64 (std), `fresnel_number_batch` runs an AVX2 kernel. The two
+//! With the feature `simd` on `x86_64` (std), `fresnel_number_batch` runs an AVX2 kernel. The two
 //! functions with `hypot` stay scalar: the `hypot` of `libm` has no vector form with the same bits.
 
 use core::fmt;
@@ -18,8 +18,8 @@ use crate::ground::{path_length_difference, specular_cos_angle};
 use crate::{Error, Float};
 
 mod kernel;
-pub use kernel::{batch_kernel, force_scalar_kernel};
 use kernel::{CHUNK, fresnel_lanes, lanes3};
+pub use kernel::{batch_kernel, force_scalar_kernel};
 
 /// A batch call with input and output slices of different lengths.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

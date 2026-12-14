@@ -64,7 +64,7 @@ pub fn force_scalar_kernel(force: bool) {
 }
 
 /// The name of the kernel in use: `"avx2"` with the feature `simd` on a processor with AVX2
-/// (std build, x86_64), else `"scalar"`.
+/// (std build, `x86_64`), else `"scalar"`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]

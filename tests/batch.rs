@@ -6,8 +6,8 @@ use core::cell::RefCell;
 
 use ricemath_outdoor_sound::barrier::fresnel_number;
 use ricemath_outdoor_sound::batch::{
-    BatchError, batch_kernel, fresnel_number_batch, path_length_difference_batch,
-    specular_cos_angle_batch,
+    BatchError, batch_kernel, force_scalar_kernel, fresnel_number_batch,
+    path_length_difference_batch, specular_cos_angle_batch,
 };
 use ricemath_outdoor_sound::ground::{path_length_difference, specular_cos_angle};
 use ricemath_outdoor_sound::{Error, Float};
@@ -132,6 +132,46 @@ fn wrong_length_writes_nothing() {
 }
 
 #[test]
-fn kernel_is_scalar() {
+fn kernel_name_and_forced_scalar() {
+    let avx2 = cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "x86_64"
+    )) && std::arch::is_x86_feature_detected!("avx2");
+    force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
+    all::<f64>();
+    all::<f32>();
+    force_scalar_kernel(false);
+    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    all::<f64>();
+    all::<f32>();
+}
+
+#[test]
+fn fresnel_edge_lanes_equal_scalar() {
+    let a = [
+        1.0,
+        f64::NAN,
+        -2.0,
+        f64::MAX,
+        3.0,
+        0.0,
+        f64::INFINITY,
+        5.0,
+        1e-310,
+    ];
+    let b = [2.0, 1.0, 0.5, 1e-10, 0.0, -1.0, 1.0, f64::NAN, 3.0];
+    let mut out = [Ok(0.0); 9];
+    fresnel_number_batch(&a, &b, &mut out).unwrap();
+    for k in 0..9 {
+        assert!(same(out[k], fresnel_number(a[k], b[k])), "lane {k}");
+    }
+    let af = a.map(<f32 as Float>::from_f64);
+    let bf = b.map(<f32 as Float>::from_f64);
+    let mut of = [Ok(0.0_f32); 9];
+    fresnel_number_batch(&af, &bf, &mut of).unwrap();
+    for k in 0..9 {
+        assert!(same(of[k], fresnel_number(af[k], bf[k])), "f32 lane {k}");
+    }
 }

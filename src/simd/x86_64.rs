@@ -5,7 +5,9 @@
 //! lanes) uses the same two operations on scalars. The caller widens an `f32` value to `f64`: the
 //! quotient of two `f32` values in `f64`, rounded once to `f32`, is the `f32` quotient.
 
-use core::arch::x86_64::{__m256d, _mm256_add_pd, _mm256_div_pd, _mm256_loadu_pd, _mm256_storeu_pd};
+use core::arch::x86_64::{
+    __m256d, _mm256_add_pd, _mm256_div_pd, _mm256_loadu_pd, _mm256_storeu_pd,
+};
 
 /// Whether the processor has AVX2.
 pub(crate) fn available() -> bool {
@@ -32,10 +34,8 @@ unsafe fn step(x: &[f64], y: &[f64], q: &mut [f64]) {
     let a: __m256d = unsafe { _mm256_loadu_pd(x.as_ptr()) };
     // SAFETY: as above, for `y`.
     let b: __m256d = unsafe { _mm256_loadu_pd(y.as_ptr()) };
-    // SAFETY: AVX2 is enabled for this function; the add is exact: x + x is 2 x.
-    let twice = unsafe { _mm256_add_pd(a, a) };
-    // SAFETY: AVX2 is enabled for this function; a lane divide is one IEEE division.
-    let r = unsafe { _mm256_div_pd(twice, b) };
+    let twice = _mm256_add_pd(a, a);
+    let r = _mm256_div_pd(twice, b);
     // SAFETY: `q` has exactly 4 elements and the store is unaligned.
     unsafe { _mm256_storeu_pd(q.as_mut_ptr(), r) };
 }
