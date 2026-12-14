@@ -25,13 +25,17 @@ pub(crate) fn twice_over(x: &[f64], y: &[f64], q: &mut [f64]) -> bool {
     let mut ys = y.chunks_exact(2);
     let mut qs = q.chunks_exact_mut(2);
     for ((cx, cy), cq) in (&mut xs).zip(&mut ys).zip(&mut qs) {
-        // SAFETY: each chunk has exactly 2 elements (from `chunks_exact(2)`), so each 128-bit
-        // load and the 128-bit store stay inside their slice. The accesses are unaligned-safe.
-        unsafe {
-            let a = vld1q_f64(cx.as_ptr());
-            let b = vld1q_f64(cy.as_ptr());
-            vst1q_f64(cq.as_mut_ptr(), vdivq_f64(vaddq_f64(a, a), b));
-        }
+        // SAFETY: each chunk has exactly 2 elements (from `chunks_exact(2)`), so a 128-bit load
+        // stays inside the slice. The load has no alignment need.
+        let a = unsafe { vld1q_f64(cx.as_ptr()) };
+        // SAFETY: as above, for `y`.
+        let b = unsafe { vld1q_f64(cy.as_ptr()) };
+        // SAFETY: NEON is part of every ARM64 processor; the add has no memory access.
+        let twice = unsafe { vaddq_f64(a, a) };
+        // SAFETY: NEON is present, as above; the divide has no memory access.
+        let r = unsafe { vdivq_f64(twice, b) };
+        // SAFETY: `cq` has exactly 2 elements, so the 128-bit store stays inside the slice.
+        unsafe { vst1q_f64(cq.as_mut_ptr(), r) };
     }
     let tail = qs
         .into_remainder()
