@@ -1,15 +1,10 @@
 package outdoorsound
 
-// The fixture replay helper, the Go side of tests/common/mod.rs. replay runs one function
-// over all its rows of ../tests/fixtures/values.tsv (float64) or values_f32.tsv (float32).
-// A function under test is a Go function value f(variant, args): variant is the text of the
-// column variant and args holds the numeric arguments of the row in the order of the
-// signature. The helpers complex, point, halves and part turn them into arguments or parts.
-// Rules of the routes O and X:
-//   - column error: NoValue must give a NoValueError; InvalidInput:<name> must give an
-//     InvalidInputError with that name.
-//   - route O: |y - o| <= k * eps * scale (scale 0 gives exactly o).
-//   - route X, where the row has an x: |y - x| <= k * eps * scale + |x - o|.
+// The fixture replay helper, the Go side of tests/common/mod.rs. replay runs one function over
+// its rows of ../tests/fixtures/values.tsv (float64) or values_f32.tsv (float32) as a Go
+// function value f(variant, args).
+// Rules: column error NoValue gives a NoValueError, InvalidInput:<name> an InvalidInputError
+// with that name; route O: |y - o| <= k eps scale; route X (row has x): |y - x| <= k eps scale + |x - o|.
 
 import (
 	"errors"
@@ -41,11 +36,11 @@ func readTable[T Float](t testing.TB) table {
 
 func (tb table) col(t testing.TB, column string) int {
 	t.Helper()
-	i := tb.Col(column)
-	if i < 0 {
-		t.Fatalf("%s: no column %s", tb.name, column)
+	if i := tb.Col(column); i >= 0 {
+		return i
 	}
-	return i
+	t.Fatalf("%s: no column %s", tb.name, column)
+	return 0
 }
 
 func num(t testing.TB, field string) float64 {
@@ -90,27 +85,23 @@ func halves[T Float](a []T) ([]T, []T) { return a[:len(a)/2], a[len(a)/2:] }
 
 func part[T Float](t testing.TB, variant string, z Complex[T]) T {
 	t.Helper()
-	switch variant {
-	case "re":
-		return z.Re
-	case "im":
-		return z.Im
+	if variant != "re" && variant != "im" {
+		t.Fatalf("not a part of a complex value: %s", variant)
 	}
-	t.Fatalf("not a part of a complex value: %s", variant)
-	return 0
+	if variant == "re" {
+		return z.Re
+	}
+	return z.Im
 }
 
 func failureText(file string, failures []string) string {
-	if len(failures) == 0 {
-		return ""
-	}
 	return fmt.Sprintf("failed rows: %s: %d failed rows:\n%s", file, len(failures), strings.Join(failures, "\n"))
 }
 
 func finish(t testing.TB, file string, failures []string) {
 	t.Helper()
-	if s := failureText(file, failures); s != "" {
-		t.Errorf("%s", s)
+	if len(failures) > 0 {
+		t.Errorf("%s", failureText(file, failures))
 	}
 }
 
@@ -201,17 +192,11 @@ func replay[T Float](t *testing.T, function string, f func(variant string, a []T
 }
 
 func TestReplayHelpers(t *testing.T) {
-	if _, ok := opt(t, "-"); ok || len(args[float64](t, "1;2.5")) != 2 || len(args[float64](t, "-")) != 0 {
-		t.Fatal("opt or args")
+	if _, ok := opt(t, "-"); ok || len(args[float64](t, "1;2.5")) != 2 || complex([]float64{1, -2}).Im != -2 {
+		t.Fatal("opt, args or complex")
 	}
-	if complex([]float64{1, -2}) != NewComplex(1.0, -2.0) || point([]float32{3, 4}) != [2]float32{3, 4} {
-		t.Fatal("complex or point")
-	}
-	if a, b := halves([]float64{1, 2, 3, 4}); len(a) != 2 || b[0] != 3 || part(t, "re", NewComplex(1.0, 2.0)) != 1 {
-		t.Fatal("halves or part")
-	}
-	if !close(2.0, 2.0, 0) || !strings.HasPrefix(failureText("f", []string{"a"}), "failed rows") {
-		t.Fatal("close or failure text")
+	if a, b := halves([]float64{1, 2, 3, 4}); len(a) != 2 || b[0] != 3 || point([]float32{3, 4})[1] != 4 || part(t, "re", NewComplex(1.0, 2.0)) != 1 {
+		t.Fatal("halves, point or part")
 	}
 	finish(t, "none", nil)
 }

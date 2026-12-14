@@ -6,39 +6,30 @@ import (
 	"testing"
 )
 
-type counts [5][2]int
-
-func replayAll[T Float](t *testing.T) counts {
+func replayAll[T Float](t *testing.T) [5][2]int {
 	t.Helper()
-	var c counts
+	var c [5][2]int
 	set := func(i int, r report) { c[i] = [2]int{r.Rows, r.ErrorRows} }
 	set(0, replay(t, "saturation_pressure_ratio", func(_ string, a []T) (T, error) { return SaturationPressureRatio(a[0]) }))
-	set(1, replay(t, "molar_concentration_water_vapour", func(_ string, a []T) (T, error) {
-		return MolarConcentrationWaterVapour(a[0], a[1], a[2])
-	}))
+	set(1, replay(t, "molar_concentration_water_vapour", func(_ string, a []T) (T, error) { return MolarConcentrationWaterVapour(a[0], a[1], a[2]) }))
 	set(2, replay(t, "relaxation_frequency_oxygen", func(_ string, a []T) (T, error) { return RelaxationFrequencyOxygen(a[0], a[1]) }))
-	set(3, replay(t, "relaxation_frequency_nitrogen", func(_ string, a []T) (T, error) {
-		return RelaxationFrequencyNitrogen(a[0], a[1], a[2])
-	}))
-	set(4, replay(t, "attenuation_coefficient", func(_ string, a []T) (T, error) {
-		return AttenuationCoefficient(a[0], a[1], a[2], a[3])
-	}))
+	set(3, replay(t, "relaxation_frequency_nitrogen", func(_ string, a []T) (T, error) { return RelaxationFrequencyNitrogen(a[0], a[1], a[2]) }))
+	set(4, replay(t, "attenuation_coefficient", func(_ string, a []T) (T, error) { return AttenuationCoefficient(a[0], a[1], a[2], a[3]) }))
 	return c
 }
 
 func TestReplayAbsorptionF64(t *testing.T) {
-	if got, want := replayAll[float64](t), (counts{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {116, 15}}); got != want {
+	if got, want := replayAll[float64](t), [5][2]int{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {116, 15}}; got != want {
 		t.Fatalf("counts %v, want %v", got, want)
 	}
 }
 
 func TestReplayAbsorptionF32(t *testing.T) {
-	if got, want := replayAll[float32](t), (counts{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {115, 15}}); got != want {
+	if got, want := replayAll[float32](t), [5][2]int{{16, 4}, {47, 11}, {31, 7}, {41, 11}, {115, 15}}; got != want {
 		t.Fatalf("counts %v, want %v", got, want)
 	}
 }
 
-// must is the value, or a panic (a test failure with a trace) when the call gave an error.
 func must[T Float](v T, err error) T {
 	if err != nil {
 		panic(err)
@@ -70,7 +61,7 @@ func TestRelaxationFrequenciesScaleWithPressure(t *testing.T) {
 		n1 := must(RelaxationFrequencyNitrogen(h, 300.0, 50000.0))
 		n2 := must(RelaxationFrequencyNitrogen(h, 300.0, 100000.0))
 		if !close(o2, 2*o1, 4) || !close(n2, 2*n1, 4) {
-			t.Fatalf("h=%g: %g %g %g %g", h, o1, o2, n1, n2)
+			t.Fatalf("h=%g", h)
 		}
 	}
 	if o := must(RelaxationFrequencyOxygen(float32(0), 101325)); !close(o, 24, 2) {

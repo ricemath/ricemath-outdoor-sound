@@ -1,16 +1,8 @@
 package outdoorsound
 
-// Atmospheric absorption of sound by the equations of ISO 9613-1, the Go side of
-// src/absorption.rs. Units: frequency in hertz, temperature in kelvin, pressure in pascal,
-// relative humidity and molar concentration in percent; the attenuation coefficient is in
-// decibels per metre. With tau = T / T0:
-//
-//	psat / pr = 10^C,   C = -6.8346 (T01 / T)^1.261 + 4.6151
-//	h   = hr (psat / pr) / (pa / pr)
-//	frO = (pa / pr) (24 + 4.04e4 h (0.02 + h) / (0.391 + h))
-//	frN = (pa / pr) tau^(-1/2) (9 + 280 h exp(-4.170 (tau^(-1/3) - 1)))
-//
-// The functions compute outside the range of validity of the standard: the caller checks it.
+// Atmospheric absorption of sound by ISO 9613-1, the Go side of src/absorption.rs. Units: hertz,
+// kelvin, pascal, percent (humidity, molar concentration), decibel per metre. The functions
+// compute outside the range of validity of the standard: the caller checks it.
 
 const (
 	// ReferencePressure is the reference pressure pr in pascal.
@@ -67,12 +59,9 @@ func debye[T Float](x, fr, f T) T {
 	return T(T(x*f)*r) / (1 + T(r*r))
 }
 
-// SaturationPressureRatio is psat / pr = 10^C with C = -6.8346 (T01 / T)^1.261 + 4.6151,
-// the saturation vapour pressure of water over the reference pressure, at the temperature
-// in kelvin. Unit: none.
-//
-// Errors: InvalidInputError "temperature" when it is not finite and greater than 0;
-// NoValueError when the result is not finite.
+// SaturationPressureRatio is psat / pr = 10^C, C = -6.8346 (T01 / T)^1.261 + 4.6151, at the
+// temperature in kelvin. Unit: none. Errors: InvalidInputError "temperature" (not finite and
+// greater than 0); NoValueError when the result is not finite.
 func SaturationPressureRatio[T Float](temperature T) (T, error) {
 	if err := checkPositive("temperature", temperature); err != nil {
 		return 0, err
@@ -80,11 +69,9 @@ func SaturationPressureRatio[T Float](temperature T) (T, error) {
 	return value(saturation(temperature))
 }
 
-// MolarConcentrationWaterVapour is h = hr (psat / pr) / (pa / pr) in percent, from the
-// relative humidity in percent, the temperature in kelvin and the pressure in pascal.
-//
-// Errors: InvalidInputError "relative_humidity" (not in [0, 100]), "temperature" or
-// "pressure" (not finite and greater than 0); NoValueError when the result is not finite.
+// MolarConcentrationWaterVapour is h = hr (psat / pr) / (pa / pr) in percent. Errors:
+// InvalidInputError "relative_humidity" (not in [0, 100]), "temperature" or "pressure" (not
+// finite and greater than 0); NoValueError when the result is not finite.
 func MolarConcentrationWaterVapour[T Float](relativeHumidity T, temperature T, pressure T) (T, error) {
 	if err := checkClosed("relative_humidity", relativeHumidity, 0, 100); err != nil {
 		return 0, err
@@ -96,10 +83,8 @@ func MolarConcentrationWaterVapour[T Float](relativeHumidity T, temperature T, p
 }
 
 // RelaxationFrequencyOxygen is frO = (pa / pr) (24 + 4.04e4 h (0.02 + h) / (0.391 + h)) in
-// hertz, from the molar concentration in percent and the pressure in pascal.
-//
-// Errors: InvalidInputError "molar_concentration" (not finite and at least 0) or "pressure"
-// (not finite and greater than 0); NoValueError when the result is not finite.
+// hertz. Errors: InvalidInputError "molar_concentration" (not finite and at least 0) or
+// "pressure" (not finite and greater than 0); NoValueError when the result is not finite.
 func RelaxationFrequencyOxygen[T Float](molarConcentration T, pressure T) (T, error) {
 	if err := checkNonNegative("molar_concentration", molarConcentration); err != nil {
 		return 0, err
@@ -111,12 +96,9 @@ func RelaxationFrequencyOxygen[T Float](molarConcentration T, pressure T) (T, er
 }
 
 // RelaxationFrequencyNitrogen is frN = (pa / pr) tau^(-1/2) (9 + 280 h exp(-4.170
-// (tau^(-1/3) - 1))) in hertz, from the molar concentration in percent, the temperature in
-// kelvin and the pressure in pascal.
-//
-// Errors: InvalidInputError "molar_concentration" (not finite and at least 0),
-// "temperature" or "pressure" (not finite and greater than 0); NoValueError when the result
-// is not finite.
+// (tau^(-1/3) - 1))) in hertz. Errors: InvalidInputError "molar_concentration" (not finite
+// and at least 0), "temperature" or "pressure" (not finite and greater than 0); NoValueError
+// when the result is not finite.
 func RelaxationFrequencyNitrogen[T Float](molarConcentration T, temperature T, pressure T) (T, error) {
 	if err := checkNonNegative("molar_concentration", molarConcentration); err != nil {
 		return 0, err
@@ -127,20 +109,13 @@ func RelaxationFrequencyNitrogen[T Float](molarConcentration T, temperature T, p
 	return value(nitrogen(molarConcentration, temperature, pressure))
 }
 
-// AttenuationCoefficient is the pure-tone attenuation coefficient alpha of atmospheric
-// absorption in decibels per metre (formula in the file comment and src/absorption.rs), at
-// the frequency in hertz, the temperature in kelvin, the relative humidity in percent and the
-// pressure in pascal. The attenuation over a path of d metres is alpha d.
-//
-// Errors: InvalidInputError "frequency", "temperature" (not finite and greater than 0),
-// "relative_humidity" (not in [0, 100]) or "pressure" (not finite and greater than 0);
+// AttenuationCoefficient is the pure-tone attenuation coefficient alpha in decibels per metre
+// (formula in src/absorption.rs). Errors: InvalidInputError "frequency", "temperature",
+// "pressure" (not finite and greater than 0) or "relative_humidity" (not in [0, 100]);
 // NoValueError when the result is not finite.
 func AttenuationCoefficient[T Float](frequency T, temperature T, relativeHumidity T, pressure T) (T, error) {
-	if err := checkPositive("frequency", frequency); err != nil {
-		return 0, err
-	}
-	if err := firstErr(checkPositive("temperature", temperature), checkClosed("relative_humidity", relativeHumidity, 0, 100),
-		checkPositive("pressure", pressure)); err != nil {
+	if err := firstErr(checkPositive("frequency", frequency), checkPositive("temperature", temperature),
+		checkClosed("relative_humidity", relativeHumidity, 0, 100), checkPositive("pressure", pressure)); err != nil {
 		return 0, err
 	}
 	h := molar(relativeHumidity, temperature, pressure)
