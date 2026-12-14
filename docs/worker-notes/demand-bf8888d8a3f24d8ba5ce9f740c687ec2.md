@@ -12,3 +12,4 @@ Focused race tests passed all 342 fixture rows and every ported property test; G
 Full Go race suite passed including added validation-order and overflow cases. The full gate passed Rust/no_std tests and is building the Python binding.
 Condensed API comments while keeping formula, units, and errors, leaving room under the line cap for required worker notes. Gate continues through Python compilation.
 Reviewed scope and whitespace: only the four requested Go files and the required worker note were authored. All Go race tests pass; awaiting remaining gate stages.
+Gate stopped at staticcheck because its default cache is read-only; rerunning the unchanged gate with temporary writable tool caches.
