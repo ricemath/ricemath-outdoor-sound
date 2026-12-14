@@ -15,3 +15,4 @@ Gate passed SIMD tests, documentation and the microcontroller build, then Python
 Python wheel built and all 90 Python tests passed in 0.92 s. Gate reached Go formatting and static analysis; waiting for the C checks and final WebAssembly proof.
 First gate stopped after 258.419 s: staticcheck cache attempted a write outside the writable checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; this is an execution-environment adjustment, no gate source bypass.
 Full gate rerun remains active with writable cache directories. Keeping all tests enabled; waiting for the final gate result.
+Gate rerun still active; cache relocation avoids the earlier read-only staticcheck path. Implementation and documentation remain unchanged while the full verification completes.
