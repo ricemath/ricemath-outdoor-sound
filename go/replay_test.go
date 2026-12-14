@@ -1,10 +1,8 @@
 package outdoorsound
 
-// The fixture replay helper, the Go side of tests/common/mod.rs. replay runs one function over
-// its rows of ../tests/fixtures/values.tsv (float64) or values_f32.tsv (float32) as a Go
-// function value f(variant, args).
-// Rules: column error NoValue gives a NoValueError, InvalidInput:<name> an InvalidInputError
-// with that name; route O: |y - o| <= k eps scale; route X (row has x): |y - x| <= k eps scale + |x - o|.
+// The fixture replay helper, the Go side of tests/common/mod.rs: replay runs one function over its
+// rows of values.tsv (float64) or values_f32.tsv (float32). Error column: NoValue gives a NoValueError,
+// InvalidInput:<name> an InvalidInputError. Route O: |y-o| <= k eps scale; route X: |y-x| <= k eps scale + |x-o|.
 
 import (
 	"errors"
@@ -30,20 +28,15 @@ type table struct {
 
 func readTable[T Float](t testing.TB) table {
 	t.Helper()
-	name := "values.tsv"
-	if is32[T]() {
-		name = "values_f32.tsv"
-	}
+	name := map[bool]string{false: "values.tsv", true: "values_f32.tsv"}[is32[T]()]
 	tb, err := fixture.Read("../tests/fixtures/" + name)
 	ensure(t, err == nil, "%s: %v", name, err)
 	return table{name, tb}
 }
-
 func (tb table) col(t testing.TB, column string) int {
 	t.Helper()
-	i := tb.Col(column)
-	ensure(t, i >= 0, "%s: no column %s", tb.name, column)
-	return i
+	ensure(t, tb.Col(column) >= 0, "%s: no column %s", tb.name, column)
+	return tb.Col(column)
 }
 
 func num(t testing.TB, field string) float64 {
@@ -117,8 +110,9 @@ func errorOK(want string, err error) bool {
 func replayRows[T Float](t testing.TB, function string, f func(variant string, a []T) (T, error)) (report, []string) {
 	t.Helper()
 	tb := readTable[T](t)
-	cf, cv, ca := tb.col(t, "function"), tb.col(t, "variant"), tb.col(t, "args")
-	ce, co, cs, ck, cx := tb.col(t, "error"), tb.col(t, "o"), tb.col(t, "scale"), tb.col(t, "k"), tb.col(t, "x")
+	c := func(name string) int { return tb.col(t, name) }
+	cf, cv, ca, ce := c("function"), c("variant"), c("args"), c("error")
+	cols := [4]int{c("o"), c("scale"), c("k"), c("x")}
 	var rep report
 	var failures []string
 	for _, r := range tb.Rows {
@@ -137,7 +131,7 @@ func replayRows[T Float](t testing.TB, function string, f func(variant string, a
 		case err != nil:
 			failures = append(failures, fmt.Sprintf("%s: expected a value, got the error %v", at, err))
 		default:
-			failures = append(failures, checkValue(t, at, r, [4]int{co, cs, ck, cx}, float64(got), eps[T](), &rep)...)
+			failures = append(failures, checkValue(t, at, r, cols, float64(got), eps[T](), &rep)...)
 		}
 	}
 	ensure(t, rep.Rows > 0, "%s: no rows of %s", tb.name, function)

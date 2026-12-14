@@ -29,7 +29,9 @@ func TestReplayAbsorptionF32(t *testing.T) {
 }
 
 func must[T Float](v T, err error) T {
-	ensure(nil2(t0), err == nil, "")
+	if err != nil {
+		panic(err)
+	}
 	return v
 }
 

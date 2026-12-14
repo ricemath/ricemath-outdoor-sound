@@ -11,7 +11,6 @@ const (
 	TriplePointTemperature = 273.16
 )
 
-// firstErr is the first error that is not nil; the checks are made in argument order.
 func firstErr(errs ...error) error {
 	for _, e := range errs {
 		if e != nil {
