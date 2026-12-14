@@ -253,8 +253,6 @@ mod tests {
         let names: Vec<_> = include_str!("../../capi/src/lib.rs").lines().filter(|l| l.starts_with("export!(")).map(|l| l.split(", ").nth(1).unwrap().trim_start_matches("rm_outdoorsound_")).collect();
         assert_eq!(names.len(), FUNCTION_NAMES.len());
         for (name, c) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), c.to_bytes()); }
-        let missing: Vec<&str> = Vec::new();
-        assert!(missing.is_empty(), "missing named functions: {missing:?}");
     }
     #[test]
     fn framing_edges_and_success_clear_detail() {
