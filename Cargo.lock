@@ -14,3 +14,10 @@ version = "0.1.1"
 dependencies = [
  "libm",
 ]
+
+[[package]]
+name = "ricemath-outdoor-sound-capi"
+version = "0.1.1"
+dependencies = [
+ "ricemath-outdoor-sound",
+]
