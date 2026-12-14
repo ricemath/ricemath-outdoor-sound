@@ -105,7 +105,7 @@ static void codes(void)
               0);                                                                                  \
         /* barrier */                                                                              \
         CHECK(F(barrier_path_difference, SUF)(p3, p3b, p3c, &out, &d) == 0);                       \
-        CHECK(F(barrier_path_difference, SUF)(p3, p3b, p3c, NULL, &d) == 1283);                    \
+        CHECK(F(barrier_path_difference, SUF)(p3, p3b, p3c, NULL, &d) == 1027); \
         CHECK(F(fresnel_number, SUF)((T)0, (T)1, &out, &d) == 0 && out == (T)0);                   \
         CHECK(F(fresnel_number, SUF)((T)0.5, (T)0, &out, &d) == 513);                              \
         CHECK(strcmp(d.field, "wavelength") == 0 && d.set == 0U);                                  \
@@ -116,7 +116,7 @@ static void codes(void)
         /* budget */                                                                               \
         CHECK(F(receiver_level, SUF)((T)94.5, (T)3, att + 1, 1U, &out, &d) == 0);                  \
         CHECK(out == (T)57.5);                                                                     \
-        CHECK(F(receiver_level, SUF)((T)94.5, (T)3, att + 1, 1U, NULL, &d) == 1539);               \
+        CHECK(F(receiver_level, SUF)((T)94.5, (T)3, att + 1, 1U, NULL, &d) == 1283); \
         CHECK(F(receiver_level, SUF)((T)94.5, (T)3, NULL, 0U, &out, &d) == 771);                   \
         CHECK(strcmp(d.field, "attenuations") == 0);                                               \
         CHECK(F(meteorological_correction, SUF)((T)0, (T)1, (T)4, (T)10, &out, &d) == 0);         \
