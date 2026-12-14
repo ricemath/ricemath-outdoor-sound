@@ -347,4 +347,172 @@ mod tests {
         assert_eq!(offset_of!(D, field), 48);
         assert_eq!(offset_of!(D, reason), 80);
     }
+    // Given fixture inputs, each width preserves core bits and clears success details.
+    macro_rules! module_tests {
+        ($test:ident, $float:ty, $fixtures:literal, $d:tt; $($core:ident => $call:ident),+ $(,)?) => {
+            #[test]
+            fn $test() {
+                macro_rules! valid {
+                    ($d name:ident, $d ffi:ident, [$d ($d pattern:tt)*], ($d ($d arg:expr),*), ($d ($d carg:expr),*)) => {
+                        for row in include_str!($fixtures).lines().filter(|line| {
+                            line.split('\t').next() == Some(stringify!($d name))
+                                && line.split('\t').nth(3) == Some("-")
+                        }) {
+                            let values: std::vec::Vec<$float> = row.split('\t').nth(2)
+                                .expect("arguments").split(';').map(|v| v.parse().expect("number")).collect();
+                            let [$d ($d pattern)*] = values.as_slice() else { panic!("fixture shape") };
+                            let expected = ricemath_outdoor_sound::$d name($d ($d arg),*).expect("core").to_bits();
+                            let mut out: $float = -9.0;
+                            let mut detail = Fault { code: 99, field: "old", reason: "old" }.detail();
+                            // SAFETY: fixture arrays are live and outputs are writable and separate.
+                            let code = unsafe { $d ffi($d ($d carg,)* &raw mut out, &raw mut detail) };
+                            assert_eq!(code, RM_OUTDOORSOUND_OK);
+                            assert_eq!(out.to_bits(), expected);
+                            assert_clear(&detail);
+                            // SAFETY: inputs remain live, out is writable, and detail may be null.
+                            assert_eq!(unsafe { $d ffi($d ($d carg,)* &raw mut out, ptr::null_mut()) }, 0);
+                            assert_eq!(out.to_bits(), expected);
+                            // SAFETY: the boundary rejects null output before reading inputs.
+                            let code = unsafe { $d ffi($d ($d carg,)* ptr::null_mut(), &raw mut detail) };
+                            let position = 0 $d (+ { let _ = &$d carg; 1 })*;
+                            assert_eq!(code, positioned(RM_OUTDOORSOUND_NULL_POINTER, position));
+                            assert_eq!(detail.code, code);
+                            assert_eq!(detail.field, text("out"));
+                            assert_eq!(detail.reason, text("the pointer is null"));
+                        }
+                    };
+                }
+                $(module_tests!(@valid valid, $core, $call);)+
+                macro_rules! failure {
+                    ($d ffi:ident, ($d ($d arg:expr),*), $d code:expr, $d field:literal, $d reason:literal) => {
+                        let sentinel: $float = -9.0;
+                        let mut out = sentinel;
+                        let mut detail = RmOutdoorsoundErrorDetail::default();
+                        // SAFETY: inputs and outputs are valid or explicitly checked null pointers.
+                        let code = unsafe { $d ffi($d ($d arg,)* &raw mut out, &raw mut detail) };
+                        assert_eq!(code, $d code);
+                        assert_eq!(detail.code, code);
+                        assert_eq!(detail.field, text($d field));
+                        assert_eq!(detail.reason, text($d reason));
+                        assert_eq!(out.to_bits(), sentinel.to_bits());
+                        assert_absent(&detail);
+                        // SAFETY: detail may be null and the output is writable.
+                        assert_eq!(unsafe { $d ffi($d ($d arg,)* &raw mut out, ptr::null_mut()) }, code);
+                        assert_eq!(out.to_bits(), sentinel.to_bits());
+                    };
+                }
+                $(module_tests!(@error failure, $core, $call, $float);)+
+            }
+        };
+        (@valid $v:ident, molar_concentration_water_vapour, $ffi:ident) => {
+            $v!(molar_concentration_water_vapour, $ffi, [relative_humidity, temperature, pressure], (*relative_humidity, *temperature, *pressure), (*relative_humidity, *temperature, *pressure));
+        };
+        (@valid $v:ident, relaxation_frequency_oxygen, $ffi:ident) => {
+            $v!(relaxation_frequency_oxygen, $ffi, [molar_concentration, pressure], (*molar_concentration, *pressure), (*molar_concentration, *pressure));
+        };
+        (@valid $v:ident, relaxation_frequency_nitrogen, $ffi:ident) => {
+            $v!(relaxation_frequency_nitrogen, $ffi, [molar_concentration, temperature, pressure], (*molar_concentration, *temperature, *pressure), (*molar_concentration, *temperature, *pressure));
+        };
+        (@valid $v:ident, attenuation_coefficient, $ffi:ident) => {
+            $v!(attenuation_coefficient, $ffi, [frequency, temperature, relative_humidity, pressure], (*frequency, *temperature, *relative_humidity, *pressure), (*frequency, *temperature, *relative_humidity, *pressure));
+        };
+        (@valid $v:ident, barrier_path_difference, $ffi:ident) => {
+            $v!(barrier_path_difference, $ffi, [sx, sy, ex, ey, rx, ry], ([*sx, *sy], [*ex, *ey], [*rx, *ry]), ([*sx, *sy].as_ptr(), [*ex, *ey].as_ptr(), [*rx, *ry].as_ptr()));
+        };
+        (@valid $v:ident, fresnel_number, $ffi:ident) => {
+            $v!(fresnel_number, $ffi, [path_difference, wavelength], (*path_difference, *wavelength), (*path_difference, *wavelength));
+        };
+        (@valid $v:ident, barrier_attenuation, $ffi:ident) => {
+            $v!(barrier_attenuation, $ffi, [path_difference, wavelength, c2, c3, meteorological_factor], (*path_difference, *wavelength, *c2, *c3, *meteorological_factor), (*path_difference, *wavelength, *c2, *c3, *meteorological_factor));
+        };
+        (@valid $v:ident, kurze_anderson_attenuation, $ffi:ident) => {
+            $v!(kurze_anderson_attenuation, $ffi, [fresnel_number], (*fresnel_number), (*fresnel_number));
+        };
+        (@valid $v:ident, receiver_level, $ffi:ident) => {
+            $v!(receiver_level, $ffi, [sound_power_level, directivity_correction, attenuations @ ..], (*sound_power_level, *directivity_correction, attenuations), (*sound_power_level, *directivity_correction, attenuations.as_ptr(), attenuations.len()));
+        };
+        (@valid $v:ident, meteorological_correction, $ffi:ident) => {
+            $v!(meteorological_correction, $ffi, [c0, source_height, receiver_height, distance], (*c0, *source_height, *receiver_height, *distance), (*c0, *source_height, *receiver_height, *distance));
+        };
+        (@valid $v:ident, a_weighted_level, $ffi:ident) => {
+            $v!(a_weighted_level, $ffi, [values @ ..],
+                (values.split_at(values.len() / 2).0, values.split_at(values.len() / 2).1),
+                (values.as_ptr(), values.len() / 2, values.split_at(values.len() / 2).1.as_ptr(), values.len() / 2));
+        };
+        (@valid $v:ident, ground_attenuation_alternative, $ffi:ident) => {
+            $v!(ground_attenuation_alternative, $ffi, [mean_height, distance], (*mean_height, *distance), (*mean_height, *distance));
+        };
+        (@error $e:ident, relaxation_frequency_oxygen, $ffi:ident, $float:ty) => {
+            $e!($ffi, (0.0, 0.0), 513, "pressure", "must be greater than 0");
+        };
+        (@error $e:ident, barrier_attenuation, $ffi:ident, $float:ty) => {
+            $e!($ffi, (0.0, 1.0, 1.0, 0.0, 1.0), 1025, "c3", "must be greater than 0");
+            $e!($ffi, (-9.0, 1.0, 1.0, 1.0, 1.0), 2, "", "the logarithm argument must be positive");
+        };
+        (@error $e:ident, a_weighted_level, $ffi:ident, $float:ty) => {
+            let levels: [$float; 1] = [60.0];
+            $e!($ffi, (levels.as_ptr(), 1, levels.as_ptr(), 0), 769,
+                "a_corrections", "must match the number of band levels");
+            $e!($ffi, (levels.as_ptr(), 0, levels.as_ptr(), 0), 257,
+                "band_levels", "must not be empty");
+            $e!($ffi, (ptr::null(), 0, levels.as_ptr(), 0), 259,
+                "band_levels", "the pointer is null");
+            $e!($ffi, (levels.as_ptr(), 1, ptr::null(), 0), 771,
+                "a_corrections", "the pointer is null");
+        };
+        (@error $e:ident, receiver_level, $ffi:ident, $float:ty) => {
+            let values: [$float; 1] = [0.0];
+            $e!($ffi, (0.0, 0.0, ptr::null(), 0), 771, "attenuations", "the pointer is null");
+            let mut out: $float = -9.0;
+            // SAFETY: the empty slice pointer is non-null and the output is writable.
+            assert_eq!(unsafe { $ffi(0.0, 0.0, values.as_ptr(), 0, &raw mut out, ptr::null_mut()) }, 0);
+            assert_eq!(out.to_bits(), <$float>::to_bits(0.0));
+        };
+        (@error $e:ident, barrier_path_difference, $ffi:ident, $float:ty) => {
+            let point: [$float; 2] = [0.0, 0.0];
+            $e!($ffi, (ptr::null(), point.as_ptr(), point.as_ptr()), 259, "source", "the pointer is null");
+            $e!($ffi, (point.as_ptr(), ptr::null(), point.as_ptr()), 515, "edge", "the pointer is null");
+            $e!($ffi, (point.as_ptr(), point.as_ptr(), ptr::null()), 771, "receiver", "the pointer is null");
+        };
+        (@error $e:ident, $core:ident, $ffi:ident, $float:ty) => {};
+    }
+    fn assert_absent(detail: &RmOutdoorsoundErrorDetail) {
+        assert_eq!((detail.set, detail.expected, detail.found, detail.index), (0, 0, 0, 0));
+        assert_eq!((detail.expected_value.to_bits(), detail.found_value.to_bits()), (0, 0));
+    }
+    fn assert_clear(detail: &RmOutdoorsoundErrorDetail) {
+        assert_absent(detail);
+        assert_eq!(detail.code, 0);
+        assert_eq!(detail.field, [0; 32]);
+        assert_eq!(detail.reason, [0; 128]);
+    }
+    module_tests!(modules_f64, f64, "../../tests/fixtures/values.tsv", $;
+        molar_concentration_water_vapour => rm_outdoorsound_molar_concentration_water_vapour,
+        relaxation_frequency_oxygen => rm_outdoorsound_relaxation_frequency_oxygen,
+        relaxation_frequency_nitrogen => rm_outdoorsound_relaxation_frequency_nitrogen,
+        attenuation_coefficient => rm_outdoorsound_attenuation_coefficient,
+        barrier_path_difference => rm_outdoorsound_barrier_path_difference,
+        fresnel_number => rm_outdoorsound_fresnel_number,
+        barrier_attenuation => rm_outdoorsound_barrier_attenuation,
+        kurze_anderson_attenuation => rm_outdoorsound_kurze_anderson_attenuation,
+        receiver_level => rm_outdoorsound_receiver_level,
+        meteorological_correction => rm_outdoorsound_meteorological_correction,
+        a_weighted_level => rm_outdoorsound_a_weighted_level,
+        ground_attenuation_alternative => rm_outdoorsound_ground_attenuation_alternative
+    );
+    module_tests!(modules_f32, f32, "../../tests/fixtures/values_f32.tsv", $;
+        molar_concentration_water_vapour => rm_outdoorsound_molar_concentration_water_vapour_f32,
+        relaxation_frequency_oxygen => rm_outdoorsound_relaxation_frequency_oxygen_f32,
+        relaxation_frequency_nitrogen => rm_outdoorsound_relaxation_frequency_nitrogen_f32,
+        attenuation_coefficient => rm_outdoorsound_attenuation_coefficient_f32,
+        barrier_path_difference => rm_outdoorsound_barrier_path_difference_f32,
+        fresnel_number => rm_outdoorsound_fresnel_number_f32,
+        barrier_attenuation => rm_outdoorsound_barrier_attenuation_f32,
+        kurze_anderson_attenuation => rm_outdoorsound_kurze_anderson_attenuation_f32,
+        receiver_level => rm_outdoorsound_receiver_level_f32,
+        meteorological_correction => rm_outdoorsound_meteorological_correction_f32,
+        a_weighted_level => rm_outdoorsound_a_weighted_level_f32,
+        ground_attenuation_alternative => rm_outdoorsound_ground_attenuation_alternative_f32
+    );
+
 }
