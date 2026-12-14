@@ -61,12 +61,19 @@ pub mod reflection;
 pub mod refraction;
 pub mod spreading;
 
-#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[cfg(all(
+    feature = "simd",
+    feature = "std",
+    any(target_arch = "x86_64", target_arch = "aarch64")
+))]
 #[expect(
     unsafe_code,
-    reason = "AVX2 intrinsics need unsafe; this is the only module that has it"
+    reason = "vector intrinsics need unsafe; this is the only module that has it"
 )]
 mod simd {
+    #[cfg(target_arch = "aarch64")]
+    pub(crate) mod aarch64;
+    #[cfg(target_arch = "x86_64")]
     pub(crate) mod x86_64;
 }
 

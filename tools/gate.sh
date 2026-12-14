@@ -287,6 +287,19 @@ step "cargo clippy and cargo test with --features simd"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
 
+step "ARM64 (NEON): clippy with --features simd, batch tests under qemu-aarch64"
+A64=aarch64-unknown-linux-gnu
+if ! rustup target list --installed 2>/dev/null | grep -qx "$A64"; then
+  echo "SKIPPED: target $A64 is not installed"
+elif ! command -v qemu-aarch64 >/dev/null 2>&1 || ! command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed"
+else
+  cargo clippy --offline --locked $J --all-targets --features simd --target "$A64" -- -D warnings
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J --features simd --target "$A64" --test batch
+fi
+
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
