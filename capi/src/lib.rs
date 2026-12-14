@@ -61,6 +61,20 @@ impl Default for RmOutdoorsoundErrorDetail {
             expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
     }
 }
+/// A complex number as two consecutive floats: real part, then imaginary part.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct RmOutdoorsoundComplex<T> {
+    /// Real part.
+    pub re: T,
+    /// Imaginary part.
+    pub im: T,
+}
+impl<T> From<ricemath_outdoor_sound::Complex<T>> for RmOutdoorsoundComplex<T> {
+    fn from(z: ricemath_outdoor_sound::Complex<T>) -> Self {
+        Self { re: z.re, im: z.im }
+    }
+}
 /// A failure ready to cross the C boundary.
 #[derive(Debug)]
 pub struct Fault {
@@ -187,6 +201,7 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmOutdoorsoundErrorDeta
 macro_rules! abi {
     ($t:ty, real) => { $t };
     ($t:ty, output) => { *mut $t };
+    ($t:ty, complex_output) => { *mut RmOutdoorsoundComplex<$t> };
     ($t:ty, point) => { *const $t };
     ($t:ty, slice) => { *const $t };
     ($t:ty, length) => { usize };
@@ -202,12 +217,17 @@ macro_rules! abi {
         // SAFETY: run checked the pointer for null; the caller guarantees writable storage.
         unsafe { put($p, $result) }
     }};
+    (@put $p:ident, complex_output, $result:ident) => {{
+        // SAFETY: run checked the pointer for null; the caller guarantees writable storage.
+        unsafe { put($p, $result) }
+    }};
     (@put $p:ident, $kind:ident, $result:ident) => { $result };
 }
 #[rustfmt::skip]
 macro_rules! null {
     ($p:ident, real) => { false };
     ($p:ident, output) => { $p.is_null() };
+    ($p:ident, complex_output) => { $p.is_null() };
     ($p:ident, point) => { $p.is_null() };
     ($p:ident, slice) => { $p.is_null() };
     ($p:ident, length) => { false };
@@ -219,6 +239,7 @@ macro_rules! names {
     ($p:ident, slice) => { &[stringify!($p)] };
     ($p:ident, length) => { &[] };
     ($p:ident, output) => { &[] };
+    ($p:ident, complex_output) => { &[] };
 }
 macro_rules! export {
     ($doc:literal, $f64:ident, $f32:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
@@ -295,6 +316,18 @@ export!("Receiver level in decibels.", rm_outdoorsound_receiver_level, rm_outdoo
 export!("Meteorological correction in decibels.", rm_outdoorsound_meteorological_correction, rm_outdoorsound_meteorological_correction_f32, (c0: real, source_height: real, receiver_height: real, distance: real, out: output), ricemath_outdoor_sound::meteorological_correction(c0, source_height, receiver_height, distance));
 export!("A-weighted band energy sum in decibels.", rm_outdoorsound_a_weighted_level, rm_outdoorsound_a_weighted_level_f32, (band_levels: slice, band_levels_len: length, a_corrections: slice, a_corrections_len: length, out: output), ricemath_outdoor_sound::a_weighted_level(abi!(@slice band_levels, band_levels_len), abi!(@slice a_corrections, a_corrections_len)));
 export!("Alternative ground attenuation in decibels.", rm_outdoorsound_ground_attenuation_alternative, rm_outdoorsound_ground_attenuation_alternative_f32, (mean_height: real, distance: real, out: output), ricemath_outdoor_sound::ground_attenuation_alternative(mean_height, distance));
+export!("Path length difference of the reflected ray in metres.", rm_outdoorsound_path_length_difference, rm_outdoorsound_path_length_difference_f32, (source_height: real, receiver_height: real, distance: real, out: output), ricemath_outdoor_sound::path_length_difference(source_height, receiver_height, distance));
+export!("Cosine of the specular grazing angle.", rm_outdoorsound_specular_cos_angle, rm_outdoorsound_specular_cos_angle_f32, (source_height: real, receiver_height: real, distance: real, out: output), ricemath_outdoor_sound::specular_cos_angle(source_height, receiver_height, distance));
+export!("Two-ray excess attenuation in decibels; reflection is real part then imaginary part.", rm_outdoorsound_two_ray_excess_attenuation, rm_outdoorsound_two_ray_excess_attenuation_f32, (source_height: real, receiver_height: real, distance: real, wavenumber: real, reflection: point, out: output), { let [re, im] = abi!(@point reflection); ricemath_outdoor_sound::two_ray_excess_attenuation(source_height, receiver_height, distance, wavenumber, ricemath_outdoor_sound::Complex::new(re, im)) });
+export!("Delany-Bazley normalised impedance.", rm_outdoorsound_delany_bazley_impedance, rm_outdoorsound_delany_bazley_impedance_f32, (frequency: real, flow_resistivity: real, out: complex_output), ricemath_outdoor_sound::delany_bazley_impedance(frequency, flow_resistivity).map(RmOutdoorsoundComplex::from));
+export!("Plane-wave reflection coefficient; impedance is real part then imaginary part.", rm_outdoorsound_plane_wave_reflection_coefficient, rm_outdoorsound_plane_wave_reflection_coefficient_f32, (impedance: point, cos_angle: real, out: complex_output), { let [re, im] = abi!(@point impedance); ricemath_outdoor_sound::plane_wave_reflection_coefficient(ricemath_outdoor_sound::Complex::new(re, im), cos_angle).map(RmOutdoorsoundComplex::from) });
+export!("Ray radius of curvature in metres.", rm_outdoorsound_ray_radius_of_curvature, rm_outdoorsound_ray_radius_of_curvature_f32, (sound_speed: real, gradient: real, launch_angle: real, out: output), ricemath_outdoor_sound::ray_radius_of_curvature(sound_speed, gradient, launch_angle));
+export!("Ray height in metres.", rm_outdoorsound_ray_height, rm_outdoorsound_ray_height_f32, (sound_speed: real, gradient: real, launch_angle: real, distance: real, out: output), ricemath_outdoor_sound::ray_height(sound_speed, gradient, launch_angle, distance));
+export!("Shadow zone distance in metres.", rm_outdoorsound_shadow_zone_distance, rm_outdoorsound_shadow_zone_distance_f32, (source_height: real, receiver_height: real, sound_speed: real, gradient: real, out: output), ricemath_outdoor_sound::shadow_zone_distance(source_height, receiver_height, sound_speed, gradient));
+export!("Point source sound level in decibels.", rm_outdoorsound_point_source_level, rm_outdoorsound_point_source_level_f32, (sound_power_level: real, directivity_factor: real, distance: real, out: output), ricemath_outdoor_sound::point_source_level(sound_power_level, directivity_factor, distance));
+export!("Geometric divergence between two distances in decibels.", rm_outdoorsound_divergence_between, rm_outdoorsound_divergence_between_f32, (reference_distance: real, distance: real, out: output), ricemath_outdoor_sound::divergence_between(reference_distance, distance));
+export!("Infinite line source level in decibels.", rm_outdoorsound_line_source_level, rm_outdoorsound_line_source_level_f32, (sound_power_level: real, distance: real, out: output), ricemath_outdoor_sound::line_source_level(sound_power_level, distance));
+export!("Finite line source level in decibels.", rm_outdoorsound_finite_line_source_level, rm_outdoorsound_finite_line_source_level_f32, (sound_power_level: real, distance: real, start: real, end: real, out: output), ricemath_outdoor_sound::finite_line_source_level(sound_power_level, distance, start, end));
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -490,6 +523,42 @@ mod tests {
         (@valid $v:ident, ground_attenuation_alternative, $ffi:ident) => {
             $v!(ground_attenuation_alternative, $ffi, [mean_height, distance], (*mean_height, *distance), (*mean_height, *distance));
         };
+        (@valid $v:ident, path_length_difference, $ffi:ident) => {
+            $v!(path_length_difference, $ffi, [source_height, receiver_height, distance], (*source_height,*receiver_height,*distance), (*source_height,*receiver_height,*distance));
+        };
+        (@valid $v:ident, specular_cos_angle, $ffi:ident) => {
+            $v!(specular_cos_angle, $ffi, [source_height, receiver_height, distance], (*source_height,*receiver_height,*distance), (*source_height,*receiver_height,*distance));
+        };
+        (@valid $v:ident, ray_radius_of_curvature, $ffi:ident) => {
+            $v!(ray_radius_of_curvature, $ffi, [sound_speed, gradient, launch_angle], (*sound_speed,*gradient,*launch_angle), (*sound_speed,*gradient,*launch_angle));
+        };
+        (@valid $v:ident, ray_height, $ffi:ident) => {
+            $v!(ray_height, $ffi, [sound_speed, gradient, launch_angle, distance], (*sound_speed,*gradient,*launch_angle,*distance), (*sound_speed,*gradient,*launch_angle,*distance));
+        };
+        (@valid $v:ident, shadow_zone_distance, $ffi:ident) => {
+            $v!(shadow_zone_distance, $ffi, [source_height, receiver_height, sound_speed, gradient], (*source_height,*receiver_height,*sound_speed,*gradient), (*source_height,*receiver_height,*sound_speed,*gradient));
+        };
+        (@valid $v:ident, point_source_level, $ffi:ident) => {
+            $v!(point_source_level, $ffi, [sound_power_level, directivity_factor, distance], (*sound_power_level,*directivity_factor,*distance), (*sound_power_level,*directivity_factor,*distance));
+        };
+        (@valid $v:ident, divergence_between, $ffi:ident) => {
+            $v!(divergence_between, $ffi, [reference_distance, distance], (*reference_distance,*distance), (*reference_distance,*distance));
+        };
+        (@valid $v:ident, line_source_level, $ffi:ident) => {
+            $v!(line_source_level, $ffi, [sound_power_level, distance], (*sound_power_level,*distance), (*sound_power_level,*distance));
+        };
+        (@valid $v:ident, finite_line_source_level, $ffi:ident) => {
+            $v!(finite_line_source_level, $ffi, [sound_power_level, distance, start, end], (*sound_power_level,*distance,*start,*end), (*sound_power_level,*distance,*start,*end));
+        };
+        (@error $e:ident, path_length_difference, $ffi:ident, $float:ty) => {
+            $e!($ffi, (-1.0, 1.0, 1.0), 257, "source_height", "must be at least 0");
+        };
+        (@error $e:ident, ray_height, $ffi:ident, $float:ty) => {
+            $e!($ffi, (0.0, 0.0, 0.0, 0.0), 257, "sound_speed", "must be greater than 0");
+        };
+        (@error $e:ident, point_source_level, $ffi:ident, $float:ty) => {
+            $e!($ffi, (0.0, 0.0, 1.0), 513, "directivity_factor", "must be greater than 0");
+        };
         (@error $e:ident, relaxation_frequency_oxygen, $ffi:ident, $float:ty) => {
             $e!($ffi, (0.0, 0.0), 513, "pressure", "must be greater than 0");
         };
@@ -546,7 +615,16 @@ mod tests {
         receiver_level => rm_outdoorsound_receiver_level,
         meteorological_correction => rm_outdoorsound_meteorological_correction,
         a_weighted_level => rm_outdoorsound_a_weighted_level,
-        ground_attenuation_alternative => rm_outdoorsound_ground_attenuation_alternative
+        ground_attenuation_alternative => rm_outdoorsound_ground_attenuation_alternative,
+        path_length_difference => rm_outdoorsound_path_length_difference,
+        specular_cos_angle => rm_outdoorsound_specular_cos_angle,
+        ray_radius_of_curvature => rm_outdoorsound_ray_radius_of_curvature,
+        ray_height => rm_outdoorsound_ray_height,
+        shadow_zone_distance => rm_outdoorsound_shadow_zone_distance,
+        point_source_level => rm_outdoorsound_point_source_level,
+        divergence_between => rm_outdoorsound_divergence_between,
+        line_source_level => rm_outdoorsound_line_source_level,
+        finite_line_source_level => rm_outdoorsound_finite_line_source_level
     );
     module_tests!(modules_f32, f32, "../../tests/fixtures/values_f32.tsv", $;
         molar_concentration_water_vapour => rm_outdoorsound_molar_concentration_water_vapour_f32,
@@ -560,7 +638,97 @@ mod tests {
         receiver_level => rm_outdoorsound_receiver_level_f32,
         meteorological_correction => rm_outdoorsound_meteorological_correction_f32,
         a_weighted_level => rm_outdoorsound_a_weighted_level_f32,
-        ground_attenuation_alternative => rm_outdoorsound_ground_attenuation_alternative_f32
+        ground_attenuation_alternative => rm_outdoorsound_ground_attenuation_alternative_f32,
+        path_length_difference => rm_outdoorsound_path_length_difference_f32,
+        specular_cos_angle => rm_outdoorsound_specular_cos_angle_f32,
+        ray_radius_of_curvature => rm_outdoorsound_ray_radius_of_curvature_f32,
+        ray_height => rm_outdoorsound_ray_height_f32,
+        shadow_zone_distance => rm_outdoorsound_shadow_zone_distance_f32,
+        point_source_level => rm_outdoorsound_point_source_level_f32,
+        divergence_between => rm_outdoorsound_divergence_between_f32,
+        line_source_level => rm_outdoorsound_line_source_level_f32,
+        finite_line_source_level => rm_outdoorsound_finite_line_source_level_f32
     );
-
+    // Given fixture rows, complex-valued boundary functions keep the core bits.
+    macro_rules! complex_tests {
+        ($test:ident, $float:ty, $fixtures:literal, $imp:ident, $refl:ident, $two:ident) => {
+            #[test]
+            fn $test() {
+                let row = |name: &str, variant: &str| -> [$float; 6] {
+                    let line = include_str!($fixtures).lines().find(|l| {
+                        l.split('\t').next() == Some(name) && l.split('\t').nth(1) == Some(variant)
+                            && l.split('\t').nth(3) == Some("-")
+                    }).expect("fixture row");
+                    let mut v: [$float; 6] = [0.0; 6];
+                    for (slot, x) in v.iter_mut().zip(line.split('\t').nth(2).expect("args").split(';')) {
+                        *slot = x.parse().expect("number");
+                    }
+                    v
+                };
+                let sentinel: $float = -9.0;
+                let mut detail = Fault { code: 99, field: "old", reason: "old" }.detail();
+                let [f, r, ..] = row("delany_bazley_impedance", "re");
+                let core = ricemath_outdoor_sound::delany_bazley_impedance(f, r).expect("core");
+                let mut z = RmOutdoorsoundComplex { re: sentinel, im: sentinel };
+                // SAFETY: outputs are writable and separate.
+                assert_eq!(unsafe { $imp(f, r, &raw mut z, &raw mut detail) }, 0);
+                assert_eq!((z.re.to_bits(), z.im.to_bits()), (core.re.to_bits(), core.im.to_bits()));
+                assert_clear(&detail);
+                // SAFETY: the null output is checked first.
+                assert_eq!(unsafe { $imp(f, r, ptr::null_mut(), &raw mut detail) }, 771);
+                assert_eq!(detail.field, text("out"));
+                // SAFETY: null detail is permitted.
+                assert_eq!(unsafe { $imp(f, r, ptr::null_mut(), ptr::null_mut()) }, 771);
+                let mut keep = RmOutdoorsoundComplex { re: sentinel, im: sentinel };
+                // SAFETY: outputs are writable and separate.
+                assert_eq!(unsafe { $imp(0.0, r, &raw mut keep, &raw mut detail) }, 257);
+                assert_eq!(detail.field, text("frequency"));
+                assert_eq!(detail.reason, text("must be greater than 0"));
+                assert_eq!((keep.re.to_bits(), keep.im.to_bits()), (sentinel.to_bits(), sentinel.to_bits()));
+                let imp = [z.re, z.im];
+                let core = ricemath_outdoor_sound::plane_wave_reflection_coefficient(
+                    ricemath_outdoor_sound::Complex::new(imp[0], imp[1]), 0.5).expect("core");
+                // SAFETY: the point holds two floats; outputs are writable.
+                assert_eq!(unsafe { $refl(imp.as_ptr(), 0.5, &raw mut z, &raw mut detail) }, 0);
+                assert_eq!((z.re.to_bits(), z.im.to_bits()), (core.re.to_bits(), core.im.to_bits()));
+                // SAFETY: a null point is checked first.
+                assert_eq!(unsafe { $refl(ptr::null(), 0.5, &raw mut z, &raw mut detail) }, 259);
+                assert_eq!(detail.field, text("impedance"));
+                // SAFETY: a null output is checked.
+                assert_eq!(unsafe { $refl(imp.as_ptr(), 0.5, ptr::null_mut(), &raw mut detail) }, 771);
+                // SAFETY: null detail is permitted.
+                assert_eq!(unsafe { $refl(imp.as_ptr(), 0.5, ptr::null_mut(), ptr::null_mut()) }, 771);
+                let [h, g, d, k, a, b] = row("two_ray_excess_attenuation", "-");
+                let refl = [a, b];
+                let core = ricemath_outdoor_sound::two_ray_excess_attenuation(h, g, d, k,
+                    ricemath_outdoor_sound::Complex::new(a, b)).expect("core");
+                let mut out: $float = sentinel;
+                // SAFETY: the point holds two floats; the output is writable.
+                assert_eq!(unsafe { $two(h, g, d, k, refl.as_ptr(), &raw mut out, &raw mut detail) }, 0);
+                assert_eq!(out.to_bits(), core.to_bits());
+                out = sentinel;
+                // SAFETY: arguments are valid; the output is writable.
+                assert_eq!(unsafe { $two(-1.0, g, d, k, refl.as_ptr(), &raw mut out, &raw mut detail) }, 257);
+                assert_eq!(detail.field, text("source_height"));
+                assert_eq!(out.to_bits(), sentinel.to_bits());
+                // SAFETY: null pointers are checked first.
+                assert_eq!(unsafe { $two(h, g, d, k, ptr::null(), &raw mut out, &raw mut detail) }, 1283);
+                // SAFETY: null pointers are checked first.
+                assert_eq!(unsafe { $two(h, g, d, k, refl.as_ptr(), ptr::null_mut(), ptr::null_mut()) }, 1539);
+            }
+        };
+    }
+    complex_tests!(complex_f64, f64, "../../tests/fixtures/values.tsv",
+        rm_outdoorsound_delany_bazley_impedance, rm_outdoorsound_plane_wave_reflection_coefficient,
+        rm_outdoorsound_two_ray_excess_attenuation);
+    complex_tests!(complex_f32, f32, "../../tests/fixtures/values_f32.tsv",
+        rm_outdoorsound_delany_bazley_impedance_f32, rm_outdoorsound_plane_wave_reflection_coefficient_f32,
+        rm_outdoorsound_two_ray_excess_attenuation_f32);
+    #[test]
+    fn complex_layout() {
+        assert_eq!(size_of::<RmOutdoorsoundComplex<f64>>(), 16);
+        assert_eq!(offset_of!(RmOutdoorsoundComplex<f64>, im), 8);
+        assert_eq!(size_of::<RmOutdoorsoundComplex<f32>>(), 8);
+        assert_eq!(offset_of!(RmOutdoorsoundComplex<f32>, im), 4);
+    }
 }
