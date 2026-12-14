@@ -4,7 +4,7 @@
 //! function and size, the time per element in ns for a loop over the scalar function, the batch
 //! with the scalar kernel and the batch with the kernel that the run-time check chooses.
 
-use std::hint::black_box;
+use core::hint::black_box;
 use std::io::Write;
 use std::time::Instant;
 
@@ -46,18 +46,19 @@ fn row(out: &mut impl Write, name: &str, n: usize, t: [f64; 3]) {
     );
 }
 
+type BatchFn = fn(
+    &[f64],
+    &[f64],
+    &[f64],
+    &mut [Result<f64, Error>],
+) -> Result<(), ricemath_outdoor_sound::batch::BatchError>;
 type Res = Vec<Result<f64, Error>>;
 
 /// Times the three variants of one function with three inputs.
 fn three(
     n: usize,
     scalar: fn(f64, f64, f64) -> Result<f64, Error>,
-    batch: fn(
-        &[f64],
-        &[f64],
-        &[f64],
-        &mut [Result<f64, Error>],
-    ) -> Result<(), ricemath_outdoor_sound::batch::BatchError>,
+    batch: BatchFn,
     inp: [&[f64]; 3],
     res: &mut Res,
 ) -> [f64; 3] {
