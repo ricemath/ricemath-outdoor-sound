@@ -90,6 +90,8 @@ func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64 { return float64(epsilon[T]()) }
 
 // complex is a complex argument from its two parts [re, im].
+//
+//nolint:revive // the name is that of the Rust helper in tests/common/mod.rs
 func complex[T Float](parts []T) Complex[T] { return NewComplex(parts[0], parts[1]) }
 
 // point is a point [x, y] from two arguments.
@@ -128,6 +130,8 @@ func finish(t testing.TB, file string, failures []string) {
 }
 
 // close is |a - b| <= k * eps * |b| in the type T.
+//
+//nolint:revive // the name is that of the Rust helper in tests/common/mod.rs
 func close[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
