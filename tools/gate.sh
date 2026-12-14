@@ -439,4 +439,14 @@ target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+require_tool node
+require_target wasm32-unknown-unknown
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+
 printf '\nGATE GREEN\n'

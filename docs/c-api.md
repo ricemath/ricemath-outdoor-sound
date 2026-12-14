@@ -38,6 +38,40 @@ cc -std=c99 -I capi/include capi/examples/example.c \
 These commands use Linux library names and system libraries. Other targets use their
 platform's library suffixes, linker options and loader search rules.
 
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-outdoor-sound/releases).
+The C archive workflow builds these targets:
+
+| Target | Archive type |
+|---|---|
+| `x86_64-unknown-linux-gnu` | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | `.tar.gz` |
+| `x86_64-apple-darwin` | `.tar.gz` |
+| `aarch64-apple-darwin` | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | `.zip` |
+
+The name is `ricemath-outdoor-sound-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-outdoor-sound-capi-<version>-<target>.zip`.
+Each archive has an `include/` folder and a `lib/` folder.
+The header is `ricemath_outdoorsound.h`.
+The archive also includes a copy named `ricemath_outdoor_sound.h`.
+Linux and macOS include shared and static libraries.
+Windows includes the DLL, its import library, and the static library.
+Each archive includes `LICENSE-MIT` and `NOTICE`.
+
+Download all five archives and `SHA256SUMS.txt` from the same release.
+Run this command in the download folder:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Check that each file has an `OK` result before you extract an archive.
+Use a SHA-256 tool with checksum-file support if `sha256sum` is not available.
+Tag pushes for `v*` and `c-v*` attach the archives to a release.
+A manual workflow run only builds workflow artifacts.
+
 ## Names, arguments and results
 
 A Rust operation `name` becomes `rm_outdoorsound_name` for `double` and
