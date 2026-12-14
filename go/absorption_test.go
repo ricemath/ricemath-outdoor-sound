@@ -38,10 +38,10 @@ func TestReplayAbsorptionF32(t *testing.T) {
 	}
 }
 
-func must[T Float](t *testing.T, v T, err error) T {
-	t.Helper()
+// must is the value, or a panic (a test failure with a trace) when the call gave an error.
+func must[T Float](v T, err error) T {
 	if err != nil {
-		t.Fatal(err)
+		panic(err)
 	}
 	return v
 }
@@ -49,7 +49,7 @@ func must[T Float](t *testing.T, v T, err error) T {
 func TestAttenuationCoefficientRisesAndTendsToTheClassicalTerm(t *testing.T) {
 	last := 0.0
 	for _, f := range []float64{10, 63, 125, 500, 1000, 4000, 16000, 1e5} {
-		a := must(t, AttenuationCoefficient(f, 283.15, 70.0, 101325.0))
+		a := must(AttenuationCoefficient(f, 283.15, 70.0, 101325.0))
 		if !(a > last) {
 			t.Fatalf("%g: %v", f, a)
 		}
@@ -57,7 +57,7 @@ func TestAttenuationCoefficientRisesAndTendsToTheClassicalTerm(t *testing.T) {
 	}
 	f, tk, p := 1e7, 293.15, 90000.0
 	classical := 8.686 * f * f * 1.84e-11 * (101325.0 / p) * math.Sqrt(tk/293.15)
-	a := must(t, AttenuationCoefficient(f, tk, 50.0, p))
+	a := must(AttenuationCoefficient(f, tk, 50.0, p))
 	if math.Abs(a/classical-1) >= 1e-3 {
 		t.Fatalf("classical term: %g %g", a, classical)
 	}
@@ -65,34 +65,34 @@ func TestAttenuationCoefficientRisesAndTendsToTheClassicalTerm(t *testing.T) {
 
 func TestRelaxationFrequenciesScaleWithPressure(t *testing.T) {
 	for _, h := range []float64{0, 0.5, 2.3} {
-		o1 := must(t, RelaxationFrequencyOxygen(h, 50000.0))
-		o2 := must(t, RelaxationFrequencyOxygen(h, 100000.0))
-		n1 := must(t, RelaxationFrequencyNitrogen(h, 300.0, 50000.0))
-		n2 := must(t, RelaxationFrequencyNitrogen(h, 300.0, 100000.0))
+		o1 := must(RelaxationFrequencyOxygen(h, 50000.0))
+		o2 := must(RelaxationFrequencyOxygen(h, 100000.0))
+		n1 := must(RelaxationFrequencyNitrogen(h, 300.0, 50000.0))
+		n2 := must(RelaxationFrequencyNitrogen(h, 300.0, 100000.0))
 		if !close(o2, 2*o1, 4) || !close(n2, 2*n1, 4) {
 			t.Fatalf("h=%g: %g %g %g %g", h, o1, o2, n1, n2)
 		}
 	}
-	if o := must(t, RelaxationFrequencyOxygen(float32(0), 101325)); !close(o, 24, 2) {
+	if o := must(RelaxationFrequencyOxygen(float32(0), 101325)); !close(o, 24, 2) {
 		t.Fatalf("oxygen %g", o)
 	}
-	if n := must(t, RelaxationFrequencyNitrogen(0.0, 4*293.15, 101325.0)); !close(n, 4.5, 4) {
+	if n := must(RelaxationFrequencyNitrogen(0.0, 4*293.15, 101325.0)); !close(n, 4.5, 4) {
 		t.Fatalf("nitrogen %g", n)
 	}
 }
 
 func TestMolarConcentrationIsLinearAndF32Agrees(t *testing.T) {
-	h1 := must(t, MolarConcentrationWaterVapour(20.0, 293.15, 101325.0))
-	h4 := must(t, MolarConcentrationWaterVapour(80.0, 293.15, 101325.0))
-	hp := must(t, MolarConcentrationWaterVapour(20.0, 293.15, 50662.5))
+	h1 := must(MolarConcentrationWaterVapour(20.0, 293.15, 101325.0))
+	h4 := must(MolarConcentrationWaterVapour(80.0, 293.15, 101325.0))
+	hp := must(MolarConcentrationWaterVapour(20.0, 293.15, 50662.5))
 	if !close(h4, 4*h1, 4) || !close(hp, 2*h1, 4) {
 		t.Fatalf("linearity: %g %g %g", h1, h4, hp)
 	}
-	if s := must(t, SaturationPressureRatio(273.16)); math.Abs(s-0.00603) >= 1e-5 {
+	if s := must(SaturationPressureRatio(273.16)); math.Abs(s-0.00603) >= 1e-5 {
 		t.Fatalf("saturation %g", s)
 	}
-	a64 := must(t, AttenuationCoefficient(2000.0, 288.15, 60.0, 101325.0))
-	a32 := must(t, AttenuationCoefficient(float32(2000), 288.15, 60.0, 101325.0))
+	a64 := must(AttenuationCoefficient(2000.0, 288.15, 60.0, 101325.0))
+	a32 := must(AttenuationCoefficient(float32(2000), 288.15, 60.0, 101325.0))
 	if math.Abs(float64(a32)/a64-1) >= 1e-5 {
 		t.Fatalf("f32 %g f64 %g", a32, a64)
 	}
