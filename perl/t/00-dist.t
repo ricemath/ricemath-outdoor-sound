@@ -122,10 +122,11 @@ for my $missing ( 'FFI::Platypus', 'Test2::V0' ) {
 }
 my ($required_tool) = $gate =~ /(require_tool\(\)[ ]\{.*?^\})/xms;
 ok defined $required_tool, 'required tool helper exists';
-my $missing_critic
-    = run_shell("$setup\n$required_tool\ncommand() { return 1; }\nrequire_tool perlcritic");
-is $missing_critic->[0], 1, 'missing perlcritic fails';
-like $missing_critic->[1], qr/required[ ]tool[ ]perlcritic/xms, 'failure names missing perlcritic';
+for my $tool (qw(perl podchecker perlcritic perltidy prove)) {
+    my $result = run_shell("$setup\n$required_tool\ncommand() { return 1; }\nrequire_tool $tool");
+    is $result->[0], 1, "missing $tool fails";
+    like $result->[1], qr/required[ ]tool[ ]\Q$tool\E/xms, "failure names missing $tool";
+}
 
 done_testing;
 
