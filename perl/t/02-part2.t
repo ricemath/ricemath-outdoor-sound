@@ -6,7 +6,7 @@ use Carp    qw(croak);
 use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Test2::V0;
-use Math::RiceMath::OutdoorSound ();
+use Math::RiceMath::OutdoorSound qw(fresnel_number);
 
 my @names = qw(saturation_pressure_ratio molar_concentration_water_vapour
     relaxation_frequency_oxygen relaxation_frequency_nitrogen attenuation_coefficient
@@ -14,6 +14,15 @@ my @names = qw(saturation_pressure_ratio molar_concentration_water_vapour
     receiver_level meteorological_correction a_weighted_level ground_attenuation_alternative);
 my @exports = map { ( $_, "${_}_f32" ) } @names;
 is [ sort @Math::RiceMath::OutdoorSound::EXPORT_OK ], [ sort @exports ], '26 public functions';
+
+# Given a missing override, when loaded, then a typed error names both search paths.
+{
+    local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = "$Bin/no-library";
+    my $error = dies { fresnel_number( 1, 1 ); };
+    isa_ok $error, 'Math::RiceMath::OutdoorSound::Error::LibraryNotFound';
+    like "$error", qr/RICEMATH_OUTDOOR_SOUND_LIB=.*no-library;[ ]fallback=.*target\/release/xms,
+        'both library locations';
+}
 
 # Given native Rust results from one gate run, when called through Perl, then bits agree.
 # The fixture_results Rust example calls the core; no expected value is handwritten here.
@@ -48,7 +57,8 @@ for my $line (@rows) {
     }
     else {
         my $error = dies { $function->(@args); };
-        isa_ok $error, 'Math::RiceMath::OutdoorSound::Error';
+        my $class = $Math::RiceMath::OutdoorSound::Error::KINDS[ $status & 255 ];
+        isa_ok $error, "Math::RiceMath::OutdoorSound::Error::$class";
         is $error->status, $status,                      "$name full C status";
         is $error->field,  $field eq '-' ? q{} : $field, "$name C field";
     }
@@ -77,6 +87,6 @@ for my $case (
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/OutdoorSound.pm" or croak $OS_ERROR;
 my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$pod> };
 close $pod or croak $OS_ERROR;
-for my $name (@exports) { like $text, qr/\b\Q$name\E\b/xms, "$name documented"; }
+for my $name (@exports) { like $text, qr/^=item[^\n]*\b\Q$name\E\b/xms, "$name documented"; }
 done_testing;
 1;
