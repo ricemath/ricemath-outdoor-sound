@@ -6,27 +6,24 @@ package body Ricemath_Outdoor_Sound.Absorption is
    Good : constant Status := (Success, 0, 0, "");
    function Invalid (Name, Reason : String) return Status
    is (Invalid_Input, Name'Length, Reason'Length, Reason, Name);
-   function Check
-     (Name : String; X : Real; Minimum : Real; Closed : Boolean := False)
-      return Status;
+   type Check_Kind is (Positive, Non_Negative, Percent);
+   function Check (Name : String; X : Real; Rule : Check_Kind) return Status;
    function Failure (Fault : Status) return API.Result;
    function Value (Y : Real) return API.Result;
    function Saturation (Temperature : Real) return Real;
    function Oxygen (M, Pressure : Real) return Real;
    function Nitrogen (M, Temperature, Pressure : Real) return Real;
    function Debye (X, Fr, F : Real) return Real;
-   function Check
-     (Name : String; X : Real; Minimum : Real; Closed : Boolean := False)
-      return Status is
+   function Check (Name : String; X : Real; Rule : Check_Kind) return Status is
    begin
       if not H.Is_Finite (X) then
          return Invalid (Name, "must be finite");
-      elsif Closed then
+      elsif Rule = Percent then
          return
            (if X >= 0.0 and then X <= 100.0
             then Good
             else Invalid (Name, "must be in the stated closed range"));
-      elsif Minimum = 0.0 then
+      elsif Rule = Positive then
          return
            (if X > 0.0
             then Good
@@ -103,7 +100,7 @@ package body Ricemath_Outdoor_Sound.Absorption is
       end if;
    end Debye;
    function Saturation_Pressure_Ratio (Temperature : Real) return API.Result is
-      Fault : constant Status := Check ("temperature", Temperature, 0.0);
+      Fault : constant Status := Check ("temperature", Temperature, Positive);
    begin
       if Fault.Kind /= Success then
          return Failure (Fault);
@@ -115,10 +112,10 @@ package body Ricemath_Outdoor_Sound.Absorption is
    is
       Fault : constant Status :=
         First
-          (Check ("relative_humidity", Relative_Humidity, 0.0, True),
+          (Check ("relative_humidity", Relative_Humidity, Percent),
            First
-             (Check ("temperature", Temperature, 0.0),
-              Check ("pressure", Pressure, 0.0)));
+             (Check ("temperature", Temperature, Positive),
+              Check ("pressure", Pressure, Positive)));
    begin
       if Fault.Kind /= Success then
          return Failure (Fault);
@@ -130,8 +127,8 @@ package body Ricemath_Outdoor_Sound.Absorption is
    is
       Fault : constant Status :=
         First
-          (Check ("molar_concentration", Molar_Concentration, -1.0),
-           Check ("pressure", Pressure, 0.0));
+          (Check ("molar_concentration", Molar_Concentration, Non_Negative),
+           Check ("pressure", Pressure, Positive));
    begin
       if Fault.Kind /= Success then
          return Failure (Fault);
@@ -143,10 +140,10 @@ package body Ricemath_Outdoor_Sound.Absorption is
    is
       Fault : constant Status :=
         First
-          (Check ("molar_concentration", Molar_Concentration, -1.0),
+          (Check ("molar_concentration", Molar_Concentration, Non_Negative),
            First
-             (Check ("temperature", Temperature, 0.0),
-              Check ("pressure", Pressure, 0.0)));
+             (Check ("temperature", Temperature, Positive),
+              Check ("pressure", Pressure, Positive)));
    begin
       if Fault.Kind /= Success then
          return Failure (Fault);
@@ -159,12 +156,12 @@ package body Ricemath_Outdoor_Sound.Absorption is
    is
       Fault : constant Status :=
         First
-          (Check ("frequency", Frequency, 0.0),
+          (Check ("frequency", Frequency, Positive),
            First
-             (Check ("temperature", Temperature, 0.0),
+             (Check ("temperature", Temperature, Positive),
               First
-                (Check ("relative_humidity", Relative_Humidity, 0.0, True),
-                 Check ("pressure", Pressure, 0.0))));
+                (Check ("relative_humidity", Relative_Humidity, Percent),
+                 Check ("pressure", Pressure, Positive))));
    begin
       if Fault.Kind /= Success then
          return Failure (Fault);

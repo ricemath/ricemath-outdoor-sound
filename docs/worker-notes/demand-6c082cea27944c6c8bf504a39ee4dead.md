@@ -3,3 +3,4 @@ I will read the plan, shared checks, replay helpers, and Rust and Go tests.
 I will write failing Ada tests first, then implement the formulas in Rust operation order.
 I will run focused Ada tests and the declared project gate, and record any limits here.
 The new AUnit test failed as expected because the absorption package was absent; the package and formulas are now written.
+All 501 absorption fixture rows passed in both precisions; strict Ada compilation and AUnit passed. Adding explicit error order, overflow, and public Debye branch checks.

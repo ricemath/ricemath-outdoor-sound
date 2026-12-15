@@ -50,6 +50,99 @@ procedure Absorption_Checks with SPARK_Mode => Off is
       begin
          Assert (abs (Y - O) <= 4.0 * H.Epsilon * abs O, "property bound");
       end Near;
+      procedure Check_Errors;
+      procedure Check_Errors is
+         procedure Invalid (Got : API.Result; Name, Reason : String);
+         procedure Invalid (Got : API.Result; Name, Reason : String) is
+         begin
+            Assert
+              (Got.Kind = Invalid_Input
+               and then Got.Fault.Name = Name
+               and then Got.Fault.Reason = Reason,
+               "error: " & Name);
+         end Invalid;
+         Overflow : constant API.Result :=
+           A.Attenuation_Coefficient (Real'Last, 293.15, 50.0, 101_325.0);
+      begin
+         Invalid
+           (A.Saturation_Pressure_Ratio (0.0),
+            "temperature",
+            "must be greater than 0");
+         Invalid
+           (A.Molar_Concentration_Water_Vapour (100.5, 0.0, 0.0),
+            "relative_humidity",
+            "must be in the stated closed range");
+         Invalid
+           (A.Molar_Concentration_Water_Vapour (50.0, 0.0, 0.0),
+            "temperature",
+            "must be greater than 0");
+         Invalid
+           (A.Relaxation_Frequency_Oxygen (-1.0, 0.0),
+            "molar_concentration",
+            "must be at least 0");
+         Invalid
+           (A.Relaxation_Frequency_Nitrogen (0.0, 0.0, 0.0),
+            "temperature",
+            "must be greater than 0");
+         Invalid
+           (A.Attenuation_Coefficient (0.0, 0.0, -1.0, 0.0),
+            "frequency",
+            "must be greater than 0");
+         Invalid
+           (A.Attenuation_Coefficient (1000.0, 0.0, -1.0, 0.0),
+            "temperature",
+            "must be greater than 0");
+         Invalid
+           (A.Attenuation_Coefficient (1000.0, 293.15, -1.0, 0.0),
+            "relative_humidity",
+            "must be in the stated closed range");
+         Invalid
+           (A.Attenuation_Coefficient (1000.0, 293.15, 50.0, H.Nan),
+            "pressure",
+            "must be finite");
+         Assert
+           (Overflow.Kind = No_Value
+            and then Overflow.Fault.Reason
+                     = "the result is not a finite value of the type",
+            "overflow value");
+      end Check_Errors;
+      procedure Branches;
+      procedure Branches is
+         --  Dry air at reference pressure switches at 9 Hz and 24 Hz.
+         Switches  : constant API.Real_Array := [9.0, 24.0];
+         Delta_F   : constant Real := 8.0 * H.Epsilon;
+         Far       : constant Real :=
+           (if Real'Machine_Mantissa = 24
+            then Real (Long_Float'(1.0E20))
+            else Real (Long_Float'(1.0E160)));
+         Classical : constant Real :=
+           Real (Long_Float'(8.686))
+           * (Far * (Far * Real (Long_Float'(1.84E-11))));
+      begin
+         for F of Switches loop
+            declare
+               Below : constant Real :=
+                 A.Attenuation_Coefficient
+                   (F * (1.0 - Delta_F), 293.15, 0.0, 101_325.0)
+                   .Value;
+               At_F  : constant Real :=
+                 A.Attenuation_Coefficient (F, 293.15, 0.0, 101_325.0).Value;
+               Above : constant Real :=
+                 A.Attenuation_Coefficient
+                   (F * (1.0 + Delta_F), 293.15, 0.0, 101_325.0)
+                   .Value;
+            begin
+               Assert
+                 (Below <= At_F
+                  and then At_F <= Above
+                  and then abs (Above - Below) <= 8.0 * Delta_F * At_F,
+                  "Debye switch continuity through public API");
+            end;
+         end loop;
+         Near
+           (A.Attenuation_Coefficient (Far, 293.15, 0.0, 101_325.0).Value,
+            Classical);
+      end Branches;
       procedure Properties;
       procedure Properties is
          Last        : Real := 0.0;
@@ -154,10 +247,23 @@ procedure Absorption_Checks with SPARK_Mode => Off is
          and Errors (5) = 15,
          "error counts");
       Properties;
+      Check_Errors;
+      Branches;
    end Check;
    procedure Check_Single is new Check (Float, Single);
    procedure Check_Double is new Check (Long_Float, Double);
+   package A32 is new Absorption (Float, Single);
+   package A64 is new Absorption (Long_Float, Double);
 begin
    Check_Single ("values_f32.tsv");
    Check_Double ("values.tsv");
+   Assert
+     (abs (Long_Float
+             (A32.Attenuation_Coefficient (2000.0, 288.15, 60.0, 101_325.0)
+                .Value)
+           / A64.Attenuation_Coefficient (2000.0, 288.15, 60.0, 101_325.0)
+               .Value
+           - 1.0)
+      < 1.0E-5,
+      "f32 agrees with f64");
 end Absorption_Checks;
