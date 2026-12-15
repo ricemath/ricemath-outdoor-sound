@@ -4,7 +4,7 @@ generic
 package Ricemath_Outdoor_Sound.Refraction with SPARK_Mode => Off is
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  c0/(abs g cos theta), m; c0: m/s > 0, g: 1/s, theta: rad, abs < pi/2.
-   --  Invalid_Input: first nonfinite/bad bound. No_Value: g=0/nonfinite output.
+   --  Invalid_Input: first bad input. No_Value: g=0 or nonfinite output.
    function Ray_Radius_Of_Curvature
      (Sound_Speed, Gradient, Launch_Angle : Real) return API.Result;
    --  x(2 sin theta-a x)/(cos theta+sqrt((1-t)(1+t))), m; a=g cos theta/c0,
