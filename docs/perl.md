@@ -8,7 +8,21 @@ The dist `Math::RiceMath::OutdoorSound` (directory `perl/`) is not on CPAN. Use 
 
 The Perl code does not repeat any formula. It calls the C library (`capi/`, see [c-api.md](c-api.md)) through FFI::Platypus, so a Perl result has the same bits, status codes and detail fields as the Rust core.
 
-## Setup
+## Install
+
+Download the prebuilt C library for your platform from [GitHub Releases](https://github.com/ricemath/ricemath-outdoor-sound/releases).
+Extract the archive. Set `RICEMATH_OUTDOOR_SOUND_LIB` to the full path of the shared library.
+You can install the library in a system search path instead.
+
+Install the Perl module from CPAN with this command:
+
+```sh
+cpanm Math::RiceMath::OutdoorSound
+```
+
+See the [Math::RiceMath::OutdoorSound documentation on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::OutdoorSound).
+
+## Build from source
 
 1. Build the C library: `cargo build --release -p ricemath-outdoor-sound-capi`.
 2. Install FFI::Platypus 2.00 or later and Test2::V0 (for the tests).
