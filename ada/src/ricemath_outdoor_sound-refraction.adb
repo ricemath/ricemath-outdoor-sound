@@ -15,29 +15,27 @@ package body Ricemath_Outdoor_Sound.Refraction is
       Fault : constant Result :=
         Ray_Check (Sound_Speed, Gradient, Launch_Angle);
    begin
-      if Fault.Kind /= Success then
-         return Fault;
-      elsif Gradient = 0.0 then
-         return Missing ("a straight ray has no finite radius");
-      end if;
-      return Value (Sound_Speed / (abs Gradient * H.Cos (Launch_Angle)));
+      return
+        (if Fault.Kind /= Success
+         then Fault
+         elsif Gradient = 0.0
+         then Missing ("a straight ray has no finite radius")
+         else Value (Sound_Speed / (abs Gradient * H.Cos (Launch_Angle))));
    end Ray_Radius_Of_Curvature;
    --  Binary attributes normalize exactly, including subnormal inputs.
    function Exceeds_Radius (Gradient, Distance, Speed : Real) return Boolean;
    function Exceeds_Radius (Gradient, Distance, Speed : Real) return Boolean is
-      G                               : constant Real :=
+      G                       : constant Real :=
         Real'Fraction (Gradient) * 2.0;
-      X                               : constant Real :=
+      X                       : constant Real :=
         Real'Fraction (Distance) * 2.0;
-      C                               : Real := Real'Fraction (Speed) * 2.0;
-      Ce                              : constant Integer :=
-        Real'Exponent (Speed) - 1;
-      Exponent                        : constant Integer :=
+      C                       : Real := Real'Fraction (Speed) * 2.0;
+      Ce                      : constant Integer := Real'Exponent (Speed) - 1;
+      Exponent                : constant Integer :=
         Real'Exponent (Gradient) + Real'Exponent (Distance) - 2;
-      Product, Gs, Gh, Gl, Xs, Xh, Xl : Real;
-      Splitter_64                     : constant Long_Float :=
-        (if Real'Machine_Mantissa = 24 then 4097.0 else 134_217_729.0);
-      Splitter                        : constant Real := Real (Splitter_64);
+      Product, Gh, Gl, Xh, Xl : Real;
+      Half_Bits               : constant Positive :=
+        (Real'Machine_Mantissa + 1) / 2;
    begin
       if Exponent > Ce then
          return True;
@@ -50,11 +48,9 @@ package body Ricemath_Outdoor_Sound.Refraction is
       if Product /= C then
          return Product > C;
       end if;
-      Gs := Splitter * G;
-      Gh := Gs - (Gs - G);
+      Gh := Real'Leading_Part (G, Half_Bits);
       Gl := G - Gh;
-      Xs := Splitter * X;
-      Xh := Xs - (Xs - X);
+      Xh := Real'Leading_Part (X, Half_Bits);
       Xl := X - Xh;
       return (((Gh * Xh - Product) + Gh * Xl) + Gl * Xh) + Gl * Xl > 0.0;
    end Exceeds_Radius;

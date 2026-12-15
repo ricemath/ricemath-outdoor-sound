@@ -148,8 +148,11 @@ procedure Ada_Tests with SPARK_Mode => Off is
       package H is new Float_Helpers (Real);
       package R is new Refraction (Real, API);
       package S is new Spreading (Real, API);
+      function Ray (C, G, A, X : Real) return API.Result renames R.Ray_Height;
+      function Divergence (A, B : Real) return Real
+      is (S.Divergence_Between (A, B).Value);
       function Z (G, A, X : Real) return Real
-      is (R.Ray_Height (340.0, G, A, X).Value);
+      is (Ray (340.0, G, A, X).Value);
       function Shadow (Hs, Hr, G : Real) return Real
       is (R.Shadow_Zone_Distance (Hs, Hr, 340.0, G).Value);
       function Point (Q, D : Real) return Real
@@ -206,12 +209,11 @@ procedure Ada_Tests with SPARK_Mode => Off is
          for Sign of API.Real_Array'[-1.0, 1.0] loop
             G := H.From_F64 (0.1) * Sign;
             Assert
-              (R.Ray_Height (1.0, G, 0.0, 10.0).Kind = No_Value,
+              (Ray (1.0, G, 0.0, 10.0).Kind = No_Value,
                "rounded endpoint rejected");
-            Near (R.Ray_Height (1.0, Sign, 0.0, 1.0).Value, -Sign, 0.0);
+            Near (Ray (1.0, Sign, 0.0, 1.0).Value, -Sign, 0.0);
             Assert
-              (R.Ray_Height (1.0, G, 0.0, 10.0 * (1.0 - 2.0 * H.Epsilon)).Kind
-               = Success
+              (Ray (1.0, G, 0.0, 10.0 * (1.0 - 2.0 * H.Epsilon)).Kind = Success
                and then R.Ray_Height
                           (1.0, G, 0.0, 10.0 * (1.0 + 2.0 * H.Epsilon))
                           .Kind
@@ -220,7 +222,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          end loop;
          Near (Z (-1.0, 0.0, 340.0), 340.0);
          Assert
-           (R.Ray_Height (340.0, -1.0, 0.0, 341.0).Kind = No_Value,
+           (Ray (340.0, -1.0, 0.0, 341.0).Kind = No_Value,
             "vertical endpoint");
          Near (Shadow (1.0, 5.0, -0.1), Shadow (5.0, 1.0, -0.1));
       end Rays;
@@ -246,11 +248,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          end loop;
          Assert (Previous <= 1.0E-3, "infinite line limit");
          for D of API.Real_Array'[2.0, 1000.0, 1.0E30] loop
-            Near
-              (S.Divergence_Between (0.1, D).Value
-               + S.Divergence_Between (D, 0.1).Value,
-               0.0,
-               1024.0);
+            Near (Divergence (0.1, D) + Divergence (D, 0.1), 0.0, 1024.0);
          end loop;
          if Real'Machine_Mantissa = 53 then
             Near
@@ -268,20 +266,23 @@ procedure Ada_Tests with SPARK_Mode => Off is
       end Levels;
       procedure Errors_First;
       procedure Errors_First is
+         procedure Invalid (Got : API.Result; Name : String);
+         procedure Invalid (Got : API.Result; Name : String) is
+         begin
+            Assert (Bad (Got, Name), Name);
+         end Invalid;
       begin
          Assert
-           (R.Ray_Radius_Of_Curvature (340.0, 0.0, 0.0).Kind = No_Value
-            and then Bad (R.Ray_Height (340.0, 0.1, 2.0, 1.0), "launch_angle")
-            and then Bad
-                       (R.Ray_Radius_Of_Curvature (0.0, 0.0, 2.0),
-                        "sound_speed")
-            and then Bad (R.Ray_Height (340.0, 1.0, 2.0, -1.0), "launch_angle")
-            and then Bad
-                       (R.Shadow_Zone_Distance (-1.0, -1.0, 0.0, 0.0),
-                        "source_height")
-            and then R.Shadow_Zone_Distance (340.0, 0.0, 340.0, -1.0).Kind
-                     = No_Value,
-            "input checks precede model errors");
+           (R.Ray_Radius_Of_Curvature (340.0, 0.0, 0.0).Kind = No_Value,
+            "straight radius");
+         Invalid (Ray (340.0, 0.1, 2.0, 1.0), "launch_angle");
+         Invalid (R.Ray_Radius_Of_Curvature (0.0, 0.0, 2.0), "sound_speed");
+         Invalid (Ray (340.0, 1.0, 2.0, -1.0), "launch_angle");
+         Invalid
+           (R.Shadow_Zone_Distance (-1.0, -1.0, 0.0, 0.0), "source_height");
+         Assert
+           (R.Shadow_Zone_Distance (340.0, 0.0, 340.0, -1.0).Kind = No_Value,
+            "zero speed height");
       end Errors_First;
       Samples : Double.Real_Array (1 .. 25);
       Last    : Natural := 0;
@@ -302,7 +303,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
       end loop;
       for D of API.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
          Save (Point (2.0, D));
-         Save (S.Divergence_Between (2.0, D).Value);
+         Save (Divergence (2.0, D));
          Save (Line (D));
          Save (S.Finite_Line_Source_Level (90.0, D, -3.0, 7.0).Value);
       end loop;
