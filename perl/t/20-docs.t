@@ -55,10 +55,37 @@ for my $index ( 0 .. $#want ) {
 my ($block) = $document =~ /```perl\n(.*?)```/xms;
 is $block, $source, 'perl block equals perl/examples/example.pl';
 
-# Given the module, when its export list is read, then the document names every name.
-for my $name (@Math::RiceMath::OutdoorSound::EXPORT_OK) {
-    next if $name =~ /_f32\z/xms;
-    like $document, qr/`\Q$name\E`/xms, "document names $name";
+# Given the module, when its export list is read, then each name has its own section with all fields.
+my @fields = ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' );
+for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::OutdoorSound::EXPORT_OK ) {
+    my ($section) = $document =~ /^\#\#\# [ ] `\Q$name\E`\n(.*?)(?=^\#\#\#? [ ]|\z)/xms;
+    ok defined $section, "document has a section for $name" or next;
+    for my $label (@fields) {
+        like $section, qr/^\*\*\Q$label\E:\*\*/xms, "$name has $label";
+    }
+    my $table_head = join q{ | }, qw(Name Type Unit Meaning Limits);
+    like $section, qr/^\|[ ]\Q$table_head\E[ ]\|$/xms, "$name has an inputs table";
+}
+
+# Given the document, when its marker and sections are read, then the page standard holds.
+like $document, qr/^<!--[ ]user-page[ ]-->\n\z/xms, 'document ends with the user-page marker';
+like $document, qr/^\*\*\[justanyone[.]com\]/xms,   'document has the footer';
+for my $heading (
+    'Install',      'Quick start', 'Functions',     'Errors',
+    'Number types', 'Accuracy',    'Release notes', 'Help',
+    'Technical notes'
+    )
+{
+    like $document, qr/^\#\#[ ]\Q$heading\E$/xms, "document has the section $heading";
+}
+my ($main) = $document =~ /\A(.*?)^\#\#[ ]Technical[ ]notes/xms;
+for my $word (
+    'Status',  'Why this route', 'Lint and tests', 'PLAN.md',
+    'dev-0',   'mutants',        'fixture',        'route O',
+    'route X', 'names no overlap'
+    )
+{
+    unlike $main, qr/\Q$word\E/xms, "document has no banned text: $word";
 }
 
 done_testing;

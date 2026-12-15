@@ -1,0 +1,101 @@
+name: CPAN
+
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-outdoor-sound-capi
+      - name: Install Perl dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cpanminus
+          cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and check the CPAN distribution
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Test the unpacked CPAN distribution
+        run: |
+          mkdir -p "$RUNNER_TEMP/perl-dist"
+          tar -xzf perl/Math-RiceMath-OutdoorSound-*.tar.gz -C "$RUNNER_TEMP/perl-dist"
+          cd "$RUNNER_TEMP/perl-dist/Math-RiceMath-OutdoorSound-v0.1.1"
+          RICEMATH_OUTDOOR_SOUND_LIB="$GITHUB_WORKSPACE/target/release/libricemath_outdoor_sound_capi.so" \
+            perl Makefile.PL
+          RICEMATH_OUTDOOR_SOUND_LIB="$GITHUB_WORKSPACE/target/release/libricemath_outdoor_sound_capi.so" \
+            make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-OutdoorSound-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: ${{ github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v')) }}
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Check tag and distribution versions
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/Math-RiceMath-OutdoorSound-*.tar.gz)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "expected one CPAN distribution archive" >&2
+            exit 1
+          fi
+          tag="${GITHUB_REF_NAME#perl-}"
+          tag="${tag#v}"
+          archive="$(basename "${files[0]}")"
+          archive_version="${archive#Math-RiceMath-OutdoorSound-v}"
+          archive_version="${archive_version%.tar.gz}"
+          if [ "$tag" != "$archive_version" ]; then
+            echo "tag version $tag does not match distribution version $archive_version" >&2
+            exit 1
+          fi
+      - name: Check MetaCPAN for an existing release
+        id: metacpan
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#perl-}"
+          version="${version#v}"
+          status="$(perl -MHTTP::Tiny -e '
+            my $response = HTTP::Tiny->new(timeout => 20)->get($ARGV[0]);
+            print $response->{status};
+          ' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-OutdoorSound-${version}")"
+          if [ "$status" = 200 ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Math-RiceMath-OutdoorSound $version already exists on MetaCPAN."
+            exit 0
+          fi
+          if [ "$status" != 404 ]; then
+            echo "MetaCPAN returned HTTP $status" >&2
+            exit 1
+          fi
+      - name: Install CPAN uploader
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cpanminus
+          cpanm --notest CPAN::Uploader
+      - name: Upload to CPAN
+        if: steps.metacpan.outputs.exists != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-OutdoorSound-*.tar.gz
