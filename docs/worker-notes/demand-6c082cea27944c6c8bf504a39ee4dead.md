@@ -7,3 +7,4 @@ All 501 absorption fixture rows passed in both precisions; strict Ada compilatio
 Expanded AUnit checks pass, including multiple-invalid-input precedence, exact error reasons, nonfinite results, branch continuity, and f32/f64 agreement.
 The full gate is running. It has reported existing page and lint-baseline diagnostics outside Ada; Ada-focused checks remain green.
 Ada formatting passes and the complete AUnit suite takes 0.10 seconds. The full gate is still compiling and testing the Rust workspace.
+Full gate Rust tests passed in default, no_std and SIMD modes; ARM64 checks are now running. No Ada source or test changes remain pending.
