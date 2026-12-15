@@ -7,7 +7,7 @@ with Ricemath_Outdoor_Sound.Spreading;
 
 --  IEEE arithmetic and fixture IO are outside SPARK proof.
 
-procedure Path_Checks (File : String) is
+package body Path_Checks is
    use AUnit.Assertions;
    use Ricemath_Outdoor_Sound;
    package H is new Float_Helpers (Real);
@@ -23,11 +23,8 @@ procedure Path_Checks (File : String) is
       Line_Source_Level,
       Finite_Line_Source_Level);
    type Counts is array (Operation) of Natural;
-   Rows, Errors : Counts := [others => 0];
-   Want         : constant Counts := [36, 86, 34, 73, 17, 21, 30];
-   Bad_Rows     : constant Counts := [11, 20, 20, 10, 8, 6, 12];
-   T            : constant Fixtures.Table :=
-     Fixtures.Read ("tests/fixtures/" & File);
+   Want     : constant Counts := [36, 86, 34, 73, 17, 21, 30];
+   Bad_Rows : constant Counts := [11, 20, 20, 10, 8, 6, 12];
    function Evaluate (Op : Operation; Args : String) return API.Result;
    function Evaluate (Op : Operation; Args : String) return API.Result is
       F : constant Fixtures.Fields.Vector := Fixtures.Split (Args, ';');
@@ -183,36 +180,42 @@ procedure Path_Checks (File : String) is
                   = No_Value,
          "input checks precede model errors");
    end Errors_First;
-begin
-   for Row of T.Rows loop
-      declare
-         Name : constant String := Row.Element (T.Column ("function"));
-      begin
-         for Op in Operation loop
-            if Ada.Characters.Handling.To_Lower (Operation'Image (Op)) = Name
-            then
-               declare
-                  Got : constant API.Result :=
-                    Evaluate (Op, Row.Element (T.Column ("args")));
-               begin
-                  Rows (Op) := Rows (Op) + 1;
-                  if Got.Kind /= Success then
-                     Errors (Op) := Errors (Op) + 1;
-                  end if;
-                  Assert
-                    (Replay.Matches (T, Row, Got),
-                     File
-                     & ": "
-                     & Name
-                     & " "
-                     & Row.Element (T.Column ("args")));
-               end;
-            end if;
-         end loop;
-      end;
-   end loop;
-   Assert (Rows = Want and then Errors = Bad_Rows, "all fixture rows");
-   Rays;
-   Levels;
-   Errors_First;
+   procedure Run (File : String) is
+      T            : constant Fixtures.Table :=
+        Fixtures.Read ("tests/fixtures/" & File);
+      Rows, Errors : Counts := [others => 0];
+   begin
+      for Row of T.Rows loop
+         declare
+            Name : constant String := Row.Element (T.Column ("function"));
+         begin
+            for Op in Operation loop
+               if Ada.Characters.Handling.To_Lower (Operation'Image (Op))
+                 = Name
+               then
+                  declare
+                     Got : constant API.Result :=
+                       Evaluate (Op, Row.Element (T.Column ("args")));
+                  begin
+                     Rows (Op) := Rows (Op) + 1;
+                     if Got.Kind /= Success then
+                        Errors (Op) := Errors (Op) + 1;
+                     end if;
+                     Assert
+                       (Replay.Matches (T, Row, Got),
+                        File
+                        & ": "
+                        & Name
+                        & " "
+                        & Row.Element (T.Column ("args")));
+                  end;
+               end if;
+            end loop;
+         end;
+      end loop;
+      Assert (Rows = Want and then Errors = Bad_Rows, "all fixture rows");
+      Rays;
+      Levels;
+      Errors_First;
+   end Run;
 end Path_Checks;

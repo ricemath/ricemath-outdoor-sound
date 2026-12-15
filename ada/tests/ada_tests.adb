@@ -610,8 +610,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
       end Check_Ground_Reflection;
       procedure Check_Paths (Test : in out Fixture) is
          pragma Unreferenced (Test);
-         procedure Single_Check is new Path_Checks (Float, Single);
-         procedure Double_Check is new Path_Checks (Long_Float, Double);
+         package Single_Check is new Path_Checks (Float, Single);
+         package Double_Check is new Path_Checks (Long_Float, Double);
          package R32 is new Refraction (Float, Single);
          package R64 is new Refraction (Long_Float, Double);
          package S32 is new Spreading (Float, Single);
@@ -624,8 +624,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
                "single and double agree");
          end Near;
       begin
-         Single_Check ("values_f32.tsv");
-         Double_Check ("values.tsv");
+         Single_Check.Run ("values_f32.tsv");
+         Double_Check.Run ("values.tsv");
          for G of Single.Real_Array'[-0.1, 0.1, 1.0E-9] loop
             Near
               (R32.Ray_Radius_Of_Curvature (340.0, G, 0.3).Value,
