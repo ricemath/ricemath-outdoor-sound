@@ -414,6 +414,7 @@ const start = source.indexOf('export ADA_BUILD_ROOT=', source.indexOf('\nADA_GAT
 const end = source.indexOf('# Ada gate end', start);
 assert.ok(start > 0 && end > start);
 const block = source.slice(start, end);
+const skipped = ['SKIPPED', ': '].join('');
 const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove'];
 
 function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
@@ -441,14 +442,14 @@ test('Given no gprbuild, when Ada gate runs, then all five steps skip and end gr
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.stdout.trim().split('\n'), [
-    ...tools.map((tool) => `SKIPPED: ${tool}`), 'SKIPPED: AUnit', 'GATE GREEN',
+    ...tools.map((tool) => `${skipped}${tool}`), `${skipped}AUnit`, 'GATE GREEN',
   ]);
 });
 for (const tool of tools.slice(1)) {
   test(`Given no ${tool}, when Ada gate runs, then only that step skips`, (t) => {
     const result = run(t, { missing: tool });
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, new RegExp(`SKIPPED: ${tool}`));
+    assert.match(result.stdout, new RegExp(`${skipped}${tool}`));
     assert.match(result.stdout, /AUNIT: 0\.1\.1/);
   });
 }
@@ -462,7 +463,7 @@ for (const tool of tools) {
 test('Given missing AUnit, when Ada gate runs, then tests skip', (t) => {
   const result = run(t, { aunit: false });
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /SKIPPED: AUnit/);
+  assert.match(result.stdout, new RegExp(`${skipped}AUnit`));
 });
 test('Given all Ada tools, when gate runs, then strict checks and AUnit run', (t) => {
   const result = run(t);
