@@ -14,3 +14,4 @@ The cache override fixed the gate failure. Go staticcheck and golangci-lint now 
 Go tests and lint pass. The full gate is still running the declared cross-build checks; no new failures or code changes.
 Gate found the Ada logical-file budget includes project metadata. Moved the absorption checks into the existing AUnit runner and removed the new test unit; the limit stays unchanged.
 The integrated AUnit suite passes after removing redundant use clauses. The full gate is rerunning with the original Ada file limit unchanged.
+All 14 Ada gate regression scenarios now pass, including the file budget. The final Ada build and formatting steps are running.
