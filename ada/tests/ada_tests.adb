@@ -21,6 +21,8 @@ with Ricemath_Outdoor_Sound.Budget;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 with Ricemath_Outdoor_Sound.Ground;
 with Ricemath_Outdoor_Sound.Reflection;
+with Ricemath_Outdoor_Sound.Refraction;
+with Ricemath_Outdoor_Sound.Spreading;
 
 --  IEEE arithmetic and fixture IO are outside SPARK proof.
 
@@ -138,9 +140,106 @@ procedure Ada_Tests with SPARK_Mode => Off is
          "impedance order");
       return Long_Float (Excess (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1)).Value);
    end Surface_Sample;
+   generic
+      type Real is digits <>;
+      with package API is new Numerics (Real);
+   procedure Check_Path_Properties;
+   procedure Check_Path_Properties is
+      package H is new Float_Helpers (Real);
+      package R is new Refraction (Real, API);
+      package S is new Spreading (Real, API);
+      function Ray (C, G, A, X : Real) return API.Result renames R.Ray_Height;
+      function Z (G, A, X : Real) return Real
+      is (Ray (340.0, G, A, X).Value);
+      function Shadow (Hs, Hr, G : Real) return Real
+      is (R.Shadow_Zone_Distance (Hs, Hr, 340.0, G).Value);
+      function Point (Q, D : Real) return Real
+      is (S.Point_Source_Level (90.0, Q, D).Value);
+      function Line (D : Real) return Real
+      is (S.Line_Source_Level (90.0, D).Value);
+      function Divergence (A, B : Real) return Real
+      is (S.Divergence_Between (A, B).Value);
+      procedure Near (A, B : Real; K : Real := 64.0);
+      procedure Near (A, B : Real; K : Real := 64.0) is
+      begin
+         Assert
+           (abs (A - B) <= K * H.Epsilon * H.Maximum (1.0, abs B),
+            "property bound");
+      end Near;
+      procedure Rays;
+      procedure Rays is
+         Radius, Cx, Cz, X : Real;
+      begin
+         for A of API.Real_Array'[-0.4, 0.0, 0.3] loop
+            for X of API.Real_Array'[1.0, 200.0] loop
+               Near (Z (0.0, A, X), X * H.Sin (A) / H.Cos (A));
+               Assert
+                 (Z (0.1, A, X) < Z (0.0, A, X)
+                  and then Z (-0.1, A, X) > Z (0.0, A, X),
+                  "gradient direction");
+            end loop;
+         end loop;
+         for Ht of API.Real_Array'[0.1, 2.0, 100.0] loop
+            for G of API.Real_Array'[-0.1, -0.01, -1.0E-9] loop
+               X := Shadow (Ht, 0.0, G);
+               Near (Z (G, 0.0, X) / Ht, 1.0);
+            end loop;
+         end loop;
+         for G of API.Real_Array'[-0.1, 0.1] loop
+            for A of API.Real_Array'[-0.2, 0.0, 0.3] loop
+               Radius := R.Ray_Radius_Of_Curvature (340.0, G, A).Value;
+               Cx := 340.0 * H.Sin (A) / (G * H.Cos (A));
+               Cz := -340.0 / G;
+               for X of API.Real_Array'[0.0, 50.0, 200.0] loop
+                  Near (H.Hypot (X - Cx, Z (G, A, X) - Cz) / Radius, 1.0);
+               end loop;
+            end loop;
+         end loop;
+         for Sign of API.Real_Array'[-1.0, 1.0] loop
+            Near (Ray (1.0, Sign, 0.0, 1.0).Value, -Sign, 0.0);
+            for I in -1 .. 1 loop
+               X := 10.0 * (1.0 + Real (I) * 2.0 * H.Epsilon);
+               Assert
+                 (Ray (1.0, Sign * H.From_F64 (0.1), 0.0, X).Kind
+                  = (if I < 0 then Success else No_Value),
+                  "endpoint");
+            end loop;
+         end loop;
+         Near (Shadow (1.0, 5.0, -0.1), Shadow (5.0, 1.0, -0.1));
+      end Rays;
+      procedure Levels;
+      procedure Levels is
+         Gap      : Real;
+         Previous : Real := H.Infinity;
+         Log_Two  : constant Real := H.Log10 (2.0);
+      begin
+         for X of API.Real_Array'[0.125, 1.0, 10.0, 1.0E20] loop
+            Near
+              ((Point (1.0, X) - Point (1.0, 2.0 * X)) / (20.0 * Log_Two),
+               1.0);
+            Near ((Line (X) - Line (2.0 * X)) / (10.0 * Log_Two), 1.0);
+            Near ((Point (2.0, X) - Point (1.0, X)) / (10.0 * Log_Two), 1.0);
+         end loop;
+         for L of API.Real_Array'[1.0, 10.0, 100.0, 1.0E4] loop
+            Gap :=
+              Line (1.0) - S.Finite_Line_Source_Level (90.0, 1.0, -L, L).Value;
+            Assert (Gap > 0.0 and then Gap < Previous, "line limit trend");
+            Previous := Gap;
+         end loop;
+         Assert (Previous <= 1.0E-3, "line limit");
+         for X of API.Real_Array'[2.0, 1000.0, 1.0E30] loop
+            Near (Divergence (0.1, X) + Divergence (X, 0.1), 0.0, 1024.0);
+         end loop;
+      end Levels;
+   begin
+      Rays;
+      Levels;
+   --  Both precision results and errors are checked against the oracle replay.
+   end Check_Path_Properties;
    package API_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Check_API (Test : in out Fixture);
+      procedure Check_Paths (Test : in out Fixture);
       procedure Check_Ground_Reflection (Test : in out Fixture);
       procedure Check_Reader (Test : in out Fixture);
       procedure Check_Absorption (Test : in out Fixture);
@@ -433,6 +532,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
       function Barrier_Budget_Replay
         (File : String; Want : Natural) return Natural
       is
+         package P is new Spreading (Real, API);
+         package C is new Refraction (Real, API);
          package B is new Barrier (Real, API);
          package U is new Budget (Real, API);
          package R is new Fixtures.Replays (Real, API);
@@ -504,7 +605,24 @@ procedure Ada_Tests with SPARK_Mode => Off is
                return
                  U.A_Weighted_Level (Slice (1, N / 2), Slice (N / 2 + 1, N));
             end if;
-            return U.Ground_Attenuation_Alternative (V (1), V (2));
+            if Name = "ground_attenuation_alternative" then
+               return U.Ground_Attenuation_Alternative (V (1), V (2));
+            end if;
+            if Name = "ray_radius_of_curvature" then
+               return C.Ray_Radius_Of_Curvature (V (1), V (2), V (3));
+            elsif Name = "ray_height" then
+               return C.Ray_Height (V (1), V (2), V (3), V (4));
+            elsif Name = "shadow_zone_distance" then
+               return C.Shadow_Zone_Distance (V (1), V (2), V (3), V (4));
+            elsif Name = "point_source_level" then
+               return P.Point_Source_Level (V (1), V (2), V (3));
+            elsif Name = "divergence_between" then
+               return P.Divergence_Between (V (1), V (2));
+            elsif Name = "line_source_level" then
+               return P.Line_Source_Level (V (1), V (2));
+            else
+               return P.Finite_Line_Source_Level (V (1), V (2), V (3), V (4));
+            end if;
          end Evaluate;
       begin
          for Row of T.Rows loop
@@ -527,6 +645,13 @@ procedure Ada_Tests with SPARK_Mode => Off is
                    | "two_ray_excess_attenuation"
                    | "delany_bazley_impedance"
                    | "plane_wave_reflection_coefficient"
+                   | "ray_radius_of_curvature"
+                   | "ray_height"
+                   | "shadow_zone_distance"
+                   | "point_source_level"
+                   | "divergence_between"
+                   | "line_source_level"
+                   | "finite_line_source_level"
                then
                   Count := Count + 1;
                   Assert
@@ -542,15 +667,15 @@ procedure Ada_Tests with SPARK_Mode => Off is
          pragma Unreferenced (Test);
          function Replay32 is new Barrier_Budget_Replay (Float, Single);
          function Replay64 is new Barrier_Budget_Replay (Long_Float, Double);
-         Rows64 : constant Natural := Replay64 ("values.tsv", 410);
-         Rows32 : constant Natural := Replay32 ("values_f32.tsv", 410);
+         Rows64 : constant Natural := Replay64 ("values.tsv", 707);
+         Rows32 : constant Natural := Replay32 ("values_f32.tsv", 707);
          package B is new Barrier (Long_Float, Double);
          package U is new Budget (Long_Float, Double);
          Empty  : constant Double.Real_Array (1 .. 0) := [];
          function Bad (Got : Double.Result; Name : String) return Boolean
          is (Got.Kind = Invalid_Input and then Got.Fault.Name = Name);
       begin
-         Assert (Rows32 > 0 and then Rows64 = 410, "rows replayed");
+         Assert (Rows32 > 0 and then Rows64 = 707, "rows replayed");
          Assert
            (Bad
               (B.Path_Difference ([1.0, 0.0], [0.0, 1.0], [1.0, 0.0]),
@@ -604,6 +729,14 @@ procedure Ada_Tests with SPARK_Mode => Off is
             end loop;
          end loop;
       end Check_Ground_Reflection;
+      procedure Check_Paths (Test : in out Fixture) is
+         pragma Unreferenced (Test);
+         procedure Check32 is new Check_Path_Properties (Float, Single);
+         procedure Check64 is new Check_Path_Properties (Long_Float, Double);
+      begin
+         Check32;
+         Check64;
+      end Check_Paths;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
          Bad     : constant Status := (Invalid_Input, 8, 1, "x", "distance");
@@ -672,6 +805,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
         (Caller.Create
            ("Given ground and reflection, when checked, then properties hold",
             API_Tests.Check_Ground_Reflection'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Given rays and spreading, when replayed, then both types pass",
+            API_Tests.Check_Paths'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

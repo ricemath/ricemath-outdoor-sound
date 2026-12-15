@@ -1,0 +1,100 @@
+with Ricemath_Outdoor_Sound.Float_Helpers;
+
+package body Ricemath_Outdoor_Sound.Refraction is
+   package H is new Float_Helpers (Real);
+   use API;
+   function Ray_Check (C, G : Real; Theta : Real := 0.0) return Result
+   is (First
+         (Check ("sound_speed", C, API.Positive),
+          Check ("gradient", G, Finite),
+          Check ("launch_angle", Theta, Angle)));
+   function Ray_Radius_Of_Curvature
+     (Sound_Speed, Gradient, Launch_Angle : Real) return Result
+   is
+      Fault : constant Result :=
+        Ray_Check (Sound_Speed, Gradient, Launch_Angle);
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      elsif Gradient = 0.0 then
+         return Missing ("a straight ray has no finite radius");
+      end if;
+      return Value (Sound_Speed / (abs Gradient * H.Cos (Launch_Angle)));
+   end Ray_Radius_Of_Curvature;
+   function Exceeds_Radius (G0, X0, C0 : Real) return Boolean;
+   function Exceeds_Radius (G0, X0, C0 : Real) return Boolean is
+      G                 : constant Real := Real'Fraction (G0);
+      X                 : constant Real := Real'Fraction (X0);
+      C                 : Real := Real'Fraction (C0);
+      E                 : constant Integer :=
+        Real'Exponent (G0) + Real'Exponent (X0) - Real'Exponent (C0);
+      P, Gh, Gl, Xh, Xl : Real;
+      Bits              : constant Positive := Real'Machine_Mantissa / 2;
+   begin
+      if E > 1 then
+         return True;
+      elsif E < 0 then
+         return False;
+      end if;
+      C := Real'Scaling (C, -E);
+      P := G * X;
+      if P /= C then
+         return P > C;
+      end if;
+      Gh := Real'Leading_Part (G, Bits);
+      Gl := G - Gh;
+      Xh := Real'Leading_Part (X, Bits);
+      Xl := X - Xh;
+      return (((Gh * Xh - P) + Gh * Xl) + Gl * Xh) + Gl * Xl > 0.0;
+   end Exceeds_Radius;
+   function Ray_Height
+     (Sound_Speed, Gradient, Launch_Angle, Distance : Real) return Result
+   is
+      Fault         : constant Result :=
+        First
+          (Ray_Check (Sound_Speed, Gradient, Launch_Angle),
+           Check ("distance", Distance, Non_Negative));
+      S, C, A, T, Q : Real;
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      end if;
+      S := H.Sin (Launch_Angle);
+      C := H.Cos (Launch_Angle);
+      A := (Gradient * C) / Sound_Speed;
+      T := A * Distance - S;
+      Q := (1.0 - T) * (1.0 + T);
+      if Q < 0.0
+        or else (Q = 0.0
+                 and then S = 0.0
+                 and then Exceeds_Radius (abs Gradient, Distance, Sound_Speed))
+      then
+         return Missing ("the ray turns vertical before the distance");
+      end if;
+      return Value ((Distance * (2.0 * S - A * Distance)) / (C + H.Sqrt (Q)));
+   end Ray_Height;
+   function Shadow_Zone_Distance
+     (Source_Height, Receiver_Height, Sound_Speed, Gradient : Real)
+      return Result
+   is
+      Fault : constant Result :=
+        First
+          (Check ("source_height", Source_Height, Non_Negative),
+           Check ("receiver_height", Receiver_Height, Non_Negative),
+           Ray_Check (Sound_Speed, Gradient));
+      Hh    : Real;
+      function Span (Height : Real) return Real
+      is (H.Sqrt (Height) * H.Sqrt (2.0 * Hh - Height));
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      elsif Gradient >= 0.0 then
+         return Missing ("a shadow zone requires a negative gradient");
+      end if;
+      Hh := Sound_Speed / (-Gradient);
+      if Source_Height >= Hh or else Receiver_Height >= Hh then
+         return Missing ("heights must be below the zero sound speed height");
+      end if;
+      return Value (Span (Source_Height) + Span (Receiver_Height));
+   end Shadow_Zone_Distance;
+end Ricemath_Outdoor_Sound.Refraction;
