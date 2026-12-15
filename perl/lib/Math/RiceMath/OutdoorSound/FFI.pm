@@ -1,0 +1,80 @@
+package Math::RiceMath::OutdoorSound::FFI::Detail;
+use 5.020;
+use strict;
+use warnings;
+use FFI::Platypus::Record;
+record_layout_1(qw(int32 code uint32 set uint64 expected uint64 found uint64 index
+    double expected_value double found_value), 'string(32)' => 'field', 'string(128)' => 'reason');
+
+package Math::RiceMath::OutdoorSound::FFI::Complex;
+use FFI::Platypus::Record;
+record_layout_1(qw(double re double im));
+
+package Math::RiceMath::OutdoorSound::FFI::ComplexF32;
+use FFI::Platypus::Record;
+record_layout_1(qw(float re float im));
+
+package Math::RiceMath::OutdoorSound::FFI;
+use Carp qw(croak);
+use File::Basename qw(dirname);
+use File::Spec;
+use FFI::Platypus;
+use Math::RiceMath::OutdoorSound::Error;
+my $ffi;
+sub library {
+    return $ffi if $ffi;
+    my $root = dirname(dirname(dirname(dirname(dirname(dirname(__FILE__))))));
+    my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $fallback = File::Spec->rel2abs("$root/target/release/libricemath_outdoor_sound_capi.$suffix");
+    my $path = $ENV{RICEMATH_OUTDOOR_SOUND_LIB} // $fallback;
+    if (!-f $path) {
+        Math::RiceMath::OutdoorSound::Error::LibraryNotFound->throw(
+            kind_name => 'library_not_found', reason => "RICEMATH_OUTDOOR_SOUND_LIB=$path; fallback=$fallback");
+    }
+    my $loaded = FFI::Platypus->new(api => 2);
+    $loaded->lib($path);
+    $ffi = $loaded;
+    return $ffi;
+}
+sub bind {
+    my ($name, $arguments, $single) = @_;
+    my $type = $single ? 'float' : 'double';
+    my @types;
+    for my $argument (@{$arguments}) {
+        push @types, $argument =~ /\A(?:source|edge|receiver|attenuations|band_levels|a_corrections)\z/xms
+            ? "$type\[\]" : $type;
+        push @types, 'size_t' if $argument =~ /\A(?:attenuations|band_levels|a_corrections)\z/xms;
+    }
+    return library()->function("rm_outdoorsound_$name",
+        [@types, "$type*", 'record(Math::RiceMath::OutdoorSound::FFI::Detail)*'], 'int32');
+}
+sub check {
+    my ($status, $detail) = @_;
+    return if !$status;
+    my $kind = library()->function('rm_outdoorsound_error_kind', ['int32'], 'int32')->call($status);
+    my $kind_name = library()->function('rm_outdoorsound_error_kind_name', ['int32'], 'string')->call($status);
+    my %fields = (status => $status, kind => $kind, kind_name => $kind_name,
+        field => $detail->field, reason => $detail->reason,
+        position => $status >= 256 ? int($status / 256) - 1 : undef);
+    my $bit = 1;
+    for my $field (qw(expected found index expected_value found_value)) {
+        $fields{$field} = $detail->$field() if $detail->set & $bit;
+        $bit *= 2;
+    }
+    my $class = $Math::RiceMath::OutdoorSound::Error::KINDS[$kind] // 'UnknownError';
+    Math::RiceMath::OutdoorSound::Error->can('throw')->("Math::RiceMath::OutdoorSound::Error::$class", %fields);
+    return;
+}
+1;
+__END__
+
+=head1 NAME
+
+Math::RiceMath::OutdoorSound::FFI - Internal C loader and ABI records
+
+=head1 DESCRIPTION
+
+Uses RICEMATH_OUTDOOR_SOUND_LIB, otherwise target/release under the repository root.
+Detail and complex records follow the C header field order and native types.
+
+=cut
