@@ -131,3 +131,46 @@ fields use `-`. The last line is `END 1915`.
 It checks counts, row numbering and coverage of every function in both precisions, then
 compares three named members with `call`. It prints at most 20 differences and fails on
 any mismatch. Run the scripts after producing the module and native results as the gate does.
+
+## Build
+
+An owner step, once per machine: `rustup target add wasm32-unknown-unknown`.
+Then run `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm`.
+The output is `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. Read the `.wasm` file, give the bytes to `load`, then call the members of `f64` or `f32`:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/outdoor-sound.js';
+
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+console.log(m.f64.pointSourceLevel(100, 1, 10));
+```
+
+A failed call throws `OutdoorSoundError` with `status`, `code`, `input` and `reason`.
+
+## Rules
+
+- Use one module instance for each thread. An instance has one argument buffer and one result buffer.
+- The module has no imports. `load` rejects a module that needs one.
+- `f32` functions round each input and the result to single precision. Results differ from `f64` by that rounding.
+- Every value must be a finite number inside the limit of the function. Other values give status `invalid_input`.
+- A panic in the module is a `WebAssembly.RuntimeError`. Make a new instance after it.
+- The package in `wasm/js/` is private. It is not published.
+
+## Example
+
+`wasm/js/example.mjs` takes the path of the `.wasm` file as its first argument. The gate runs it and compares the output with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+saturationPressureRatio(293.15) = 0.023060749597593348
+attenuationCoefficient(1000, 293.15, 50, 101.325) = 0.16390142010219336
+kurzeAndersonAttenuation(1) = 13.097309072841162
+pointSourceLevel(100, 1, 10) = 69.00790135977904
+delanyBazleyImpedance(1000, 20000) = 1.482901267442605 -0.6843824406559281
+error status=257 code=invalid_input input=temperature reason=must be greater than 0
+```

@@ -3,7 +3,6 @@ import { load, OutdoorSoundError } from './outdoor-sound.js';
 
 const m = await load(readFileSync(process.argv[2]));
 const { f64 } = m;
-console.log(`version ${m.version}`);
 console.log(`saturationPressureRatio(293.15) = ${f64.saturationPressureRatio(293.15)}`);
 console.log(`attenuationCoefficient(1000, 293.15, 50, 101.325) = ${f64.attenuationCoefficient(1000, 293.15, 50, 101.325)}`);
 console.log(`kurzeAndersonAttenuation(1) = ${f64.kurzeAndersonAttenuation(1)}`);
