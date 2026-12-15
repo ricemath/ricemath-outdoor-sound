@@ -6,3 +6,4 @@ The dist test failed on missing module and MANIFEST before implementation, then 
 The full gate is running; added focused regressions for valid Error.pm, POD warnings/errors and exit failures, and named lint exceptions with mandatory reasons.
 Focused POD and exception regressions pass; added required-prerequisite failure tests following the later owner rule, while the full gate continues through existing checks.
 All 29 focused assertions pass in under one second of test CPU time; direct execution of appended syntax, POD, exception, perlcritic, and perltidy steps passes.
+Diff review confirms only the six dist files, appended gate block, requested AGENTS item and required notes; no API changes or fixture edits. Full gate is building its Python wheel.
