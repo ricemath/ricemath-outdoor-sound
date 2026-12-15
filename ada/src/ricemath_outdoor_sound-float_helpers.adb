@@ -1,17 +1,28 @@
+with Ada.Unchecked_Conversion;
+with Interfaces;
+
 package body Ricemath_Outdoor_Sound.Float_Helpers
   with SPARK_Mode => Off
 is
    --  NaNs and infinities are valid IEEE inputs to these helpers.
    pragma Suppress (Validity_Check);
+   function Single_Bits is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
+   function Double_Bits is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    function Nan return Real is
-      Zero : constant Real := Real'Copy_Sign (0.0, 1.0);
    begin
-      return Zero / Zero;
+      if Real'Machine_Mantissa = 24 then
+         return Real (Single_Bits (16#7FC0_0000#));
+      end if;
+      return Real (Double_Bits (16#7FF8_0000_0000_0000#));
    end Nan;
    function Infinity return Real is
-      Zero : constant Real := Real'Copy_Sign (0.0, 1.0);
    begin
-      return 1.0 / Zero;
+      if Real'Machine_Mantissa = 24 then
+         return Real (Single_Bits (16#7F80_0000#));
+      end if;
+      return Real (Double_Bits (16#7FF0_0000_0000_0000#));
    end Infinity;
    function Is_Nan (X : Real) return Boolean
    is (X /= X);
