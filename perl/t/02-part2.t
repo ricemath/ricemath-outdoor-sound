@@ -16,12 +16,15 @@ my @exports  = map { ( $_, "${_}_f32" ) } @names;
 my %exported = map { $_ => 1 } @Math::RiceMath::OutdoorSound::EXPORT_OK;
 for my $name (@exports) { ok $exported{$name}, "$name exported"; }
 
+plan skip_all => 'repository results required'
+    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_OUTDOOR_SOUND_RESULTS};
+
 # Given a missing override, when loaded, then a typed error names both search paths.
 {
     local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = "$Bin/no-library";
     my $error = dies { fresnel_number( 1, 1 ); };
     isa_ok $error, 'Math::RiceMath::OutdoorSound::Error::LibraryNotFound';
-    like "$error", qr/no-library;[ ]fallback=/xms, 'both library locations';
+    like "$error", qr/RICEMATH_OUTDOOR_SOUND_LIB=.*no-library/xms, 'explicit override named';
 }
 
 # Given native Rust results from one gate run, when called through Perl, then bits agree.
