@@ -15,3 +15,5 @@ Go tests and lint pass. The full gate is still running the declared cross-build 
 Gate found the Ada logical-file budget includes project metadata. Moved the absorption checks into the existing AUnit runner and removed the new test unit; the limit stays unchanged.
 The integrated AUnit suite passes after removing redundant use clauses. The full gate is rerunning with the original Ada file limit unchanged.
 All 14 Ada gate regression scenarios now pass, including the file budget. The final Ada build and formatting steps are running.
+Ada build, format, SPARK proof (14 checks) and AUnit pass. Full gate reached Perl but failed when a truncated-output marker appeared in its file list; investigating the find command environment.
+The injected find shim truncates its output, corrupting the gate file list. Rerunning the unmodified gate with /usr/bin before the shim and the writable cache override.
