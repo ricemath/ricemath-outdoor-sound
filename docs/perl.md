@@ -13,11 +13,7 @@ Each function also has a single-precision form with the suffix `_f32`.
 
 ## Install
 
-<<<<<<< HEAD
-The module is not on CPAN. Use it from a checkout of the repository.
 It needs Perl 5.20 or later. It runs on the platforms where the C library and `FFI::Platypus` run, such as Linux and macOS.
-=======
-## Install
 
 Download the prebuilt C library for your platform from [GitHub Releases](https://github.com/ricemath/ricemath-outdoor-sound/releases).
 Extract the archive. Set `RICEMATH_OUTDOOR_SOUND_LIB` to the full path of the shared library.
@@ -32,7 +28,8 @@ cpanm Math::RiceMath::OutdoorSound
 See the [Math::RiceMath::OutdoorSound documentation on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::OutdoorSound).
 
 ## Build from source
->>>>>>> origin/dev-001
+
+Use the module from a checkout of the repository:
 
 1. Build the C library: `cargo build --release -p ricemath-outdoor-sound-capi`.
 2. Install `FFI::Platypus` 2.00 or later: `cpanm FFI::Platypus`.
