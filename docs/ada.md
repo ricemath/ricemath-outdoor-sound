@@ -82,10 +82,18 @@ package body Example is
       Bad   : constant Double.Result := Air.Saturation_Pressure_Ratio (0.0);
    begin
       return
-        "Saturation pressure ratio: " & Image (Ratio) & ASCII.LF
-        & "Air loss in dB/m: " & Image (Loss) & ASCII.LF
-        & "Level in dB: " & Image (Level) & ASCII.LF
-        & "Error: " & Image (Bad) & ASCII.LF;
+        "Saturation pressure ratio: "
+        & Image (Ratio)
+        & ASCII.LF
+        & "Air loss in dB/m: "
+        & Image (Loss)
+        & ASCII.LF
+        & "Level in dB: "
+        & Image (Level)
+        & ASCII.LF
+        & "Error: "
+        & Image (Bad)
+        & ASCII.LF;
    end Output;
 end Example;
 ```
