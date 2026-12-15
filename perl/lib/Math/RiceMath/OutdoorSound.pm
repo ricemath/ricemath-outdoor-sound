@@ -149,4 +149,3 @@ library; otherwise the repository target/release shared library is used.
 MIT OR Apache-2.0
 
 =cut
-
