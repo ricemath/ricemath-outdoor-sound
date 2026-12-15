@@ -16,7 +16,12 @@ my @names = qw(saturation_pressure_ratio molar_concentration_water_vapour
     receiver_level meteorological_correction a_weighted_level ground_attenuation_alternative);
 my @exports  = map { ( $_, "${_}_f32" ) } @names;
 my %exported = map { $_ => 1 } @Math::RiceMath::OutdoorSound::EXPORT_OK;
-for my $name (@exports) { ok $exported{$name}, "$name exported"; }
+
+sub check_exports {
+    for my $name (@exports) { ok $exported{$name}, "$name exported"; }
+    return;
+}
+check_exports();
 
 # Given a missing override, when loaded, then a typed error names both search paths.
 sub missing_override {

@@ -61,11 +61,8 @@ find(
     },
     $root
 );
-for my $step (
-    [ $EXECUTABLE_NAME, 'Makefile.PL' ],
-    [ 'make',           'distmeta' ],
-    [ 'make',           'distcheck' ]
-    )
+for my $step ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ 'make', 'distmeta' ],
+    [ 'make', 'distcheck' ] )
 {
     my $result = run_in( $copy, @{$step} );
     is $result->[0], 0, "@{$step} works" or diag $result->[1];
@@ -74,8 +71,8 @@ for my $step (
 # Given generated metadata, when validated, then meta-spec 2 and release resources exist.
 my $meta = CPAN::Meta->load_file("$copy/Math-RiceMath-OutdoorSound-v0.1.1/META.json");
 is $meta->meta_spec_version, 2,                                     'meta-spec version 2';
-is $meta->authors,           ['Kevin J. Rice <info@ricemath.com>'], 'author';
-is $meta->licenses,          ['mit'],                               'MIT license';
+is [ $meta->authors ],       ['Kevin J. Rice <info@ricemath.com>'], 'author';
+is [ $meta->licenses ],      ['mit'],                               'MIT license';
 my $resources = $meta->resources;
 is $resources->{repository}{web}, 'https://github.com/ricemath/ricemath-outdoor-sound',
     'repository web';
