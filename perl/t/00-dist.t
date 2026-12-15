@@ -1,13 +1,13 @@
-package Math::RiceMath::OutdoorSound::Test::Dist;
+package main;
 
 use 5.020;
 use strict;
 use warnings;
 
-use Carp qw(croak);
-use English qw( -no_match_vars );
+use Carp       qw(croak);
+use English    qw( -no_match_vars );
 use File::Find qw(find);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Test2::V0;
 
 sub read_text {
@@ -22,12 +22,11 @@ sub read_text {
 # Given the dist, when loaded, then its module is available.
 ok lives { require Math::RiceMath::OutdoorSound; }, 'module loads';
 
-my $root = "$Bin/..";
+my $root     = "$Bin/..";
 my @manifest = split /\n/xms, read_text("$root/MANIFEST");
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
@@ -49,8 +48,8 @@ for my $name (@manifest) {
 my $cargo = read_text("$root/../Cargo.toml");
 my ($version) = $cargo =~ /\A\[package\]\n.*?^version\s*=\s*"([^"]+)"/xms;
 ok defined $version, 'crate version found';
-is $Math::RiceMath::OutdoorSound::VERSION, $version, 'Perl version equals crate version';
-is \@Math::RiceMath::OutdoorSound::EXPORT_OK, [], 'no functions exported yet';
+is $Math::RiceMath::OutdoorSound::VERSION,    $version, 'Perl version equals crate version';
+is \@Math::RiceMath::OutdoorSound::EXPORT_OK, [],       'no functions exported yet';
 
 done_testing;
 

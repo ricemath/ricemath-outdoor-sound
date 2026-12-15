@@ -2,3 +2,4 @@ I will add the six Perl distribution files and append the Perl checks to the exi
 I will preserve the existing gate steps and use the later owner rule requiring missing tools to fail.
 I will first demonstrate the new distribution test fails, then validate the completed dist and run the gate.
 No fixture, core API, plan, or git metadata changes are intended.
+The dist test failed on missing module and MANIFEST before implementation, then passed all 11 assertions; strict lint findings were corrected and gate steps are appended.
