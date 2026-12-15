@@ -3,7 +3,7 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 package body Ricemath_Outdoor_Sound.Budget is
    package H is new Float_Helpers (Real);
    subtype Result is API.Result;
-   Good : constant Result := (Success, 0, 0, 0.0);
+   Good    : constant Result := (Success, 0, 0, 0.0);
    function Invalid (Name, Reason : String) return Result
    is (Invalid_Input,
        Name'Length,
@@ -32,8 +32,7 @@ package body Ricemath_Outdoor_Sound.Budget is
    is (if H.Is_Finite (Y)
        then (Success, 0, 0, Y)
        else (No_Value, 0, Missing.Reason_Length, Missing));
-   function Check_All
-     (Name : String; Items : API.Real_Array) return Result is
+   function Check_All (Name : String; Items : API.Real_Array) return Result is
    begin
       for X of Items loop
          declare
@@ -48,14 +47,13 @@ package body Ricemath_Outdoor_Sound.Budget is
    end Check_All;
    function Receiver_Level
      (Sound_Power_Level, Directivity_Correction : Real;
-      Attenuations : API.Real_Array) return Result
+      Attenuations                              : API.Real_Array) return Result
    is
       Fault : constant Result :=
         First
           (Check ("sound_power_level", Sound_Power_Level, Finite),
            First
-             (Check
-                ("directivity_correction", Directivity_Correction, Finite),
+             (Check ("directivity_correction", Directivity_Correction, Finite),
               Check_All ("attenuations", Attenuations)));
       Sum   : Real := 0.0;
    begin
@@ -83,8 +81,7 @@ package body Ricemath_Outdoor_Sound.Budget is
       if Fault.Kind /= Success then
          return Fault;
       end if;
-      return
-        Value (if Distance <= M then 0.0 else C0 * (1.0 - M / Distance));
+      return Value (if Distance <= M then 0.0 else C0 * (1.0 - M / Distance));
    end Meteorological_Correction;
    function A_Weighted_Level
      (Band_Levels, A_Corrections : API.Real_Array) return Result

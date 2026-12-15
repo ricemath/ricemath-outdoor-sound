@@ -3,7 +3,7 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 package body Ricemath_Outdoor_Sound.Barrier is
    package H is new Float_Helpers (Real);
    subtype Result is API.Result;
-   Good : constant Result := (Success, 0, 0, 0.0);
+   Good    : constant Result := (Success, 0, 0, 0.0);
    function Invalid (Name, Reason : String) return Result
    is (Invalid_Input,
        Name'Length,
@@ -35,16 +35,16 @@ package body Ricemath_Outdoor_Sound.Barrier is
    function Check_Point (Name : String; P : API.Point) return Result
    is (First (Check (Name, P (1), Finite), Check (Name, P (2), Finite)));
    function Geometry (Source, Edge, Receiver : API.Point) return Real is
-      Ux    : constant Real := Edge (1) - Source (1);
-      Uy    : constant Real := Edge (2) - Source (2);
-      Vx    : constant Real := Receiver (1) - Edge (1);
-      Vy    : constant Real := Receiver (2) - Edge (2);
-      A     : constant Real := H.Hypot (Ux, Uy);
-      B     : constant Real := H.Hypot (Vx, Vy);
-      D     : constant Real :=
+      Ux     : constant Real := Edge (1) - Source (1);
+      Uy     : constant Real := Edge (2) - Source (2);
+      Vx     : constant Real := Receiver (1) - Edge (1);
+      Vy     : constant Real := Receiver (2) - Edge (2);
+      A      : constant Real := H.Hypot (Ux, Uy);
+      B      : constant Real := H.Hypot (Vx, Vy);
+      D      : constant Real :=
         H.Hypot (Receiver (1) - Source (1), Receiver (2) - Source (2));
-      Cr    : constant Real := Ux * Vy - Uy * Vx;
-      Dt    : constant Real := Ux * Vx + Uy * Vy;
+      Cr     : constant Real := Ux * Vy - Uy * Vx;
+      Dt     : constant Real := Ux * Vx + Uy * Vy;
       Excess : constant Real :=
         (if Dt > 0.0
          then ((2.0 * Cr) * (Cr / (A * B + Dt))) / (A + B + D)
@@ -52,8 +52,7 @@ package body Ricemath_Outdoor_Sound.Barrier is
    begin
       return (if Cr < 0.0 then Excess else -Excess);
    end Geometry;
-   function Path_Difference
-     (Source, Edge, Receiver : API.Point) return Result
+   function Path_Difference (Source, Edge, Receiver : API.Point) return Result
    is
       Fault : constant Result :=
         First
@@ -68,8 +67,7 @@ package body Ricemath_Outdoor_Sound.Barrier is
       end if;
       return Value (Geometry (Source, Edge, Receiver));
    end Path_Difference;
-   function Fresnel_Number
-     (Path_Difference, Wavelength : Real) return Result
+   function Fresnel_Number (Path_Difference, Wavelength : Real) return Result
    is
       Fault : constant Result :=
         First
@@ -115,9 +113,7 @@ package body Ricemath_Outdoor_Sound.Barrier is
       end if;
       return (No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text));
    end Attenuation;
-   function Kurze_Anderson_Attenuation
-     (Fresnel_Number : Real) return Result
-   is
+   function Kurze_Anderson_Attenuation (Fresnel_Number : Real) return Result is
       Fault : constant Result :=
         Check ("fresnel_number", Fresnel_Number, Non_Negative);
    begin

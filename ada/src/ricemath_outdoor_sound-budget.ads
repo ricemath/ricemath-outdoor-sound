@@ -8,13 +8,13 @@ package Ricemath_Outdoor_Sound.Budget with SPARK_Mode => Off is
    --  attenuations.
    function Receiver_Level
      (Sound_Power_Level, Directivity_Correction : Real;
-      Attenuations : API.Real_Array) return API.Result;
+      Attenuations                              : API.Real_Array)
+      return API.Result;
    --  Cmet = 0 if d <= 10 (hs+hr), else c0 (1 - 10 (hs+hr)/d), dB; m.
    --  Errors in order: c0 < 0, source_height < 0, receiver_height < 0,
    --  distance <= 0.
    function Meteorological_Correction
-     (C0, Source_Height, Receiver_Height, Distance : Real)
-      return API.Result;
+     (C0, Source_Height, Receiver_Height, Distance : Real) return API.Result;
    --  LA = 10 log10 (sum 10^((L_j+A_j)/10)), dB, with the largest term
    --  removed first. Errors: band_levels (empty or not finite), then
    --  a_corrections (length or not finite).

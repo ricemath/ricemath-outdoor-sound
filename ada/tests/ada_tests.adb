@@ -371,10 +371,15 @@ procedure Ada_Tests with SPARK_Mode => Off is
                Name : constant String := Row.Element (T.Column ("function"));
                Args : constant String := Row.Element (T.Column ("args"));
             begin
-               if Name in "barrier_path_difference" | "fresnel_number"
-                 | "barrier_attenuation" | "kurze_anderson_attenuation"
-                 | "receiver_level" | "meteorological_correction"
-                 | "a_weighted_level" | "ground_attenuation_alternative"
+               if Name
+                  in "barrier_path_difference"
+                   | "fresnel_number"
+                   | "barrier_attenuation"
+                   | "kurze_anderson_attenuation"
+                   | "receiver_level"
+                   | "meteorological_correction"
+                   | "a_weighted_level"
+                   | "ground_attenuation_alternative"
                then
                   Count := Count + 1;
                   Assert
@@ -400,14 +405,16 @@ procedure Ada_Tests with SPARK_Mode => Off is
       begin
          Assert (Rows32 > 0 and then Rows64 = 171, "rows replayed");
          Assert
-           (Bad (B.Path_Difference ([1.0, 0.0], [0.0, 1.0], [1.0, 0.0]),
-                 "receiver")
+           (Bad
+              (B.Path_Difference ([1.0, 0.0], [0.0, 1.0], [1.0, 0.0]),
+               "receiver")
             and then Bad
-              (B.Attenuation (1.0, 1.0, 1.0, 1.0, 1.5),
-               "meteorological_factor")
+                       (B.Attenuation (1.0, 1.0, 1.0, 1.0, 1.5),
+                        "meteorological_factor")
             and then Bad (U.A_Weighted_Level (Empty, Empty), "band_levels")
             and then Bad
-              (U.A_Weighted_Level ([1.0, 2.0], [1.0]), "a_corrections"),
+                       (U.A_Weighted_Level ([1.0, 2.0], [1.0]),
+                        "a_corrections"),
             "ported error tests");
          Assert
            (U.Receiver_Level (100.0, 3.0, [20.0, 5.0]).Value = 78.0
@@ -415,8 +422,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
             and then B.Kurze_Anderson_Attenuation (0.0).Value = 5.0
             and then U.Meteorological_Correction (3.0, 2.0, 3.0, 100.0).Value
                      = 1.5
-            and then B.Attenuation (-10.0, 1.0, 1.0, 1.0, 1.0).Kind
-                     = No_Value,
+            and then B.Attenuation (-10.0, 1.0, 1.0, 1.0, 1.0).Kind = No_Value,
             "ported value tests");
       end Check_Barrier_Budget;
       procedure Check_API (Test : in out Fixture) is
