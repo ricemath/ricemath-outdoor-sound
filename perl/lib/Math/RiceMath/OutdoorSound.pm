@@ -100,10 +100,9 @@ Math::RiceMath::OutdoorSound - Outdoor sound propagation through the C library
 
 =head1 FUNCTIONS
 
-All functions return a scalar. Arguments are positional, in the order below.
-The _f32 forms use single precision. Points and slices are array references.
-Units are SI; humidity and molar concentration are percentages; levels are dB.
-Coefficients and band corrections are supplied by the caller.
+Functions return scalars; _f32 uses single precision. Arguments follow the order below.
+Points and slices are array references. Units are SI, percentages and dB.
+Coefficients and band corrections come from the caller.
 
 =over
 

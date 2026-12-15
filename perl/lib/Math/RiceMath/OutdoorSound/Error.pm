@@ -38,8 +38,6 @@ __END__
 
 Math::RiceMath::OutdoorSound::Error - C status and per-call error detail
 
-=head1 DESCRIPTION
-
 Read-only accessors expose C status, kind, kind_name, field, reason and position
 (zero-based or undef). Numeric accessors are undef unless present. Errors stringify
 to a message; throw accepts named fields. See OutdoorSound for subclasses.

@@ -104,8 +104,6 @@ __END__
 
 Math::RiceMath::OutdoorSound::FFI - Internal C loader and ABI records
 
-=head1 DESCRIPTION
-
 Uses RICEMATH_OUTDOOR_SOUND_LIB, otherwise target/release under the repository root.
 Detail and complex records follow the C header field order and native types.
 
