@@ -54,6 +54,8 @@ cc -std=c99 -I capi/include capi/examples/example.c \
 These commands use Linux library names and system libraries. Other targets use their
 platform's library suffixes, linker options and loader search rules.
 
+### Prebuilt archives
+
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-outdoor-sound/releases).
 The C archive workflow builds these targets:
 
