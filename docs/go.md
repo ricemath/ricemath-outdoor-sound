@@ -1,5 +1,7 @@
 # Go package outdoorsound
 
+This file holds the developer notes. The user page, with one section for each function, is [go/README.md](../go/README.md).
+
 ## Status
 
 | Part | Content | Status |
