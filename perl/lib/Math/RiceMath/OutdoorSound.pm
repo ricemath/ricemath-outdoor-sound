@@ -55,7 +55,7 @@ for my $row (@functions) {
         my $name = $base . ( $single ? '_f32' : q{} );
         my $function;
         push @EXPORT_OK, $name;
-        ## no critic (ProhibitNoStrict) -- Install the public API from one fixed table.
+        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public API from one fixed table.
         no strict 'refs';
         *{$name} = sub {
             croak "$name expects " . @{$arguments} . ' arguments' if @_ != @{$arguments};

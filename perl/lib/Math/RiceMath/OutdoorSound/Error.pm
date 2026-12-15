@@ -8,7 +8,7 @@ use overload q{""} => 'message', fallback => 1;
 our @KINDS = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
 for my $kind ( @KINDS, 'LibraryNotFound' ) {
     my $class = __PACKAGE__ . "::$kind";
-    ## no critic (ProhibitNoStrict) -- Install the fixed subclass inheritance table.
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed subclass inheritance table.
     no strict 'refs';
     @{ $class . '::ISA' } = (__PACKAGE__);
 }
@@ -17,7 +17,7 @@ for my $field (
     expected_value found_value)
     )
 {
-    ## no critic (ProhibitNoStrict) -- Install fixed read-only detail accessors.
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install fixed read-only detail accessors.
     no strict 'refs';
     *{$field} = sub { return $_[0]->{$field}; };
 }
