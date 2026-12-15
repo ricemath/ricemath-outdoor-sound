@@ -11,6 +11,8 @@ use Test2::V0;
 
 use Math::RiceMath::OutdoorSound ();
 
+plan skip_all => 'repository checkout required' if !-e "$Bin/../../.git";
+
 sub read_text {
     my ($path) = @_;
     open my $handle, '<', $path or croak "Cannot open $path: $OS_ERROR";
