@@ -73,7 +73,7 @@ for my $step (
 }
 
 # Given generated metadata, when validated, then meta-spec 2 and release resources exist.
-my $meta = CPAN::Meta->load_file("$copy/META.json");
+my $meta = CPAN::Meta->load_file("$copy/Math-RiceMath-OutdoorSound-v0.1.1/META.json");
 is $meta->meta_spec_version, 2,                                     'meta-spec version 2';
 is $meta->authors,           ['Kevin J. Rice <info@ricemath.com>'], 'author';
 is $meta->licenses,          ['mit'],                               'MIT license';

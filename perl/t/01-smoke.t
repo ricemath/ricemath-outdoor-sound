@@ -3,8 +3,8 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
-use English qw(-no_match_vars);
+use Carp       qw(croak);
+use English    qw(-no_match_vars);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
@@ -31,14 +31,13 @@ is [ Math::RiceMath::OutdoorSound::library_names('linux') ],
     isa_ok $error, 'Math::RiceMath::OutdoorSound::Error::LibraryNotFound';
     like "$error", qr/RICEMATH_OUTDOOR_SOUND_LIB/xms, 'override named';
     my $releases = 'https://github.com/ricemath/ricemath-outdoor-sound/releases';
-    like "$error", qr/\Q$releases\E/xms,
-        'release download named';
+    like "$error", qr/\Q$releases\E/xms, 'release download named';
 }
 
 sub discovery_order {
-    my $temporary = tempdir( CLEANUP => 1 );
-    my ($name) = Math::RiceMath::OutdoorSound::library_names($^O);
-    my @directories = map { "$temporary/$_" } qw(override alien share checked system);
+    my $temporary   = tempdir( CLEANUP => 1 );
+    my ($name)      = Math::RiceMath::OutdoorSound::library_names($^O);
+    my @directories = map {"$temporary/$_"} qw(override alien share checked system);
     $directories[2] .= '/auto/share/dist/Math-RiceMath-OutdoorSound';
     make_path(@directories);
     my @paths = map { File::Spec->catfile( $_, $name ) } @directories;
@@ -47,13 +46,13 @@ sub discovery_order {
         close $file or croak "Cannot close $path: $OS_ERROR";
     }
     my $alien = mock 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return $paths[1]; } ] );
-    my $check = mock 'FFI::CheckLib' => ( override => [ find_lib => sub { return $paths[3]; } ] );
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    local @INC = ( "$temporary/share", @INC );
+    my $check = mock 'FFI::CheckLib'   => ( override => [ find_lib => sub { return $paths[3]; } ] );
+    local $INC{'Alien/RiceMath.pm'}        = __FILE__;
+    local @INC                             = ( "$temporary/share", @INC );
     local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = $paths[0];
-    local $ENV{LD_LIBRARY_PATH} = $directories[4];
-    local $ENV{DYLD_LIBRARY_PATH} = $directories[4];
-    local $ENV{PATH} = $directories[4];
+    local $ENV{LD_LIBRARY_PATH}            = $directories[4];
+    local $ENV{DYLD_LIBRARY_PATH}          = $directories[4];
+    local $ENV{PATH}                       = $directories[4];
     is Math::RiceMath::OutdoorSound::library_path(), $paths[0], 'override precedes Alien';
     $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = q{};
     is Math::RiceMath::OutdoorSound::library_path(), $paths[1], 'Alien precedes share';
@@ -64,13 +63,12 @@ sub discovery_order {
     $check->override( find_lib => sub { return "$temporary/missing"; } );
     is Math::RiceMath::OutdoorSound::library_path(), $paths[4], 'core system path scan';
     $alien->override( dynamic_libs => sub { croak 'optional Alien failure'; } );
-    $check->override( find_lib => sub { croak 'optional CheckLib failure'; } );
+    $check->override( find_lib     => sub { croak 'optional CheckLib failure'; } );
     is Math::RiceMath::OutdoorSound::library_path(), $paths[4], 'optional failures fall through';
     return;
 }
 
 # Given several sources, when resolved, then the first existing file wins.
-require FFI::CheckLib;
 discovery_order();
 
 # Given no installed library, when a CPAN tester runs, then only live calls skip.

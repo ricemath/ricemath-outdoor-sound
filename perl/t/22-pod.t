@@ -21,7 +21,8 @@ sub read_text {
 }
 
 # Given POD diagnostics, when checked, then filenames do not count as errors.
-my $gate = read_text("$root/../tools/gate.sh");
+my $root       = "$Bin/..";
+my $gate       = read_text("$root/../tools/gate.sh");
 my ($pod_step) = $gate =~ /(step[ ]"Perl:[ ]perl[ ]-c.*?)(?=step[ ]"Perl:[ ]perlcritic)/xms;
 ok defined $pod_step, 'Perl syntax and POD gate step exists';
 my $temporary = tempdir( CLEANUP => 1 );
