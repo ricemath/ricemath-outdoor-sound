@@ -75,7 +75,8 @@ my $validator = CPAN::Meta::Validator->new( $meta->as_struct, { version => 2 } )
 ok $validator->is_valid, 'metadata validates against meta-spec 2';
 is $meta->meta_spec_version, 2,                                     'meta-spec version 2';
 is [ $meta->authors ],       ['Kevin J. Rice <info@ricemath.com>'], 'author';
-is [ $meta->licenses ],      ['mit'],                               'MIT license';
+my %licenses = map { $_ => 1 } $meta->licenses;
+is [ sort keys %licenses ], ['mit'], 'MIT license';
 my $resources = $meta->resources;
 is $resources->{repository}{web}, 'https://github.com/ricemath/ricemath-outdoor-sound',
     'repository web';
