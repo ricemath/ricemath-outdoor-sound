@@ -2,7 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Test2::V0;
@@ -12,57 +12,63 @@ my @names = qw(saturation_pressure_ratio molar_concentration_water_vapour
     relaxation_frequency_oxygen relaxation_frequency_nitrogen attenuation_coefficient
     barrier_path_difference fresnel_number barrier_attenuation kurze_anderson_attenuation
     receiver_level meteorological_correction a_weighted_level ground_attenuation_alternative);
-my @exports = map { ($_, "${_}_f32") } @names;
-is [sort @Math::RiceMath::OutdoorSound::EXPORT_OK], [sort @exports], '26 public functions';
+my @exports = map { ( $_, "${_}_f32" ) } @names;
+is [ sort @Math::RiceMath::OutdoorSound::EXPORT_OK ], [ sort @exports ], '26 public functions';
 
 # Given native Rust results from one gate run, when called through Perl, then bits agree.
 # The fixture_results Rust example calls the core; no expected value is handwritten here.
 my $path = $ENV{RICEMATH_OUTDOOR_SOUND_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $input, '<', $path or croak "Cannot open $path: $OS_ERROR";
 my %counts;
-while (my $line = <$input>) {
+while ( my $line = <$input> ) {
     chomp $line;
-    my ($tag, $precision, $number, $variant, $arguments, $expected, $status, $field)
+    my ( $tag, $precision, $number, $variant, $arguments, $expected, $status, $field )
         = split /\t/xms, $line;
     next if $tag ne 'R' || $number > $#names;
-    my $name = $names[$number] . ($precision eq 'f32' ? '_f32' : q{});
+    my $name = $names[$number] . ( $precision eq 'f32' ? '_f32' : q{} );
     my @args = map { unpack 'd>', pack 'H*', $_ } split /;/xms, $arguments;
-    if ($number == 5) { @args = map { [splice @args, 0, 2] } 1 .. 3; }
-    if ($number == 9) { @args = (@args[0, 1], [@args[2 .. $#args]]); }
-    if ($number == 11) {
+    if ( $number == 5 ) {
+        @args = map { [ splice @args, 0, 2 ] } 1 .. 3;
+    }
+    if ( $number == 9 ) { @args = ( @args[ 0, 1 ], [ @args[ 2 .. $#args ] ] ); }
+    if ( $number == 11 ) {
         my $length = shift @args;
-        @args = ([splice @args, 0, $length], [@args]);
+        @args = ( [ splice @args, 0, $length ], [@args] );
     }
     my $function = Math::RiceMath::OutdoorSound->can($name);
-    if (!$status) {
-        my $result = $function->(@args);
-        my $format = $precision eq 'f32' ? 'f' : 'd';
+    if ( !$status ) {
+        my $result    = $function->(@args);
+        my $format    = $precision eq 'f32' ? 'f' : 'd';
         my $reference = unpack 'd>', pack 'H*', $expected;
-        is unpack('H*', pack $format, $result), unpack('H*', pack $format, $reference),
+        is unpack( 'H*', pack $format, $result ), unpack( 'H*', pack $format, $reference ),
             "$name $variant Rust bits";
         $counts{$name}++;
-    } else {
+    }
+    else {
         my $error = dies { $function->(@args); };
         isa_ok $error, 'Math::RiceMath::OutdoorSound::Error';
-        is $error->status, $status, "$name full C status";
-        is $error->field, $field eq '-' ? q{} : $field, "$name C field";
+        is $error->status, $status,                      "$name full C status";
+        is $error->field,  $field eq '-' ? q{} : $field, "$name C field";
     }
 }
 close $input or croak "Cannot close $path: $OS_ERROR";
 for my $name (@exports) { cmp_ok $counts{$name} // 0, '>=', 2, "$name two valid inputs"; }
 
 # Given invalid inputs in each module, when called, then typed errors retain C detail.
-for my $case ([saturation_pressure_ratio => [0], 'temperature'],
-    [fresnel_number => [1, 0], 'wavelength'],
-    [ground_attenuation_alternative => [0, 0], 'distance']) {
-    my $error = dies { Math::RiceMath::OutdoorSound->can($case->[0])->(@{$case->[1]}); };
+for my $case (
+    [ saturation_pressure_ratio      => [0], 'temperature' ],
+    [ fresnel_number                 => [ 1, 0 ], 'wavelength' ],
+    [ ground_attenuation_alternative => [ 0, 0 ], 'distance' ]
+    )
+{
+    my $error = dies { Math::RiceMath::OutdoorSound->can( $case->[0] )->( @{ $case->[1] } ); };
     isa_ok $error, 'Math::RiceMath::OutdoorSound::Error::InvalidInput';
-    is $error->kind, 1, 'invalid input kind';
-    is $error->kind_name, 'invalid_input', 'C kind name';
-    is $error->field, $case->[2], 'C argument name';
-    is $error->reason, 'must be greater than 0', 'C reason';
-    is $error->position, @{$case->[1]} - 1, 'zero based C position';
-    is $error->expected, undef, 'absent numeric detail';
+    is $error->kind,      1,                        'invalid input kind';
+    is $error->kind_name, 'invalid_input',          'C kind name';
+    is $error->field,     $case->[2],               'C argument name';
+    is $error->reason,    'must be greater than 0', 'C reason';
+    is $error->position,  @{ $case->[1] } - 1,      'zero based C position';
+    is $error->expected,  undef,                    'absent numeric detail';
     like "$error", qr/must[ ]be[ ]greater/xms, 'message stringification';
 }
 
