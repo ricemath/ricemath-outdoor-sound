@@ -10,3 +10,4 @@ Standard, no_std, SIMD, ARM64 batch, documentation, and microcontroller checks p
 The Python wheel built and all 90 Python tests passed. The gate is now running Go validation; the Perl implementation and its focused tests remain complete.
 The full gate stopped because staticcheck tried to write its default cache outside the writable checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no gate script or unrelated source changes.
 The cache-only environment adjustment resolved staticcheck; Go lint reports zero issues. The repeated gate has passed its earlier stages and is running Go tests and the remaining bindings.
+- 2026-12-15T01:22:05Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/worker-notes/demand-db3e0fb1c80a4c91816db5c60b86c1a1.md, perl/MANIFEST, perl/lib/Math/RiceMath/OutdoorSound.pm, perl/lib/Math/RiceMath/OutdoorSound/FFI.pm, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t.
