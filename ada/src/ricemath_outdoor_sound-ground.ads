@@ -21,5 +21,6 @@ package Ricemath_Outdoor_Sound.Ground with SPARK_Mode => Off is
    --  a non-finite result gives No_Value.
    function Two_Ray_Excess_Attenuation
      (Source_Height, Receiver_Height, Distance, Wavenumber : Real;
-      Reflection : API.Complex) return API.Result;
+      Reflection                                           : API.Complex)
+      return API.Result;
 end Ricemath_Outdoor_Sound.Ground;

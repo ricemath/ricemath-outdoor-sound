@@ -1,4 +1,5 @@
 with Ricemath_Outdoor_Sound.Float_Helpers;
+
 package body Ricemath_Outdoor_Sound.Ground is
    package H is new Float_Helpers (Real);
    subtype Result is API.Result;
@@ -31,30 +32,34 @@ package body Ricemath_Outdoor_Sound.Ground is
        then (Success, 0, 0, Y)
        else (No_Value, 0, Missing.Reason_Length, Missing));
    function Heights (Hs, Hr, D : Real) return Result
-   is (First (Check ("source_height", Hs, Non_Negative),
-              First (Check ("receiver_height", Hr, Non_Negative),
-                     Check ("distance", D, Positive))));
-   function Delta (Hs, Hr, D : Real) return Real is
+   is (First
+         (Check ("source_height", Hs, Non_Negative),
+          First
+            (Check ("receiver_height", Hr, Non_Negative),
+             Check ("distance", D, Positive))));
+   function Path_Excess (Hs, Hr, D : Real) return Real is
       R1 : constant Real := H.Hypot (D, Hs - Hr);
       R2 : constant Real := H.Hypot (D, Hs + Hr);
    begin
       return (4.0 * Hs) * (Hr / (R1 + R2));
-   end Delta;
+   end Path_Excess;
    function Path_Length_Difference
      (Source_Height, Receiver_Height, Distance : Real) return Result
    is
-      Fault : constant Result := Heights (Source_Height, Receiver_Height, Distance);
+      Fault : constant Result :=
+        Heights (Source_Height, Receiver_Height, Distance);
    begin
       if Fault.Kind /= Success then
          return Fault;
       end if;
-      return Value (Delta (Source_Height, Receiver_Height, Distance));
+      return Value (Path_Excess (Source_Height, Receiver_Height, Distance));
    end Path_Length_Difference;
    function Specular_Cos_Angle
      (Source_Height, Receiver_Height, Distance : Real) return Result
    is
-      Fault : constant Result := Heights (Source_Height, Receiver_Height, Distance);
-      Sum : Real;
+      Fault : constant Result :=
+        Heights (Source_Height, Receiver_Height, Distance);
+      Sum   : Real;
    begin
       if Fault.Kind /= Success then
          return Fault;
@@ -64,12 +69,16 @@ package body Ricemath_Outdoor_Sound.Ground is
    end Specular_Cos_Angle;
    function Two_Ray_Excess_Attenuation
      (Source_Height, Receiver_Height, Distance, Wavenumber : Real;
-      Reflection : API.Complex) return Result
+      Reflection                                           : API.Complex)
+      return Result
    is
-      Fault : constant Result := First
-        (Heights (Source_Height, Receiver_Height, Distance),
-         First (Check ("wavenumber", Wavenumber, Positive),
-          First (Check ("reflection", Reflection.Re, Finite),
+      Fault                                            : constant Result :=
+        First
+          (Heights (Source_Height, Receiver_Height, Distance),
+           First
+             (Check ("wavenumber", Wavenumber, Positive),
+              First
+                (Check ("reflection", Reflection.Re, Finite),
                  Check ("reflection", Reflection.Im, Finite))));
       R1, R2, Path_Delta, Rho, Phi, C, S, Wr, Wi, U, M : Real;
    begin
