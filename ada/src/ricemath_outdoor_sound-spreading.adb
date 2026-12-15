@@ -6,6 +6,10 @@ package body Ricemath_Outdoor_Sound.Spreading is
    Four_Pi       : constant Real := H.Pi * 4.0;
    Log10_Four_64 : constant Long_Float := 2.0 * 0.3010299956639812;
    Log10_Four    : constant Real := Real (Log10_Four_64);
+   function Level (Power, Angle, Distance, Factor : Real) return Result
+   is (Value
+         ((Power + 10.0 * H.Log10 (Angle / Four_Pi))
+          - Factor * H.Log10 (Distance)));
    function Source_Check (Power, Distance : Real) return Result
    is (First
          (Check ("sound_power_level", Power),
@@ -21,11 +25,7 @@ package body Ricemath_Outdoor_Sound.Spreading is
        begin
          (if Fault.Kind /= Success
           then Fault
-          else
-            Value
-              ((Sound_Power_Level
-                + 10.0 * H.Log10 (Directivity_Factor / Four_Pi))
-               - 20.0 * H.Log10 (Distance))));
+          else Level (Sound_Power_Level, Directivity_Factor, Distance, 20.0)));
    function Divergence_Between
      (Reference_Distance, Distance : Real) return Result
    is
@@ -75,9 +75,6 @@ package body Ricemath_Outdoor_Sound.Spreading is
       end if;
       Angle :=
         H.Atan2 (Endpoint - Start, Distance + Start * (Endpoint / Distance));
-      return
-        Value
-          ((Sound_Power_Level + 10.0 * H.Log10 (Angle / Four_Pi))
-           - 10.0 * H.Log10 (Distance));
+      return Level (Sound_Power_Level, Angle, Distance, 10.0);
    end Finite_Line_Source_Level;
 end Ricemath_Outdoor_Sound.Spreading;

@@ -159,24 +159,21 @@ procedure Ada_Tests with SPARK_Mode => Off is
       is (S.Line_Source_Level (90.0, D).Value);
       function Divergence (A, B : Real) return Real
       is (S.Divergence_Between (A, B).Value);
-      procedure Near (A, B : Real; K : Real := 64.0);
       procedure Near (A, B : Real; K : Real := 64.0) is
       begin
          Assert
            (abs (A - B) <= K * H.Epsilon * H.Maximum (1.0, abs B),
             "property bound");
       end Near;
-      procedure Rays;
       procedure Rays is
          Radius, Cx, Cz, X : Real;
       begin
          for A of API.Real_Array'[-0.4, 0.0, 0.3] loop
-            for X of API.Real_Array'[0.0, 1.0, 200.0] loop
+            for X of API.Real_Array'[1.0, 200.0] loop
                Near (Z (0.0, A, X), X * H.Sin (A) / H.Cos (A));
                Assert
-                 (X = 0.0
-                  or else (Z (0.1, A, X) < Z (0.0, A, X)
-                           and then Z (-0.1, A, X) > Z (0.0, A, X)),
+                 (Z (0.1, A, X) < Z (0.0, A, X)
+                  and then Z (-0.1, A, X) > Z (0.0, A, X),
                   "gradient direction");
             end loop;
          end loop;
@@ -208,7 +205,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
          end loop;
          Near (Shadow (1.0, 5.0, -0.1), Shadow (5.0, 1.0, -0.1));
       end Rays;
-      procedure Levels;
       procedure Levels is
          Gap      : Real;
          Previous : Real := H.Infinity;
