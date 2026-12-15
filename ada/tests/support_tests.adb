@@ -58,10 +58,17 @@ is
          and then not R.Value_OK (Long_Float (H.Nan), 1.0, 1.0, 16.0),
          "zero scale and NaN rejected");
    end Check;
+   procedure Check_Reader (Test : in out Fixture);
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
+      procedure Single_Check is new Check (Float, Single);
+      procedure Double_Check is new Check (Long_Float, Double);
       F : Ada.Text_IO.File_Type;
    begin
+      Single_Check ("values_f32.tsv", 957);
+      Double_Check ("values.tsv", 958);
+      Assert
+        (Fixtures.Split ("a" & ASCII.HT).Last_Element = "", "empty field");
       Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
       Ada.Text_IO.Put_Line (F, "# comment" & ASCII.CR);
       Ada.Text_IO.Put_Line (F, "a" & ASCII.HT & "b");
@@ -80,24 +87,12 @@ is
             > 0,
             "line diagnostic");
    end Check_Reader;
-   procedure Check_Math (Test : in out Fixture) is
-      pragma Unreferenced (Test);
-      procedure Single_Check is new Check (Float, Single);
-      procedure Double_Check is new Check (Long_Float, Double);
-   begin
-      Single_Check ("values_f32.tsv", 957);
-      Double_Check ("values.tsv", 958);
-      Assert
-        (Fixtures.Split ("a" & ASCII.HT).Last_Element = "", "empty field");
-   end Check_Math;
    package Caller is new AUnit.Test_Caller (Fixture);
    procedure Add_To_Suite (Tests : AUnit.Test_Suites.Access_Test_Suite) is
    begin
       Tests.Add_Test
         (Caller.Create
-           ("Given bad rows, then name the line", Check_Reader'Access));
-      Tests.Add_Test
-        (Caller.Create
-           ("Given both precisions, then bounds hold", Check_Math'Access));
+           ("Given fixtures and helpers, when replayed, then bounds hold",
+            Check_Reader'Access));
    end Add_To_Suite;
 end Support_Tests;

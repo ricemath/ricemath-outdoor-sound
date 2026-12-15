@@ -34,7 +34,9 @@ is
             Raw   : constant String := Ada.Text_IO.Get_Line (File);
             Text  : constant String :=
               Ada.Strings.Fixed.Trim
-                (Raw, Ada.Strings.Maps.To_Set (ASCII.CR), Ada.Strings.Right);
+                (Raw,
+                 Ada.Strings.Maps.Null_Set,
+                 Ada.Strings.Maps.To_Set (ASCII.CR));
             Cells : Fields.Vector;
          begin
             Line := Line + 1;

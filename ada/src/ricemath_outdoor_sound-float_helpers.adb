@@ -32,10 +32,8 @@ is
       return
         (if U = 1.0
          then X
-         elsif U = 0.0
-         then -1.0
-         elsif not Is_Finite (U)
-         then U
+         elsif U = 0.0 or else not Is_Finite (U)
+         then U - 1.0
          else (U - 1.0) * (X / Ln (U)));
    end Exp_M1;
    function Ln_1p (X : Real) return Real is
@@ -53,14 +51,14 @@ is
       Odd       : Boolean := False;
       Magnitude : Real;
    begin
-      if Y = 0.0 or else X = 1.0 then
+      if Y = 0.0
+        or else X = 1.0
+        or else (abs X = 1.0 and then not Is_Finite (Y))
+      then
          return 1.0;
       elsif Is_Nan (X) or else Is_Nan (Y) then
          return Nan;
       elsif not Is_Finite (Y) then
-         if abs X = 1.0 then
-            return 1.0;
-         end if;
          return (if (abs X > 1.0) = (Y > 0.0) then Infinity else 0.0);
       end if;
       Odd :=
