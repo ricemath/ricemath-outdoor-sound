@@ -19,3 +19,4 @@ Ada build, format, SPARK proof (14 checks) and AUnit pass. Full gate reached Per
 The injected find shim truncates its output, corrupting the gate file list. Rerunning the unmodified gate with /usr/bin before the shim and the writable cache override.
 The final gate rerun uses the system find command. Rust and target checks pass again; Python bindings are rebuilding for the selected system interpreter.
 System-find gate rerun passes Ada checks again; gnatcheck is unavailable and skipped by the declared gate. C checks pass and the remaining WebAssembly and Perl checks are running.
+Complete: all five absorption functions and comments are implemented; all 501 fixture rows and property/error tests pass. The unmodified gate exited 0 with final line GATE GREEN using PATH=/usr/bin:$PATH and XDG_CACHE_HOME under target. gnatcheck was skipped as unavailable.
