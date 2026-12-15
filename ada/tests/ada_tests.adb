@@ -179,6 +179,16 @@ procedure Ada_Tests with SPARK_Mode => Off is
       package H is new Float_Helpers (Real);
       package R is new Refraction (Real, API);
       package S is new Spreading (Real, API);
+      function Z (G, A, X : Real) return Real
+      is (R.Ray_Height (340.0, G, A, X).Value);
+      function Shadow (Hs, Hr, G : Real) return Real
+      is (R.Shadow_Zone_Distance (Hs, Hr, 340.0, G).Value);
+      function Point (Q, D : Real) return Real
+      is (S.Point_Source_Level (90.0, Q, D).Value);
+      function Line (D : Real) return Real
+      is (S.Line_Source_Level (90.0, D).Value);
+      function Segment (L : Real) return Real
+      is (S.Finite_Line_Source_Level (90.0, 1.0, -L, L).Value);
       procedure Near (Actual, Expected : Real; Factor : Real := 64.0);
       procedure Near (Actual, Expected : Real; Factor : Real := 64.0) is
       begin
@@ -191,27 +201,25 @@ procedure Ada_Tests with SPARK_Mode => Off is
       is (Got.Kind = Invalid_Input and then Got.Fault.Name = Name);
       procedure Rays;
       procedure Rays is
-         Z, Straight, Radius, Cx, Cz, X, G : Real;
+         Height_Value, Straight, Radius, Cx, Cz, X, G : Real;
       begin
          for Angle of API.Real_Array'[-0.4, 0.0, 0.3] loop
             for D of API.Real_Array'[0.0, 1.0, 200.0] loop
                Straight := D * H.Sin (Angle) / H.Cos (Angle);
-               Z := R.Ray_Height (340.0, 0.0, Angle, D).Value;
-               Near (Z, Straight);
+               Height_Value := Z (0.0, Angle, D);
+               Near (Height_Value, Straight);
                if D > 0.0 then
                   Assert
-                    (R.Ray_Height (340.0, 0.1, Angle, D).Value < Z
-                     and then R.Ray_Height (340.0, -0.1, Angle, D).Value > Z,
+                    (Z (0.1, Angle, D) < Height_Value
+                     and then Z (-0.1, Angle, D) > Height_Value,
                      "gradient direction");
                end if;
             end loop;
          end loop;
          for Height of API.Real_Array'[0.1, 2.0, 100.0] loop
             for Gradient of API.Real_Array'[-0.1, -0.01, -1.0E-9] loop
-               X :=
-                 R.Shadow_Zone_Distance (Height, 0.0, 340.0, Gradient).Value;
-               Near
-                 (R.Ray_Height (340.0, Gradient, 0.0, X).Value / Height, 1.0);
+               X := Shadow (Height, 0.0, Gradient);
+               Near (Z (Gradient, 0.0, X) / Height, 1.0);
             end loop;
          end loop;
          for Gradient of API.Real_Array'[-0.1, 0.1] loop
@@ -221,8 +229,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
                Cx := 340.0 * H.Sin (Angle) / (Gradient * H.Cos (Angle));
                Cz := -340.0 / Gradient;
                for D of API.Real_Array'[0.0, 50.0, 200.0] loop
-                  Z := R.Ray_Height (340.0, Gradient, Angle, D).Value;
-                  Near (H.Hypot (D - Cx, Z - Cz) / Radius, 1.0);
+                  Height_Value := Z (Gradient, Angle, D);
+                  Near (H.Hypot (D - Cx, Height_Value - Cz) / Radius, 1.0);
                end loop;
             end loop;
          end loop;
@@ -241,41 +249,29 @@ procedure Ada_Tests with SPARK_Mode => Off is
                         = No_Value,
                "endpoint neighbors");
          end loop;
-         Near (R.Ray_Height (340.0, -1.0, 0.0, 340.0).Value, 340.0);
+         Near (Z (-1.0, 0.0, 340.0), 340.0);
          Assert
            (R.Ray_Height (340.0, -1.0, 0.0, 341.0).Kind = No_Value,
             "vertical endpoint");
-         Near
-           (R.Shadow_Zone_Distance (1.0, 5.0, 340.0, -0.1).Value,
-            R.Shadow_Zone_Distance (5.0, 1.0, 340.0, -0.1).Value);
+         Near (Shadow (1.0, 5.0, -0.1), Shadow (5.0, 1.0, -0.1));
       end Rays;
       procedure Levels;
       procedure Levels is
-         Point, Line, Gap : Real;
-         Previous         : Real := H.Infinity;
-         Log_Two          : constant Real := H.Log10 (2.0);
+         Point_Level, Line_Level, Gap : Real;
+         Previous                     : Real := H.Infinity;
+         Log_Two                      : constant Real := H.Log10 (2.0);
       begin
          for D of API.Real_Array'[0.125, 1.0, 10.0, 1.0E20] loop
-            Point := S.Point_Source_Level (90.0, 1.0, D).Value;
-            Line := S.Line_Source_Level (90.0, D).Value;
+            Point_Level := Point (1.0, D);
+            Line_Level := Line (D);
             Near
-              ((Point - S.Point_Source_Level (90.0, 1.0, 2.0 * D).Value)
-               / (20.0 * Log_Two),
-               1.0);
-            Near
-              ((Line - S.Line_Source_Level (90.0, 2.0 * D).Value)
-               / (10.0 * Log_Two),
-               1.0);
-            Near
-              ((S.Point_Source_Level (90.0, 2.0, D).Value - Point)
-               / (10.0 * Log_Two),
-               1.0);
+              ((Point_Level - Point (1.0, 2.0 * D)) / (20.0 * Log_Two), 1.0);
+            Near ((Line_Level - Line (2.0 * D)) / (10.0 * Log_Two), 1.0);
+            Near ((Point (2.0, D) - Point_Level) / (10.0 * Log_Two), 1.0);
          end loop;
-         Line := S.Line_Source_Level (90.0, 1.0).Value;
+         Line_Level := Line (1.0);
          for Length of API.Real_Array'[1.0, 10.0, 100.0, 1.0E4] loop
-            Gap :=
-              Line
-              - S.Finite_Line_Source_Level (90.0, 1.0, -Length, Length).Value;
+            Gap := Line_Level - Segment (Length);
             Assert (Gap > 0.0 and then Gap < Previous, "line limit trend");
             Previous := Gap;
          end loop;

@@ -2,31 +2,7 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 
 package body Ricemath_Outdoor_Sound.Refraction is
    package H is new Float_Helpers (Real);
-   subtype Result is API.Result;
-   function Invalid (Name, Reason : String) return Result
-   is (Invalid_Input,
-       Name'Length,
-       Reason'Length,
-       (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
-   function Missing (Reason : String) return Result
-   is (No_Value, 0, Reason'Length, (No_Value, 0, Reason'Length, Reason));
-   function Value (Y : Real) return Result
-   is (if H.Is_Finite (Y)
-       then (Success, 0, 0, Y)
-       else Missing ("the result is not a finite value of the type"));
-   type Check_Kind is (Finite, Positive, Non_Negative, Angle);
-   function Check (Name : String; X : Real; Rule : Check_Kind) return Result
-   is (if not H.Is_Finite (X)
-       then Invalid (Name, "must be finite")
-       elsif Rule = Positive and then X <= 0.0
-       then Invalid (Name, "must be greater than 0")
-       elsif Rule = Non_Negative and then X < 0.0
-       then Invalid (Name, "must be at least 0")
-       elsif Rule = Angle and then abs X >= H.Pi * 0.5
-       then Invalid (Name, "absolute value must be less than pi/2")
-       else (Success, 0, 0, 0.0));
-   function First (Left, Right : Result) return Result
-   is (if Left.Kind /= Success then Left else Right);
+   use API;
    function Ray_Check (C, G, Theta : Real) return Result
    is (First
          (Check ("sound_speed", C, Positive),
