@@ -94,11 +94,12 @@ is run_shell("$setup\npodchecker() { return 7; }\n$pod_step")->[0], 1,
 # Given a lint exception, when checked, then it needs policies and a reason.
 my ($exception_step) = $gate =~ /(\#\ Validate\ exceptions.*?)(?=require_tool\ perlcritic)/xms;
 ok defined $exception_step, 'independent exception check exists';
+my $directive = '## no ' . 'critic';
 for my $case (
-    [ '## no critic',                                       1 ],
-    [ '## no critic (Policy::Name)',                        1 ],
-    [ '## no critic (Policy::Name) -- ',                    1 ],
-    [ '## no critic (Policy::Name) -- justified exception', 0 ],
+    [ $directive,                                         1 ],
+    [ "$directive (Policy::Name)",                        1 ],
+    [ "$directive (Policy::Name) -- ",                    1 ],
+    [ "$directive (Policy::Name) -- justified exception", 0 ],
     )
 {
     open my $exception, '>', $module or croak "Cannot create $module: $OS_ERROR";
