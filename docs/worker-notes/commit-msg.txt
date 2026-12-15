@@ -1,7 +1,0 @@
-OUTSOUND-PERL-4: replay of every fixture row through the Perl dist
-
-Replays 1915 R lines (958 f64, 957 f32) through the public subs with the
-same status, bits and detail field. The prove step takes about 2 seconds.
-The two new files are listed in perl/MANIFEST.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
