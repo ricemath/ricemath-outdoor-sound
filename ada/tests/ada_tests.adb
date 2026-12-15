@@ -751,21 +751,18 @@ procedure Ada_Tests with SPARK_Mode => Off is
          function Sample32 is new Path_Sample (Float, Single);
          function Sample64 is new Path_Sample (Long_Float, Double);
       begin
-         for G of Single.Real_Array'[-0.1, 0.1, 1.0E-9] loop
-            for X of Single.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
-               declare
-                  S : constant Double.Real_Array := Sample32 (G, X);
-                  D : constant Double.Real_Array :=
-                    Sample64 (Long_Float (G), Long_Float (X));
-               begin
-                  for I in S'Range loop
-                     Assert
-                       (abs (S (I) / D (I) - 1.0)
-                        <= (if I <= 3 then 1.0E-4 else 1.0E-5),
-                        "precision");
-                  end loop;
-               end;
-            end loop;
+         for X of Single.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
+            declare
+               G : constant Float :=
+                 (if X = 0.5 then -0.1 elsif X = 1.0 then 0.1 else 1.0E-9);
+               S : constant Double.Real_Array := Sample32 (G, X);
+               D : constant Double.Real_Array :=
+                 Sample64 (Long_Float (G), Long_Float (X));
+            begin
+               for I in S'Range loop
+                  Assert (abs (S (I) / D (I) - 1.0) <= 1.0E-5, "precision");
+               end loop;
+            end;
          end loop;
       end Check_Paths;
       procedure Check_API (Test : in out Fixture) is

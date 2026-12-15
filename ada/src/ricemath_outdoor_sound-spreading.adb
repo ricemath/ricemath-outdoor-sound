@@ -3,6 +3,9 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 package body Ricemath_Outdoor_Sound.Spreading is
    package H is new Float_Helpers (Real);
    use API;
+   Four_Pi       : constant Real := H.Pi * 4.0;
+   Log10_Four_64 : constant Long_Float := 2.0 * 0.3010299956639812;
+   Log10_Four    : constant Real := Real (Log10_Four_64);
    function Source_Check (Power, Distance : Real) return Result
    is (First
          (Check ("sound_power_level", Power),
@@ -10,12 +13,11 @@ package body Ricemath_Outdoor_Sound.Spreading is
    function Point_Source_Level
      (Sound_Power_Level, Directivity_Factor, Distance : Real) return Result
    is (declare
-         Fault   : constant Result :=
+         Fault : constant Result :=
            First
              (Check ("sound_power_level", Sound_Power_Level),
               Check ("directivity_factor", Directivity_Factor, API.Positive),
               Check ("distance", Distance, API.Positive));
-         Four_Pi : constant Real := H.Pi * 4.0;
        begin
          (if Fault.Kind /= Success
           then Fault
@@ -49,10 +51,7 @@ package body Ricemath_Outdoor_Sound.Spreading is
    function Line_Source_Level
      (Sound_Power_Level, Distance : Real) return Result
    is (declare
-         Fault         : constant Result :=
-           Source_Check (Sound_Power_Level, Distance);
-         Log10_Four_64 : constant Long_Float := 2.0 * 0.3010299956639812;
-         Log10_Four    : constant Real := Real (Log10_Four_64);
+         Fault : constant Result := Source_Check (Sound_Power_Level, Distance);
        begin
          (if Fault.Kind /= Success
           then Fault
@@ -62,13 +61,12 @@ package body Ricemath_Outdoor_Sound.Spreading is
    function Finite_Line_Source_Level
      (Sound_Power_Level, Distance, Start, Endpoint : Real) return Result
    is
-      Fault   : constant Result :=
+      Fault : constant Result :=
         First
           (Source_Check (Sound_Power_Level, Distance),
            Check ("start", Start),
            Check ("end", Endpoint));
-      Four_Pi : constant Real := H.Pi * 4.0;
-      Angle   : Real;
+      Angle : Real;
    begin
       if Fault.Kind /= Success then
          return Fault;
