@@ -549,8 +549,6 @@ Output:
 
 **Method:** Uses the ISO 9613-1 absorption equation with stable forms for its frequency terms.
 
-## Spreading
-
 ### `rm_outdoorsound_barrier_path_difference`
 
 **In plain words:** Tells you how much farther sound must travel over a wall edge. Use it to describe the wall position before you calculate its effect.
@@ -811,8 +809,6 @@ Output:
 ```
 
 **Method:** Uses the Kurze-Anderson approximation with a separate zero case.
-
-## Bent sound paths
 
 ### `rm_outdoorsound_receiver_level`
 
@@ -1081,8 +1077,6 @@ Output:
 
 **Method:** Uses the alternative ground attenuation equation of ISO 9613-2 with a zero lower limit.
 
-## Complex numbers
-
 ### `rm_outdoorsound_path_length_difference`
 
 **In plain words:** Tells you how much farther sound travels when it reflects from flat ground. Use it to compare the reflected path with the direct path.
@@ -1283,8 +1277,6 @@ Output:
 
 **Method:** Adds the direct and reflected complex waves using a stable path difference.
 
-## Barriers
-
 ### `rm_outdoorsound_delany_bazley_impedance`
 
 **In plain words:** Estimates how a porous ground surface responds to sound. Use it before you calculate how much sound the surface reflects.
@@ -1411,8 +1403,6 @@ re=0.0588235294117647 im=-0.235294117647059
 ```
 
 **Method:** Uses the plane-wave impedance relation with stable complex division.
-
-## Ground paths
 
 ### `rm_outdoorsound_ray_radius_of_curvature`
 
@@ -1612,8 +1602,6 @@ Output:
 ```
 
 **Method:** Uses the limiting circular rays for a linear sound speed profile.
-
-## Combined sound levels
 
 ### `rm_outdoorsound_point_source_level`
 
@@ -1872,8 +1860,6 @@ Output:
 ```
 
 **Method:** Adds the sound energy over the segment using a stable angle difference.
-
-## Ground reflection
 
 ### `rm_outdoorsound_error_kind`
 
