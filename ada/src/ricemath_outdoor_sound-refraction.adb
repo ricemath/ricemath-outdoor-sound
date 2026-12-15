@@ -34,8 +34,7 @@ package body Ricemath_Outdoor_Sound.Refraction is
       Exponent                : constant Integer :=
         Real'Exponent (Gradient) + Real'Exponent (Distance) - 2;
       Product, Gh, Gl, Xh, Xl : Real;
-      Half_Bits               : constant Positive :=
-        (Real'Machine_Mantissa + 1) / 2;
+      Half_Bits               : constant Positive := Real'Machine_Mantissa / 2;
    begin
       if Exponent > Ce then
          return True;
