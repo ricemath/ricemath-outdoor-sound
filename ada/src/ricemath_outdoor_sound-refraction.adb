@@ -6,21 +6,20 @@ package body Ricemath_Outdoor_Sound.Refraction is
    function Ray_Check (C, G, Theta : Real) return Result
    is (First
          (Check ("sound_speed", C, API.Positive),
-          First
-            (Check ("gradient", G, Finite),
-             Check ("launch_angle", Theta, Angle))));
+          Check ("gradient", G, Finite),
+          Check ("launch_angle", Theta, Angle)));
    function Ray_Radius_Of_Curvature
      (Sound_Speed, Gradient, Launch_Angle : Real) return Result
    is
       Fault : constant Result :=
         Ray_Check (Sound_Speed, Gradient, Launch_Angle);
    begin
-      return
-        (if Fault.Kind /= Success
-         then Fault
-         elsif Gradient = 0.0
-         then Missing ("a straight ray has no finite radius")
-         else Value (Sound_Speed / (abs Gradient * H.Cos (Launch_Angle))));
+      if Fault.Kind /= Success then
+         return Fault;
+      elsif Gradient = 0.0 then
+         return Missing ("a straight ray has no finite radius");
+      end if;
+      return Value (Sound_Speed / (abs Gradient * H.Cos (Launch_Angle)));
    end Ray_Radius_Of_Curvature;
    --  Binary attributes normalize exactly, including subnormal inputs.
    function Exceeds_Radius (Gradient, Distance, Speed : Real) return Boolean;
@@ -86,11 +85,9 @@ package body Ricemath_Outdoor_Sound.Refraction is
       Fault : constant Result :=
         First
           (Check ("source_height", Source_Height, Non_Negative),
-           First
-             (Check ("receiver_height", Receiver_Height, Non_Negative),
-              First
-                (Check ("sound_speed", Sound_Speed, API.Positive),
-                 Check ("gradient", Gradient, Finite))));
+           Check ("receiver_height", Receiver_Height, Non_Negative),
+           Check ("sound_speed", Sound_Speed, API.Positive),
+           Check ("gradient", Gradient, Finite));
       Hh    : Real;
    begin
       if Fault.Kind /= Success then

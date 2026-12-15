@@ -98,8 +98,15 @@ is
           elsif Rule = Angle and then abs X >= Real (Pi_64) * 0.5
           then Invalid (Name, "absolute value must be less than pi/2")
           else (Success, 0, 0, 0.0));
-      function First (Left, Right : Result) return Result
-      is (if Left.Kind /= Success then Left else Right);
+      function First
+        (A, B : Result; C, D : Result := (Success, 0, 0, 0.0)) return Result
+      is (if A.Kind /= Success
+          then A
+          elsif B.Kind /= Success
+          then B
+          elsif C.Kind /= Success
+          then C
+          else D);
    private
       Reference_Pressure_64       : constant Long_Float := 101_325.0;
       Reference_Temperature_64    : constant Long_Float := 293.15;
