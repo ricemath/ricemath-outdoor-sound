@@ -1,17 +1,20 @@
-package Ricemath_Outdoor_Sound with SPARK_Mode => On is
+package Ricemath_Outdoor_Sound
+  with SPARK_Mode => On
+is
    Version : constant String := "0.1.1";
 
    type Status_Kind is (Success, Invalid_Input, No_Value);
    --  Length discriminants keep error text in the value without allocation.
    type Status
-     (Kind : Status_Kind := Success;
-      Name_Length : Natural := 0;
-      Reason_Length : Natural := 0)
+     (Kind          : Status_Kind;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
    is record
       Reason : String (1 .. Reason_Length);
       case Kind is
          when Invalid_Input =>
             Name : String (1 .. Name_Length);
+
          when Success | No_Value =>
             null;
       end case;
@@ -23,12 +26,14 @@ package Ricemath_Outdoor_Sound with SPARK_Mode => On is
    generic
       type Real is digits <>;
    package Numerics with SPARK_Mode => Off is
-      Reference_Pressure_64 : constant Long_Float := 101_325.0;
-      Reference_Temperature_64 : constant Long_Float := 293.15;
+      Reference_Pressure_64       : constant Long_Float := 101_325.0;
+      Reference_Temperature_64    : constant Long_Float := 293.15;
       Triple_Point_Temperature_64 : constant Long_Float := 273.16;
-      Reference_Pressure : constant Real := Real (Reference_Pressure_64);
-      Reference_Temperature : constant Real := Real (Reference_Temperature_64);
-      Triple_Point_Temperature : constant Real :=
+      Reference_Pressure          : constant Real :=
+        Real (Reference_Pressure_64);
+      Reference_Temperature       : constant Real :=
+        Real (Reference_Temperature_64);
+      Triple_Point_Temperature    : constant Real :=
         Real (Triple_Point_Temperature_64);
 
       type Complex is record
@@ -38,25 +43,27 @@ package Ricemath_Outdoor_Sound with SPARK_Mode => On is
       type Point is array (1 .. 2) of Real;
       type Real_Array is array (Natural range <>) of Real;
       type Result
-        (Kind : Status_Kind := Success;
-         Name_Length : Natural := 0;
-         Reason_Length : Natural := 0)
+        (Kind          : Status_Kind;
+         Name_Length   : Natural;
+         Reason_Length : Natural)
       is record
          case Kind is
             when Success =>
                Value : Real;
+
             when Invalid_Input | No_Value =>
                Fault : Status (Kind, Name_Length, Reason_Length);
          end case;
       end record;
       type Complex_Result
-        (Kind : Status_Kind := Success;
-         Name_Length : Natural := 0;
-         Reason_Length : Natural := 0)
+        (Kind          : Status_Kind;
+         Name_Length   : Natural;
+         Reason_Length : Natural)
       is record
          case Kind is
             when Success =>
                Value : Complex;
+
             when Invalid_Input | No_Value =>
                Fault : Status (Kind, Name_Length, Reason_Length);
          end case;
