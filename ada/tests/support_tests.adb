@@ -40,7 +40,7 @@ is
                Real (Fixtures.Number (Row.Fields.Element (T.Column ("o")))));
          end if;
          declare
-            Name : constant String := Error (14 .. Error'Last);
+            Name : constant String := Error (Error'First + 13 .. Error'Last);
          begin
             return
               (Invalid_Input,
@@ -114,63 +114,62 @@ is
                "bad row names line");
       end;
    end Check_Reader;
+   generic
+      type Real is digits <>;
+   procedure Check;
+   procedure Check is
+      package H is new Float_Helpers (Real);
+      procedure Near (Y, O : Real);
+      procedure Near (Y, O : Real) is
+      begin
+         Assert
+           (abs (Y - O) <= 16.0 * H.Epsilon * abs O,
+            "Go helper value within 16 eps");
+      end Near;
+   begin
+      Near (H.Sqrt (4.0), 2.0);
+      Near (H.Log10 (1000.0), 3.0);
+      Near (H.Exp10 (2.0), 100.0);
+      Near (H.Powf (2.0, 10.0), 1024.0);
+      Near (H.Hypot (3.0E30, 4.0E30), 5.0E30);
+      Near (H.Atan2 (1.0, 0.0), H.Pi / 2.0);
+      Near (H.Absolute (-2.5), 2.5);
+      Near (H.Exp (0.0), 1.0);
+      Near (H.Exp_M1 (0.0), 0.0);
+      Near (H.Ln (1.0), 0.0);
+      Near (H.Ln_1p (0.0), 0.0);
+      Near (H.Sin (0.0), 0.0);
+      Near (H.Cos (0.0), 1.0);
+      Near (H.Tanh (0.0), 0.0);
+      Near (H.Exp_M1 (H.Epsilon / 8.0), H.Epsilon / 8.0);
+      Near (H.Ln_1p (H.Epsilon / 8.0), H.Epsilon / 8.0);
+      Near (H.Powf (-2.0, 3.0), -8.0);
+      Near (H.Powf (-2.0, 4.0), 16.0);
+      Near (H.Powf (H.Nan, 0.0), 1.0);
+      Near (H.Powf (1.0, H.Nan), 1.0);
+      Near (H.Powf (0.5, H.Infinity), 0.0);
+      Assert (not H.Is_Finite (H.Powf (10.0, 1000.0)), "power overflow");
+      Near (H.Exp_M1 (0.4), H.Exp (0.4) - 1.0);
+      Near (H.Ln_1p (0.4), H.Ln (1.4));
+      Near (H.Atan2 (-1.0, -1.0), -3.0 * H.Pi / 4.0);
+      Near (H.Hypot (0.0, 0.0), 0.0);
+      Near (H.From_F64 (0.1), Real (Long_Float'(0.1)));
+      Near (H.Minimum (1.0, 2.0), 1.0);
+      Near (H.Maximum (1.0, 2.0), 2.0);
+      Assert (H.Is_Nan (H.Sqrt (-1.0)), "negative root");
+      Assert (H.Is_Nan (H.Powf (-2.0, 0.5)), "fractional power");
+      Assert (H.Is_Nan (H.Atan2 (0.0, H.Nan)), "atan2 NaN");
+      Assert (H.Is_Nan (H.Sin (H.Infinity)), "infinite sine");
+      Assert (not H.Is_Finite (H.Ln (0.0)), "log zero");
+      Near (H.Tanh (H.Infinity), 1.0);
+      Near (H.Minimum (H.Nan, 1.0), 1.0);
+      Near (H.Maximum (H.Nan, 1.0), 1.0);
+      Assert (H.Is_Nan (H.Nan) and not H.Is_Nan (1.0), "NaN check");
+      Assert
+        (not H.Is_Finite (H.Infinity) and H.Is_Finite (1.0), "finite check");
+   end Check;
    procedure Check_Math (Test : in out Fixture) is
       pragma Unreferenced (Test);
-      generic
-         type Real is digits <>;
-      procedure Check;
-      procedure Check is
-         package H is new Float_Helpers (Real);
-         procedure Near (Y, O : Real);
-         procedure Near (Y, O : Real) is
-         begin
-            Assert
-              (abs (Y - O) <= 16.0 * H.Epsilon * abs O,
-               "Go helper value within 16 eps");
-         end Near;
-      begin
-         Near (H.Sqrt (4.0), 2.0);
-         Near (H.Log10 (1000.0), 3.0);
-         Near (H.Exp10 (2.0), 100.0);
-         Near (H.Powf (2.0, 10.0), 1024.0);
-         Near (H.Hypot (3.0E30, 4.0E30), 5.0E30);
-         Near (H.Atan2 (1.0, 0.0), H.Pi / 2.0);
-         Near (H.Absolute (-2.5), 2.5);
-         Near (H.Exp (0.0), 1.0);
-         Near (H.Exp_M1 (0.0), 0.0);
-         Near (H.Ln (1.0), 0.0);
-         Near (H.Ln_1p (0.0), 0.0);
-         Near (H.Sin (0.0), 0.0);
-         Near (H.Cos (0.0), 1.0);
-         Near (H.Tanh (0.0), 0.0);
-         Near (H.Exp_M1 (H.Epsilon / 8.0), H.Epsilon / 8.0);
-         Near (H.Ln_1p (H.Epsilon / 8.0), H.Epsilon / 8.0);
-         Near (H.Powf (-2.0, 3.0), -8.0);
-         Near (H.Powf (-2.0, 4.0), 16.0);
-         Near (H.Powf (H.Nan, 0.0), 1.0);
-         Near (H.Powf (1.0, H.Nan), 1.0);
-         Near (H.Powf (0.5, H.Infinity), 0.0);
-         Assert (not H.Is_Finite (H.Powf (10.0, 1000.0)), "power overflow");
-         Near (H.Exp_M1 (0.4), H.Exp (0.4) - 1.0);
-         Near (H.Ln_1p (0.4), H.Ln (1.4));
-         Near (H.Atan2 (-1.0, -1.0), -3.0 * H.Pi / 4.0);
-         Near (H.Hypot (0.0, 0.0), 0.0);
-         Near (H.From_F64 (0.1), Real (Long_Float'(0.1)));
-         Near (H.Minimum (1.0, 2.0), 1.0);
-         Near (H.Maximum (1.0, 2.0), 2.0);
-         Assert (H.Is_Nan (H.Sqrt (-1.0)), "negative root");
-         Assert (H.Is_Nan (H.Powf (-2.0, 0.5)), "fractional power");
-         Assert (H.Is_Nan (H.Atan2 (0.0, H.Nan)), "atan2 NaN");
-         Assert (H.Is_Nan (H.Sin (H.Infinity)), "infinite sine");
-         Assert (not H.Is_Finite (H.Ln (0.0)), "log zero");
-         Near (H.Tanh (H.Infinity), 1.0);
-         Near (H.Minimum (H.Nan, 1.0), 1.0);
-         Near (H.Maximum (H.Nan, 1.0), 1.0);
-         Assert (H.Is_Nan (H.Nan) and not H.Is_Nan (1.0), "NaN check");
-         Assert
-           (not H.Is_Finite (H.Infinity) and H.Is_Finite (1.0),
-            "finite check");
-      end Check;
       procedure Check_Single is new Check (Float);
       procedure Check_Double is new Check (Long_Float);
    begin
