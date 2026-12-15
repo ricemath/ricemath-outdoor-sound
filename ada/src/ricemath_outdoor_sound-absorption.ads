@@ -4,8 +4,7 @@ generic
 package Ricemath_Outdoor_Sound.Absorption with SPARK_Mode => Off is
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  All inputs must be finite. Nonfinite results return No_Value.
-   --  psat/pr = 10^(4.6151 - 6.8346 (273.16/T)^1.261), dimensionless.
-   --  T in K. Error: temperature <= 0.
+   --  psat/pr=10^(4.6151-6.8346(273.16/T)^1.261); T in K; error: T<=0.
    function Saturation_Pressure_Ratio (Temperature : Real) return API.Result;
    --  h = hr (psat/pr) (pr/pa), percent; hr in percent, T in K, pa in Pa.
    --  Errors in order: hr outside [0,100], T <= 0, pa <= 0.
