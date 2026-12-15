@@ -4,10 +4,11 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use English    qw( -no_match_vars );
-use File::Find qw(find);
-use FindBin    qw($Bin);
+use Carp               qw(croak);
+use English            qw( -no_match_vars );
+use ExtUtils::Manifest qw(maniread);
+use File::Find         qw(find);
+use FindBin            qw($Bin);
 use Test2::V0;
 
 sub read_text {
@@ -24,7 +25,7 @@ ok lives { require Math::RiceMath::OutdoorSound; }, 'module loads';
 
 my $root     = "$Bin/..";
 my @manifest = grep { !/\A(?:META|MYMETA)[.](?:yml|json)\z/xms }
-    split /\n/xms, read_text("$root/MANIFEST");
+    keys %{ maniread("$root/MANIFEST") };
 my @files;
 find(
     {   no_chdir => 1,
