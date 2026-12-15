@@ -1,5 +1,4 @@
 with Ada.Text_IO;
-with Ada.Strings.Fixed;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 
 package body Fixtures
@@ -104,88 +103,34 @@ is
       end Arguments;
       function Value_OK (Y, O, Scale, K : Long_Float) return Boolean
       is (abs (Y - O) <= K * (Epsilon * Scale));
-      function Error_OK (Want : String; Got : API.Result) return Boolean is
+      function Matches (T : Table; R : Row; Got : API.Result) return Boolean is
          use Ricemath_Outdoor_Sound;
-         Prefix : constant String := "InvalidInput:";
+         function Cell (Name : String) return String
+         is (R.Fields.Element (T.Column (Name)));
+         Error : constant String := Cell ("error");
       begin
-         if Ada.Strings.Fixed.Index (Want, Prefix) = Want'First then
+         if Error /= "-" then
             return
-              Got.Kind = Invalid_Input
-              and then Got.Fault.Name
-                       = Want (Want'First + Prefix'Length .. Want'Last);
+              (if Error = "NoValue"
+               then Got.Kind = No_Value
+               else
+                 Got.Kind = Invalid_Input
+                 and then "InvalidInput:" & Got.Fault.Name = Error);
+         elsif Got.Kind /= Success then
+            return False;
          end if;
-         return Want = "NoValue" and then Got.Kind = No_Value;
-      end Error_OK;
-      procedure Check_Value
-        (R : Row; T : Table; Y : Real; Rep : in out Report);
-      procedure Check_Value (R : Row; T : Table; Y : Real; Rep : in out Report)
-      is
-         O      : constant Long_Float :=
-           Number (R.Fields.Element (T.Column ("o")));
-         Scale  : constant Long_Float :=
-           Number (R.Fields.Element (T.Column ("scale")));
-         K      : constant Long_Float :=
-           Number (R.Fields.Element (T.Column ("k")));
-         X_Text : constant String := R.Fields.Element (T.Column ("x"));
-         Unit   : constant Long_Float := Epsilon * Scale;
-      begin
-         if Unit > 0.0 then
-            Rep.Worst :=
-              Long_Float'Max (Rep.Worst, abs (Long_Float (Y) - O) / Unit);
-         end if;
-         if not Value_OK (Long_Float (Y), O, Scale, K) then
-            Rep.Failures := Rep.Failures + 1;
-         end if;
-         if X_Text /= "-" then
-            declare
-               X : constant Long_Float := Number (X_Text);
-            begin
-               Rep.X_Rows := Rep.X_Rows + 1;
-               if not (abs (Long_Float (Y) - X) <= K * Unit + abs (X - O)) then
-                  Rep.Failures := Rep.Failures + 1;
-               end if;
-            end;
-         end if;
-      end Check_Value;
-      function Run
-        (T        : Table;
-         Name     : String;
-         Evaluate :
-           access function
-             (Variant : String; Args : API.Real_Array) return API.Result)
-         return Report
-      is
-         use Ricemath_Outdoor_Sound;
-         Rep : Report;
-      begin
-         for R of T.Rows loop
-            if R.Fields.Element (T.Column ("function")) = Name then
-               declare
-                  Got   : constant API.Result :=
-                    Evaluate
-                      (R.Fields.Element (T.Column ("variant")),
-                       Arguments (R.Fields.Element (T.Column ("args"))));
-                  Error : constant String :=
-                    R.Fields.Element (T.Column ("error"));
-               begin
-                  Rep.Rows := Rep.Rows + 1;
-                  if Error /= "-" then
-                     Rep.Error_Rows := Rep.Error_Rows + 1;
-                     if not Error_OK (Error, Got) then
-                        Rep.Failures := Rep.Failures + 1;
-                     end if;
-                  elsif Got.Kind /= Success then
-                     Rep.Failures := Rep.Failures + 1;
-                  else
-                     Check_Value (R, T, Got.Value, Rep);
-                  end if;
-               end;
-            end if;
-         end loop;
-         if Rep.Rows = 0 then
-            raise Format_Error with "no rows of " & Name;
-         end if;
-         return Rep;
-      end Run;
+         declare
+            Y     : constant Long_Float := Long_Float (Got.Value);
+            O     : constant Long_Float := Number (Cell ("o"));
+            Bound : constant Long_Float :=
+              Number (Cell ("k")) * (Epsilon * Number (Cell ("scale")));
+         begin
+            return
+              abs (Y - O) <= Bound
+              and then (Cell ("x") = "-"
+                        or else abs (Y - Number (Cell ("x")))
+                                <= Bound + abs (Number (Cell ("x")) - O));
+         end;
+      end Matches;
    end Replays;
 end Fixtures;

@@ -26,19 +26,8 @@ is
       type Real is digits <>;
       with package API is new Ricemath_Outdoor_Sound.Numerics (Real);
    package Replays is
-      type Report is record
-         Rows, Error_Rows, X_Rows, Failures : Natural := 0;
-         Worst                              : Long_Float := 0.0;
-      end record;
       function Arguments (Field : String) return API.Real_Array;
       function Value_OK (Y, O, Scale, K : Long_Float) return Boolean;
-      function Error_OK (Want : String; Got : API.Result) return Boolean;
-      function Run
-        (T        : Table;
-         Name     : String;
-         Evaluate :
-           access function
-             (Variant : String; Args : API.Real_Array) return API.Result)
-         return Report;
+      function Matches (T : Table; R : Row; Got : API.Result) return Boolean;
    end Replays;
 end Fixtures;
