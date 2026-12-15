@@ -51,7 +51,7 @@ package body Ricemath_Outdoor_Sound.Float_Helpers is
    begin
       if Y = 0.0
         or else X = 1.0
-        or else (abs X = 1.0 and then not Is_Finite (Y))
+        or else (abs X = 1.0 and then abs Y = Infinity)
       then
          return 1.0;
       elsif Is_Nan (X) or else Is_Nan (Y) then
