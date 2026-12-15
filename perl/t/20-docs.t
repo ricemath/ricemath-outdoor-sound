@@ -67,15 +67,21 @@ for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::OutdoorSound::EXPORT_OK ) 
 
 # Given the document, when its marker and sections are read, then the page standard holds.
 like $document, qr/^<!--[ ]user-page[ ]-->\n\z/xms, 'document ends with the user-page marker';
-like $document, qr/^\*\*\[justanyone[.]com\]/xms,       'document has the footer';
-for my $heading ( 'Install', 'Quick start', 'Functions', 'Errors', 'Number types',
-    'Accuracy', 'Release notes', 'Help', 'Technical notes' )
+like $document, qr/^\*\*\[justanyone[.]com\]/xms,   'document has the footer';
+for my $heading (
+    'Install',      'Quick start', 'Functions',     'Errors',
+    'Number types', 'Accuracy',    'Release notes', 'Help',
+    'Technical notes'
+    )
 {
     like $document, qr/^\#\#[ ]\Q$heading\E$/xms, "document has the section $heading";
 }
 my ($main) = $document =~ /\A(.*?)^\#\#[ ]Technical[ ]notes/xms;
-for my $word ( 'Status', 'Why this route', 'Lint and tests', 'PLAN.md', 'dev-0', 'mutants',
-    'fixture', 'route O', 'route X', 'names no overlap' )
+for my $word (
+    'Status',  'Why this route', 'Lint and tests', 'PLAN.md',
+    'dev-0',   'mutants',        'fixture',        'route O',
+    'route X', 'names no overlap'
+    )
 {
     unlike $main, qr/\Q$word\E/xms, "document has no banned text: $word";
 }
