@@ -50,13 +50,11 @@ procedure Ada_Tests with SPARK_Mode => Off is
       is (abs (Q.Re - Re) + abs Q.Im <= 0.0);
       procedure Reflection_Check;
       procedure Reflection_Check is
-         Last        : API.Complex := Impedance (10.0, 20_000.0).Value;
-         Frequencies : constant API.Real_Array :=
-           [100.0, 1000.0, 1.0E4, 1.0E6, 1.0E9];
-         Cosines     : constant API.Real_Array := [0.0, 0.01, 0.5, 1.0];
-         Z, Q        : API.Complex;
+         Last    : API.Complex := Impedance (10.0, 20_000.0).Value;
+         Cosines : constant API.Real_Array := [0.0, 0.01, 0.5, 1.0];
+         Z, Q    : API.Complex;
       begin
-         for Hz of Frequencies loop
+         for Hz of API.Real_Array'[100.0, 1000.0, 1.0E4, 1.0E6, 1.0E9] loop
             Z := Impedance (Hz, 20_000.0).Value;
             Assert
               (Z.Re < Last.Re
@@ -85,15 +83,13 @@ procedure Ada_Tests with SPARK_Mode => Off is
       end Reflection_Check;
       procedure Ground_Check;
       procedure Ground_Check is
-         Distances : constant API.Real_Array := [1.0, 50.0, 1.0E8];
-         R1        : constant Real := H.Hypot (50.0, 1.0);
-         R2        : constant Real := H.Hypot (50.0, 3.0);
-         K         : constant Real := 2.0 * H.Pi / (R2 - R1);
-         Y         : constant Real :=
-           Excess (2.0, 1.0, 50.0, K, (1.0, 0.0)).Value;
-         Far       : constant Real := Cosine (2.0, 1.0, 1.0E8).Value;
+         R1  : constant Real := H.Hypot (50.0, 1.0);
+         R2  : constant Real := H.Hypot (50.0, 3.0);
+         K   : constant Real := 2.0 * H.Pi / (R2 - R1);
+         Y   : constant Real := Excess (2.0, 1.0, 50.0, K, (1.0, 0.0)).Value;
+         Far : constant Real := Cosine (2.0, 1.0, 1.0E8).Value;
       begin
-         for D of Distances loop
+         for D of API.Real_Array'[1.0, 50.0, 1.0E8] loop
             Assert
               (abs Excess (2.0, 1.0, D, 3.0, (0.0, 0.0)).Value <= 0.0,
                "free field");
