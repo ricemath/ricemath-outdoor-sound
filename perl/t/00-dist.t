@@ -1,7 +1,10 @@
+package Math::RiceMath::OutdoorSound::Test::Dist;
+
 use 5.020;
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use English qw( -no_match_vars );
 use File::Find qw(find);
 use FindBin qw($Bin);
@@ -9,9 +12,10 @@ use Test2::V0;
 
 sub read_text {
     my ($path) = @_;
-    open my $handle, '<', $path or die "Cannot open $path: $OS_ERROR";
-    my $text = join q{}, <$handle>;
-    close $handle or die "Cannot close $path: $OS_ERROR";
+    open my $handle, '<', $path or croak "Cannot open $path: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $text = <$handle>;
+    close $handle or croak "Cannot close $path: $OS_ERROR";
     return $text;
 }
 
@@ -49,3 +53,5 @@ is $Math::RiceMath::OutdoorSound::VERSION, $version, 'Perl version equals crate 
 is \@Math::RiceMath::OutdoorSound::EXPORT_OK, [], 'no functions exported yet';
 
 done_testing;
+
+1;
