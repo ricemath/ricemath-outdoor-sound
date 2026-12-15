@@ -53,6 +53,9 @@ procedure Ada_Tests is
          end Near;
       begin
          Assert (Natural (T.Rows.Length) = Count, "Go reader count");
+         Near (H.Powf (-2.0, 3.0), -8.0);
+         Near (H.Exp_M1 (0.4), H.Exp (0.4) - 1.0);
+         Near (H.Ln_1p (0.4), H.Ln (1.4));
          Near (H.Sqrt (4.0), 2.0);
          Near (H.Log10 (1000.0), 3.0);
          Near (H.Exp10 (2.0), 100.0);
