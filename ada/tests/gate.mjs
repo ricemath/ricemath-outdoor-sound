@@ -12,7 +12,7 @@ assert.ok(start > 0 && end > start);
 const block = source.slice(start, end);
 const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove'];
 
-function run(t, { missing, failure, aunit = true } = {}) {
+function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
   mkdirSync('target/ada', { recursive: true });
   const root = mkdtempSync(resolve('target/ada/gate-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -20,8 +20,8 @@ function run(t, { missing, failure, aunit = true } = {}) {
   mkdirSync(bin);
   mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
   writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "0.1.1"\n');
-  writeFileSync(join(root, 'target/ada/bin/ada_tests'), '#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\n', { mode: 0o755 });
-  for (const tool of ['nice', 'sed', 'head', 'timeout']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
+  writeFileSync(join(root, 'target/ada/bin/ada_tests'), `#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\nexit ${testFailure ? 9 : 0}\n`, { mode: 0o755 });
+  for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
   for (const tool of [...tools, 'gprls']) {
     if (tool === missing) continue;
     const probe = tool === 'gprls' ? `exit ${aunit ? 0 : 1}\n` : '';
@@ -86,4 +86,10 @@ test('Given Cargo version, when Alire metadata is read, then versions agree', ()
   assert.equal(alire.match(/^version = "([^"]+)"/m)[1], cargo);
   assert.match(alire, /^name = "ricemath_outdoor_sound"$/m);
   assert.match(alire, /^licenses = "MIT OR Apache-2.0"$/m);
+});
+
+test('Given a failing AUnit test, when gate runs, then it fails', (t) => {
+  const result = run(t, { testFailure: true });
+  assert.equal(result.status, 9, result.stderr);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });

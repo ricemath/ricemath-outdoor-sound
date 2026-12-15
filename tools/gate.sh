@@ -429,6 +429,7 @@ if ada_tool gnatprove; then
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1; then
+  mkdir -p "$ADA_BUILD_ROOT/tests" "$ADA_BUILD_ROOT/bin"
   if command -v gprls >/dev/null 2>&1 && gprls -P ada/tests.gpr -s >/dev/null 2>&1; then
     nice -n 10 gprbuild -p -j2 -P ada/tests.gpr
     crate_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
