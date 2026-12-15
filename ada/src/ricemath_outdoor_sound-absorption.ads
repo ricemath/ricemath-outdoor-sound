@@ -8,8 +8,7 @@ package Ricemath_Outdoor_Sound.Absorption with SPARK_Mode => Off is
    --  T in K. Error: temperature <= 0.
    function Saturation_Pressure_Ratio (Temperature : Real) return API.Result;
    --  h = hr (psat/pr) (pr/pa), percent; hr in percent, T in K, pa in Pa.
-   --  Errors in order: relative_humidity outside [0,100], temperature <= 0,
-   --  pressure <= 0. The caller checks the standard's range of validity.
+   --  Errors in order: hr outside [0,100], T <= 0, pa <= 0.
    function Molar_Concentration_Water_Vapour
      (Relative_Humidity, Temperature, Pressure : Real) return API.Result;
    --  frO = (pa/pr) (24 + 40400 h (0.02+h)/(0.391+h)), Hz; h in percent.
@@ -25,8 +24,7 @@ package Ricemath_Outdoor_Sound.Absorption with SPARK_Mode => Off is
    --  K = 1.84e-11 (pr/pa) sqrt(tau); D = X f^2/(fr+f^2/fr).
    --  Xo = 0.01275 exp(-2239.1/T); Xn = 0.1068 exp(-3352/T).
    --  f in Hz, T in K, hr in percent, pa in Pa. Errors in argument order:
-   --  frequency <= 0, temperature <= 0, relative_humidity outside [0,100],
-   --  pressure <= 0. Debye branches avoid squaring large f.
+   --  f <= 0, T <= 0, hr outside [0,100], pa <= 0.
    function Attenuation_Coefficient
      (Frequency, Temperature, Relative_Humidity, Pressure : Real)
       return API.Result;

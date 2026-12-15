@@ -3,6 +3,7 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 package body Ricemath_Outdoor_Sound.Absorption is
    package H is new Float_Helpers (Real);
    subtype Result is API.Result;
+   Good    : constant Result := (Success, 0, 0, 0.0);
    function C (X : Long_Float) return Real renames H.From_F64;
    function Invalid (Name, Reason : String) return Result
    is (Invalid_Input,
@@ -25,10 +26,7 @@ package body Ricemath_Outdoor_Sound.Absorption is
          then "must be at least 0"
          else "");
    begin
-      return
-        (if Reason'Length = 0
-         then (Success, 0, 0, 0.0)
-         else Invalid (Name, Reason));
+      return (if Reason'Length = 0 then Good else Invalid (Name, Reason));
    end Check;
    function First (Left, Right : Result) return Result
    is (if Left.Kind /= Success then Left else Right);

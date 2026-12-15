@@ -7,3 +7,4 @@ Initial AUnit replay passed. Refactored test aliases and count assertions; check
 Both precision replays and all absorption properties still pass after helper consolidation; reducing the remaining declaration overhead.
 The port now shares result construction and sample evaluation. Checking the final budget and full gate next.
 AUnit and formatter checks pass; the full offline project gate is still running.
+The gate hit a read-only staticcheck cache; reran it with writable build-directory cache paths, without changing repository settings.
