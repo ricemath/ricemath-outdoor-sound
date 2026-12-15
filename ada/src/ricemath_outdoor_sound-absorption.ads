@@ -16,8 +16,7 @@ package Ricemath_Outdoor_Sound.Absorption with SPARK_Mode => Off is
    function Relaxation_Frequency_Oxygen
      (Molar_Concentration, Pressure : Real) return API.Result;
    --  frN = (pa/pr) (9+280 h exp(-4.17 (tau^(-1/3)-1)))/sqrt(tau), Hz.
-   --  tau = T/293.15; h in percent, T in K, pa in Pa. Errors in order:
-   --  molar_concentration < 0, temperature <= 0, pressure <= 0.
+   --  tau=T/293.15; h in %, T in K, pa in Pa. Errors: h<0, T<=0, pa<=0.
    function Relaxation_Frequency_Nitrogen
      (Molar_Concentration, Temperature, Pressure : Real) return API.Result;
    --  alpha = 8.686 (f (f K) + tau^(-2.5) (Do + Dn)), dB/m.
