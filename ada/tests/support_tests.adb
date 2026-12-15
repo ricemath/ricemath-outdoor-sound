@@ -13,6 +13,56 @@ is
    package D is new Float_Helpers (Long_Float);
    package S is new Float_Helpers (Float);
    package Replay is new Fixtures.Replays (Long_Float, Double);
+   generic
+      type Real is digits <>;
+      with package API is new Numerics (Real);
+   procedure Check_Acceptance (File_Name : String);
+   procedure Check_Acceptance (File_Name : String) is
+      package R is new Fixtures.Replays (Real, API);
+      T      : constant Fixtures.Table :=
+        Fixtures.Read ("tests/fixtures/" & File_Name);
+      Cursor : Positive := 1;
+      function Oracle
+        (Variant : String; Args : API.Real_Array) return API.Result;
+      function Oracle
+        (Variant : String; Args : API.Real_Array) return API.Result
+      is
+         pragma Unreferenced (Variant, Args);
+         Row   : constant Fixtures.Row := T.Rows.Element (Cursor);
+         Error : constant String := Row.Fields.Element (T.Column ("error"));
+      begin
+         Cursor := Cursor + 1;
+         if Error = "-" then
+            return
+              (Success,
+               0,
+               0,
+               Real (Fixtures.Number (Row.Fields.Element (T.Column ("o")))));
+         end if;
+         declare
+            Name : constant String := Error (14 .. Error'Last);
+         begin
+            return
+              (Invalid_Input,
+               Name'Length,
+               0,
+               (Invalid_Input, Name'Length, 0, "", Name));
+         end;
+      end Oracle;
+      Report : constant R.Report :=
+        R.Run (T, "saturation_pressure_ratio", Oracle'Access);
+   begin
+      Assert
+        (Report.Rows = 16
+         and Report.Error_Rows = 4
+         and Report.X_Rows = 12
+         and Report.Failures = 0,
+         "oracle results pass both routes and expected errors");
+      Assert
+        (R.Value_OK (1.0 + 2.0**(-24), 1.0, 1.0, 1.0)
+         = (Real'Machine_Mantissa = 24),
+         "precision-specific bound");
+   end Check_Acceptance;
    procedure Check_Reader (Test : in out Fixture) is
       pragma Unreferenced (Test);
       procedure Check_File (Name : String; Count : Natural);
@@ -126,6 +176,8 @@ is
    end Check_Math;
    procedure Check_Replay (Test : in out Fixture) is
       pragma Unreferenced (Test);
+      procedure Accept_Single is new Check_Acceptance (Float, Single);
+      procedure Accept_Double is new Check_Acceptance (Long_Float, Double);
       T : constant Fixtures.Table :=
         Fixtures.Read ("tests/fixtures/values.tsv");
       function Wrong
@@ -140,6 +192,8 @@ is
       R : constant Replay.Report :=
         Replay.Run (T, "saturation_pressure_ratio", Wrong'Access);
    begin
+      Accept_Single ("values_f32.tsv");
+      Accept_Double ("values.tsv");
       Assert
         (R.Rows = 16 and R.Error_Rows = 4 and R.Failures > 0,
          "wrong values and errors rejected");
