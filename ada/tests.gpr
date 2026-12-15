@@ -6,5 +6,10 @@ project Tests is
    for Object_Dir use Build_Root & "/tests";
    for Exec_Dir use Build_Root & "/bin";
    for Main use ("ada_tests.adb");
-   package Compiler renames Ricemath_Outdoor_Sound.Compiler;
+   package Compiler is
+      --  Keep cold test builds within the gate timeout. The library retains
+      --  its optimization and all strict checks also apply to test sources.
+      for Default_Switches ("Ada") use
+        Ricemath_Outdoor_Sound.Compiler'Default_Switches ("Ada") & "-O0";
+   end Compiler;
 end Tests;
