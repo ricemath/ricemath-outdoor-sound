@@ -79,15 +79,18 @@ procedure Ada_Tests is
         (Caller.Create
            ("Given Rust API, when Ada values are read, then they agree",
             API_Tests.Check_API'Access));
-      Tests.Add_Test (Support_Caller.Create
-        ("Given fixtures, when read, then counts and fields agree",
-         Support_Tests.Check_Reader'Access));
-      Tests.Add_Test (Support_Caller.Create
-        ("Given Go helper values, when Ada computes, then bounds hold",
-         Support_Tests.Check_Math'Access));
-      Tests.Add_Test (Support_Caller.Create
-        ("Given replay rows, when results differ, then checks reject them",
-         Support_Tests.Check_Replay'Access));
+      Tests.Add_Test
+        (Support_Caller.Create
+           ("Given fixtures, when read, then counts and fields agree",
+            Support_Tests.Check_Reader'Access));
+      Tests.Add_Test
+        (Support_Caller.Create
+           ("Given Go helper values, when Ada computes, then bounds hold",
+            Support_Tests.Check_Math'Access));
+      Tests.Add_Test
+        (Support_Caller.Create
+           ("Given replay rows, when results differ, then checks reject them",
+            Support_Tests.Check_Replay'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

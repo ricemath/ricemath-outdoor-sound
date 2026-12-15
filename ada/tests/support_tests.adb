@@ -5,7 +5,9 @@ with AUnit.Assertions;
 with Fixtures;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 
-package body Support_Tests with SPARK_Mode => Off is
+package body Support_Tests
+  with SPARK_Mode => Off
+is
    use AUnit.Assertions;
    use Ricemath_Outdoor_Sound;
    package D is new Float_Helpers (Long_Float);
@@ -15,7 +17,8 @@ package body Support_Tests with SPARK_Mode => Off is
       pragma Unreferenced (Test);
       procedure Check_File (Name : String; Count : Natural);
       procedure Check_File (Name : String; Count : Natural) is
-         T : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/" & Name);
+         T : constant Fixtures.Table :=
+           Fixtures.Read ("tests/fixtures/" & Name);
       begin
          Assert (Natural (T.Rows.Length) = Count, "Go replay row counts");
          Assert (T.Column ("args") = 3, "column lookup");
@@ -33,8 +36,9 @@ package body Support_Tests with SPARK_Mode => Off is
       --  Sums of the per-function counts asserted by the Go replay tests.
       Check_File ("values.tsv", 958);
       Check_File ("values_f32.tsv", 957);
-      Assert (Fixtures.Split ("a" & ASCII.HT).Last_Element = "",
-              "trailing empty field");
+      Assert
+        (Fixtures.Split ("a" & ASCII.HT).Last_Element = "",
+         "trailing empty field");
       Assert (D.Is_Nan (Fixtures.Number ("nan")), "NaN field");
       Assert (not D.Is_Finite (Fixtures.Number ("inf")), "infinity field");
       Assert (Fixtures.Number ("-inf") < 0.0, "negative infinity");
@@ -45,16 +49,19 @@ package body Support_Tests with SPARK_Mode => Off is
       Ada.Text_IO.Close (F);
       begin
          declare
-            T : constant Fixtures.Table := Fixtures.Read ("target/ada/bad.tsv");
+            T : constant Fixtures.Table :=
+              Fixtures.Read ("target/ada/bad.tsv");
          begin
             Assert (T.Rows.Is_Empty, "bad row must raise");
             Assert (False, "bad row accepted");
          end;
       exception
          when E : Fixtures.Format_Error =>
-            Assert (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
-              "bad row names line");
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 3")
+               > 0,
+               "bad row names line");
       end;
    end Check_Reader;
    procedure Check_Math (Test : in out Fixture) is
@@ -67,8 +74,9 @@ package body Support_Tests with SPARK_Mode => Off is
          procedure Near (Y, O : Real);
          procedure Near (Y, O : Real) is
          begin
-            Assert (abs (Y - O) <= 16.0 * H.Epsilon * abs O,
-                    "Go helper value within 16 eps");
+            Assert
+              (abs (Y - O) <= 16.0 * H.Epsilon * abs O,
+               "Go helper value within 16 eps");
          end Near;
       begin
          Near (H.Sqrt (4.0), 2.0);
@@ -90,23 +98,26 @@ package body Support_Tests with SPARK_Mode => Off is
          Near (H.Minimum (H.Nan, 1.0), 1.0);
          Near (H.Maximum (H.Nan, 1.0), 1.0);
          Assert (H.Is_Nan (H.Nan) and not H.Is_Nan (1.0), "NaN check");
-         Assert (not H.Is_Finite (H.Infinity) and H.Is_Finite (1.0),
-                 "finite check");
+         Assert
+           (not H.Is_Finite (H.Infinity) and H.Is_Finite (1.0),
+            "finite check");
       end Check;
       procedure Check_Single is new Check (Float);
       procedure Check_Double is new Check (Long_Float);
    begin
       Check_Single;
       Check_Double;
-      Assert (S.Epsilon > Float (D.Epsilon), "two precisions");
+      Assert (S.To_F64 (S.Epsilon) > D.To_F64 (D.Epsilon), "two precisions");
    end Check_Math;
    procedure Check_Replay (Test : in out Fixture) is
       pragma Unreferenced (Test);
-      T : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/values.tsv");
-      function Wrong (Variant : String; Args : Double.Real_Array)
-                      return Double.Result;
-      function Wrong (Variant : String; Args : Double.Real_Array)
-                      return Double.Result is
+      T : constant Fixtures.Table :=
+        Fixtures.Read ("tests/fixtures/values.tsv");
+      function Wrong
+        (Variant : String; Args : Double.Real_Array) return Double.Result;
+      function Wrong
+        (Variant : String; Args : Double.Real_Array) return Double.Result
+      is
          pragma Unreferenced (Variant, Args);
       begin
          return (Success, 0, 0, 0.0);
@@ -114,16 +125,23 @@ package body Support_Tests with SPARK_Mode => Off is
       R : constant Replay.Report :=
         Replay.Run (T, "saturation_pressure_ratio", Wrong'Access);
    begin
-      Assert (R.Rows = 16 and R.Error_Rows = 4 and R.Failures > 0,
-              "wrong values and errors rejected");
+      Assert
+        (R.Rows = 16 and R.Error_Rows = 4 and R.Failures > 0,
+         "wrong values and errors rejected");
       Assert (Replay.Value_OK (1.0, 1.0, 0.0, 16.0), "zero scale exact");
       Assert (not Replay.Value_OK (1.1, 1.0, 0.0, 16.0), "zero scale wrong");
       Assert (not Replay.Value_OK (D.Nan, 1.0, 1.0, 16.0), "NaN rejected");
-      Assert (Replay.Error_OK ("InvalidInput:x",
-              Double.Result'(Invalid_Input, 1, 1,
-                (Invalid_Input, 1, 1, "r", "x"))), "error name");
-      Assert (not Replay.Error_OK ("InvalidInput:y",
-              Double.Result'(Invalid_Input, 1, 1,
-                (Invalid_Input, 1, 1, "r", "x"))), "wrong error name");
+      Assert
+        (Replay.Error_OK
+           ("InvalidInput:x",
+            Double.Result'
+              (Invalid_Input, 1, 1, (Invalid_Input, 1, 1, "r", "x"))),
+         "error name");
+      Assert
+        (not Replay.Error_OK
+               ("InvalidInput:y",
+                Double.Result'
+                  (Invalid_Input, 1, 1, (Invalid_Input, 1, 1, "r", "x"))),
+         "wrong error name");
    end Check_Replay;
 end Support_Tests;
