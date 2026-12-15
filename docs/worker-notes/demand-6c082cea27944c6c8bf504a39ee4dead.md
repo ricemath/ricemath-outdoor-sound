@@ -13,3 +13,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Rerun
 The cache override fixed the gate failure. Go staticcheck and golangci-lint now pass with zero issues; the gate is running Go tests.
 Go tests and lint pass. The full gate is still running the declared cross-build checks; no new failures or code changes.
 Gate found the Ada logical-file budget includes project metadata. Moved the absorption checks into the existing AUnit runner and removed the new test unit; the limit stays unchanged.
+The integrated AUnit suite passes after removing redundant use clauses. The full gate is rerunning with the original Ada file limit unchanged.
