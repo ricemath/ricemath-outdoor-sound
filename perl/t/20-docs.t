@@ -61,8 +61,8 @@ for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::OutdoorSound::EXPORT_OK ) 
     for my $label (@fields) {
         like $section, qr/^\*\*\Q$label\E:\*\*/xms, "$name has $label";
     }
-    like $section, qr/^\|[ ]Name[ ]\|[ ]Type[ ]\|[ ]Unit[ ]\|[ ]Meaning[ ]\|[ ]Limits[ ]\|$/xms,
-        "$name has an inputs table";
+    my $table_head = join q{ | }, qw(Name Type Unit Meaning Limits);
+    like $section, qr/^\|[ ]\Q$table_head\E[ ]\|$/xms, "$name has an inputs table";
 }
 
 # Given the document, when its marker and sections are read, then the page standard holds.
