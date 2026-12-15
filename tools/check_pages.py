@@ -8,13 +8,8 @@ LANGUAGES = (
     "**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md)"
     " | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go)"
     " | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md)"
-<<<<<<< HEAD
-    " | [JavaScript and TypeScript (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#js)"
-    " | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md)"
-=======
     " | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md)"
-    " | [C (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#c)"
->>>>>>> origin/dev-001
+    " | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md)"
     " | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r)"
     " | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl)"
     " | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java)"
