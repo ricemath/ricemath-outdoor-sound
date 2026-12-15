@@ -467,8 +467,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
       generic
          type Real is digits <>;
          with package API is new Numerics (Real);
-      function Ground_Reflection_Sample return Long_Float;
-      function Ground_Reflection_Sample return Long_Float is
+      function Surface_Sample return Long_Float;
+      function Surface_Sample return Long_Float is
          package G is new Ground (Real, API);
          package F is new Reflection (Real, API);
          package H is new Float_Helpers (Real);
@@ -476,7 +476,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          renames G.Path_Length_Difference;
          function Cosine (Hs, Hr, D : Real) return API.Result
          renames G.Specular_Cos_Angle;
-         function Attenuation
+         function Excess
            (Hs, Hr, D, K : Real; Q : API.Complex) return API.Result
          renames G.Two_Ray_Excess_Attenuation;
          function Impedance (Hz, Sigma : Real) return API.Complex_Result
@@ -530,12 +530,12 @@ procedure Ada_Tests with SPARK_Mode => Off is
             R2        : constant Real := H.Hypot (50.0, 3.0);
             K         : constant Real := 2.0 * H.Pi / (R2 - R1);
             Y         : constant Real :=
-              Attenuation (2.0, 1.0, 50.0, K, (1.0, 0.0)).Value;
+              Excess (2.0, 1.0, 50.0, K, (1.0, 0.0)).Value;
             Far       : constant Real := Cosine (2.0, 1.0, 1.0E8).Value;
          begin
             for D of Distances loop
                Assert
-                 (abs Attenuation (2.0, 1.0, D, 3.0, (0.0, 0.0)).Value <= 0.0,
+                 (abs Excess (2.0, 1.0, D, 3.0, (0.0, 0.0)).Value <= 0.0,
                   "free field");
             end loop;
             Assert
@@ -553,9 +553,9 @@ procedure Ada_Tests with SPARK_Mode => Off is
             Assert
               (abs Path_Excess (0.0, 1.0, 50.0).Value <= 0.0
                and then abs Cosine (0.0, 0.0, 50.0).Value <= 0.0
-               and then Attenuation (2.0, 1.0, 1.0E8, 3.0, (-1.0, 0.0)).Value
+               and then Excess (2.0, 1.0, 1.0E8, 3.0, (-1.0, 0.0)).Value
                         > 100.0
-               and then Attenuation (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind
+               and then Excess (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind
                         = No_Value,
                "ground limits and interference");
          end Ground_Properties;
@@ -569,10 +569,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
            (Bad (Path_Excess (-1.0, H.Nan, 0.0).Fault, "source_height")
             and then Bad (Cosine (-1.0, 1.0, 50.0).Fault, "source_height")
             and then Bad
-                       (Attenuation (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
+                       (Excess (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
                         "source_height")
             and then Bad
-                       (Attenuation (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
+                       (Excess (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
                         "wavenumber"),
             "ground argument order");
          for C of Cosines loop
@@ -586,14 +586,12 @@ procedure Ada_Tests with SPARK_Mode => Off is
            (Bad (Impedance (0.0, 0.0).Fault, "frequency")
             and then Bad (Impedance (1.0, 0.0).Fault, "flow_resistivity"),
             "impedance order");
-         return
-           Long_Float (Attenuation (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1)).Value);
-      end Ground_Reflection_Sample;
+         return Long_Float (Excess (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1)).Value);
+      end Surface_Sample;
       procedure Check_Ground_Reflection (Test : in out Fixture) is
          pragma Unreferenced (Test);
-         function Sample32 is new Ground_Reflection_Sample (Float, Single);
-         function Sample64 is new
-           Ground_Reflection_Sample (Long_Float, Double);
+         function Sample32 is new Surface_Sample (Float, Single);
+         function Sample64 is new Surface_Sample (Long_Float, Double);
          package F32 is new Reflection (Float, Single);
          package F64 is new Reflection (Long_Float, Double);
          Frequencies : constant Single.Real_Array :=
