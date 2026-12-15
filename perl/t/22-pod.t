@@ -57,8 +57,8 @@ for my $name (@Math::RiceMath::OutdoorSound::EXPORT_OK) {
 
 # Given SYNOPSIS, when extracted and executed, then it calls the API and prints results.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/xms;
-my $snippet = join q{}, ($synopsis // q{}) =~ /^(    [^\n]*\n)/xmsg;
-$snippet =~ s/^    //xmsg;
+my $snippet = join q{}, ($synopsis // q{}) =~ /^([ ]{4}[^\n]*\n)/xmsg;
+$snippet =~ s/^[ ]{4}//xmsg;
 like $snippet, qr/use[ ]strict;/xms, 'self-contained strict example';
 like $snippet, qr/use[ ]warnings;/xms, 'example enables warnings';
 like $snippet, qr/use[ ]Math::RiceMath::OutdoorSound[ ]qw/xms, 'example imports functions';
