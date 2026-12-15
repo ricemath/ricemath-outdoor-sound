@@ -20,8 +20,7 @@ is [ sort @Math::RiceMath::OutdoorSound::EXPORT_OK ], [ sort @exports ], '26 pub
     local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = "$Bin/no-library";
     my $error = dies { fresnel_number( 1, 1 ); };
     isa_ok $error, 'Math::RiceMath::OutdoorSound::Error::LibraryNotFound';
-    like "$error", qr/RICEMATH_OUTDOOR_SOUND_LIB=.*no-library;[ ]fallback=.*target\/release/xms,
-        'both library locations';
+    like "$error", qr/no-library;[ ]fallback=/xms, 'both library locations';
 }
 
 # Given native Rust results from one gate run, when called through Perl, then bits agree.

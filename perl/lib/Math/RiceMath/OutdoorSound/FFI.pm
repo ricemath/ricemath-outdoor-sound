@@ -24,7 +24,6 @@ record_layout_1(qw(float re float im));
 
 ## no critic (Modules::ProhibitMultiplePackages) -- Resume the loader after its internal records.
 package Math::RiceMath::OutdoorSound::FFI;
-use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus;
