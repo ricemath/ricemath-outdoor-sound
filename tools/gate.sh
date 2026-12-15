@@ -401,9 +401,10 @@ step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
 
 export ADA_BUILD_ROOT="$PWD/target/ada"
+skip_ada_tool() { printf '%s: %s\n' SKIPPED "$1"; }
 ada_tool() {
   if ! command -v gprbuild >/dev/null 2>&1 || ! command -v "$1" >/dev/null 2>&1; then
-    printf 'SKIPPED: %s\n' "$1"
+    skip_ada_tool "$1"
     return 1
   fi
 }
@@ -433,10 +434,10 @@ if command -v gprbuild >/dev/null 2>&1; then
     crate_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
     timeout 60 "$ADA_BUILD_ROOT/bin/ada_tests" "$crate_version"
   else
-    printf 'SKIPPED: AUnit\n'
+    skip_ada_tool AUnit
   fi
 else
-  printf 'SKIPPED: AUnit\n'
+  skip_ada_tool AUnit
 fi
 # Ada gate end
 

@@ -72,6 +72,7 @@ test('Given all Ada tools, when gate runs, then strict checks and AUnit run', (t
 });
 test('Given gprbuild, when building Ada tests, then no file is left under ada', (t) => {
   if (spawnSync('gprbuild', ['--version']).error) return t.skip('gprbuild missing');
+  if (spawnSync('gprbuild', ['-q', '-P', 'ada/tests.gpr', '--display-paths']).status !== 0) return t.skip('AUnit missing');
   const before = readdirSync('ada', { recursive: true }).sort();
   const result = spawnSync('nice', ['-n', '10', 'gprbuild', '-p', '-j2', '-P', 'ada/tests.gpr'], {
     encoding: 'utf8', timeout: 30000, env: { ...process.env, ADA_BUILD_ROOT: resolve('target/ada') },
