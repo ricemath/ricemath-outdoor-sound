@@ -37,8 +37,14 @@ package body Ricemath_Outdoor_Sound.Reflection is
       Fault : constant Result := First (A, B);
    begin
       if Fault.Kind /= Success then
-         return
-           (Fault.Kind, Fault.Name_Length, Fault.Reason_Length, Fault.Fault);
+         if Fault.Kind = Invalid_Input then
+            return
+              (Invalid_Input,
+               Fault.Name_Length,
+               Fault.Reason_Length,
+               Fault.Fault);
+         end if;
+         return (No_Value, 0, Fault.Reason_Length, Fault.Fault);
       end if;
       return (Success, 0, 0, (Re, Im));
    end Pair;
@@ -52,8 +58,14 @@ package body Ricemath_Outdoor_Sound.Reflection is
       X, Re, Im : Real;
    begin
       if Fault.Kind /= Success then
-         return
-           (Fault.Kind, Fault.Name_Length, Fault.Reason_Length, Fault.Fault);
+         if Fault.Kind = Invalid_Input then
+            return
+              (Invalid_Input,
+               Fault.Name_Length,
+               Fault.Reason_Length,
+               Fault.Fault);
+         end if;
+         return (No_Value, 0, Fault.Reason_Length, Fault.Fault);
       end if;
       X := 1000.0 * (Frequency / Flow_Resistivity);
       Re := 1.0 + H.From_F64 (9.08) * H.Powf (X, H.From_F64 (-0.75));
@@ -74,11 +86,17 @@ package body Ricemath_Outdoor_Sound.Reflection is
         Invalid ("cos_angle", "must be in the stated closed range");
    begin
       if Fault.Kind /= Success then
-         return
-           (Fault.Kind, Fault.Name_Length, Fault.Reason_Length, Fault.Fault);
+         if Fault.Kind = Invalid_Input then
+            return
+              (Invalid_Input,
+               Fault.Name_Length,
+               Fault.Reason_Length,
+               Fault.Fault);
+         end if;
+         return (No_Value, 0, Fault.Reason_Length, Fault.Fault);
       elsif Cos_Angle < 0.0 or else Cos_Angle > 1.0 then
          return
-           (Closed.Kind,
+           (Invalid_Input,
             Closed.Name_Length,
             Closed.Reason_Length,
             Closed.Fault);

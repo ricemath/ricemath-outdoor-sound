@@ -33,7 +33,10 @@ package body Ground_Reflection_Tests is
         (Z : API.Complex_Result; Variant : String) return API.Result is
       begin
          if Z.Kind /= Success then
-            return (Z.Kind, Z.Name_Length, Z.Reason_Length, Z.Fault);
+            if Z.Kind = Invalid_Input then
+               return (Invalid_Input, Z.Name_Length, Z.Reason_Length, Z.Fault);
+            end if;
+            return (No_Value, 0, Z.Reason_Length, Z.Fault);
          end if;
          return
            (Success,
