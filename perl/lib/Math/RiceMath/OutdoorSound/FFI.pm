@@ -28,11 +28,12 @@ use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus;
 use Math::RiceMath::OutdoorSound::Error;
+my $root = dirname(
+    dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
 my $ffi;
 
 sub library {
     return $ffi if $ffi;
-    my $root   = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
     my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
     my $fallback
         = File::Spec->rel2abs("$root/target/release/libricemath_outdoor_sound_capi.$suffix");
