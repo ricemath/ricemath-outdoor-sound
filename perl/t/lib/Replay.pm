@@ -75,7 +75,7 @@ sub read_results {
 
 sub hex_to_double {
     my ($text) = @_;
-    return unpack 'd<', pack 'Q<', hex $text;
+    return unpack 'd<', pack 'Q<', unpack 'Q>', pack 'H*', $text;
 }
 
 sub bits_of {
