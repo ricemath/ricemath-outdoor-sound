@@ -114,7 +114,7 @@ procedure Absorption_Checks with SPARK_Mode => Off is
          Far       : constant Real :=
            (if Real'Machine_Mantissa = 24
             then Real (Long_Float'(1.0E20))
-            else Real (Long_Float'(1.0E160)));
+            else Real (Long_Float'(1.0E157)));
          Classical : constant Real :=
            Real (Long_Float'(8.686))
            * (Far * (Far * Real (Long_Float'(1.84E-11))));
