@@ -142,40 +142,9 @@ procedure Ada_Tests with SPARK_Mode => Off is
    end Surface_Sample;
    generic
       type Real is digits <>;
-      with package API is new Numerics (Real);
-   function Path_Value (Name, Args : String) return API.Result;
-   function Path_Value (Name, Args : String) return API.Result is
-      package R is new Refraction (Real, API);
-      package S is new Spreading (Real, API);
-      F : constant Fixtures.Fields.Vector := Fixtures.Split (Args, ';');
-      function V (I : Positive) return Real
-      is (Real (Fixtures.Number (F.Element (I))));
-   begin
-      if Name = "ray_radius_of_curvature" then
-         return R.Ray_Radius_Of_Curvature (V (1), V (2), V (3));
-      elsif Name = "ray_height" then
-         return R.Ray_Height (V (1), V (2), V (3), V (4));
-      elsif Name = "shadow_zone_distance" then
-         return R.Shadow_Zone_Distance (V (1), V (2), V (3), V (4));
-      elsif Name = "point_source_level" then
-         return S.Point_Source_Level (V (1), V (2), V (3));
-      elsif Name = "divergence_between" then
-         return S.Divergence_Between (V (1), V (2));
-      elsif Name = "line_source_level" then
-         return S.Line_Source_Level (V (1), V (2));
-      else
-         return S.Finite_Line_Source_Level (V (1), V (2), V (3), V (4));
-      end if;
-   end Path_Value;
-   generic
-      type Real is digits <>;
       with package API is new Ricemath_Outdoor_Sound.Numerics (Real);
-   package Path_Checks with SPARK_Mode => Off is
-      --  IEEE arithmetic and fixture IO are outside SPARK proof.
-      procedure Run;
-   end Path_Checks;
-
-   package body Path_Checks is
+   function Path_Sample return Double.Real_Array;
+   function Path_Sample return Double.Real_Array is
       package H is new Float_Helpers (Real);
       package R is new Refraction (Real, API);
       package S is new Spreading (Real, API);
@@ -314,13 +283,31 @@ procedure Ada_Tests with SPARK_Mode => Off is
                      = No_Value,
             "input checks precede model errors");
       end Errors_First;
-      procedure Run is
+      Samples : Double.Real_Array (1 .. 25);
+      Last    : Natural := 0;
+      procedure Save (Y : Real);
+      procedure Save (Y : Real) is
       begin
-         Rays;
-         Levels;
-         Errors_First;
-      end Run;
-   end Path_Checks;
+         Last := Last + 1;
+         Samples (Last) := Long_Float (Y);
+      end Save;
+   begin
+      Rays;
+      Levels;
+      Errors_First;
+      for G of API.Real_Array'[-0.1, 0.1, 1.0E-9] loop
+         Save (R.Ray_Radius_Of_Curvature (340.0, G, 0.3).Value);
+         Save (Z (G, 0.3, 100.0));
+         Save (Shadow (2.0, 1.0, -abs G));
+      end loop;
+      for D of API.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
+         Save (Point (2.0, D));
+         Save (S.Divergence_Between (2.0, D).Value);
+         Save (Line (D));
+         Save (S.Finite_Line_Source_Level (90.0, D, -3.0, 7.0).Value);
+      end loop;
+      return Samples;
+   end Path_Sample;
    package API_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Check_API (Test : in out Fixture);
@@ -617,7 +604,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
       function Barrier_Budget_Replay
         (File : String; Want : Natural) return Natural
       is
-         function Paths is new Path_Value (Real, API);
+         package P is new Spreading (Real, API);
+         package C is new Refraction (Real, API);
          package B is new Barrier (Real, API);
          package U is new Budget (Real, API);
          package R is new Fixtures.Replays (Real, API);
@@ -692,7 +680,21 @@ procedure Ada_Tests with SPARK_Mode => Off is
             if Name = "ground_attenuation_alternative" then
                return U.Ground_Attenuation_Alternative (V (1), V (2));
             end if;
-            return Paths (Name, Args);
+            if Name = "ray_radius_of_curvature" then
+               return C.Ray_Radius_Of_Curvature (V (1), V (2), V (3));
+            elsif Name = "ray_height" then
+               return C.Ray_Height (V (1), V (2), V (3), V (4));
+            elsif Name = "shadow_zone_distance" then
+               return C.Shadow_Zone_Distance (V (1), V (2), V (3), V (4));
+            elsif Name = "point_source_level" then
+               return P.Point_Source_Level (V (1), V (2), V (3));
+            elsif Name = "divergence_between" then
+               return P.Divergence_Between (V (1), V (2));
+            elsif Name = "line_source_level" then
+               return P.Line_Source_Level (V (1), V (2));
+            else
+               return P.Finite_Line_Source_Level (V (1), V (2), V (3), V (4));
+            end if;
          end Evaluate;
       begin
          for Row of T.Rows loop
@@ -801,38 +803,16 @@ procedure Ada_Tests with SPARK_Mode => Off is
       end Check_Ground_Reflection;
       procedure Check_Paths (Test : in out Fixture) is
          pragma Unreferenced (Test);
-         package Single_Check is new Path_Checks (Float, Single);
-         package Double_Check is new Path_Checks (Long_Float, Double);
-         function Value32 is new Path_Value (Float, Single);
-         function Value64 is new Path_Value (Long_Float, Double);
-         procedure Compare (Name, Args : String; Bound : Long_Float);
-         procedure Compare (Name, Args : String; Bound : Long_Float) is
-         begin
-            Assert
-              (abs (Long_Float (Value32 (Name, Args).Value)
-                    / Value64 (Name, Args).Value
-                    - 1.0)
-               <= Bound,
-               "precision: " & Name & " " & Args);
-         end Compare;
+         function Sample32 is new Path_Sample (Float, Single);
+         function Sample64 is new Path_Sample (Long_Float, Double);
+         S : constant Double.Real_Array := Sample32;
+         D : constant Double.Real_Array := Sample64;
       begin
-         Single_Check.Run;
-         Double_Check.Run;
-         for G of Single.Real_Array'[-0.1, 0.1, 1.0E-9] loop
-            Compare
-              ("ray_radius_of_curvature", "340;" & G'Image & ";0.3", 1.0E-4);
-            Compare ("ray_height", "340;" & G'Image & ";0.3;100", 1.0E-4);
-            Compare
-              ("shadow_zone_distance",
-               "2;1;340;" & Float'Image (-abs G),
-               1.0E-4);
-         end loop;
-         for D of Single.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
-            Compare ("point_source_level", "90;2;" & D'Image, 1.0E-5);
-            Compare ("divergence_between", "2;" & D'Image, 1.0E-5);
-            Compare ("line_source_level", "90;" & D'Image, 1.0E-5);
-            Compare
-              ("finite_line_source_level", "90;" & D'Image & ";-3;7", 1.0E-5);
+         for I in S'Range loop
+            Assert
+              (abs (S (I) / D (I) - 1.0)
+               <= (if I <= 9 then 1.0E-4 else 1.0E-5),
+               "precision agreement" & I'Image);
          end loop;
       end Check_Paths;
       procedure Check_API (Test : in out Fixture) is

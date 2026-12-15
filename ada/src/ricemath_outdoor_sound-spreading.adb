@@ -10,8 +10,8 @@ package body Ricemath_Outdoor_Sound.Spreading is
         First
           (Check ("sound_power_level", Sound_Power_Level),
            First
-             (Check ("directivity_factor", Directivity_Factor, Positive),
-              Check ("distance", Distance, Positive)));
+             (Check ("directivity_factor", Directivity_Factor, API.Positive),
+              Check ("distance", Distance, API.Positive)));
       Four_Pi : constant Real := H.Pi * 4.0;
    begin
       if Fault.Kind /= Success then
@@ -27,8 +27,8 @@ package body Ricemath_Outdoor_Sound.Spreading is
    is
       Fault            : constant Result :=
         First
-          (Check ("reference_distance", Reference_Distance, Positive),
-           Check ("distance", Distance, Positive));
+          (Check ("reference_distance", Reference_Distance, API.Positive),
+           Check ("distance", Distance, API.Positive));
       Ratio, Logarithm : Real;
       Min_Positive     : constant Real :=
         Real'Scaling (1.0, Real'Machine_Emin - 1);
@@ -50,7 +50,7 @@ package body Ricemath_Outdoor_Sound.Spreading is
       Fault         : constant Result :=
         First
           (Check ("sound_power_level", Sound_Power_Level),
-           Check ("distance", Distance, Positive));
+           Check ("distance", Distance, API.Positive));
       Log10_Four_64 : constant Long_Float := 2.0 * 0.3010299956639812;
       Log10_Four    : constant Real := Real (Log10_Four_64);
    begin
@@ -67,7 +67,7 @@ package body Ricemath_Outdoor_Sound.Spreading is
         First
           (Check ("sound_power_level", Sound_Power_Level),
            First
-             (Check ("distance", Distance, Positive),
+             (Check ("distance", Distance, API.Positive),
               First (Check ("start", Start), Check ("end", Endpoint))));
       Four_Pi : constant Real := H.Pi * 4.0;
       Angle   : Real;

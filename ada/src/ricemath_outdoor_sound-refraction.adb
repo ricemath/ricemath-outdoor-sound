@@ -5,7 +5,7 @@ package body Ricemath_Outdoor_Sound.Refraction is
    use API;
    function Ray_Check (C, G, Theta : Real) return Result
    is (First
-         (Check ("sound_speed", C, Positive),
+         (Check ("sound_speed", C, API.Positive),
           First
             (Check ("gradient", G, Finite),
              Check ("launch_angle", Theta, Angle))));
@@ -94,7 +94,7 @@ package body Ricemath_Outdoor_Sound.Refraction is
            First
              (Check ("receiver_height", Receiver_Height, Non_Negative),
               First
-                (Check ("sound_speed", Sound_Speed, Positive),
+                (Check ("sound_speed", Sound_Speed, API.Positive),
                  Check ("gradient", Gradient, Finite))));
       Hh    : Real;
    begin
