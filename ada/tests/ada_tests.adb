@@ -48,6 +48,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          Row : constant Fixtures.Row := T.Rows.First_Element;
          O   : constant Real :=
            Real (Fixtures.Number (Row.Element (T.Column ("o"))));
+         procedure Near (Y, O : Real);
          procedure Near (Y, O : Real) is
          begin
             Assert
@@ -146,6 +147,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
             Relaxation_Frequency_Nitrogen,
             Attenuation_Coefficient);
          function Evaluate
+           (Op : Operation; Args : Fixtures.Fields.Vector) return API.Result;
+         function Evaluate
            (Op : Operation; Args : Fixtures.Fields.Vector) return API.Result
          is
             function V (I : Positive) return Real
@@ -162,12 +165,21 @@ procedure Ada_Tests with SPARK_Mode => Off is
                  when Attenuation_Coefficient          =>
                    Alpha (V (1), V (2), V (3), V (4)));
          end Evaluate;
+         procedure Near (Y, O : Real);
          procedure Near (Y, O : Real) is
          begin
             Assert (abs (Y - O) <= 4.0 * H.Epsilon * abs O, "property bound");
          end Near;
+         procedure Check_Errors;
          procedure Check_Errors is
-            procedure Invalid (Got : API.Result; Name, Reason : String) is
+            procedure Invalid
+              (Got    : API.Result;
+               Name   : String;
+               Reason : String := "must be greater than 0");
+            procedure Invalid
+              (Got    : API.Result;
+               Name   : String;
+               Reason : String := "must be greater than 0") is
             begin
                Assert
                  (Got.Kind = Invalid_Input
@@ -175,19 +187,18 @@ procedure Ada_Tests with SPARK_Mode => Off is
                   and then Got.Fault.Reason = Reason,
                   "error: " & Name);
             end Invalid;
-            Positive : constant String := "must be greater than 0";
             Percent  : constant String := "must be in the stated closed range";
             Overflow : constant API.Result :=
               Alpha (Real'Last, 293.15, 50.0, 101_325.0);
          begin
-            Invalid (S (0.0), "temperature", Positive);
+            Invalid (S (0.0), "temperature");
             Invalid (M (100.5, 0.0, 0.0), "relative_humidity", Percent);
-            Invalid (M (50.0, 0.0, 0.0), "temperature", Positive);
+            Invalid (M (50.0, 0.0, 0.0), "temperature");
             Invalid
               (O (-1.0, 0.0), "molar_concentration", "must be at least 0");
-            Invalid (N (0.0, 0.0, 0.0), "temperature", Positive);
-            Invalid (Alpha (0.0, 0.0, -1.0, 0.0), "frequency", Positive);
-            Invalid (Alpha (1000.0, 0.0, -1.0, 0.0), "temperature", Positive);
+            Invalid (N (0.0, 0.0, 0.0), "temperature");
+            Invalid (Alpha (0.0, 0.0, -1.0, 0.0), "frequency");
+            Invalid (Alpha (1000.0, 0.0, -1.0, 0.0), "temperature");
             Invalid
               (Alpha (1000.0, 293.15, -1.0, 0.0),
                "relative_humidity",
@@ -202,7 +213,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
                         = "the result is not a finite value of the type",
                "overflow value");
          end Check_Errors;
+         procedure Branches;
          procedure Branches is
+            function Dry (F : Real) return Real
+            is (Alpha (F, 293.15, 0.0, 101_325.0).Value);
             --  Dry air at reference pressure switches at 9 Hz and 24 Hz.
             Switches  : constant API.Real_Array := [9.0, 24.0];
             Delta_F   : constant Real := 8.0 * H.Epsilon;
@@ -215,8 +229,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
                declare
                   Below : constant Real :=
                     Alpha (F * (1.0 - Delta_F), 293.15, 0.0, 101_325.0).Value;
-                  At_F  : constant Real :=
-                    Alpha (F, 293.15, 0.0, 101_325.0).Value;
+                  At_F  : constant Real := Dry (F);
                   Above : constant Real :=
                     Alpha (F * (1.0 + Delta_F), 293.15, 0.0, 101_325.0).Value;
                begin
@@ -227,8 +240,9 @@ procedure Ada_Tests with SPARK_Mode => Off is
                      "Debye switch continuity through public API");
                end;
             end loop;
-            Near (Alpha (Far, 293.15, 0.0, 101_325.0).Value, Classical);
+            Near (Dry (Far), Classical);
          end Branches;
+         procedure Properties;
          procedure Properties is
             Last        : Real := 0.0;
             Frequencies : constant API.Real_Array :=

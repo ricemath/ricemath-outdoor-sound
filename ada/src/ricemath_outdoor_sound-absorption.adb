@@ -11,6 +11,11 @@ package body Ricemath_Outdoor_Sound.Absorption is
        (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    type Check_Kind is (Positive, Non_Negative, Percent);
    function Check
+     (Name : String; X : Real; Rule : Check_Kind) return API.Result;
+   function Value (Y : Real) return API.Result;
+   function Nitrogen (M, Temperature, Pressure : Real) return Real;
+   function Debye (X, Fr, F : Real) return Real;
+   function Check
      (Name : String; X : Real; Rule : Check_Kind) return API.Result
    is
       Reason : constant String :=
@@ -38,23 +43,17 @@ package body Ricemath_Outdoor_Sound.Absorption is
          else
            (No_Value, 0, Reason'Length, (No_Value, 0, Reason'Length, Reason)));
    end Value;
-   function Saturation (Temperature : Real) return Real is
-      Exponent : constant Real :=
-        C (4.6151)
-        - C (6.8346)
-          * H.Powf (API.Triple_Point_Temperature / Temperature, C (1.261));
-   begin
-      return H.Exp10 (Exponent);
-   end Saturation;
+   function Saturation (Temperature : Real) return Real
+   is (H.Exp10
+         (C (4.6151)
+          - C (6.8346)
+            * H.Powf (API.Triple_Point_Temperature / Temperature, C (1.261))));
    function Molar (Humidity, Temperature, Pressure : Real) return Real
    is ((Humidity * Saturation (Temperature))
        * (API.Reference_Pressure / Pressure));
-   function Oxygen (M, Pressure : Real) return Real is
-      Q : constant Real :=
-        C (40_400.0) * M * ((C (0.02) + M) / (C (0.391) + M));
-   begin
-      return (Pressure / API.Reference_Pressure) * (24.0 + Q);
-   end Oxygen;
+   function Oxygen (M, Pressure : Real) return Real
+   is ((Pressure / API.Reference_Pressure)
+       * (24.0 + C (40_400.0) * M * ((C (0.02) + M) / (C (0.391) + M))));
    function Nitrogen (M, Temperature, Pressure : Real) return Real is
       Tau : constant Real := Temperature / API.Reference_Temperature;
       E   : constant Real :=
