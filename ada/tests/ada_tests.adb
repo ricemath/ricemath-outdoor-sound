@@ -14,6 +14,7 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Fixtures;
+with Absorption_Checks;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 
 --  IEEE arithmetic and fixture IO are outside SPARK proof.
@@ -23,6 +24,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Check_API (Test : in out Fixture);
       procedure Check_Reader (Test : in out Fixture);
+      procedure Check_Absorption (Test : in out Fixture);
    end API_Tests;
    package body API_Tests is
       use AUnit.Assertions;
@@ -114,6 +116,11 @@ procedure Ada_Tests with SPARK_Mode => Off is
                > 0,
                "line diagnostic");
       end Check_Reader;
+      procedure Check_Absorption (Test : in out Fixture) is
+         pragma Unreferenced (Test);
+      begin
+         Absorption_Checks;
+      end Check_Absorption;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
          Bad     : constant Status := (Invalid_Input, 8, 1, "x", "distance");
@@ -170,6 +177,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
         (Caller.Create
            ("Given fixtures and helpers, when replayed, then bounds hold",
             API_Tests.Check_Reader'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Given absorption fixtures, when replayed, then both types pass",
+            API_Tests.Check_Absorption'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
