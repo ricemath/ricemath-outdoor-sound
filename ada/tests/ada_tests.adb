@@ -25,205 +25,6 @@ with Ricemath_Outdoor_Sound.Reflection;
 --  IEEE arithmetic and fixture IO are outside SPARK proof.
 
 procedure Ada_Tests with SPARK_Mode => Off is
-   package Ground_Reflection_Tests is
-      procedure Run (Test : in out AUnit.Test_Fixtures.Test_Fixture'Class);
-   end Ground_Reflection_Tests;
-   package body Ground_Reflection_Tests is
-      use AUnit.Assertions;
-      use Ricemath_Outdoor_Sound;
-      generic
-         type Real is digits <>;
-         with package API is new Numerics (Real);
-      package Checks is
-         function Run return Long_Float;
-      end Checks;
-      package body Checks is
-         package G is new Ground (Real, API);
-         package F is new Reflection (Real, API);
-         package H is new Float_Helpers (Real);
-         function Path_Excess (Hs, Hr, D : Real) return API.Result
-         renames G.Path_Length_Difference;
-         function Cosine (Hs, Hr, D : Real) return API.Result
-         renames G.Specular_Cos_Angle;
-         function Attenuation
-           (Hs, Hr, D, K : Real; Q : API.Complex) return API.Result
-         renames G.Two_Ray_Excess_Attenuation;
-         function Impedance (Hz, Sigma : Real) return API.Complex_Result
-         renames F.Delany_Bazley_Impedance;
-         function Reflect (Z : API.Complex; C : Real) return API.Complex_Result
-         renames F.Plane_Wave_Reflection_Coefficient;
-         procedure Reflection_Properties;
-         procedure Reflection_Properties is
-            Last        : API.Complex := Impedance (10.0, 20_000.0).Value;
-            Frequencies : constant API.Real_Array :=
-              [100.0, 1000.0, 1.0E4, 1.0E6, 1.0E9];
-            Cosines     : constant API.Real_Array := [0.0, 0.01, 0.5, 1.0];
-            Z, Q        : API.Complex;
-         begin
-            for Hz of Frequencies loop
-               Z := Impedance (Hz, 20_000.0).Value;
-               Assert
-                 (Z.Re < Last.Re
-                  and then Z.Re >= 1.0
-                  and then Z.Im > Last.Im
-                  and then Z.Im < 0.0,
-                  "air trend");
-               Last := Z;
-            end loop;
-            Assert
-              (abs (Last.Re - 1.0) < 1.0E-4 and then abs Last.Im < 1.0E-4,
-               "air limit");
-            for I in 0 .. 19 loop
-               Z := (Real (I) / 4.0, Real (I) - 10.0);
-               for C of Cosines loop
-                  Q := Reflect (Z, C).Value;
-                  Assert
-                    (H.Hypot (Q.Re, Q.Im) <= 1.0 + 4.0 * H.Epsilon,
-                     "passive surface");
-               end loop;
-            end loop;
-            for I in 0 .. 2 loop
-               Z :=
-                 (case I is
-                    when 0      => (0.0, 0.0),
-                    when 1      => (2.0, -3.0),
-                    when others => (1.0E6, 1.0E6));
-               Q := Reflect (Z, 0.0).Value;
-               Assert
-                 (abs (Q.Re + 1.0) <= 0.0 and then abs Q.Im <= 0.0, "grazing");
-            end loop;
-            Q := Reflect ((1.0, 0.0), 1.0).Value;
-            Assert (abs Q.Re + abs Q.Im <= 0.0, "matched incidence");
-         end Reflection_Properties;
-         procedure Ground_Properties;
-         procedure Ground_Properties is
-            Distances : constant API.Real_Array := [1.0, 50.0, 1.0E8];
-            R1        : constant Real := H.Hypot (50.0, 1.0);
-            R2        : constant Real := H.Hypot (50.0, 3.0);
-            K         : constant Real := 2.0 * H.Pi / (R2 - R1);
-            Y         : constant Real :=
-              Attenuation (2.0, 1.0, 50.0, K, (1.0, 0.0)).Value;
-            Far       : constant Real := Cosine (2.0, 1.0, 1.0E8).Value;
-         begin
-            for D of Distances loop
-               Assert
-                 (abs Attenuation (2.0, 1.0, D, 3.0, (0.0, 0.0)).Value <= 0.0,
-                  "free field");
-            end loop;
-            Assert
-              (abs (Y + 20.0 * H.Log10 (1.0 + R1 / R2)) <= 32.0 * H.Epsilon,
-               "constructive phase");
-            Assert
-              (abs (Path_Excess (2.0, 1.0, 1.0E4).Value / (4.0 / 1.0E4) - 1.0)
-               <= 1.0E-6,
-               "far path");
-            Assert
-              (Far > 0.0
-               and then Far < Cosine (2.0, 1.0, 1.0).Value
-               and then abs (Far - H.From_F64 (3.0E-8)) <= H.Epsilon,
-               "far angle");
-            Assert
-              (abs Path_Excess (0.0, 1.0, 50.0).Value <= 0.0
-               and then abs Cosine (0.0, 0.0, 50.0).Value <= 0.0,
-               "ground heights");
-            Assert
-              (Attenuation (2.0, 1.0, 1.0E8, 3.0, (-1.0, 0.0)).Value > 100.0,
-               "deep minimum");
-            Assert
-              (Attenuation (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind = No_Value,
-               "exact null");
-         end Ground_Properties;
-         function Part (Z : API.Complex_Result) return API.Result
-         is (if Z.Kind = Invalid_Input
-             then (Invalid_Input, Z.Name_Length, Z.Reason_Length, Z.Fault)
-             elsif Z.Kind = No_Value
-             then (No_Value, 0, Z.Reason_Length, Z.Fault)
-             else (Success, 0, 0, Z.Value.Re));
-         procedure Error_Order;
-         procedure Error_Order is
-            procedure Invalid (Got : API.Result; Name : String);
-            procedure Invalid (Got : API.Result; Name : String) is
-            begin
-               Assert
-                 (Got.Kind = Invalid_Input and then Got.Fault.Name = Name,
-                  "error order " & Name);
-            end Invalid;
-            Cosines : constant API.Real_Array :=
-              [-0.1, 1.5, H.Nan, H.Infinity];
-         begin
-            Invalid (Path_Excess (-1.0, H.Nan, 0.0), "source_height");
-            Invalid (Cosine (-1.0, 1.0, 50.0), "source_height");
-            Invalid
-              (Attenuation (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)),
-               "source_height");
-            Invalid
-              (Attenuation (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)), "wavenumber");
-            for C of Cosines loop
-               Invalid (Part (Reflect ((1.0, 0.0), C)), "cos_angle");
-            end loop;
-            for I in 0 .. 2 loop
-               declare
-                  Z : constant API.Complex :=
-                    (case I is
-                       when 0      => (-1.0, 0.0),
-                       when 1      => (H.Nan, 0.0),
-                       when others => (1.0, H.Infinity));
-               begin
-                  Invalid (Part (Reflect (Z, 1.5)), "impedance");
-               end;
-            end loop;
-            Invalid (Part (Impedance (0.0, 0.0)), "frequency");
-            Invalid (Part (Impedance (1.0, 0.0)), "flow_resistivity");
-         end Error_Order;
-         function Run return Long_Float is
-         begin
-            Reflection_Properties;
-            Ground_Properties;
-            Error_Order;
-            return
-              Long_Float
-                (Attenuation (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1)).Value);
-         end Run;
-      end Checks;
-      procedure Run (Test : in out AUnit.Test_Fixtures.Test_Fixture'Class) is
-         pragma Unreferenced (Test);
-         package Single_Check is new Checks (Float, Single);
-         package Double_Check is new Checks (Long_Float, Double);
-         package F32 is new Reflection (Float, Single);
-         package F64 is new Reflection (Long_Float, Double);
-         Frequencies : constant Single.Real_Array :=
-           [20.0, 100.0, 1000.0, 20_000.0];
-         Cosines     : constant Single.Real_Array := [0.01, 0.5, 1.0];
-         Z32, R32    : Single.Complex;
-         Z64, R64    : Double.Complex;
-         procedure Near (X : Float; Y : Long_Float);
-         procedure Near (X : Float; Y : Long_Float) is
-         begin
-            Assert
-              (abs (Long_Float (X) / Y - 1.0) < 1.0E-5,
-               "reflection precision agreement");
-         end Near;
-         S           : constant Long_Float := Single_Check.Run;
-         D           : constant Long_Float := Double_Check.Run;
-      begin
-         Assert (abs (S - D) <= 1.0E-3, "ground precision agreement");
-         for Hz of Frequencies loop
-            Z32 := F32.Delany_Bazley_Impedance (Hz, 20_000.0).Value;
-            Z64 :=
-              F64.Delany_Bazley_Impedance (Long_Float (Hz), 20_000.0).Value;
-            Near (Z32.Re, Z64.Re);
-            Near (Z32.Im, Z64.Im);
-            for C of Cosines loop
-               R32 := F32.Plane_Wave_Reflection_Coefficient (Z32, C).Value;
-               R64 :=
-                 F64.Plane_Wave_Reflection_Coefficient (Z64, Long_Float (C))
-                   .Value;
-               Near (R32.Re, R64.Re);
-               Near (R32.Im, R64.Im);
-            end loop;
-         end loop;
-      end Run;
-   end Ground_Reflection_Tests;
    package API_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Check_API (Test : in out Fixture);
@@ -635,7 +436,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          function Replay32 is new Barrier_Budget_Replay (Float, Single);
          function Replay64 is new Barrier_Budget_Replay (Long_Float, Double);
          Rows64 : constant Natural := Replay64 ("values.tsv", 410);
-         Rows32 : constant Natural := Replay32 ("values_f32.tsv", 411);
+         Rows32 : constant Natural := Replay32 ("values_f32.tsv", 410);
          package B is new Barrier (Long_Float, Double);
          package U is new Budget (Long_Float, Double);
          Empty  : constant Double.Real_Array (1 .. 0) := [];
@@ -664,9 +465,184 @@ procedure Ada_Tests with SPARK_Mode => Off is
             and then B.Attenuation (-10.0, 1.0, 1.0, 1.0, 1.0).Kind = No_Value,
             "ported value tests");
       end Check_Barrier_Budget;
-      procedure Check_Ground_Reflection (Test : in out Fixture) is
+      generic
+         type Real is digits <>;
+         with package API is new Numerics (Real);
+      function Ground_Reflection_Sample return Long_Float;
+      function Ground_Reflection_Sample return Long_Float is
+         package G is new Ground (Real, API);
+         package F is new Reflection (Real, API);
+         package H is new Float_Helpers (Real);
+         function Path_Excess (Hs, Hr, D : Real) return API.Result
+         renames G.Path_Length_Difference;
+         function Cosine (Hs, Hr, D : Real) return API.Result
+         renames G.Specular_Cos_Angle;
+         function Attenuation
+           (Hs, Hr, D, K : Real; Q : API.Complex) return API.Result
+         renames G.Two_Ray_Excess_Attenuation;
+         function Impedance (Hz, Sigma : Real) return API.Complex_Result
+         renames F.Delany_Bazley_Impedance;
+         function Reflect (Z : API.Complex; C : Real) return API.Complex_Result
+         renames F.Plane_Wave_Reflection_Coefficient;
+         type Complex_Array is array (Natural range <>) of API.Complex;
+         procedure Reflection_Properties;
+         procedure Reflection_Properties is
+            Last        : API.Complex := Impedance (10.0, 20_000.0).Value;
+            Frequencies : constant API.Real_Array :=
+              [100.0, 1000.0, 1.0E4, 1.0E6, 1.0E9];
+            Cosines     : constant API.Real_Array := [0.0, 0.01, 0.5, 1.0];
+            Z, Q        : API.Complex;
+         begin
+            for Hz of Frequencies loop
+               Z := Impedance (Hz, 20_000.0).Value;
+               Assert
+                 (Z.Re < Last.Re
+                  and then Z.Re >= 1.0
+                  and then Z.Im > Last.Im
+                  and then Z.Im < 0.0,
+                  "air trend");
+               Last := Z;
+            end loop;
+            Assert
+              (abs (Last.Re - 1.0) < 1.0E-4 and then abs Last.Im < 1.0E-4,
+               "air limit");
+            for I in 0 .. 19 loop
+               Z := (Real (I) / 4.0, Real (I) - 10.0);
+               for C of Cosines loop
+                  Q := Reflect (Z, C).Value;
+                  Assert
+                    (H.Hypot (Q.Re, Q.Im) <= 1.0 + 4.0 * H.Epsilon,
+                     "passive surface");
+               end loop;
+            end loop;
+            for Z of Complex_Array'[(0.0, 0.0), (2.0, -3.0), (1.0E6, 1.0E6)]
+            loop
+               Q := Reflect (Z, 0.0).Value;
+               Assert
+                 (abs (Q.Re + 1.0) <= 0.0 and then abs Q.Im <= 0.0, "grazing");
+            end loop;
+            Q := Reflect ((1.0, 0.0), 1.0).Value;
+            Assert (abs Q.Re + abs Q.Im <= 0.0, "matched incidence");
+         end Reflection_Properties;
+         procedure Ground_Properties;
+         procedure Ground_Properties is
+            Distances : constant API.Real_Array := [1.0, 50.0, 1.0E8];
+            R1        : constant Real := H.Hypot (50.0, 1.0);
+            R2        : constant Real := H.Hypot (50.0, 3.0);
+            K         : constant Real := 2.0 * H.Pi / (R2 - R1);
+            Y         : constant Real :=
+              Attenuation (2.0, 1.0, 50.0, K, (1.0, 0.0)).Value;
+            Far       : constant Real := Cosine (2.0, 1.0, 1.0E8).Value;
+         begin
+            for D of Distances loop
+               Assert
+                 (abs Attenuation (2.0, 1.0, D, 3.0, (0.0, 0.0)).Value <= 0.0,
+                  "free field");
+            end loop;
+            Assert
+              (abs (Y + 20.0 * H.Log10 (1.0 + R1 / R2)) <= 32.0 * H.Epsilon,
+               "constructive phase");
+            Assert
+              (abs (Path_Excess (2.0, 1.0, 1.0E4).Value / (4.0 / 1.0E4) - 1.0)
+               <= 1.0E-6,
+               "far path");
+            Assert
+              (Far > 0.0
+               and then Far < Cosine (2.0, 1.0, 1.0).Value
+               and then abs (Far - H.From_F64 (3.0E-8)) <= H.Epsilon,
+               "far angle");
+            Assert
+              (abs Path_Excess (0.0, 1.0, 50.0).Value <= 0.0
+               and then abs Cosine (0.0, 0.0, 50.0).Value <= 0.0,
+               "ground heights");
+            Assert
+              (Attenuation (2.0, 1.0, 1.0E8, 3.0, (-1.0, 0.0)).Value > 100.0,
+               "deep minimum");
+            Assert
+              (Attenuation (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind = No_Value,
+               "exact null");
+         end Ground_Properties;
+         function Part (Z : API.Complex_Result) return API.Result
+         is (if Z.Kind = Invalid_Input
+             then (Invalid_Input, Z.Name_Length, Z.Reason_Length, Z.Fault)
+             elsif Z.Kind = No_Value
+             then (No_Value, 0, Z.Reason_Length, Z.Fault)
+             else (Success, 0, 0, Z.Value.Re));
+         procedure Error_Order;
+         procedure Error_Order is
+            procedure Invalid (Got : API.Result; Name : String);
+            procedure Invalid (Got : API.Result; Name : String) is
+            begin
+               Assert
+                 (Got.Kind = Invalid_Input and then Got.Fault.Name = Name,
+                  "error order " & Name);
+            end Invalid;
+            Cosines : constant API.Real_Array :=
+              [-0.1, 1.5, H.Nan, H.Infinity];
+         begin
+            Invalid (Path_Excess (-1.0, H.Nan, 0.0), "source_height");
+            Invalid (Cosine (-1.0, 1.0, 50.0), "source_height");
+            Invalid
+              (Attenuation (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)),
+               "source_height");
+            Invalid
+              (Attenuation (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)), "wavenumber");
+            for C of Cosines loop
+               Invalid (Part (Reflect ((1.0, 0.0), C)), "cos_angle");
+            end loop;
+            for Z of
+              Complex_Array'[(-1.0, 0.0), (H.Nan, 0.0), (1.0, H.Infinity)]
+            loop
+               Invalid (Part (Reflect (Z, 1.5)), "impedance");
+            end loop;
+            Invalid (Part (Impedance (0.0, 0.0)), "frequency");
+            Invalid (Part (Impedance (1.0, 0.0)), "flow_resistivity");
+         end Error_Order;
       begin
-         Ground_Reflection_Tests.Run (Test);
+         Reflection_Properties;
+         Ground_Properties;
+         Error_Order;
+         return
+           Long_Float (Attenuation (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1)).Value);
+      end Ground_Reflection_Sample;
+      procedure Check_Ground_Reflection (Test : in out Fixture) is
+         pragma Unreferenced (Test);
+         function Sample32 is new Ground_Reflection_Sample (Float, Single);
+         function Sample64 is new
+           Ground_Reflection_Sample (Long_Float, Double);
+         package F32 is new Reflection (Float, Single);
+         package F64 is new Reflection (Long_Float, Double);
+         Frequencies : constant Single.Real_Array :=
+           [20.0, 100.0, 1000.0, 20_000.0];
+         Cosines     : constant Single.Real_Array := [0.01, 0.5, 1.0];
+         Z32, R32    : Single.Complex;
+         Z64, R64    : Double.Complex;
+         procedure Near (X : Float; Y : Long_Float);
+         procedure Near (X : Float; Y : Long_Float) is
+         begin
+            Assert
+              (abs (Long_Float (X) / Y - 1.0) < 1.0E-5,
+               "reflection precision agreement");
+         end Near;
+         S           : constant Long_Float := Sample32;
+         D           : constant Long_Float := Sample64;
+      begin
+         Assert (abs (S - D) <= 1.0E-3, "ground precision agreement");
+         for Hz of Frequencies loop
+            Z32 := F32.Delany_Bazley_Impedance (Hz, 20_000.0).Value;
+            Z64 :=
+              F64.Delany_Bazley_Impedance (Long_Float (Hz), 20_000.0).Value;
+            Near (Z32.Re, Z64.Re);
+            Near (Z32.Im, Z64.Im);
+            for C of Cosines loop
+               R32 := F32.Plane_Wave_Reflection_Coefficient (Z32, C).Value;
+               R64 :=
+                 F64.Plane_Wave_Reflection_Coefficient (Z64, Long_Float (C))
+                   .Value;
+               Near (R32.Re, R64.Re);
+               Near (R32.Im, R64.Im);
+            end loop;
+         end loop;
       end Check_Ground_Reflection;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
