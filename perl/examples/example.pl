@@ -1,3 +1,5 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
@@ -19,3 +21,5 @@ if ( !$ok && ref $error && $error->isa('Math::RiceMath::OutdoorSound::Error') ) 
     printf "error kind: %s\n", $error->kind_name;
 }
 else { print "no error\n"; }
+
+1;

@@ -25,7 +25,8 @@ my $document = read_text("$Bin/../../docs/perl.md");
 my $source   = read_text($script);
 
 # Given the document, when its marker is read, then a text block follows it.
-my ($expected) = $document =~ /<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example\.pl[ ]-->\n\n```text\n(.*?)```/xms;
+my $marker = qr/<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example[.]pl[ ]-->\n\n/xms;
+my ($expected) = $document =~ /$marker```text\n(.*?)```/xms;
 ok defined $expected, 'expected output block found after the marker';
 
 # Given the example, when run, then its output equals the document block line by line.

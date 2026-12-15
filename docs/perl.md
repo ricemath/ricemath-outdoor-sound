@@ -63,6 +63,8 @@ A lint exception is written on its line as `## no critic (Policy::Name) -- reaso
 The script `perl/examples/example.pl`:
 
 ```perl
+package main;
+
 use 5.020;
 use strict;
 use warnings;
@@ -84,6 +86,8 @@ if ( !$ok && ref $error && $error->isa('Math::RiceMath::OutdoorSound::Error') ) 
     printf "error kind: %s\n", $error->kind_name;
 }
 else { print "no error\n"; }
+
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->
