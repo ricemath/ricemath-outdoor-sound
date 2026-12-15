@@ -4,9 +4,9 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use English    qw( -no_match_vars );
-use FindBin    qw($Bin);
+use Carp    qw(croak);
+use English qw( -no_match_vars );
+use FindBin qw($Bin);
 use Test2::V0;
 
 use Math::RiceMath::OutdoorSound ();
@@ -43,8 +43,10 @@ ok close($process), 'example exits with zero';
 my @got  = split /\n/xms, $output;
 my @want = split /\n/xms, defined $expected ? $expected : q{};
 is scalar @got, scalar @want, 'output has the documented number of lines';
+
 for my $index ( 0 .. $#want ) {
-    is $got[$index], $want[$index], 'output line ' . ( $index + 1 ) . " equals the document: $want[$index]";
+    is $got[$index], $want[$index],
+        'output line ' . ( $index + 1 ) . " equals the document: $want[$index]";
 }
 
 # Given the document, when its perl block is read, then it equals the script.
