@@ -15,6 +15,7 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Fixtures;
+with Path_Checks;
 with Ricemath_Outdoor_Sound.Absorption;
 with Ricemath_Outdoor_Sound.Barrier;
 with Ricemath_Outdoor_Sound.Budget;
@@ -141,6 +142,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
    package API_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Check_API (Test : in out Fixture);
+      procedure Check_Paths (Test : in out Fixture);
       procedure Check_Ground_Reflection (Test : in out Fixture);
       procedure Check_Reader (Test : in out Fixture);
       procedure Check_Absorption (Test : in out Fixture);
@@ -604,6 +606,14 @@ procedure Ada_Tests with SPARK_Mode => Off is
             end loop;
          end loop;
       end Check_Ground_Reflection;
+      procedure Check_Paths (Test : in out Fixture) is
+         pragma Unreferenced (Test);
+         procedure Single_Check is new Path_Checks (Float, Single);
+         procedure Double_Check is new Path_Checks (Long_Float, Double);
+      begin
+         Single_Check ("values_f32.tsv");
+         Double_Check ("values.tsv");
+      end Check_Paths;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
          Bad     : constant Status := (Invalid_Input, 8, 1, "x", "distance");
@@ -672,6 +682,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
         (Caller.Create
            ("Given ground and reflection, when checked, then properties hold",
             API_Tests.Check_Ground_Reflection'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Given rays and spreading, when replayed, then both types pass",
+            API_Tests.Check_Paths'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
