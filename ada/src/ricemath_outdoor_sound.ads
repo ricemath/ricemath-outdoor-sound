@@ -84,4 +84,6 @@ is
       Triple_Point_Temperature    : constant Real :=
         Real (Triple_Point_Temperature_64);
    end Numerics;
+   package Single is new Numerics (Float);
+   package Double is new Numerics (Long_Float);
 end Ricemath_Outdoor_Sound;
