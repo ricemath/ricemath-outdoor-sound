@@ -23,7 +23,8 @@ sub read_text {
 ok lives { require Math::RiceMath::OutdoorSound; }, 'module loads';
 
 my $root     = "$Bin/..";
-my @manifest = split /\n/xms, read_text("$root/MANIFEST");
+my @manifest = grep { !/\A(?:META|MYMETA)[.](?:yml|json)\z/xms }
+    split /\n/xms, read_text("$root/MANIFEST");
 my @files;
 find(
     {   no_chdir => 1,

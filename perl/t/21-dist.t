@@ -7,6 +7,7 @@ use warnings;
 use Carp    qw(croak);
 use English qw( -no_match_vars );
 use CPAN::Meta;
+use CPAN::Meta::Validator;
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Find qw(find);
@@ -69,7 +70,9 @@ for my $step ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ 'make', 'distmeta' ],
 }
 
 # Given generated metadata, when validated, then meta-spec 2 and release resources exist.
-my $meta = CPAN::Meta->load_file("$copy/Math-RiceMath-OutdoorSound-v0.1.1/META.json");
+my $meta      = CPAN::Meta->load_file("$copy/Math-RiceMath-OutdoorSound-v0.1.1/META.json");
+my $validator = CPAN::Meta::Validator->new( $meta->as_struct, { version => 2 } );
+ok $validator->is_valid, 'metadata validates against meta-spec 2';
 is $meta->meta_spec_version, 2,                                     'meta-spec version 2';
 is [ $meta->authors ],       ['Kevin J. Rice <info@ricemath.com>'], 'author';
 is [ $meta->licenses ],      ['mit'],                               'MIT license';
