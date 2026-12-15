@@ -74,7 +74,6 @@ is
          end case;
       end record;
       Pi_64 : constant Long_Float := 3.141592653589793;
-      --  Input checks return the first fault in argument order.
       function Invalid (Name, Reason : String) return Result
       is (Invalid_Input,
           Name'Length,

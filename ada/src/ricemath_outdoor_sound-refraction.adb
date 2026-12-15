@@ -21,7 +21,6 @@ package body Ricemath_Outdoor_Sound.Refraction is
       end if;
       return Value (Sound_Speed / (abs Gradient * H.Cos (Launch_Angle)));
    end Ray_Radius_Of_Curvature;
-   --  Binary attributes normalize exactly, including subnormal inputs.
    function Exceeds_Radius (G0, X0, C0 : Real) return Boolean;
    function Exceeds_Radius (G0, X0, C0 : Real) return Boolean is
       G                 : constant Real := Real'Fraction (G0);

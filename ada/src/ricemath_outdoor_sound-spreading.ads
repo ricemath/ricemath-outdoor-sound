@@ -4,8 +4,7 @@ generic
 package Ricemath_Outdoor_Sound.Spreading with SPARK_Mode => Off is
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  Levels: dB re 1 pW (line: /m) and 20 micropascal; 400 rayl air.
-   --  Lengths: m; Invalid_Input: first nonfinite/bad bound in argument order.
-   --  No_Value: nonfinite output.
+   --  Lengths: m; Invalid_Input: first bad input; No_Value: nonfinite output.
    --  Lw + 10 log10 (Q / (4 pi)) - 20 log10 r; Q and r > 0.
    function Point_Source_Level
      (Sound_Power_Level, Directivity_Factor, Distance : Real)
