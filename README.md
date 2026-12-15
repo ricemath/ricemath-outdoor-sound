@@ -10,6 +10,7 @@ You supply the sound from the pump, the distances, and the air conditions.
 You can then compare the result with a case that has a wall between the pump and the house.
 
 A pure Go port of every function is in `go/` (package `outdoorsound`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+A Perl binding of the C library is in `perl/`; see [docs/perl.md](docs/perl.md).
 
 The crate works with `f32` and `f64`. It allocates no memory, uses no `unsafe` code and has one dependency, `libm`.
 
