@@ -31,6 +31,7 @@ package body Ricemath_Outdoor_Sound.Reflection is
    is (if H.Is_Finite (Y)
        then (Success, 0, 0, Y)
        else (No_Value, 0, Missing.Reason_Length, Missing));
+   function Pair (Re, Im : Real) return API.Complex_Result;
    function Pair (Re, Im : Real) return API.Complex_Result is
       A     : constant Result := Value (Re);
       B     : constant Result := Value (Im);

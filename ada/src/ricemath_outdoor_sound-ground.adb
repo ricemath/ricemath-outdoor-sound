@@ -37,6 +37,7 @@ package body Ricemath_Outdoor_Sound.Ground is
           First
             (Check ("receiver_height", Hr, Non_Negative),
              Check ("distance", D, Positive))));
+   function Path_Excess (Hs, Hr, D : Real) return Real;
    function Path_Excess (Hs, Hr, D : Real) return Real is
       R1 : constant Real := H.Hypot (D, Hs - Hr);
       R2 : constant Real := H.Hypot (D, Hs + Hr);
