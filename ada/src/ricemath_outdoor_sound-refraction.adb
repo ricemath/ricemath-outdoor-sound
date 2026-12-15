@@ -24,22 +24,20 @@ package body Ricemath_Outdoor_Sound.Refraction is
    --  Binary attributes normalize exactly, including subnormal inputs.
    function Exceeds_Radius (G0, X0, C0 : Real) return Boolean;
    function Exceeds_Radius (G0, X0, C0 : Real) return Boolean is
-      G                 : constant Real := Real'Fraction (G0) * 2.0;
-      X                 : constant Real := Real'Fraction (X0) * 2.0;
-      C                 : Real := Real'Fraction (C0) * 2.0;
-      Ce                : constant Integer := Real'Exponent (C0) - 1;
+      G                 : constant Real := Real'Fraction (G0);
+      X                 : constant Real := Real'Fraction (X0);
+      C                 : Real := Real'Fraction (C0);
       E                 : constant Integer :=
-        Real'Exponent (G0) + Real'Exponent (X0) - 2;
+        Real'Exponent (G0) + Real'Exponent (X0) - Real'Exponent (C0);
       P, Gh, Gl, Xh, Xl : Real;
       Bits              : constant Positive := Real'Machine_Mantissa / 2;
    begin
-      if E > Ce then
+      if E > 1 then
          return True;
-      elsif E < Ce - 1 then
+      elsif E < 0 then
          return False;
-      elsif E < Ce then
-         C := C * 2.0;
       end if;
+      C := Real'Scaling (C, -E);
       P := G * X;
       if P /= C then
          return P > C;

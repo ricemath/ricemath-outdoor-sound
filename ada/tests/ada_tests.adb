@@ -750,19 +750,16 @@ procedure Ada_Tests with SPARK_Mode => Off is
          pragma Unreferenced (Test);
          function Sample32 is new Path_Sample (Float, Single);
          function Sample64 is new Path_Sample (Long_Float, Double);
+         function Agree (S, D : Double.Real_Array) return Boolean
+         is (for all I in S'Range => abs (S (I) / D (I) - 1.0) <= 1.0E-5);
+         G : Float := -0.1;
       begin
          for X of Single.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
-            declare
-               G : constant Float :=
-                 (if X = 0.5 then -0.1 elsif X = 1.0 then 0.1 else 1.0E-9);
-               S : constant Double.Real_Array := Sample32 (G, X);
-               D : constant Double.Real_Array :=
-                 Sample64 (Long_Float (G), Long_Float (X));
-            begin
-               for I in S'Range loop
-                  Assert (abs (S (I) / D (I) - 1.0) <= 1.0E-5, "precision");
-               end loop;
-            end;
+            Assert
+              (Agree
+                 (Sample32 (G, X), Sample64 (Long_Float (G), Long_Float (X))),
+               "precision");
+            G := (if X = 0.5 then 0.1 else 1.0E-9);
          end loop;
       end Check_Paths;
       procedure Check_API (Test : in out Fixture) is
