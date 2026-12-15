@@ -13,6 +13,8 @@ with Ricemath_Outdoor_Sound;
 with AUnit.Test_Fixtures;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
+with Example;
 with Ada.Text_IO;
 with Fixtures;
 with Ricemath_Outdoor_Sound.Absorption;
@@ -239,6 +241,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
    package API_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Check_API (Test : in out Fixture);
+      procedure Check_Docs (Test : in out Fixture);
       procedure Check_Paths (Test : in out Fixture);
       procedure Check_Ground_Reflection (Test : in out Fixture);
       procedure Check_Reader (Test : in out Fixture);
@@ -737,6 +740,87 @@ procedure Ada_Tests with SPARK_Mode => Off is
          Check32;
          Check64;
       end Check_Paths;
+      procedure Check_Docs (Test : in out Fixture) is
+         pragma Unreferenced (Test);
+         use Ada.Strings.Fixed;
+         function Read (Path : String) return String;
+         function Block (Marker : String) return String;
+         function Read (Path : String) return String is
+            File   : Ada.Text_IO.File_Type;
+            Result : Ada.Strings.Unbounded.Unbounded_String;
+         begin
+            Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+            while not Ada.Text_IO.End_Of_File (File) loop
+               Ada.Strings.Unbounded.Append
+                 (Result, Ada.Text_IO.Get_Line (File) & ASCII.LF);
+            end loop;
+            Ada.Text_IO.Close (File);
+            return Ada.Strings.Unbounded.To_String (Result);
+         end Read;
+         Docs  : constant String := Read ("docs/ada.md");
+         --  The fenced block that follows a marker comment of the page.
+         function Block (Marker : String) return String is
+            Mark  : constant Natural := Index (Docs, Marker);
+            Fence : constant Natural :=
+              (if Mark > 0 then Index (Docs, "```", Mark) else 0);
+            From  : constant Natural :=
+              (if Fence > 0
+               then Index (Docs, "" & ASCII.LF, Fence) + 1
+               else 0);
+            Close : constant Natural :=
+              (if From > 0 then Index (Docs, "```", From) else 0);
+         begin
+            Assert (Close > 0, "docs/ada.md lacks " & Marker);
+            return Docs (From .. Close - 1);
+         end Block;
+         procedure Same (Name, Actual, Expected : String);
+         procedure Same (Name, Actual, Expected : String) is
+            Line : Positive := 1;
+         begin
+            for I in Actual'Range loop
+               exit when I > Expected'Last;
+               Assert
+                 (Actual (I) = Expected (I - Actual'First + Expected'First),
+                  Name & " differs at line" & Line'Image);
+               if Actual (I) = ASCII.LF then
+                  Line := Line + 1;
+               end if;
+            end loop;
+            Assert
+              (Actual = Expected,
+               Name & " differs at the end; expected:" & ASCII.LF & Expected);
+         end Same;
+         Names : constant String :=
+           "Saturation_Pressure_Ratio Molar_Concentration_Water_Vapour "
+           & "Relaxation_Frequency_Oxygen Relaxation_Frequency_Nitrogen "
+           & "Attenuation_Coefficient Point_Source_Level Divergence_Between "
+           & "Line_Source_Level Finite_Line_Source_Level "
+           & "Delany_Bazley_Impedance Plane_Wave_Reflection_Coefficient "
+           & "Path_Length_Difference Specular_Cos_Angle "
+           & "Two_Ray_Excess_Attenuation Barrier_Path_Difference "
+           & "Fresnel_Number Barrier_Attenuation Kurze_Anderson_Attenuation "
+           & "Ray_Radius_Of_Curvature Ray_Height Shadow_Zone_Distance "
+           & "Receiver_Level Meteorological_Correction A_Weighted_Level "
+           & "Ground_Attenuation_Alternative ";
+         First : Positive := 1;
+      begin
+         for I in Names'Range loop
+            if Names (I) = ' ' then
+               Assert
+                 (Index (Docs, "### " & Names (First .. I - 1) & ASCII.LF) > 0,
+                  "docs/ada.md lacks " & Names (First .. I - 1));
+               First := I + 1;
+            end if;
+         end loop;
+         Same
+           ("docs/ada.md output",
+            Block ("<!-- expected output of ada/examples/example_main.adb"),
+            Example.Output);
+         Same
+           ("docs/ada.md code",
+            Block ("<!-- code of ada/examples/example.adb"),
+            Read ("ada/examples/example.adb"));
+      end Check_Docs;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
          Bad     : constant Status := (Invalid_Input, 8, 1, "x", "distance");
@@ -809,6 +893,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
         (Caller.Create
            ("Given rays and spreading, when replayed, then both types pass",
             API_Tests.Check_Paths'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Given docs/ada.md, when the example runs, then page agrees",
+            API_Tests.Check_Docs'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
