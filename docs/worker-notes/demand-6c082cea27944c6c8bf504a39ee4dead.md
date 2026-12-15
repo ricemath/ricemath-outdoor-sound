@@ -18,3 +18,4 @@ All 14 Ada gate regression scenarios now pass, including the file budget. The fi
 Ada build, format, SPARK proof (14 checks) and AUnit pass. Full gate reached Perl but failed when a truncated-output marker appeared in its file list; investigating the find command environment.
 The injected find shim truncates its output, corrupting the gate file list. Rerunning the unmodified gate with /usr/bin before the shim and the writable cache override.
 The final gate rerun uses the system find command. Rust and target checks pass again; Python bindings are rebuilding for the selected system interpreter.
+System-find gate rerun passes Ada checks again; gnatcheck is unavailable and skipped by the declared gate. C checks pass and the remaining WebAssembly and Perl checks are running.
