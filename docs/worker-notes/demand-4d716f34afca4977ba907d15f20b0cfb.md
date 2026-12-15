@@ -13,3 +13,4 @@ The rerun with writable cache paths passed Rust and all 90 Python tests again, a
 Writable cache paths resolved the environment fault: Go staticcheck and golangci-lint passed with zero issues. The gate is running Go race tests and benchmarks next.
 Go race tests and benchmarks passed. The gate is compiling its existing cross-platform Go targets before the C, wasm and Perl steps.
 The gate remains in Go cross compilation with no reported failure; waiting for the existing platform builds to finish rather than changing any gate step.
+Finished: full tools/gate.sh exited 0 with final line GATE GREEN using writable cache environment paths; all Perl checks and 29 assertions passed. No publish or git write was performed.
