@@ -757,7 +757,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
             Ada.Text_IO.Close (File);
             return Ada.Strings.Unbounded.To_String (Result);
          end Read;
-         Docs : constant String := Read ("docs/ada.md");
+         Docs  : constant String := Read ("docs/ada.md");
          --  The fenced block that follows a marker comment of the page.
          function Block (Marker : String) return String is
             Mark  : constant Natural := Index (Docs, Marker);
@@ -823,7 +823,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
       end Check_Docs;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
-         Bad   : constant Status := (Invalid_Input, 8, 1, "x", "distance");
+         Bad     : constant Status := (Invalid_Input, 8, 1, "x", "distance");
          Missing : constant Status := (No_Value, 0, 1, "r");
          Empty   : constant Status := (Invalid_Input, 0, 0, "", "");
          Good    : constant Double.Result := (Success, 0, 0, 1.5);
