@@ -152,41 +152,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
       package H is new Float_Helpers (Real);
       package R is new Refraction (Real, API);
       package S is new Spreading (Real, API);
-      package Replay is new Fixtures.Replays (Real, API);
-      type Operation is
-        (Ray_Radius_Of_Curvature,
-         Ray_Height,
-         Shadow_Zone_Distance,
-         Point_Source_Level,
-         Divergence_Between,
-         Line_Source_Level,
-         Finite_Line_Source_Level);
-      type Counts is array (Operation) of Natural;
-      Want     : constant Counts := [36, 86, 34, 73, 17, 21, 30];
-      Bad_Rows : constant Counts := [11, 20, 20, 10, 8, 6, 12];
-      function Evaluate (Op : Operation; Args : String) return API.Result;
-      function Evaluate (Op : Operation; Args : String) return API.Result is
-         F : constant Fixtures.Fields.Vector := Fixtures.Split (Args, ';');
-         function V (I : Positive) return Real
-         is (Real (Fixtures.Number (F.Element (I))));
-      begin
-         return
-           (case Op is
-              when Ray_Radius_Of_Curvature  =>
-                R.Ray_Radius_Of_Curvature (V (1), V (2), V (3)),
-              when Ray_Height               =>
-                R.Ray_Height (V (1), V (2), V (3), V (4)),
-              when Shadow_Zone_Distance     =>
-                R.Shadow_Zone_Distance (V (1), V (2), V (3), V (4)),
-              when Point_Source_Level       =>
-                S.Point_Source_Level (V (1), V (2), V (3)),
-              when Divergence_Between       =>
-                S.Divergence_Between (V (1), V (2)),
-              when Line_Source_Level        =>
-                S.Line_Source_Level (V (1), V (2)),
-              when Finite_Line_Source_Level =>
-                S.Finite_Line_Source_Level (V (1), V (2), V (3), V (4)));
-      end Evaluate;
       procedure Near (Actual, Expected : Real; Factor : Real := 64.0);
       procedure Near (Actual, Expected : Real; Factor : Real := 64.0) is
       begin
@@ -327,39 +292,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
             "input checks precede model errors");
       end Errors_First;
       procedure Run (File : String) is
-         T            : constant Fixtures.Table :=
-           Fixtures.Read ("tests/fixtures/" & File);
-         Rows, Errors : Counts := [others => 0];
+         pragma Unreferenced (File);
       begin
-         for Row of T.Rows loop
-            declare
-               Name : constant String := Row.Element (T.Column ("function"));
-            begin
-               for Op in Operation loop
-                  if Ada.Characters.Handling.To_Lower (Operation'Image (Op))
-                    = Name
-                  then
-                     declare
-                        Got : constant API.Result :=
-                          Evaluate (Op, Row.Element (T.Column ("args")));
-                     begin
-                        Rows (Op) := Rows (Op) + 1;
-                        if Got.Kind /= Success then
-                           Errors (Op) := Errors (Op) + 1;
-                        end if;
-                        Assert
-                          (Replay.Matches (T, Row, Got),
-                           File
-                           & ": "
-                           & Name
-                           & " "
-                           & Row.Element (T.Column ("args")));
-                     end;
-                  end if;
-               end loop;
-            end;
-         end loop;
-         Assert (Rows = Want and then Errors = Bad_Rows, "all fixture rows");
          Rays;
          Levels;
          Errors_First;
@@ -661,6 +595,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
       function Barrier_Budget_Replay
         (File : String; Want : Natural) return Natural
       is
+         package P is new Spreading (Real, API);
+         package C is new Refraction (Real, API);
          package B is new Barrier (Real, API);
          package U is new Budget (Real, API);
          package R is new Fixtures.Replays (Real, API);
@@ -699,7 +635,21 @@ procedure Ada_Tests with SPARK_Mode => Off is
                return Items;
             end Slice;
          begin
-            if Name = "path_length_difference" then
+            if Name = "ray_radius_of_curvature" then
+               return C.Ray_Radius_Of_Curvature (V (1), V (2), V (3));
+            elsif Name = "ray_height" then
+               return C.Ray_Height (V (1), V (2), V (3), V (4));
+            elsif Name = "shadow_zone_distance" then
+               return C.Shadow_Zone_Distance (V (1), V (2), V (3), V (4));
+            elsif Name = "point_source_level" then
+               return P.Point_Source_Level (V (1), V (2), V (3));
+            elsif Name = "divergence_between" then
+               return P.Divergence_Between (V (1), V (2));
+            elsif Name = "line_source_level" then
+               return P.Line_Source_Level (V (1), V (2));
+            elsif Name = "finite_line_source_level" then
+               return P.Finite_Line_Source_Level (V (1), V (2), V (3), V (4));
+            elsf Name = "path_length_difference" then
                return G.Path_Length_Difference (V (1), V (2), V (3));
             elsif Name = "specular_cos_angle" then
                return G.Specular_Cos_Angle (V (1), V (2), V (3));

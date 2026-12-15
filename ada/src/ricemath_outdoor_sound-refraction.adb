@@ -46,35 +46,22 @@ package body Ricemath_Outdoor_Sound.Refraction is
       end if;
       return Value (Sound_Speed / (abs Gradient * H.Cos (Launch_Angle)));
    end Ray_Radius_Of_Curvature;
-   --  Normalize positive finite inputs so partial products cannot overflow.
-   procedure Normalize (X : in out Real; Exponent : out Integer);
-   procedure Normalize (X : in out Real; Exponent : out Integer) is
-   begin
-      Exponent := 0;
-      while X >= 2.0 loop
-         X := X * 0.5;
-         Exponent := Exponent + 1;
-      end loop;
-      while X < 1.0 loop
-         X := X * 2.0;
-         Exponent := Exponent - 1;
-      end loop;
-   end Normalize;
+   --  Binary attributes normalize exactly, including subnormal inputs.
    function Exceeds_Radius (Gradient, Distance, Speed : Real) return Boolean;
    function Exceeds_Radius (Gradient, Distance, Speed : Real) return Boolean is
-      G                               : Real := Gradient;
-      X                               : Real := Distance;
-      C                               : Real := Speed;
-      Ge, Xe, Ce, Exponent            : Integer;
+      G                               : constant Real :=
+        Real'Fraction (Gradient) * 2.0;
+      X                               : constant Real :=
+        Real'Fraction (Distance) * 2.0;
+      C                               : Real := Real'Fraction (Speed) * 2.0;
+      Ce : constant Integer := Real'Exponent (Speed) - 1;
+      Exponent : constant Integer :=
+        Real'Exponent (Gradient) + Real'Exponent (Distance) - 2;
       Product, Gs, Gh, Gl, Xs, Xh, Xl : Real;
       Splitter_64                     : constant Long_Float :=
         (if Real'Machine_Mantissa = 24 then 4097.0 else 134_217_729.0);
       Splitter                        : constant Real := Real (Splitter_64);
    begin
-      Normalize (G, Ge);
-      Normalize (X, Xe);
-      Normalize (C, Ce);
-      Exponent := Ge + Xe;
       if Exponent > Ce then
          return True;
       elsif Exponent < Ce - 1 then
