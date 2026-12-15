@@ -1,4 +1,6 @@
 with Ada.Text_IO;
+with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 
 package body Fixtures
@@ -30,11 +32,11 @@ is
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Raw   : constant String := Ada.Text_IO.Get_Line (File);
-            Last  : constant Natural :=
-              (if Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR
-               then Raw'Last - 1
-               else Raw'Last);
-            Text  : constant String := Raw (Raw'First .. Last);
+            Text  : constant String :=
+              Ada.Strings.Fixed.Trim
+                (Raw,
+                 Ada.Strings.Maps.Null_Set,
+                 Ada.Strings.Maps.To_Set (ASCII.CR));
             Cells : Fields.Vector;
          begin
             Line := Line + 1;
@@ -47,7 +49,7 @@ is
                     with
                       Path & " line" & Natural'Image (Line) & ": field count";
                else
-                  T.Rows.Append (Row'(Line, Cells));
+                  T.Rows.Append (Cells);
                end if;
             end if;
          end;
@@ -64,49 +66,24 @@ is
          end if;
          raise;
    end Read;
-   function Column (T : Table; Name : String) return Positive is
-   begin
-      for I in T.Columns.First_Index .. T.Columns.Last_Index loop
-         if T.Columns.Element (I) = Name then
-            return I;
-         end if;
-      end loop;
-      raise Format_Error with "no column " & Name;
-   end Column;
-   function Number (Field : String) return Long_Float is
-   begin
-      if Field = "nan" then
-         return H.Nan;
-      elsif Field = "inf" then
-         return H.Infinity;
-      elsif Field = "-inf" then
-         return -H.Infinity;
-      end if;
-      return Long_Float'Value (Field);
-   exception
-      when Constraint_Error =>
-         raise Format_Error with "bad number: " & Field;
-   end Number;
+   function Column (T : Table; Name : String) return Positive
+   is (Positive (T.Columns.Find_Index (Name)));
+   function Number (Field : String) return Long_Float
+   is (if Field = "nan"
+       then H.Nan
+       elsif Field = "inf"
+       then H.Infinity
+       elsif Field = "-inf"
+       then -H.Infinity
+       else Long_Float'Value (Field));
    package body Replays is
       Epsilon : constant Long_Float := 2.0**(1 - Real'Machine_Mantissa);
-      function Arguments (Field : String) return API.Real_Array is
-         Parts  : constant Fields.Vector := Split (Field, ';');
-         Result : API.Real_Array (0 .. Natural (Parts.Length) - 1);
-      begin
-         if Field = "-" then
-            return [1 .. 0 => 0.0];
-         end if;
-         for I in Result'Range loop
-            Result (I) := Real (Number (Parts.Element (I + 1)));
-         end loop;
-         return Result;
-      end Arguments;
       function Value_OK (Y, O, Scale, K : Long_Float) return Boolean
       is (abs (Y - O) <= K * (Epsilon * Scale));
       function Matches (T : Table; R : Row; Got : API.Result) return Boolean is
          use Ricemath_Outdoor_Sound;
          function Cell (Name : String) return String
-         is (R.Fields.Element (T.Column (Name)));
+         is (R.Element (T.Column (Name)));
          Error : constant String := Cell ("error");
       begin
          if Error /= "-" then

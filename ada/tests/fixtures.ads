@@ -7,10 +7,7 @@ package Fixtures
 is
    --  The test reader uses IO, containers and IEEE arithmetic.
    package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
-   type Row is record
-      Line   : Positive;
-      Fields : Fixtures.Fields.Vector;
-   end record;
+   subtype Row is Fields.Vector;
    package Rows is new Ada.Containers.Vectors (Positive, Row);
    type Table is tagged record
       Columns : Fields.Vector;
@@ -26,7 +23,6 @@ is
       type Real is digits <>;
       with package API is new Ricemath_Outdoor_Sound.Numerics (Real);
    package Replays is
-      function Arguments (Field : String) return API.Real_Array;
       function Value_OK (Y, O, Scale, K : Long_Float) return Boolean;
       function Matches (T : Table; R : Row; Got : API.Result) return Boolean;
    end Replays;

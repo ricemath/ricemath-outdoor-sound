@@ -29,14 +29,6 @@ is
       end Near;
    begin
       Assert (Natural (T.Rows.Length) = Count, "Go reader count");
-      for Row of T.Rows loop
-         declare
-            A : constant API.Real_Array :=
-              R.Arguments (Row.Fields.Element (3));
-         begin
-            Assert (A'Length < 100, "argument list");
-         end;
-      end loop;
       Near (H.Sqrt (4.0), 2.0);
       Near (H.Log10 (1000.0), 3.0);
       Near (H.Exp10 (2.0), 100.0);
@@ -64,7 +56,7 @@ is
              0,
              Real
                (Fixtures.Number
-                  (T.Rows.First_Element.Fields.Element (T.Column ("o")))))),
+                  (T.Rows.First_Element.Element (T.Column ("o")))))),
          "oracle accepted");
       Assert
         (not R.Matches (T, T.Rows.First_Element, (Success, 0, 0, 0.0)),

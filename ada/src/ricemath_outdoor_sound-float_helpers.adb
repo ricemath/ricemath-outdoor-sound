@@ -61,13 +61,8 @@ is
       --  Correct the rounding lost when forming 1 + X.
       return Ln (U) * (X / (U - 1.0));
    end Ln_1p;
-   function Log10 (X : Real) return Real is
-   begin
-      if X <= 0.0 then
-         return Ln (X);
-      end if;
-      return Math.Log (X, 10.0);
-   end Log10;
+   function Log10 (X : Real) return Real
+   is (if X <= 0.0 then Ln (X) else Math.Log (X, 10.0));
    function Exp10 (X : Real) return Real
    is (Powf (10.0, X));
    function Powf (X, Y : Real) return Real is
@@ -110,26 +105,23 @@ is
        elsif not Is_Finite (X)
        then Real'Copy_Sign (1.0, X)
        else Math.Tanh (X));
-   function Atan2 (Y, X : Real) return Real is
-   begin
-      if Is_Nan (X) or else Is_Nan (Y) then
-         return Nan;
-      elsif not Is_Finite (Y) then
-         if not Is_Finite (X) then
-            return
-              Real'Copy_Sign
-                ((if X > 0.0 then Pi / 4.0 else 3.0 * Pi / 4.0), Y);
-         end if;
-         return Real'Copy_Sign (Pi / 2.0, Y);
-      elsif not Is_Finite (X) then
-         return Real'Copy_Sign ((if X > 0.0 then 0.0 else Pi), Y);
-      elsif Y = 0.0 then
-         return
-           Real'Copy_Sign
-             ((if Real'Copy_Sign (1.0, X) < 0.0 then Pi else 0.0), Y);
-      end if;
-      return Math.Arctan (Y, X);
-   end Atan2;
+   function Atan2 (Y, X : Real) return Real
+   is (if Is_Nan (X) or else Is_Nan (Y)
+       then Nan
+       elsif not Is_Finite (Y)
+       then
+         Real'Copy_Sign
+           ((if Is_Finite (X)
+             then Pi / 2.0
+             elsif X > 0.0
+             then Pi / 4.0
+             else 3.0 * Pi / 4.0),
+            Y)
+       elsif not Is_Finite (X) or else Y = 0.0
+       then
+         Real'Copy_Sign
+           ((if Real'Copy_Sign (1.0, X) < 0.0 then Pi else 0.0), Y)
+       else Math.Arctan (Y, X));
    function Hypot (X, Y : Real) return Real is
       A : constant Real := Maximum (abs X, abs Y);
       B : constant Real := Minimum (abs X, abs Y);
