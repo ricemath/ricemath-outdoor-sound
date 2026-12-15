@@ -25,6 +25,123 @@ with Ricemath_Outdoor_Sound.Reflection;
 --  IEEE arithmetic and fixture IO are outside SPARK proof.
 
 procedure Ada_Tests with SPARK_Mode => Off is
+   use AUnit.Assertions;
+   use Ricemath_Outdoor_Sound;
+   generic
+      type Real is digits <>;
+      with package API is new Numerics (Real);
+   function Surface_Sample return Long_Float;
+   function Surface_Sample return Long_Float is
+      package G is new Ground (Real, API);
+      package F is new Reflection (Real, API);
+      package H is new Float_Helpers (Real);
+      function Path_Excess (Hs, Hr, D : Real) return API.Result
+      renames G.Path_Length_Difference;
+      function Cosine (Hs, Hr, D : Real) return API.Result
+      renames G.Specular_Cos_Angle;
+      function Excess (Hs, Hr, D, K : Real; Q : API.Complex) return API.Result
+      renames G.Two_Ray_Excess_Attenuation;
+      function Impedance (Hz, Sigma : Real) return API.Complex_Result
+      renames F.Delany_Bazley_Impedance;
+      function Reflect (Z : API.Complex; C : Real) return API.Complex_Result
+      renames F.Plane_Wave_Reflection_Coefficient;
+      type Complex_Array is array (Natural range <>) of API.Complex;
+      function Exact (Q : API.Complex; Re : Real) return Boolean
+      is (abs (Q.Re - Re) + abs Q.Im <= 0.0);
+      procedure Reflection_Check;
+      procedure Reflection_Check is
+         Last        : API.Complex := Impedance (10.0, 20_000.0).Value;
+         Frequencies : constant API.Real_Array :=
+           [100.0, 1000.0, 1.0E4, 1.0E6, 1.0E9];
+         Cosines     : constant API.Real_Array := [0.0, 0.01, 0.5, 1.0];
+         Z, Q        : API.Complex;
+      begin
+         for Hz of Frequencies loop
+            Z := Impedance (Hz, 20_000.0).Value;
+            Assert
+              (Z.Re < Last.Re
+               and then Z.Re >= 1.0
+               and then Z.Im > Last.Im
+               and then Z.Im < 0.0,
+               "air trend");
+            Last := Z;
+         end loop;
+         Assert (abs (Last.Re - 1.0) + abs Last.Im < 1.0E-4, "air limit");
+         for I in 0 .. 19 loop
+            Z := (Real (I) / 4.0, Real (I) - 10.0);
+            for C of Cosines loop
+               Q := Reflect (Z, C).Value;
+               Assert
+                 (H.Hypot (Q.Re, Q.Im) <= 1.0 + 4.0 * H.Epsilon,
+                  "passive surface");
+            end loop;
+         end loop;
+         for Z of Complex_Array'[(0.0, 0.0), (2.0, -3.0), (1.0E6, 1.0E6)] loop
+            Q := Reflect (Z, 0.0).Value;
+            Assert (Exact (Q, -1.0), "grazing");
+         end loop;
+         Q := Reflect ((1.0, 0.0), 1.0).Value;
+         Assert (Exact (Q, 0.0), "matched incidence");
+      end Reflection_Check;
+      procedure Ground_Check;
+      procedure Ground_Check is
+         Distances : constant API.Real_Array := [1.0, 50.0, 1.0E8];
+         R1        : constant Real := H.Hypot (50.0, 1.0);
+         R2        : constant Real := H.Hypot (50.0, 3.0);
+         K         : constant Real := 2.0 * H.Pi / (R2 - R1);
+         Y         : constant Real :=
+           Excess (2.0, 1.0, 50.0, K, (1.0, 0.0)).Value;
+         Far       : constant Real := Cosine (2.0, 1.0, 1.0E8).Value;
+      begin
+         for D of Distances loop
+            Assert
+              (abs Excess (2.0, 1.0, D, 3.0, (0.0, 0.0)).Value <= 0.0,
+               "free field");
+         end loop;
+         Assert
+           (abs (Y + 20.0 * H.Log10 (1.0 + R1 / R2)) <= 32.0 * H.Epsilon
+            and then abs (Path_Excess (2.0, 1.0, 1.0E4).Value
+                          / (4.0 / 1.0E4)
+                          - 1.0)
+                     <= 1.0E-6
+            and then Far > 0.0
+            and then Far < Cosine (2.0, 1.0, 1.0).Value
+            and then abs (Far - H.From_F64 (3.0E-8)) <= H.Epsilon
+            and then abs Path_Excess (0.0, 1.0, 50.0).Value <= 0.0
+            and then abs Cosine (0.0, 0.0, 50.0).Value <= 0.0
+            and then Excess (2.0, 1.0, 1.0E8, 3.0, (-1.0, 0.0)).Value > 100.0
+            and then Excess (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind = No_Value,
+            "ground limits and interference");
+      end Ground_Check;
+      function Bad (Fault : Status; Name : String) return Boolean
+      is (Fault.Kind = Invalid_Input and then Fault.Name = Name);
+      Cosines : constant API.Real_Array := [-0.1, 1.5, H.Nan, H.Infinity];
+   begin
+      Reflection_Check;
+      Ground_Check;
+      Assert
+        (Bad (Path_Excess (-1.0, H.Nan, 0.0).Fault, "source_height")
+         and then Bad (Cosine (-1.0, 1.0, 50.0).Fault, "source_height")
+         and then Bad
+                    (Excess (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
+                     "source_height")
+         and then Bad
+                    (Excess (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
+                     "wavenumber"),
+         "ground argument order");
+      for C of Cosines loop
+         Assert (Bad (Reflect ((1.0, 0.0), C).Fault, "cos_angle"), "angle");
+      end loop;
+      for Z of Complex_Array'[(-1.0, 0.0), (H.Nan, 0.0), (1.0, H.Infinity)]
+      loop
+         Assert (Bad (Reflect (Z, 1.5).Fault, "impedance"), "impedance");
+      end loop;
+      Assert
+        (Bad (Impedance (0.0, 0.0).Fault, "frequency")
+         and then Bad (Impedance (1.0, 0.0).Fault, "flow_resistivity"),
+         "impedance order");
+      return Long_Float (Excess (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1)).Value);
+   end Surface_Sample;
    package API_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Check_API (Test : in out Fixture);
@@ -34,14 +151,12 @@ procedure Ada_Tests with SPARK_Mode => Off is
       procedure Check_Barrier_Budget (Test : in out Fixture);
    end API_Tests;
    package body API_Tests is
-      use AUnit.Assertions;
       use type Interfaces.Unsigned_32;
       use type Interfaces.Unsigned_64;
       function Bits is new
         Ada.Unchecked_Conversion (Float, Interfaces.Unsigned_32);
       function Bits is new
         Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
-      use Ricemath_Outdoor_Sound;
       generic
          type Real is digits <>;
          with package API is new Numerics (Real);
@@ -464,125 +579,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
             and then B.Attenuation (-10.0, 1.0, 1.0, 1.0, 1.0).Kind = No_Value,
             "ported value tests");
       end Check_Barrier_Budget;
-      generic
-         type Real is digits <>;
-         with package API is new Numerics (Real);
-      function Surface_Sample return Long_Float;
-      function Surface_Sample return Long_Float is
-         package G is new Ground (Real, API);
-         package F is new Reflection (Real, API);
-         package H is new Float_Helpers (Real);
-         function Path_Excess (Hs, Hr, D : Real) return API.Result
-         renames G.Path_Length_Difference;
-         function Cosine (Hs, Hr, D : Real) return API.Result
-         renames G.Specular_Cos_Angle;
-         function Excess
-           (Hs, Hr, D, K : Real; Q : API.Complex) return API.Result
-         renames G.Two_Ray_Excess_Attenuation;
-         function Impedance (Hz, Sigma : Real) return API.Complex_Result
-         renames F.Delany_Bazley_Impedance;
-         function Reflect (Z : API.Complex; C : Real) return API.Complex_Result
-         renames F.Plane_Wave_Reflection_Coefficient;
-         type Complex_Array is array (Natural range <>) of API.Complex;
-         function Exact (Q : API.Complex; Re : Real) return Boolean
-         is (abs (Q.Re - Re) + abs Q.Im <= 0.0);
-         procedure Reflection_Check;
-         procedure Reflection_Check is
-            Last        : API.Complex := Impedance (10.0, 20_000.0).Value;
-            Frequencies : constant API.Real_Array :=
-              [100.0, 1000.0, 1.0E4, 1.0E6, 1.0E9];
-            Cosines     : constant API.Real_Array := [0.0, 0.01, 0.5, 1.0];
-            Z, Q        : API.Complex;
-         begin
-            for Hz of Frequencies loop
-               Z := Impedance (Hz, 20_000.0).Value;
-               Assert
-                 (Z.Re < Last.Re
-                  and then Z.Re >= 1.0
-                  and then Z.Im > Last.Im
-                  and then Z.Im < 0.0,
-                  "air trend");
-               Last := Z;
-            end loop;
-            Assert (abs (Last.Re - 1.0) + abs Last.Im < 1.0E-4, "air limit");
-            for I in 0 .. 19 loop
-               Z := (Real (I) / 4.0, Real (I) - 10.0);
-               for C of Cosines loop
-                  Q := Reflect (Z, C).Value;
-                  Assert
-                    (H.Hypot (Q.Re, Q.Im) <= 1.0 + 4.0 * H.Epsilon,
-                     "passive surface");
-               end loop;
-            end loop;
-            for Z of Complex_Array'[(0.0, 0.0), (2.0, -3.0), (1.0E6, 1.0E6)]
-            loop
-               Q := Reflect (Z, 0.0).Value;
-               Assert (Exact (Q, -1.0), "grazing");
-            end loop;
-            Q := Reflect ((1.0, 0.0), 1.0).Value;
-            Assert (Exact (Q, 0.0), "matched incidence");
-         end Reflection_Check;
-         procedure Ground_Check;
-         procedure Ground_Check is
-            Distances : constant API.Real_Array := [1.0, 50.0, 1.0E8];
-            R1        : constant Real := H.Hypot (50.0, 1.0);
-            R2        : constant Real := H.Hypot (50.0, 3.0);
-            K         : constant Real := 2.0 * H.Pi / (R2 - R1);
-            Y         : constant Real :=
-              Excess (2.0, 1.0, 50.0, K, (1.0, 0.0)).Value;
-            Far       : constant Real := Cosine (2.0, 1.0, 1.0E8).Value;
-         begin
-            for D of Distances loop
-               Assert
-                 (abs Excess (2.0, 1.0, D, 3.0, (0.0, 0.0)).Value <= 0.0,
-                  "free field");
-            end loop;
-            Assert
-              (abs (Y + 20.0 * H.Log10 (1.0 + R1 / R2)) <= 32.0 * H.Epsilon
-               and then abs (Path_Excess (2.0, 1.0, 1.0E4).Value
-                             / (4.0 / 1.0E4)
-                             - 1.0)
-                        <= 1.0E-6
-               and then Far > 0.0
-               and then Far < Cosine (2.0, 1.0, 1.0).Value
-               and then abs (Far - H.From_F64 (3.0E-8)) <= H.Epsilon
-               and then abs Path_Excess (0.0, 1.0, 50.0).Value <= 0.0
-               and then abs Cosine (0.0, 0.0, 50.0).Value <= 0.0
-               and then Excess (2.0, 1.0, 1.0E8, 3.0, (-1.0, 0.0)).Value
-                        > 100.0
-               and then Excess (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind
-                        = No_Value,
-               "ground limits and interference");
-         end Ground_Check;
-         function Bad (Fault : Status; Name : String) return Boolean
-         is (Fault.Kind = Invalid_Input and then Fault.Name = Name);
-         Cosines : constant API.Real_Array := [-0.1, 1.5, H.Nan, H.Infinity];
-      begin
-         Reflection_Check;
-         Ground_Check;
-         Assert
-           (Bad (Path_Excess (-1.0, H.Nan, 0.0).Fault, "source_height")
-            and then Bad (Cosine (-1.0, 1.0, 50.0).Fault, "source_height")
-            and then Bad
-                       (Excess (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
-                        "source_height")
-            and then Bad
-                       (Excess (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
-                        "wavenumber"),
-            "ground argument order");
-         for C of Cosines loop
-            Assert (Bad (Reflect ((1.0, 0.0), C).Fault, "cos_angle"), "angle");
-         end loop;
-         for Z of Complex_Array'[(-1.0, 0.0), (H.Nan, 0.0), (1.0, H.Infinity)]
-         loop
-            Assert (Bad (Reflect (Z, 1.5).Fault, "impedance"), "impedance");
-         end loop;
-         Assert
-           (Bad (Impedance (0.0, 0.0).Fault, "frequency")
-            and then Bad (Impedance (1.0, 0.0).Fault, "flow_resistivity"),
-            "impedance order");
-         return Long_Float (Excess (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1)).Value);
-      end Surface_Sample;
       procedure Check_Ground_Reflection (Test : in out Fixture) is
          pragma Unreferenced (Test);
          function Sample32 is new Surface_Sample (Float, Single);
