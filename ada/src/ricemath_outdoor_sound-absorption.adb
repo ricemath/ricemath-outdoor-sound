@@ -3,18 +3,22 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 package body Ricemath_Outdoor_Sound.Absorption is
    package H is new Float_Helpers (Real);
    function C (X : Long_Float) return Real renames H.From_F64;
-   Good : constant Status := (Success, 0, 0, "");
-   function Invalid (Name, Reason : String) return Status
-   is (Invalid_Input, Name'Length, Reason'Length, Reason, Name);
+   Good : constant API.Result := (Success, 0, 0, 0.0);
+   function Invalid (Name, Reason : String) return API.Result
+   is (Invalid_Input,
+       Name'Length,
+       Reason'Length,
+       (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    type Check_Kind is (Positive, Non_Negative, Percent);
-   function Check (Name : String; X : Real; Rule : Check_Kind) return Status;
-   function Failure (Fault : Status) return API.Result;
+   function Check
+     (Name : String; X : Real; Rule : Check_Kind) return API.Result;
    function Value (Y : Real) return API.Result;
    function Saturation (Temperature : Real) return Real;
    function Oxygen (M, Pressure : Real) return Real;
    function Nitrogen (M, Temperature, Pressure : Real) return Real;
    function Debye (X, Fr, F : Real) return Real;
-   function Check (Name : String; X : Real; Rule : Check_Kind) return Status is
+   function Check
+     (Name : String; X : Real; Rule : Check_Kind) return API.Result is
    begin
       if not H.Is_Finite (X) then
          return Invalid (Name, "must be finite");
@@ -33,31 +37,17 @@ package body Ricemath_Outdoor_Sound.Absorption is
            (if X >= 0.0 then Good else Invalid (Name, "must be at least 0"));
       end if;
    end Check;
-   function First (Left, Right : Status) return Status
+   function First (Left, Right : API.Result) return API.Result
    is (if Left.Kind /= Success then Left else Right);
-   function Failure (Fault : Status) return API.Result is
-   begin
-      case Fault.Kind is
-         when Invalid_Input =>
-            return
-              (Invalid_Input, Fault.Name_Length, Fault.Reason_Length, Fault);
-
-         when No_Value      =>
-            return (No_Value, Fault.Name_Length, Fault.Reason_Length, Fault);
-
-         when Success       =>
-            return (Success, 0, 0, 0.0);
-      end case;
-   end Failure;
    function Value (Y : Real) return API.Result is
       Reason : constant String :=
         "the result is not a finite value of the type";
    begin
-      if H.Is_Finite (Y) then
-         return (Success, 0, 0, Y);
-      else
-         return Failure ((No_Value, 0, Reason'Length, Reason));
-      end if;
+      return
+        (if H.Is_Finite (Y)
+         then (Success, 0, 0, Y)
+         else
+           (No_Value, 0, Reason'Length, (No_Value, 0, Reason'Length, Reason)));
    end Value;
    function Saturation (Temperature : Real) return Real is
       Exponent : constant Real :=
@@ -100,17 +90,18 @@ package body Ricemath_Outdoor_Sound.Absorption is
       end if;
    end Debye;
    function Saturation_Pressure_Ratio (Temperature : Real) return API.Result is
-      Fault : constant Status := Check ("temperature", Temperature, Positive);
+      Fault : constant API.Result :=
+        Check ("temperature", Temperature, Positive);
    begin
       if Fault.Kind /= Success then
-         return Failure (Fault);
+         return Fault;
       end if;
       return Value (Saturation (Temperature));
    end Saturation_Pressure_Ratio;
    function Molar_Concentration_Water_Vapour
      (Relative_Humidity, Temperature, Pressure : Real) return API.Result
    is
-      Fault : constant Status :=
+      Fault : constant API.Result :=
         First
           (Check ("relative_humidity", Relative_Humidity, Percent),
            First
@@ -118,27 +109,27 @@ package body Ricemath_Outdoor_Sound.Absorption is
               Check ("pressure", Pressure, Positive)));
    begin
       if Fault.Kind /= Success then
-         return Failure (Fault);
+         return Fault;
       end if;
       return Value (Molar (Relative_Humidity, Temperature, Pressure));
    end Molar_Concentration_Water_Vapour;
    function Relaxation_Frequency_Oxygen
      (Molar_Concentration, Pressure : Real) return API.Result
    is
-      Fault : constant Status :=
+      Fault : constant API.Result :=
         First
           (Check ("molar_concentration", Molar_Concentration, Non_Negative),
            Check ("pressure", Pressure, Positive));
    begin
       if Fault.Kind /= Success then
-         return Failure (Fault);
+         return Fault;
       end if;
       return Value (Oxygen (Molar_Concentration, Pressure));
    end Relaxation_Frequency_Oxygen;
    function Relaxation_Frequency_Nitrogen
      (Molar_Concentration, Temperature, Pressure : Real) return API.Result
    is
-      Fault : constant Status :=
+      Fault : constant API.Result :=
         First
           (Check ("molar_concentration", Molar_Concentration, Non_Negative),
            First
@@ -146,7 +137,7 @@ package body Ricemath_Outdoor_Sound.Absorption is
               Check ("pressure", Pressure, Positive)));
    begin
       if Fault.Kind /= Success then
-         return Failure (Fault);
+         return Fault;
       end if;
       return Value (Nitrogen (Molar_Concentration, Temperature, Pressure));
    end Relaxation_Frequency_Nitrogen;
@@ -154,7 +145,7 @@ package body Ricemath_Outdoor_Sound.Absorption is
      (Frequency, Temperature, Relative_Humidity, Pressure : Real)
       return API.Result
    is
-      Fault : constant Status :=
+      Fault : constant API.Result :=
         First
           (Check ("frequency", Frequency, Positive),
            First
@@ -164,7 +155,7 @@ package body Ricemath_Outdoor_Sound.Absorption is
                  Check ("pressure", Pressure, Positive))));
    begin
       if Fault.Kind /= Success then
-         return Failure (Fault);
+         return Fault;
       end if;
       declare
          M         : constant Real :=

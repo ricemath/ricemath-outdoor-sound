@@ -3,6 +3,7 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 
+with Ada.Characters.Handling;
 with Ada.Command_Line;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -136,36 +137,36 @@ procedure Ada_Tests with SPARK_Mode => Off is
             renames A.Relaxation_Frequency_Nitrogen;
             function Alpha (F, T, H, P : Real) return API.Result
             renames A.Attenuation_Coefficient;
+            function C (X : Long_Float) return Real renames H.From_F64;
             T              : constant Fixtures.Table :=
               Fixtures.Read ("tests/fixtures/" & File);
             type Counts_Array is array (1 .. 5) of Natural;
             Counts, Errors : Counts_Array := [others => 0];
+            type Operation is
+              (Saturation_Pressure_Ratio,
+               Molar_Concentration_Water_Vapour,
+               Relaxation_Frequency_Oxygen,
+               Relaxation_Frequency_Nitrogen,
+               Attenuation_Coefficient);
             function Evaluate
-              (Index : Positive; Args : Fixtures.Fields.Vector)
+              (Op : Operation; Args : Fixtures.Fields.Vector)
                return API.Result;
             function Evaluate
-              (Index : Positive; Args : Fixtures.Fields.Vector)
-               return API.Result
+              (Op : Operation; Args : Fixtures.Fields.Vector) return API.Result
             is
                function V (I : Positive) return Real
                is (Real (Fixtures.Number (Args.Element (I))));
             begin
-               case Index is
-                  when 1      =>
-                     return S (V (1));
-
-                  when 2      =>
-                     return M (V (1), V (2), V (3));
-
-                  when 3      =>
-                     return O (V (1), V (2));
-
-                  when 4      =>
-                     return N (V (1), V (2), V (3));
-
-                  when others =>
-                     return Alpha (V (1), V (2), V (3), V (4));
-               end case;
+               return
+                 (case Op is
+                    when Saturation_Pressure_Ratio        => S (V (1)),
+                    when Molar_Concentration_Water_Vapour =>
+                      M (V (1), V (2), V (3)),
+                    when Relaxation_Frequency_Oxygen      => O (V (1), V (2)),
+                    when Relaxation_Frequency_Nitrogen    =>
+                      N (V (1), V (2), V (3)),
+                    when Attenuation_Coefficient          =>
+                      Alpha (V (1), V (2), V (3), V (4)));
             end Evaluate;
             procedure Near (Y, O : Real);
             procedure Near (Y, O : Real) is
@@ -220,11 +221,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
                Delta_F   : constant Real := 8.0 * H.Epsilon;
                Far       : constant Real :=
                  (if Real'Machine_Mantissa = 24
-                  then Real (Long_Float'(1.0E20))
-                  else Real (Long_Float'(1.0E157)));
+                  then C (1.0E20)
+                  else C (1.0E157));
                Classical : constant Real :=
-                 Real (Long_Float'(8.686))
-                 * (Far * (Far * Real (Long_Float'(1.84E-11))));
+                 C (8.686) * (Far * (Far * C (1.84E-11)));
             begin
                for F of Switches loop
                   declare
@@ -255,10 +255,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
                H1          : constant Real :=
                  M (20.0, 293.15, 101_325.0).Value;
                Classical   : constant Real :=
-                 Real (Long_Float'(8.686))
+                 C (8.686)
                  * 1.0E7
                  * 1.0E7
-                 * Real (Long_Float'(1.84E-11))
+                 * C (1.84E-11)
                  * (101_325.0 / 90_000.0);
             begin
                for F of Frequencies loop
@@ -293,43 +293,29 @@ procedure Ada_Tests with SPARK_Mode => Off is
                  (abs (S (273.16).Value - 0.00603) < 1.0E-5, "triple point");
             end Properties;
          begin
-            for Row of T.Rows loop
-               declare
-                  Name : constant String :=
-                    Row.Element (T.Column ("function"));
-                  I    : constant Natural :=
-                    (if Name = "saturation_pressure_ratio"
-                     then 1
-                     elsif Name = "molar_concentration_water_vapour"
-                     then 2
-                     elsif Name = "relaxation_frequency_oxygen"
-                     then 3
-                     elsif Name = "relaxation_frequency_nitrogen"
-                     then 4
-                     elsif Name = "attenuation_coefficient"
-                     then 5
-                     else 0);
-               begin
-                  if I /= 0 then
-                     Counts (I) := Counts (I) + 1;
-                     if Row.Element (T.Column ("error")) /= "-" then
-                        Errors (I) := Errors (I) + 1;
-                     end if;
-                     Assert
-                       (R.Matches
-                          (T,
-                           Row,
-                           Evaluate
-                             (I,
-                              Fixtures.Split
-                                (Row.Element (T.Column ("args")), ';'))),
-                        File
-                        & ": "
-                        & Name
-                        & " "
-                        & Row.Element (T.Column ("args")));
+            for Op in Operation loop
+               for Row of T.Rows loop
+                  if Row.Element (T.Column ("function"))
+                    = Ada.Characters.Handling.To_Lower (Operation'Image (Op))
+                  then
+                     declare
+                        I    : constant Positive := Operation'Pos (Op) + 1;
+                        Args : constant String :=
+                          Row.Element (T.Column ("args"));
+                     begin
+                        Counts (I) := Counts (I) + 1;
+                        if Row.Element (T.Column ("error")) /= "-" then
+                           Errors (I) := Errors (I) + 1;
+                        end if;
+                        Assert
+                          (R.Matches
+                             (T,
+                              Row,
+                              Evaluate (Op, Fixtures.Split (Args, ';'))),
+                           File & ": " & Operation'Image (Op) & " " & Args);
+                     end;
                   end if;
-               end;
+               end loop;
             end loop;
             Assert
               (Counts
