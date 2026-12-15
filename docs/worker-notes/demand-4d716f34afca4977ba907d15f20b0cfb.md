@@ -9,3 +9,4 @@ All 29 focused assertions pass in under one second of test CPU time; direct exec
 Diff review confirms only the six dist files, appended gate block, requested AGENTS item and required notes; no API changes or fixture edits. Full gate is building its Python wheel.
 The gate built the Python wheel and passed all 90 Python tests; it has reached the Go checks. No changes were needed beyond the authorized Perl work.
 The full gate stopped at Go staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing existing gate steps.
+The rerun with writable cache paths passed Rust and all 90 Python tests again, and is now executing Go staticcheck and golangci-lint; focused Perl checks remain green.
