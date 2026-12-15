@@ -73,8 +73,7 @@ like $workflow, qr/environment:\s*cpan/xms,      'publish uses the cpan environm
 like $workflow, qr/fastapi[.]metacpan[.]org/xms, 'publish checks MetaCPAN for duplicates';
 like $workflow, qr/if:\s*\$\{\{\s*github[.]event_name\s*==\s*'push'/xms,
     'publish requires a push event';
-like $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'/xms,
-    'publish accepts v tags';
+like $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'/xms, 'publish accepts v tags';
 like $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'/xms,
     'publish accepts perl-v tags';
 like $workflow, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
