@@ -15,6 +15,7 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Fixtures;
+with Ground_Reflection_Tests;
 with Ricemath_Outdoor_Sound.Absorption;
 with Ricemath_Outdoor_Sound.Barrier;
 with Ricemath_Outdoor_Sound.Budget;
@@ -26,6 +27,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
    package API_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Check_API (Test : in out Fixture);
+      procedure Check_Ground_Reflection (Test : in out Fixture);
       procedure Check_Reader (Test : in out Fixture);
       procedure Check_Absorption (Test : in out Fixture);
       procedure Check_Barrier_Budget (Test : in out Fixture);
@@ -425,6 +427,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
             and then B.Attenuation (-10.0, 1.0, 1.0, 1.0, 1.0).Kind = No_Value,
             "ported value tests");
       end Check_Barrier_Budget;
+      procedure Check_Ground_Reflection (Test : in out Fixture) is
+      begin
+         Ground_Reflection_Tests.Run (Test);
+      end Check_Ground_Reflection;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
          Bad     : constant Status := (Invalid_Input, 8, 1, "x", "distance");
@@ -489,6 +495,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
         (Caller.Create
            ("Given barrier and budget fixtures, when replayed, then they pass",
             API_Tests.Check_Barrier_Budget'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Given ground/reflection fixtures, when replayed, then both types pass",
+            API_Tests.Check_Ground_Reflection'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
