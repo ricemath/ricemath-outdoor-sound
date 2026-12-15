@@ -1,0 +1,5 @@
+name = "ricemath_outdoor_sound"
+version = "0.1.1"
+description = "Outdoor sound propagation with Ada 2022"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_outdoor_sound.gpr"]

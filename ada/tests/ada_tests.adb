@@ -45,7 +45,8 @@ procedure Ada_Tests is
         new AUnit.Test_Suites.Test_Suite;
    begin
       Tests.Add_Test (Caller.Create
-        ("Given Rust API, when Ada values are read, then they agree", Check_API'Access));
+        ("Given Rust API, when Ada values are read, then they agree",
+         Check_API'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
