@@ -7,6 +7,7 @@ package body Example is
    package Air is new Absorption (Long_Float, Double);
    package Spread is new Spreading (Long_Float, Double);
 
+   function Image (Item : Double.Result) return String;
    function Image (Item : Double.Result) return String is
       Text : String (1 .. 15);
    begin

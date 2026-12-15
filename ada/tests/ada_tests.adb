@@ -764,13 +764,16 @@ procedure Ada_Tests with SPARK_Mode => Off is
             Fence : constant Natural :=
               (if Mark > 0 then Index (Docs, "```", Mark) else 0);
             From  : constant Natural :=
-              (if Fence > 0 then Index (Docs, "" & ASCII.LF, Fence) + 1 else 0);
+              (if Fence > 0
+               then Index (Docs, "" & ASCII.LF, Fence) + 1
+               else 0);
             Close : constant Natural :=
               (if From > 0 then Index (Docs, "```", From) else 0);
          begin
             Assert (Close > 0, "docs/ada.md lacks " & Marker);
             return Docs (From .. Close - 1);
          end Block;
+         procedure Same (Name, Actual, Expected : String);
          procedure Same (Name, Actual, Expected : String) is
             Line : Positive := 1;
          begin
@@ -890,7 +893,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
             API_Tests.Check_Paths'Access));
       Tests.Add_Test
         (Caller.Create
-           ("Given docs/ada.md, when the example runs, then page and code agree",
+           ("Given docs/ada.md, when the example runs, then page agrees",
             API_Tests.Check_Docs'Access));
       return Tests;
    end Suite;
