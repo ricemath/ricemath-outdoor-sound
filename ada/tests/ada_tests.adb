@@ -484,8 +484,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
          function Reflect (Z : API.Complex; C : Real) return API.Complex_Result
          renames F.Plane_Wave_Reflection_Coefficient;
          type Complex_Array is array (Natural range <>) of API.Complex;
-         procedure Reflection_Properties;
-         procedure Reflection_Properties is
+         function Exact (Q : API.Complex; Re : Real) return Boolean
+         is (abs (Q.Re - Re) + abs Q.Im <= 0.0);
+         procedure Reflection_Check;
+         procedure Reflection_Check is
             Last        : API.Complex := Impedance (10.0, 20_000.0).Value;
             Frequencies : constant API.Real_Array :=
               [100.0, 1000.0, 1.0E4, 1.0E6, 1.0E9];
@@ -502,9 +504,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
                   "air trend");
                Last := Z;
             end loop;
-            Assert
-              (abs (Last.Re - 1.0) < 1.0E-4 and then abs Last.Im < 1.0E-4,
-               "air limit");
+            Assert (abs (Last.Re - 1.0) + abs Last.Im < 1.0E-4, "air limit");
             for I in 0 .. 19 loop
                Z := (Real (I) / 4.0, Real (I) - 10.0);
                for C of Cosines loop
@@ -517,14 +517,13 @@ procedure Ada_Tests with SPARK_Mode => Off is
             for Z of Complex_Array'[(0.0, 0.0), (2.0, -3.0), (1.0E6, 1.0E6)]
             loop
                Q := Reflect (Z, 0.0).Value;
-               Assert
-                 (abs (Q.Re + 1.0) <= 0.0 and then abs Q.Im <= 0.0, "grazing");
+               Assert (Exact (Q, -1.0), "grazing");
             end loop;
             Q := Reflect ((1.0, 0.0), 1.0).Value;
-            Assert (abs Q.Re + abs Q.Im <= 0.0, "matched incidence");
-         end Reflection_Properties;
-         procedure Ground_Properties;
-         procedure Ground_Properties is
+            Assert (Exact (Q, 0.0), "matched incidence");
+         end Reflection_Check;
+         procedure Ground_Check;
+         procedure Ground_Check is
             Distances : constant API.Real_Array := [1.0, 50.0, 1.0E8];
             R1        : constant Real := H.Hypot (50.0, 1.0);
             R2        : constant Real := H.Hypot (50.0, 3.0);
@@ -554,13 +553,13 @@ procedure Ada_Tests with SPARK_Mode => Off is
                and then Excess (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind
                         = No_Value,
                "ground limits and interference");
-         end Ground_Properties;
+         end Ground_Check;
          function Bad (Fault : Status; Name : String) return Boolean
          is (Fault.Kind = Invalid_Input and then Fault.Name = Name);
          Cosines : constant API.Real_Array := [-0.1, 1.5, H.Nan, H.Infinity];
       begin
-         Reflection_Properties;
-         Ground_Properties;
+         Reflection_Check;
+         Ground_Check;
          Assert
            (Bad (Path_Excess (-1.0, H.Nan, 0.0).Fault, "source_height")
             and then Bad (Cosine (-1.0, 1.0, 50.0).Fault, "source_height")

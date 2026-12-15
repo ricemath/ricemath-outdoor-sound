@@ -12,7 +12,7 @@ package Ricemath_Outdoor_Sound.Ground with SPARK_Mode => Off is
    function Specular_Cos_Angle
      (Source_Height, Receiver_Height, Distance : Real) return API.Result;
    --  -10 log10 |1 + Q (r1/r2) exp (-i k delta)|**2, dB; Q uses exp (+i wt).
-   --  Same geometry checks, then finite k > 0 (rad/length), finite Q (no unit).
+   --  Same geometry checks, then finite k > 0 (rad/length), finite Q.
    --  Invalid_Input: first bad argument; No_Value: null or non-finite result.
    function Two_Ray_Excess_Attenuation
      (Source_Height, Receiver_Height, Distance, Wavenumber : Real;
