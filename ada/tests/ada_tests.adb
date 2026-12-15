@@ -719,9 +719,12 @@ procedure Ada_Tests with SPARK_Mode => Off is
                    | "two_ray_excess_attenuation"
                    | "delany_bazley_impedance"
                    | "plane_wave_reflection_coefficient"
-                   | "ray_radius_of_curvature" | "ray_height"
-                   | "shadow_zone_distance" | "point_source_level"
-                   | "divergence_between" | "line_source_level"
+                   | "ray_radius_of_curvature"
+                   | "ray_height"
+                   | "shadow_zone_distance"
+                   | "point_source_level"
+                   | "divergence_between"
+                   | "line_source_level"
                    | "finite_line_source_level"
                then
                   Count := Count + 1;
@@ -811,22 +814,29 @@ procedure Ada_Tests with SPARK_Mode => Off is
          begin
             Assert
               (abs (Long_Float (Value32 (Name, Args).Value)
-                    / Value64 (Name, Args).Value - 1.0) <= Bound,
+                    / Value64 (Name, Args).Value
+                    - 1.0)
+               <= Bound,
                "precision: " & Name & " " & Args);
          end Compare;
       begin
          Single_Check.Run;
          Double_Check.Run;
          for G of Single.Real_Array'[-0.1, 0.1, 1.0E-9] loop
-            Compare ("ray_radius_of_curvature", "340;" & G'Image & ";0.3", 1.0E-4);
+            Compare
+              ("ray_radius_of_curvature", "340;" & G'Image & ";0.3", 1.0E-4);
             Compare ("ray_height", "340;" & G'Image & ";0.3;100", 1.0E-4);
-            Compare ("shadow_zone_distance", "2;1;340;" & (-abs G)'Image, 1.0E-4);
+            Compare
+              ("shadow_zone_distance",
+               "2;1;340;" & Float'Image (-abs G),
+               1.0E-4);
          end loop;
          for D of Single.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
             Compare ("point_source_level", "90;2;" & D'Image, 1.0E-5);
             Compare ("divergence_between", "2;" & D'Image, 1.0E-5);
             Compare ("line_source_level", "90;" & D'Image, 1.0E-5);
-            Compare ("finite_line_source_level", "90;" & D'Image & ";-3;7", 1.0E-5);
+            Compare
+              ("finite_line_source_level", "90;" & D'Image & ";-3;7", 1.0E-5);
          end loop;
       end Check_Paths;
       procedure Check_API (Test : in out Fixture) is
