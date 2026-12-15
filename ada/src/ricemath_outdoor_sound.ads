@@ -20,7 +20,11 @@ is
       end case;
    end record;
 
-   function Display (Fault : Status) return String;
+   function Display (Fault : Status) return String
+   with
+     Pre =>
+       Fault.Name_Length <= Natural'Last - 16
+       and then Fault.Reason_Length <= Natural'Last - 16 - Fault.Name_Length;
 
    type Batch_Status_Kind is (Length_Mismatch);
    type Batch_Status (Kind : Batch_Status_Kind := Length_Mismatch) is record
