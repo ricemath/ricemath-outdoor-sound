@@ -4,3 +4,4 @@ Preserve fixture replay for both precisions and the Rust test behavior.
 Run focused Ada tests and the configured project gate; record tool limits.
 - 2026-12-15T04:18:40Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: ada/src/ricemath_outdoor_sound-absorption.adb, ada/src/ricemath_outdoor_sound-absorption.ads, ada/tests/ada_tests.adb, docs/worker-notes/demand-6c082cea27944c6c8bf504a39ee4dead.md.
 Initial AUnit replay passed. Refactored test aliases and count assertions; checking the formatted line total next.
+Both precision replays and all absorption properties still pass after helper consolidation; reducing the remaining declaration overhead.

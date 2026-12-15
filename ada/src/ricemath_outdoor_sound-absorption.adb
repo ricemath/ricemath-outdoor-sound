@@ -11,31 +11,20 @@ package body Ricemath_Outdoor_Sound.Absorption is
        (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    type Check_Kind is (Positive, Non_Negative, Percent);
    function Check
-     (Name : String; X : Real; Rule : Check_Kind) return API.Result;
-   function Value (Y : Real) return API.Result;
-   function Saturation (Temperature : Real) return Real;
-   function Oxygen (M, Pressure : Real) return Real;
-   function Nitrogen (M, Temperature, Pressure : Real) return Real;
-   function Debye (X, Fr, F : Real) return Real;
-   function Check
-     (Name : String; X : Real; Rule : Check_Kind) return API.Result is
+     (Name : String; X : Real; Rule : Check_Kind) return API.Result
+   is
+      Reason : constant String :=
+        (if not H.Is_Finite (X)
+         then "must be finite"
+         elsif Rule = Percent and then (X < 0.0 or else X > 100.0)
+         then "must be in the stated closed range"
+         elsif Rule = Positive and then X <= 0.0
+         then "must be greater than 0"
+         elsif Rule = Non_Negative and then X < 0.0
+         then "must be at least 0"
+         else "");
    begin
-      if not H.Is_Finite (X) then
-         return Invalid (Name, "must be finite");
-      elsif Rule = Percent then
-         return
-           (if X >= 0.0 and then X <= 100.0
-            then Good
-            else Invalid (Name, "must be in the stated closed range"));
-      elsif Rule = Positive then
-         return
-           (if X > 0.0
-            then Good
-            else Invalid (Name, "must be greater than 0"));
-      else
-         return
-           (if X >= 0.0 then Good else Invalid (Name, "must be at least 0"));
-      end if;
+      return (if Reason'Length = 0 then Good else Invalid (Name, Reason));
    end Check;
    function First (Left, Right : API.Result) return API.Result
    is (if Left.Kind /= Success then Left else Right);
