@@ -16,6 +16,8 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Fixtures;
 with Ricemath_Outdoor_Sound.Absorption;
+with Ricemath_Outdoor_Sound.Barrier;
+with Ricemath_Outdoor_Sound.Budget;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 
 --  IEEE arithmetic and fixture IO are outside SPARK proof.
@@ -26,6 +28,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
       procedure Check_API (Test : in out Fixture);
       procedure Check_Reader (Test : in out Fixture);
       procedure Check_Absorption (Test : in out Fixture);
+      procedure Check_Barrier_Budget (Test : in out Fixture);
    end API_Tests;
    package body API_Tests is
       use AUnit.Assertions;
@@ -308,6 +311,120 @@ procedure Ada_Tests with SPARK_Mode => Off is
             < 1.0E-5,
             "f32 agrees with f64");
       end Check_Absorption;
+      generic
+         type Real is digits <>;
+         with package API is new Numerics (Real);
+      function Barrier_Budget_Replay
+        (File : String; Want : Natural) return Natural;
+      function Barrier_Budget_Replay
+        (File : String; Want : Natural) return Natural
+      is
+         package B is new Barrier (Real, API);
+         package U is new Budget (Real, API);
+         package R is new Fixtures.Replays (Real, API);
+         subtype Result is API.Result;
+         T     : constant Fixtures.Table :=
+           Fixtures.Read ("tests/fixtures/" & File);
+         Count : Natural := 0;
+         function Evaluate (Name : String; Args : String) return Result;
+         function Evaluate (Name : String; Args : String) return Result is
+            F : constant Fixtures.Fields.Vector :=
+              (if Args = "-"
+               then Fixtures.Fields.Empty_Vector
+               else Fixtures.Split (Args, ';'));
+            N : constant Natural := Natural (F.Length);
+            function V (I : Positive) return Real
+            is (Real (Fixtures.Number (F.Element (I))));
+            function Slice (From, To : Natural) return API.Real_Array;
+            function Slice (From, To : Natural) return API.Real_Array is
+               Items : API.Real_Array (1 .. To - From + 1);
+            begin
+               for K in From .. To loop
+                  Items (K - From + 1) := V (K);
+               end loop;
+               return Items;
+            end Slice;
+         begin
+            if Name = "barrier_path_difference" then
+               return
+                 B.Path_Difference
+                   ([V (1), V (2)], [V (3), V (4)], [V (5), V (6)]);
+            elsif Name = "fresnel_number" then
+               return B.Fresnel_Number (V (1), V (2));
+            elsif Name = "barrier_attenuation" then
+               return B.Attenuation (V (1), V (2), V (3), V (4), V (5));
+            elsif Name = "kurze_anderson_attenuation" then
+               return B.Kurze_Anderson_Attenuation (V (1));
+            elsif Name = "receiver_level" then
+               return U.Receiver_Level (V (1), V (2), Slice (3, N));
+            elsif Name = "meteorological_correction" then
+               return U.Meteorological_Correction (V (1), V (2), V (3), V (4));
+            elsif Name = "a_weighted_level" then
+               return
+                 U.A_Weighted_Level (Slice (1, N / 2), Slice (N / 2 + 1, N));
+            end if;
+            return U.Ground_Attenuation_Alternative (V (1), V (2));
+         end Evaluate;
+      begin
+         for Row of T.Rows loop
+            declare
+               Name : constant String := Row.Element (T.Column ("function"));
+               Args : constant String := Row.Element (T.Column ("args"));
+            begin
+               if Name
+                  in "barrier_path_difference"
+                   | "fresnel_number"
+                   | "barrier_attenuation"
+                   | "kurze_anderson_attenuation"
+                   | "receiver_level"
+                   | "meteorological_correction"
+                   | "a_weighted_level"
+                   | "ground_attenuation_alternative"
+               then
+                  Count := Count + 1;
+                  Assert
+                    (R.Matches (T, Row, Evaluate (Name, Args)),
+                     File & ": " & Name & " " & Args);
+               end if;
+            end;
+         end loop;
+         Assert (Count = Want or else Want = 0, "barrier budget row count");
+         return Count;
+      end Barrier_Budget_Replay;
+      procedure Check_Barrier_Budget (Test : in out Fixture) is
+         pragma Unreferenced (Test);
+         function Replay32 is new Barrier_Budget_Replay (Float, Single);
+         function Replay64 is new Barrier_Budget_Replay (Long_Float, Double);
+         Rows64 : constant Natural := Replay64 ("values.tsv", 171);
+         Rows32 : constant Natural := Replay32 ("values_f32.tsv", 0);
+         package B is new Barrier (Long_Float, Double);
+         package U is new Budget (Long_Float, Double);
+         Empty  : constant Double.Real_Array (1 .. 0) := [];
+         function Bad (Got : Double.Result; Name : String) return Boolean
+         is (Got.Kind = Invalid_Input and then Got.Fault.Name = Name);
+      begin
+         Assert (Rows32 > 0 and then Rows64 = 171, "rows replayed");
+         Assert
+           (Bad
+              (B.Path_Difference ([1.0, 0.0], [0.0, 1.0], [1.0, 0.0]),
+               "receiver")
+            and then Bad
+                       (B.Attenuation (1.0, 1.0, 1.0, 1.0, 1.5),
+                        "meteorological_factor")
+            and then Bad (U.A_Weighted_Level (Empty, Empty), "band_levels")
+            and then Bad
+                       (U.A_Weighted_Level ([1.0, 2.0], [1.0]),
+                        "a_corrections"),
+            "ported error tests");
+         Assert
+           (U.Receiver_Level (100.0, 3.0, [20.0, 5.0]).Value = 78.0
+            and then U.Receiver_Level (1.0, 2.0, Empty).Value = 3.0
+            and then B.Kurze_Anderson_Attenuation (0.0).Value = 5.0
+            and then U.Meteorological_Correction (3.0, 2.0, 3.0, 100.0).Value
+                     = 1.5
+            and then B.Attenuation (-10.0, 1.0, 1.0, 1.0, 1.0).Kind = No_Value,
+            "ported value tests");
+      end Check_Barrier_Budget;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
          Bad     : constant Status := (Invalid_Input, 8, 1, "x", "distance");
@@ -368,6 +485,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
         (Caller.Create
            ("Given absorption fixtures, when replayed, then both types pass",
             API_Tests.Check_Absorption'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Given barrier and budget fixtures, when replayed, then they pass",
+            API_Tests.Check_Barrier_Budget'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
