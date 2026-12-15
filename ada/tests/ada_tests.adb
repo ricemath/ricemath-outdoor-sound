@@ -34,7 +34,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
       generic
          type Real is digits <>;
          with package API is new Numerics (Real);
-         File : String;
       package Checks is
          function Run return Long_Float;
       end Checks;
@@ -42,7 +41,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
          package G is new Ground (Real, API);
          package F is new Reflection (Real, API);
          package H is new Float_Helpers (Real);
-         package R is new Fixtures.Replays (Real, API);
          function Path_Excess (Hs, Hr, D : Real) return API.Result
          renames G.Path_Length_Difference;
          function Cosine (Hs, Hr, D : Real) return API.Result
@@ -54,64 +52,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          renames F.Delany_Bazley_Impedance;
          function Reflect (Z : API.Complex; C : Real) return API.Complex_Result
          renames F.Plane_Wave_Reflection_Coefficient;
-         type Operation is
-           (Path_Length_Difference,
-            Specular_Cos_Angle,
-            Two_Ray_Excess_Attenuation,
-            Delany_Bazley_Impedance,
-            Plane_Wave_Reflection_Coefficient);
-         type Counts_Array is array (Operation) of Natural;
-         Counts, Errors : Counts_Array := [others => 0];
-         T              : constant Fixtures.Table :=
-           Fixtures.Read ("tests/fixtures/" & File);
-         function Part
-           (Z : API.Complex_Result; Variant : String) return API.Result;
-         function Part
-           (Z : API.Complex_Result; Variant : String) return API.Result is
-         begin
-            return
-              (if Z.Kind /= Success
-               then (Z.Kind, Z.Name_Length, Z.Reason_Length, Z.Fault)
-               else
-                 (Success,
-                  0,
-                  0,
-                  (if Variant = "re" then Z.Value.Re else Z.Value.Im)));
-         end Part;
-         function Evaluate
-           (Op : Operation; Row : Fixtures.Row) return API.Result;
-         function Evaluate
-           (Op : Operation; Row : Fixtures.Row) return API.Result
-         is
-            Args : constant Fixtures.Fields.Vector :=
-              Fixtures.Split (Row.Element (T.Column ("args")), ';');
-            function V (I : Positive) return Real
-            is (Real (Fixtures.Number (Args.Element (I))));
-         begin
-            case Op is
-               when Path_Length_Difference            =>
-                  return Path_Excess (V (1), V (2), V (3));
-
-               when Specular_Cos_Angle                =>
-                  return Cosine (V (1), V (2), V (3));
-
-               when Two_Ray_Excess_Attenuation        =>
-                  return
-                    Attenuation (V (1), V (2), V (3), V (4), (V (5), V (6)));
-
-               when Delany_Bazley_Impedance           =>
-                  return
-                    Part
-                      (Impedance (V (1), V (2)),
-                       Row.Element (T.Column ("variant")));
-
-               when Plane_Wave_Reflection_Coefficient =>
-                  return
-                    Part
-                      (Reflect ((V (1), V (2)), V (3)),
-                       Row.Element (T.Column ("variant")));
-            end case;
-         end Evaluate;
+         procedure Reflection_Properties;
          procedure Reflection_Properties is
             Last        : API.Complex := Impedance (10.0, 20_000.0).Value;
             Frequencies : constant API.Real_Array :=
@@ -154,6 +95,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
             Q := Reflect ((1.0, 0.0), 1.0).Value;
             Assert (abs Q.Re + abs Q.Im <= 0.0, "matched incidence");
          end Reflection_Properties;
+         procedure Ground_Properties;
          procedure Ground_Properties is
             Distances : constant API.Real_Array := [1.0, 50.0, 1.0E8];
             R1        : constant Real := H.Hypot (50.0, 1.0);
@@ -191,7 +133,15 @@ procedure Ada_Tests with SPARK_Mode => Off is
               (Attenuation (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind = No_Value,
                "exact null");
          end Ground_Properties;
+         function Part (Z : API.Complex_Result) return API.Result
+         is (if Z.Kind = Invalid_Input
+             then (Invalid_Input, Z.Name_Length, Z.Reason_Length, Z.Fault)
+             elsif Z.Kind = No_Value
+             then (No_Value, 0, Z.Reason_Length, Z.Fault)
+             else (Success, 0, 0, Z.Value.Re));
+         procedure Error_Order;
          procedure Error_Order is
+            procedure Invalid (Got : API.Result; Name : String);
             procedure Invalid (Got : API.Result; Name : String) is
             begin
                Assert
@@ -209,7 +159,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
             Invalid
               (Attenuation (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)), "wavenumber");
             for C of Cosines loop
-               Invalid (Part (Reflect ((1.0, 0.0), C), "re"), "cos_angle");
+               Invalid (Part (Reflect ((1.0, 0.0), C)), "cos_angle");
             end loop;
             for I in 0 .. 2 loop
                declare
@@ -219,35 +169,14 @@ procedure Ada_Tests with SPARK_Mode => Off is
                        when 1      => (H.Nan, 0.0),
                        when others => (1.0, H.Infinity));
                begin
-                  Invalid (Part (Reflect (Z, 1.5), "re"), "impedance");
+                  Invalid (Part (Reflect (Z, 1.5)), "impedance");
                end;
             end loop;
-            Invalid (Part (Impedance (0.0, 0.0), "re"), "frequency");
-            Invalid (Part (Impedance (1.0, 0.0), "re"), "flow_resistivity");
+            Invalid (Part (Impedance (0.0, 0.0)), "frequency");
+            Invalid (Part (Impedance (1.0, 0.0)), "flow_resistivity");
          end Error_Order;
          function Run return Long_Float is
          begin
-            for Op in Operation loop
-               for Row of T.Rows loop
-                  if Row.Element (T.Column ("function"))
-                    = Ada.Characters.Handling.To_Lower (Operation'Image (Op))
-                  then
-                     Counts (Op) := Counts (Op) + 1;
-                     if Row.Element (T.Column ("error")) /= "-" then
-                        Errors (Op) := Errors (Op) + 1;
-                     end if;
-                     Assert
-                       (R.Matches (T, Row, Evaluate (Op, Row)),
-                        Operation'Image (Op)
-                        & " "
-                        & Row.Element (T.Column ("args")));
-                  end if;
-               end loop;
-            end loop;
-            Assert
-              (Counts = [18, 18, 71, 44, 88]
-               and then Errors = [10, 10, 11, 8, 8],
-               "all rows replayed");
             Reflection_Properties;
             Ground_Properties;
             Error_Order;
@@ -258,8 +187,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
       end Checks;
       procedure Run (Test : in out AUnit.Test_Fixtures.Test_Fixture'Class) is
          pragma Unreferenced (Test);
-         package Single_Check is new Checks (Float, Single, "values_f32.tsv");
-         package Double_Check is new Checks (Long_Float, Double, "values.tsv");
+         package Single_Check is new Checks (Float, Single);
+         package Double_Check is new Checks (Long_Float, Double);
          package F32 is new Reflection (Float, Single);
          package F64 is new Reflection (Long_Float, Double);
          Frequencies : constant Single.Real_Array :=
@@ -267,6 +196,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          Cosines     : constant Single.Real_Array := [0.01, 0.5, 1.0];
          Z32, R32    : Single.Complex;
          Z64, R64    : Double.Complex;
+         procedure Near (X : Float; Y : Long_Float);
          procedure Near (X : Float; Y : Long_Float) is
          begin
             Assert
@@ -594,12 +524,14 @@ procedure Ada_Tests with SPARK_Mode => Off is
          package B is new Barrier (Real, API);
          package U is new Budget (Real, API);
          package R is new Fixtures.Replays (Real, API);
+         package G is new Ground (Real, API);
+         package Reflection_API is new Reflection (Real, API);
          subtype Result is API.Result;
          T     : constant Fixtures.Table :=
            Fixtures.Read ("tests/fixtures/" & File);
          Count : Natural := 0;
-         function Evaluate (Name : String; Args : String) return Result;
-         function Evaluate (Name : String; Args : String) return Result is
+         function Evaluate (Name, Args, Variant : String) return Result;
+         function Evaluate (Name, Args, Variant : String) return Result is
             F : constant Fixtures.Fields.Vector :=
               (if Args = "-"
                then Fixtures.Fields.Empty_Vector
@@ -607,6 +539,16 @@ procedure Ada_Tests with SPARK_Mode => Off is
             N : constant Natural := Natural (F.Length);
             function V (I : Positive) return Real
             is (Real (Fixtures.Number (F.Element (I))));
+            function Part (Z : API.Complex_Result) return Result
+            is (if Z.Kind = Invalid_Input
+                then (Invalid_Input, Z.Name_Length, Z.Reason_Length, Z.Fault)
+                elsif Z.Kind = No_Value
+                then (No_Value, 0, Z.Reason_Length, Z.Fault)
+                else
+                  (Success,
+                   0,
+                   0,
+                   (if Variant = "re" then Z.Value.Re else Z.Value.Im)));
             function Slice (From, To : Natural) return API.Real_Array;
             function Slice (From, To : Natural) return API.Real_Array is
                Items : API.Real_Array (1 .. To - From + 1);
@@ -617,7 +559,23 @@ procedure Ada_Tests with SPARK_Mode => Off is
                return Items;
             end Slice;
          begin
-            if Name = "barrier_path_difference" then
+            if Name = "path_length_difference" then
+               return G.Path_Length_Difference (V (1), V (2), V (3));
+            elsif Name = "specular_cos_angle" then
+               return G.Specular_Cos_Angle (V (1), V (2), V (3));
+            elsif Name = "two_ray_excess_attenuation" then
+               return
+                 G.Two_Ray_Excess_Attenuation
+                   (V (1), V (2), V (3), V (4), (V (5), V (6)));
+            elsif Name = "delany_bazley_impedance" then
+               return
+                 Part (Reflection_API.Delany_Bazley_Impedance (V (1), V (2)));
+            elsif Name = "plane_wave_reflection_coefficient" then
+               return
+                 Part
+                   (Reflection_API.Plane_Wave_Reflection_Coefficient
+                      ((V (1), V (2)), V (3)));
+            elsif Name = "barrier_path_difference" then
                return
                  B.Path_Difference
                    ([V (1), V (2)], [V (3), V (4)], [V (5), V (6)]);
@@ -652,10 +610,19 @@ procedure Ada_Tests with SPARK_Mode => Off is
                    | "meteorological_correction"
                    | "a_weighted_level"
                    | "ground_attenuation_alternative"
+                   | "path_length_difference"
+                   | "specular_cos_angle"
+                   | "two_ray_excess_attenuation"
+                   | "delany_bazley_impedance"
+                   | "plane_wave_reflection_coefficient"
                then
                   Count := Count + 1;
                   Assert
-                    (R.Matches (T, Row, Evaluate (Name, Args)),
+                    (R.Matches
+                       (T,
+                        Row,
+                        Evaluate
+                          (Name, Args, Row.Element (T.Column ("variant")))),
                      File & ": " & Name & " " & Args);
                end if;
             end;
@@ -667,15 +634,15 @@ procedure Ada_Tests with SPARK_Mode => Off is
          pragma Unreferenced (Test);
          function Replay32 is new Barrier_Budget_Replay (Float, Single);
          function Replay64 is new Barrier_Budget_Replay (Long_Float, Double);
-         Rows64 : constant Natural := Replay64 ("values.tsv", 171);
-         Rows32 : constant Natural := Replay32 ("values_f32.tsv", 0);
+         Rows64 : constant Natural := Replay64 ("values.tsv", 410);
+         Rows32 : constant Natural := Replay32 ("values_f32.tsv", 411);
          package B is new Barrier (Long_Float, Double);
          package U is new Budget (Long_Float, Double);
          Empty  : constant Double.Real_Array (1 .. 0) := [];
          function Bad (Got : Double.Result; Name : String) return Boolean
          is (Got.Kind = Invalid_Input and then Got.Fault.Name = Name);
       begin
-         Assert (Rows32 > 0 and then Rows64 = 171, "rows replayed");
+         Assert (Rows32 > 0 and then Rows64 = 410, "rows replayed");
          Assert
            (Bad
               (B.Path_Difference ([1.0, 0.0], [0.0, 1.0], [1.0, 0.0]),
