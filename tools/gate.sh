@@ -616,4 +616,53 @@ awk '
 test -s target/wasm/example-expected.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+require_tool perl
+require_tool podchecker
+mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+for f in "${perl_files[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    pod_output=$(podchecker -warnings -warnings "$f" 2>&1) || fail "$pod_output"
+    if [[ "$pod_output" == *'*** ERROR'* || "$pod_output" == *'*** WARNING'* ]]; then
+      fail "$pod_output"
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Validate exceptions independently of perlcritic's installed policies.
+perl -e '
+  for my $file (@ARGV) {
+    open my $input, "<", $file or die "$file: $!\n";
+    while (<$input>) {
+      next unless /##\s*no\s+critic\b/;
+      /## no critic \([A-Za-z]\w*(?:::\w+)+(?:[ ,]+[A-Za-z]\w*(?:::\w+)+)*\) -- \S/
+        or die "$file:$.: lint exception requires named policies and a reason\n";
+    }
+    close $input or die "$file: $!\n";
+  }
+' "${perl_files[@]}"
+require_tool perlcritic
+perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
+
+step "Perl: perltidy -st shows no change"
+require_tool perltidy
+for f in "${perl_files[@]}"; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
+
+step "Perl: tests under prove"
+require_tool prove
+perl -MFFI::Platypus -e 'FFI::Platypus->VERSION("2.00")' || fail "required Perl module FFI::Platypus 2.00 is not installed"
+perl -MTest2::V0 -e1 || fail "required Perl module Test2::V0 is not installed"
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_OUTDOOR_SOUND_LIB="$PWD/target/release/libricemath_outdoor_sound_capi.so" \
+  RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
 printf '\nGATE GREEN\n'
