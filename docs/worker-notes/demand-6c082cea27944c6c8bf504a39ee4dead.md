@@ -8,3 +8,4 @@ Expanded AUnit checks pass, including multiple-invalid-input precedence, exact e
 The full gate is running. It has reported existing page and lint-baseline diagnostics outside Ada; Ada-focused checks remain green.
 Ada formatting passes and the complete AUnit suite takes 0.10 seconds. The full gate is still compiling and testing the Rust workspace.
 Full gate Rust tests passed in default, no_std and SIMD modes; ARM64 checks are now running. No Ada source or test changes remain pending.
+Rust, ARM64, microcontroller and documentation checks passed. The gate is building the Python wheel before the remaining language checks.
