@@ -16,7 +16,9 @@ with Ada.Text_IO;
 with Fixtures;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 
-procedure Ada_Tests is
+--  IEEE arithmetic and fixture IO are outside SPARK proof.
+
+procedure Ada_Tests with SPARK_Mode => Off is
    package API_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Check_API (Test : in out Fixture);
