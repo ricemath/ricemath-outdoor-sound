@@ -22,6 +22,13 @@ is
 
    function Display (Fault : Status) return String;
 
+   type Batch_Status_Kind is (Length_Mismatch);
+   type Batch_Status (Kind : Batch_Status_Kind := Length_Mismatch) is record
+      Expected : Natural;
+      Found    : Natural;
+   end record;
+   function Display (Fault : Batch_Status) return String;
+
    --  Float arithmetic uses IEEE values and is outside SPARK proof.
    generic
       type Real is digits <>;
