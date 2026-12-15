@@ -8,7 +8,8 @@
 
 Under construction.
 The package will let Go users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
+The [Go user page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md) already shows every function.
+For now, you can also use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
 
 <a id="r"></a>
 

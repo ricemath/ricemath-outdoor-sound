@@ -147,3 +147,59 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		t.Fatalf("port map: found %d functions, want 25", count)
 	}
 }
+
+func TestGoUserPageHasEveryFunctionSection(t *testing.T) {
+	page := readDocFile(t, "go/README.md")
+	for _, banned := range []string{
+		"factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
+		"fixture", "route O", "route X", "not yet published", "names no overlap",
+		"## Status", "## Why this route", "## Lint and tests",
+	} {
+		if strings.Contains(strings.ToLower(page), strings.ToLower(banned)) {
+			t.Errorf("go/README.md: banned text %q", banned)
+		}
+	}
+	if !strings.HasSuffix(strings.TrimSpace(page), "<!-- user-page -->") {
+		t.Error("go/README.md: missing user-page marker at the end")
+	}
+	if !strings.Contains(page, "**[justanyone.com](https://justanyone.com)**") {
+		t.Error("go/README.md: missing footer")
+	}
+	for _, heading := range []string{
+		"## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
+	} {
+		if !strings.Contains(page, "\n"+heading+"\n") {
+			t.Errorf("go/README.md: missing section %q", heading)
+		}
+	}
+	exported := map[string]bool{}
+	funcPattern := regexp.MustCompile(`(?m)^func ([A-Z]\w*)\[`)
+	for _, file := range []string{"absorption", "spreading", "reflection", "ground", "barrier", "refraction", "budget"} {
+		code := readDocFile(t, "go/"+file+".go")
+		for _, m := range funcPattern.FindAllStringSubmatch(code, -1) {
+			exported[m[1]] = true
+		}
+	}
+	if len(exported) != 25 {
+		t.Fatalf("found %d public functions, want 25", len(exported))
+	}
+	fields := []string{
+		"**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**",
+		"**Errors:**", "**Example:**", "**Method:**", "| Name | Type | Unit | Meaning | Limits |",
+	}
+	for name := range exported {
+		_, after, found := strings.Cut(page, "\n### `"+name+"`\n")
+		if !found {
+			t.Errorf("go/README.md: missing section for %s", name)
+			continue
+		}
+		section, _, _ := strings.Cut(after, "\n### ")
+		section, _, _ = strings.Cut(section, "\n## ")
+		for _, field := range fields {
+			if !strings.Contains(section, field) {
+				t.Errorf("go/README.md: %s lacks %s", name, field)
+			}
+		}
+	}
+}
