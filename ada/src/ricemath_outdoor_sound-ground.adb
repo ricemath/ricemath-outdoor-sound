@@ -34,33 +34,29 @@ package body Ricemath_Outdoor_Sound.Ground is
              Check ("distance", D, Positive))));
    function Path_Length_Difference
      (Source_Height, Receiver_Height, Distance : Real) return Result
-   is
-      Fault : constant Result :=
-        Heights (Source_Height, Receiver_Height, Distance);
-   begin
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      return
-        Value
-          ((4.0 * Source_Height)
-           * (Receiver_Height
-              / (H.Hypot (Distance, Source_Height - Receiver_Height)
-                 + H.Hypot (Distance, Source_Height + Receiver_Height))));
-   end Path_Length_Difference;
+   is (declare
+         Fault : constant Result :=
+           Heights (Source_Height, Receiver_Height, Distance);
+       begin
+         (if Fault.Kind /= Success
+          then Fault
+          else
+            Value
+              ((4.0 * Source_Height)
+               * (Receiver_Height
+                  / (H.Hypot (Distance, Source_Height - Receiver_Height)
+                     + H.Hypot
+                         (Distance, Source_Height + Receiver_Height))))));
    function Specular_Cos_Angle
      (Source_Height, Receiver_Height, Distance : Real) return Result
-   is
-      Fault : constant Result :=
-        Heights (Source_Height, Receiver_Height, Distance);
-      Sum   : Real;
-   begin
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      Sum := Source_Height + Receiver_Height;
-      return Value (Sum / H.Hypot (Distance, Sum));
-   end Specular_Cos_Angle;
+   is (declare
+         Fault : constant Result :=
+           Heights (Source_Height, Receiver_Height, Distance);
+         Sum   : constant Real := Source_Height + Receiver_Height;
+       begin
+         (if Fault.Kind /= Success
+          then Fault
+          else Value (Sum / H.Hypot (Distance, Sum))));
    function Two_Ray_Excess_Attenuation
      (Source_Height, Receiver_Height, Distance, Wavenumber : Real;
       Reflection                                           : API.Complex)

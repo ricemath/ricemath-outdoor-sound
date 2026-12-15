@@ -552,14 +552,12 @@ procedure Ada_Tests with SPARK_Mode => Off is
                "far angle");
             Assert
               (abs Path_Excess (0.0, 1.0, 50.0).Value <= 0.0
-               and then abs Cosine (0.0, 0.0, 50.0).Value <= 0.0,
-               "ground heights");
-            Assert
-              (Attenuation (2.0, 1.0, 1.0E8, 3.0, (-1.0, 0.0)).Value > 100.0,
-               "deep minimum");
-            Assert
-              (Attenuation (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind = No_Value,
-               "exact null");
+               and then abs Cosine (0.0, 0.0, 50.0).Value <= 0.0
+               and then Attenuation (2.0, 1.0, 1.0E8, 3.0, (-1.0, 0.0)).Value
+                        > 100.0
+               and then Attenuation (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind
+                        = No_Value,
+               "ground limits and interference");
          end Ground_Properties;
          function Bad (Fault : Status; Name : String) return Boolean
          is (Fault.Kind = Invalid_Input and then Fault.Name = Name);
@@ -571,10 +569,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
            (Bad (Path_Excess (-1.0, H.Nan, 0.0).Fault, "source_height")
             and then Bad (Cosine (-1.0, 1.0, 50.0).Fault, "source_height")
             and then Bad
-                       (Attenuation (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)),
+                       (Attenuation (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
                         "source_height")
             and then Bad
-                       (Attenuation (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)),
+                       (Attenuation (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)).Fault,
                         "wavenumber"),
             "ground argument order");
          for C of Cosines loop
@@ -603,13 +601,9 @@ procedure Ada_Tests with SPARK_Mode => Off is
          Cosines     : constant Single.Real_Array := [0.01, 0.5, 1.0];
          Z32, R32    : Single.Complex;
          Z64, R64    : Double.Complex;
-         procedure Near (X : Float; Y : Long_Float);
-         procedure Near (X : Float; Y : Long_Float) is
-         begin
-            Assert
-              (abs (Long_Float (X) / Y - 1.0) < 1.0E-5,
-               "reflection precision agreement");
-         end Near;
+         function Near (X : Single.Complex; Y : Double.Complex) return Boolean
+         is (abs (Long_Float (X.Re) / Y.Re - 1.0) < 1.0E-5
+             and then abs (Long_Float (X.Im) / Y.Im - 1.0) < 1.0E-5);
          S           : constant Long_Float := Sample32;
          D           : constant Long_Float := Sample64;
       begin
@@ -618,15 +612,13 @@ procedure Ada_Tests with SPARK_Mode => Off is
             Z32 := F32.Delany_Bazley_Impedance (Hz, 20_000.0).Value;
             Z64 :=
               F64.Delany_Bazley_Impedance (Long_Float (Hz), 20_000.0).Value;
-            Near (Z32.Re, Z64.Re);
-            Near (Z32.Im, Z64.Im);
+            Assert (Near (Z32, Z64), "impedance precision");
             for C of Cosines loop
                R32 := F32.Plane_Wave_Reflection_Coefficient (Z32, C).Value;
                R64 :=
                  F64.Plane_Wave_Reflection_Coefficient (Z64, Long_Float (C))
                    .Value;
-               Near (R32.Re, R64.Re);
-               Near (R32.Im, R64.Im);
+               Assert (Near (R32, R64), "reflection precision");
             end loop;
          end loop;
       end Check_Ground_Reflection;
