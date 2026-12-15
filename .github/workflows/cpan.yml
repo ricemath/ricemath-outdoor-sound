@@ -25,15 +25,16 @@ jobs:
           make distcheck
           make dist
           archive="$(find . -maxdepth 1 -name 'Math-RiceMath-OutdoorSound-*.tar.gz' -print -quit)"
+          archive_name="$(basename "$archive")"
           test -n "$archive"
           temporary="$(mktemp -d "$RUNNER_TEMP/cpan-test.XXXXXX")"
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "$GITHUB_WORKSPACE/perl/$archive_name" "$GITHUB_WORKSPACE/dist/"
           tar -xzf "$archive" -C "$temporary"
           distribution="$(find "$temporary" -mindepth 1 -maxdepth 1 -type d -print -quit)"
           cd "$distribution"
           perl Makefile.PL
           RICEMATH_OUTDOOR_SOUND_LIB="$GITHUB_WORKSPACE/target/release/libricemath_outdoor_sound_capi.so" make test
-          mkdir -p "$GITHUB_WORKSPACE/dist"
-          cp "$GITHUB_WORKSPACE/perl/$archive" "$GITHUB_WORKSPACE/dist/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cpan-dist
@@ -60,8 +61,9 @@ jobs:
           archive=(dist/Math-RiceMath-OutdoorSound-*.tar.gz)
           test "${#archive[@]}" -eq 1
           filename="$(basename "${archive[0]}")"
-          version="${filename#Math-RiceMath-OutdoorSound-v}"
+          version="${filename#Math-RiceMath-OutdoorSound-}"
           version="${version%.tar.gz}"
+          version="${version#v}"
           if [ "$tag" != "$version" ]; then
             echo "tag version $tag does not match tarball version $version" >&2
             exit 1
