@@ -319,7 +319,7 @@ Each example assumes that you import the function in use.
 =head2 saturation_pressure_ratio
 
 Returns a numeric scalar. Saturation pressure divided by 101325 Pa, with no unit.
-C<temperature> (K): finite and greater than 0. 
+C<temperature> (K): finite and greater than 0.
 
     my $value = saturation_pressure_ratio(293.15);
 
@@ -330,7 +330,7 @@ Single-precision form of L</saturation_pressure_ratio>. The argument order, doma
 =head2 molar_concentration_water_vapour
 
 Returns a numeric scalar. Water vapour molar concentration, in percent.
-C<relative_humidity> (%): finite, from 0 to 100 inclusive. C<temperature> (K): finite and greater than 0. C<pressure> (Pa): finite and greater than 0. 
+C<relative_humidity> (%): finite, from 0 to 100 inclusive. C<temperature> (K): finite and greater than 0. C<pressure> (Pa): finite and greater than 0.
 
     my $value = molar_concentration_water_vapour(50, 293.15, 101325);
 
@@ -341,7 +341,7 @@ Single-precision form of L</molar_concentration_water_vapour>. The argument orde
 =head2 relaxation_frequency_oxygen
 
 Returns a numeric scalar. Oxygen relaxation frequency, in Hz.
-C<molar_concentration> (%): finite and at least 0. C<pressure> (Pa): finite and greater than 0. 
+C<molar_concentration> (%): finite and at least 0. C<pressure> (Pa): finite and greater than 0.
 
     my $value = relaxation_frequency_oxygen(1, 101325);
 
@@ -352,7 +352,7 @@ Single-precision form of L</relaxation_frequency_oxygen>. The argument order, do
 =head2 relaxation_frequency_nitrogen
 
 Returns a numeric scalar. Nitrogen relaxation frequency, in Hz.
-C<molar_concentration> (%): finite and at least 0. C<temperature> (K): finite and greater than 0. C<pressure> (Pa): finite and greater than 0. 
+C<molar_concentration> (%): finite and at least 0. C<temperature> (K): finite and greater than 0. C<pressure> (Pa): finite and greater than 0.
 
     my $value = relaxation_frequency_nitrogen(1, 293.15, 101325);
 
@@ -363,7 +363,7 @@ Single-precision form of L</relaxation_frequency_nitrogen>. The argument order, 
 =head2 attenuation_coefficient
 
 Returns a numeric scalar. Air attenuation in dB/m; multiply by the path length in m to get loss in dB.
-C<frequency> (Hz): finite and greater than 0. C<temperature> (K): finite and greater than 0. C<relative_humidity> (%): finite, from 0 to 100 inclusive. C<pressure> (Pa): finite and greater than 0. 
+C<frequency> (Hz): finite and greater than 0. C<temperature> (K): finite and greater than 0. C<relative_humidity> (%): finite, from 0 to 100 inclusive. C<pressure> (Pa): finite and greater than 0.
 
     my $value = attenuation_coefficient(1000, 293.15, 50, 101325);
 
@@ -374,7 +374,7 @@ Single-precision form of L</attenuation_coefficient>. The argument order, domain
 =head2 barrier_path_difference
 
 Returns a numeric scalar. Signed extra path length in m; positive above the direct line, negative below it. The y direction points up. All coordinates and the result may use another single length unit.
-C<source> (m): each coordinate finite. C<edge> (m): each coordinate finite. C<receiver> (m): each finite, with receiver x greater than source x. 
+C<source> (m): each coordinate finite. C<edge> (m): each coordinate finite. C<receiver> (m): each finite, with receiver x greater than source x.
 
     my $value = barrier_path_difference([0, 0], [1, 1], [2, 0]);
 
@@ -385,7 +385,7 @@ Single-precision form of L</barrier_path_difference>. The argument order, domain
 =head2 fresnel_number
 
 Returns a numeric scalar. Signed Fresnel number, with no unit; negative values are retained.
-C<path_difference> (m): any finite value. C<wavelength> (m): finite and greater than 0. 
+C<path_difference> (m): any finite value. C<wavelength> (m): finite and greater than 0.
 
     my $value = fresnel_number(0.5, 0.34);
 
@@ -451,7 +451,7 @@ Single-precision form of L</a_weighted_level>. The argument order, domains, retu
 =head2 ground_attenuation_alternative
 
 Returns a numeric scalar. Ground attenuation in dB, at least 0.
-C<mean_height> (m): finite and at least 0. C<distance> (m): finite and greater than 0. 
+C<mean_height> (m): finite and at least 0. C<distance> (m): finite and greater than 0.
 
     my $value = ground_attenuation_alternative(1, 100);
 
@@ -462,7 +462,7 @@ Single-precision form of L</ground_attenuation_alternative>. The argument order,
 =head2 path_length_difference
 
 Returns a numeric scalar. Reflected path length minus direct path length, in m; any single length unit can be used for all inputs and the result.
-C<source_height> (m): finite and at least 0. C<receiver_height> (m): finite and at least 0. C<distance> (m): finite and greater than 0. 
+C<source_height> (m): finite and at least 0. C<receiver_height> (m): finite and at least 0. C<distance> (m): finite and greater than 0.
 
     my $value = path_length_difference(1, 2, 20);
 
@@ -473,7 +473,7 @@ Single-precision form of L</path_length_difference>. The argument order, domains
 =head2 specular_cos_angle
 
 Returns a numeric scalar. Cosine of the reflected path angle from the ground normal, with no unit; all input lengths may share another single unit.
-C<source_height> (m): finite and at least 0. C<receiver_height> (m): finite and at least 0. C<distance> (m): finite and greater than 0. 
+C<source_height> (m): finite and at least 0. C<receiver_height> (m): finite and at least 0. C<distance> (m): finite and greater than 0.
 
     my $value = specular_cos_angle(1, 2, 20);
 
@@ -495,7 +495,7 @@ Single-precision form of L</two_ray_excess_attenuation>. The argument order, dom
 =head2 delany_bazley_impedance
 
 Returns a C<[re, im]> array reference. Complex normalized ground impedance, with no unit.
-C<frequency> (Hz): finite and greater than 0. C<flow_resistivity> (Pa s/m²): finite and greater than 0. Uses the Delany-Bazley model with time convention exp(+i omega t). Its physical validity range is not enforced.
+C<frequency> (Hz): finite and greater than 0. C<flow_resistivity> (Pa s/m^2): finite and greater than 0. Uses the Delany-Bazley model with time convention exp(+i omega t). Its physical validity range is not enforced.
 
     my $value = delany_bazley_impedance(1000, 20000);
 
@@ -561,7 +561,7 @@ Single-precision form of L</point_source_level>. The argument order, domains, re
 =head2 divergence_between
 
 Returns a numeric scalar. Spreading loss in dB; negative when the new distance is smaller.
-C<reference_distance> (m): finite and greater than 0. C<distance> (m): finite and greater than 0. 
+C<reference_distance> (m): finite and greater than 0. C<distance> (m): finite and greater than 0.
 
     my $value = divergence_between(10, 100);
 
