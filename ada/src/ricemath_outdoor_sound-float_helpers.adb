@@ -10,31 +10,20 @@ is
      Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
    function Double_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-   function Nan return Real is
-   begin
-      if Real'Machine_Mantissa = 24 then
-         return Real (Single_Bits (16#7FC0_0000#));
-      end if;
-      return Real (Double_Bits (16#7FF8_0000_0000_0000#));
-   end Nan;
-   function Infinity return Real is
-   begin
-      if Real'Machine_Mantissa = 24 then
-         return Real (Single_Bits (16#7F80_0000#));
-      end if;
-      return Real (Double_Bits (16#7FF0_0000_0000_0000#));
-   end Infinity;
+   function Nan return Real
+   is (if Real'Machine_Mantissa = 24
+       then Real (Single_Bits (16#7FC0_0000#))
+       else Real (Double_Bits (16#7FF8_0000_0000_0000#)));
+   function Infinity return Real
+   is (if Real'Machine_Mantissa = 24
+       then Real (Single_Bits (16#7F80_0000#))
+       else Real (Double_Bits (16#7FF0_0000_0000_0000#)));
    function Is_Nan (X : Real) return Boolean
    is (X /= X);
    function Is_Finite (X : Real) return Boolean
    is (X >= Real'First and then X <= Real'Last);
-   function Sqrt (X : Real) return Real is
-   begin
-      if X < 0.0 then
-         return Nan;
-      end if;
-      return Math.Sqrt (X);
-   end Sqrt;
+   function Sqrt (X : Real) return Real
+   is (if X < 0.0 then Nan else Math.Sqrt (X));
    function Exp (X : Real) return Real is
    begin
       return Math.Exp (X);
@@ -59,15 +48,8 @@ is
       end loop;
       return Sum;
    end Exp_M1;
-   function Ln (X : Real) return Real is
-   begin
-      if X < 0.0 then
-         return Nan;
-      elsif X = 0.0 then
-         return -Infinity;
-      end if;
-      return Math.Log (X);
-   end Ln;
+   function Ln (X : Real) return Real
+   is (if X < 0.0 then Nan elsif X = 0.0 then -Infinity else Math.Log (X));
    function Ln_1p (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
@@ -118,23 +100,16 @@ is
          Magnitude := (if (abs X > 1.0) = (Y > 0.0) then Infinity else 0.0);
          return (if Odd then Real'Copy_Sign (Magnitude, X) else Magnitude);
    end Powf;
-   function Sin (X : Real) return Real is
-   begin
-      return (if Is_Finite (X) then Math.Sin (X) else Nan);
-   end Sin;
-   function Cos (X : Real) return Real is
-   begin
-      return (if Is_Finite (X) then Math.Cos (X) else Nan);
-   end Cos;
-   function Tanh (X : Real) return Real is
-   begin
-      if Is_Nan (X) then
-         return Nan;
-      elsif not Is_Finite (X) then
-         return Real'Copy_Sign (1.0, X);
-      end if;
-      return Math.Tanh (X);
-   end Tanh;
+   function Sin (X : Real) return Real
+   is (if Is_Finite (X) then Math.Sin (X) else Nan);
+   function Cos (X : Real) return Real
+   is (if Is_Finite (X) then Math.Cos (X) else Nan);
+   function Tanh (X : Real) return Real
+   is (if Is_Nan (X)
+       then Nan
+       elsif not Is_Finite (X)
+       then Real'Copy_Sign (1.0, X)
+       else Math.Tanh (X));
    function Atan2 (Y, X : Real) return Real is
    begin
       if Is_Nan (X) or else Is_Nan (Y) then
