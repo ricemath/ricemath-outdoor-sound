@@ -3,9 +3,7 @@ with Ada.Strings.Fixed;
 with Ada.Strings.Maps;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 
-package body Fixtures
-  with SPARK_Mode => Off
-is
+package body Fixtures is
    use type Ada.Containers.Count_Type;
    package H is new Ricemath_Outdoor_Sound.Float_Helpers (Long_Float);
    function Split
@@ -37,17 +35,14 @@ is
                 (Raw,
                  Ada.Strings.Maps.Null_Set,
                  Ada.Strings.Maps.To_Set (ASCII.CR));
-            Cells : Fields.Vector;
+            Cells : constant Fields.Vector := Split (Text);
          begin
             Line := Line + 1;
             if Text'Length = 0 or else Text (Text'First) /= '#' then
-               Cells := Split (Text);
                if T.Columns.Is_Empty then
                   T.Columns := Cells;
                elsif Cells.Length /= T.Columns.Length then
-                  raise Format_Error
-                    with
-                      Path & " line" & Natural'Image (Line) & ": field count";
+                  raise Format_Error with "line" & Natural'Image (Line);
                else
                   T.Rows.Append (Cells);
                end if;
@@ -55,9 +50,6 @@ is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      if T.Columns.Is_Empty then
-         raise Format_Error with Path & ": no column line";
-      end if;
       return T;
    exception
       when others =>

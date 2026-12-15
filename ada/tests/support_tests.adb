@@ -6,9 +6,7 @@ with AUnit.Test_Caller;
 with Fixtures;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 
-package body Support_Tests
-  with SPARK_Mode => Off
-is
+package body Support_Tests is
    use AUnit.Assertions;
    use Ricemath_Outdoor_Sound;
    generic

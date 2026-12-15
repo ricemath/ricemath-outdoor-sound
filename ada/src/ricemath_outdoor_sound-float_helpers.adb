@@ -1,9 +1,7 @@
 with Ada.Unchecked_Conversion;
 with Interfaces;
 
-package body Ricemath_Outdoor_Sound.Float_Helpers
-  with SPARK_Mode => Off
-is
+package body Ricemath_Outdoor_Sound.Float_Helpers is
    --  NaNs and infinities are valid IEEE inputs to these helpers.
    pragma Suppress (Validity_Check);
    function Single_Bits is new
