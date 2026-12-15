@@ -20,7 +20,9 @@ is [ sort @Math::RiceMath::OutdoorSound::EXPORT_OK ], [ sort @exports ], '26 pub
 my $path = $ENV{RICEMATH_OUTDOOR_SOUND_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $input, '<', $path or croak "Cannot open $path: $OS_ERROR";
 my %counts;
-while ( my $line = <$input> ) {
+my @rows = <$input>;
+close $input or croak "Cannot close $path: $OS_ERROR";
+for my $line (@rows) {
     chomp $line;
     my ( $tag, $precision, $number, $variant, $arguments, $expected, $status, $field )
         = split /\t/xms, $line;
@@ -51,7 +53,6 @@ while ( my $line = <$input> ) {
         is $error->field,  $field eq '-' ? q{} : $field, "$name C field";
     }
 }
-close $input or croak "Cannot close $path: $OS_ERROR";
 for my $name (@exports) { cmp_ok $counts{$name} // 0, '>=', 2, "$name two valid inputs"; }
 
 # Given invalid inputs in each module, when called, then typed errors retain C detail.

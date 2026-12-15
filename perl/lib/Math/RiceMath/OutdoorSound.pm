@@ -59,20 +59,22 @@ for my $row (@functions) {
         no strict 'refs';
         *{$name} = sub {
             croak "$name expects " . @{$arguments} . ' arguments' if @_ != @{$arguments};
-            $function //= Math::RiceMath::OutdoorSound::FFI::bind( $name, $arguments, $single );
+            $function
+                //= Math::RiceMath::OutdoorSound::FFI::bind_function(
+                $c_name . ( $single ? '_f32' : q{} ),
+                $arguments, $single );
             my @values;
             for my $index ( 0 .. $#{$arguments} ) {
                 my $value    = $_[$index];
                 my $argument = $arguments->[$index];
-                if ( $argument
-                    =~ /\A(?:source|edge|receiver|attenuations|band_levels|a_corrections)\z/xms )
-                {
+                my $kind     = Math::RiceMath::OutdoorSound::FFI::argument_kind($argument);
+                if ($kind) {
                     croak "$argument must be an array reference" if ref $value ne 'ARRAY';
                     croak "$argument must have two coordinates"
-                        if $index < 3 && $base eq 'barrier_path_difference' && @{$value} != 2;
+                        if $kind == 2 && @{$value} != 2;
                     my $length = @{$value};
                     push @values, $length ? $value : [0];
-                    push @values, $length if $base ne 'barrier_path_difference';
+                    push @values, $length if $kind == 1;
                 }
                 else { push @values, $value; }
             }
@@ -105,57 +107,31 @@ Coefficients and band corrections are supplied by the caller.
 
 =over
 
-=item saturation_pressure_ratio, saturation_pressure_ratio_f32
+=item saturation_pressure_ratio, saturation_pressure_ratio_f32 (temperature)
 
-C<temperature>.
+=item molar_concentration_water_vapour, molar_concentration_water_vapour_f32 (relative_humidity, temperature, pressure)
 
-=item molar_concentration_water_vapour, molar_concentration_water_vapour_f32
+=item relaxation_frequency_oxygen, relaxation_frequency_oxygen_f32 (molar_concentration, pressure)
 
-C<relative_humidity, temperature, pressure>.
+=item relaxation_frequency_nitrogen, relaxation_frequency_nitrogen_f32 (molar_concentration, temperature, pressure)
 
-=item relaxation_frequency_oxygen, relaxation_frequency_oxygen_f32
+=item attenuation_coefficient, attenuation_coefficient_f32 (frequency, temperature, relative_humidity, pressure)
 
-C<molar_concentration, pressure>.
+=item barrier_path_difference, barrier_path_difference_f32 (source, edge, receiver)
 
-=item relaxation_frequency_nitrogen, relaxation_frequency_nitrogen_f32
+=item fresnel_number, fresnel_number_f32 (path_difference, wavelength)
 
-C<molar_concentration, temperature, pressure>.
+=item barrier_attenuation, barrier_attenuation_f32 (path_difference, wavelength, c2, c3, meteorological_factor)
 
-=item attenuation_coefficient, attenuation_coefficient_f32
+=item kurze_anderson_attenuation, kurze_anderson_attenuation_f32 (fresnel_number)
 
-C<frequency, temperature, relative_humidity, pressure>.
+=item receiver_level, receiver_level_f32 (sound_power_level, directivity_correction, attenuations)
 
-=item barrier_path_difference, barrier_path_difference_f32
+=item meteorological_correction, meteorological_correction_f32 (c0, source_height, receiver_height, distance)
 
-C<source, edge, receiver>.
+=item a_weighted_level, a_weighted_level_f32 (band_levels, a_corrections)
 
-=item fresnel_number, fresnel_number_f32
-
-C<path_difference, wavelength>.
-
-=item barrier_attenuation, barrier_attenuation_f32
-
-C<path_difference, wavelength, c2, c3, meteorological_factor>.
-
-=item kurze_anderson_attenuation, kurze_anderson_attenuation_f32
-
-C<fresnel_number>.
-
-=item receiver_level, receiver_level_f32
-
-C<sound_power_level, directivity_correction, attenuations>.
-
-=item meteorological_correction, meteorological_correction_f32
-
-C<c0, source_height, receiver_height, distance>.
-
-=item a_weighted_level, a_weighted_level_f32
-
-C<band_levels, a_corrections>.
-
-=item ground_attenuation_alternative, ground_attenuation_alternative_f32
-
-C<mean_height, distance>.
+=item ground_attenuation_alternative, ground_attenuation_alternative_f32 (mean_height, distance)
 
 =back
 

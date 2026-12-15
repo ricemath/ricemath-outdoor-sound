@@ -99,9 +99,9 @@ sub check {
         $fields{$field} = $detail->$field() if $detail->set & $bit;
         $bit *= 2;
     }
-    my $class = $Math::RiceMath::OutdoorSound::Error::KINDS[$kind] // 'UnknownError';
-    Math::RiceMath::OutdoorSound::Error->can('throw')
-        ->( "Math::RiceMath::OutdoorSound::Error::$class", %fields );
+    my $class       = $Math::RiceMath::OutdoorSound::Error::KINDS[$kind] // 'UnknownError';
+    my $error_class = "Math::RiceMath::OutdoorSound::Error::$class";
+    $error_class->throw(%fields);
     return;
 }
 1;
