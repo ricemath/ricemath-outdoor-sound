@@ -22,3 +22,4 @@ for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optio
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }
 console.log(`types check: ${names(js).length} value exports, ${members.length} Functions members`);
+await import('./check-readme.mjs');
