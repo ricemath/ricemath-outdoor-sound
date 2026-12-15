@@ -86,7 +86,6 @@ package body Ricemath_Outdoor_Sound.Budget is
    function A_Weighted_Level
      (Band_Levels, A_Corrections : API.Real_Array) return Result
    is
-      Fault : Result := Good;
       M     : Real := -H.Infinity;
       Sum   : Real := 0.0;
       Shift : constant Integer := A_Corrections'First - Band_Levels'First;
@@ -94,17 +93,24 @@ package body Ricemath_Outdoor_Sound.Budget is
       if Band_Levels'Length = 0 then
          return Invalid ("band_levels", "must not be empty");
       end if;
-      Fault := Check_All ("band_levels", Band_Levels);
-      if Fault.Kind /= Success then
-         return Fault;
-      elsif A_Corrections'Length /= Band_Levels'Length then
+      declare
+         Fault : constant Result := Check_All ("band_levels", Band_Levels);
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
+      end;
+      if A_Corrections'Length /= Band_Levels'Length then
          return
            Invalid ("a_corrections", "must match the number of band levels");
       end if;
-      Fault := Check_All ("a_corrections", A_Corrections);
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
+      declare
+         Fault : constant Result := Check_All ("a_corrections", A_Corrections);
+      begin
+         if Fault.Kind /= Success then
+            return Fault;
+         end if;
+      end;
       for J in Band_Levels'Range loop
          M := H.Maximum (M, Band_Levels (J) + A_Corrections (J + Shift));
       end loop;
