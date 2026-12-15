@@ -10,6 +10,8 @@ package body Ricemath_Outdoor_Sound.Budget is
        Reason'Length,
        (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    type Check_Kind is (Finite, Positive, Non_Negative);
+   function Check (Name : String; X : Real; Rule : Check_Kind) return Result;
+   function Check_All (Name : String; Items : API.Real_Array) return Result;
    function Check (Name : String; X : Real; Rule : Check_Kind) return Result is
       Reason : constant String :=
         (if not H.Is_Finite (X)
@@ -87,7 +89,7 @@ package body Ricemath_Outdoor_Sound.Budget is
    function A_Weighted_Level
      (Band_Levels, A_Corrections : API.Real_Array) return Result
    is
-      Fault : Result;
+      Fault : Result := Good;
       M     : Real := -H.Infinity;
       Sum   : Real := 0.0;
       Shift : constant Integer := A_Corrections'First - Band_Levels'First;

@@ -10,6 +10,8 @@ package body Ricemath_Outdoor_Sound.Barrier is
        Reason'Length,
        (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    type Check_Kind is (Finite, Positive, Non_Negative);
+   function Check (Name : String; X : Real; Rule : Check_Kind) return Result;
+   function Geometry (Source, Edge, Receiver : API.Point) return Real;
    function Check (Name : String; X : Real; Rule : Check_Kind) return Result is
       Reason : constant String :=
         (if not H.Is_Finite (X)
@@ -43,12 +45,12 @@ package body Ricemath_Outdoor_Sound.Barrier is
         H.Hypot (Receiver (1) - Source (1), Receiver (2) - Source (2));
       Cr    : constant Real := Ux * Vy - Uy * Vx;
       Dt    : constant Real := Ux * Vx + Uy * Vy;
-      Delta : constant Real :=
+      Excess : constant Real :=
         (if Dt > 0.0
          then ((2.0 * Cr) * (Cr / (A * B + Dt))) / (A + B + D)
          else 2.0 * (A * B - Dt) / (A + B + D));
    begin
-      return (if Cr < 0.0 then Delta else -Delta);
+      return (if Cr < 0.0 then Excess else -Excess);
    end Geometry;
    function Path_Difference
      (Source, Edge, Receiver : API.Point) return Result
