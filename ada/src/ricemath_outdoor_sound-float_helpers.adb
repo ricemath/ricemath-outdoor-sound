@@ -89,21 +89,34 @@ is
    function Exp10 (X : Real) return Real
    is (Powf (10.0, X));
    function Powf (X, Y : Real) return Real is
+      Odd       : Boolean := False;
+      Magnitude : Real;
    begin
-      if Y = 0.0 then
+      if Y = 0.0 or else X = 1.0 then
          return 1.0;
-      elsif X = 0.0 then
-         return (if Y > 0.0 then 0.0 else Infinity);
-      elsif X < 0.0 then
-         if Real'Truncation (Y) /= Y then
-            return Nan;
+      elsif Is_Nan (X) or else Is_Nan (Y) then
+         return Nan;
+      elsif not Is_Finite (Y) then
+         if abs X = 1.0 then
+            return 1.0;
          end if;
-         return
-           (if Y - 2.0 * Real'Truncation (Y / 2.0) = 0.0
-            then Math."**" (-X, Y)
-            else -Math."**" (-X, Y));
+         return (if (abs X > 1.0) = (Y > 0.0) then Infinity else 0.0);
       end if;
-      return Math."**" (X, Y);
+      Odd :=
+        Y - 2.0 * Real'Truncation (Y / 2.0) /= 0.0
+        and then Real'Truncation (Y) = Y;
+      if X = 0.0 or else not Is_Finite (X) then
+         Magnitude := (if (X = 0.0) = (Y > 0.0) then 0.0 else Infinity);
+      elsif X < 0.0 and then Real'Truncation (Y) /= Y then
+         return Nan;
+      else
+         Magnitude := Math."**" (abs X, Y);
+      end if;
+      return (if Odd then Real'Copy_Sign (Magnitude, X) else Magnitude);
+   exception
+      when Constraint_Error =>
+         Magnitude := (if (abs X > 1.0) = (Y > 0.0) then Infinity else 0.0);
+         return (if Odd then Real'Copy_Sign (Magnitude, X) else Magnitude);
    end Powf;
    function Sin (X : Real) return Real is
    begin

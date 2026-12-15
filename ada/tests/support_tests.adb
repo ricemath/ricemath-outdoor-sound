@@ -147,6 +147,10 @@ is
          Near (H.Ln_1p (H.Epsilon / 8.0), H.Epsilon / 8.0);
          Near (H.Powf (-2.0, 3.0), -8.0);
          Near (H.Powf (-2.0, 4.0), 16.0);
+         Near (H.Powf (H.Nan, 0.0), 1.0);
+         Near (H.Powf (1.0, H.Nan), 1.0);
+         Near (H.Powf (0.5, H.Infinity), 0.0);
+         Assert (not H.Is_Finite (H.Powf (10.0, 1000.0)), "power overflow");
          Near (H.Exp_M1 (0.4), H.Exp (0.4) - 1.0);
          Near (H.Ln_1p (0.4), H.Ln (1.4));
          Near (H.Atan2 (-1.0, -1.0), -3.0 * H.Pi / 4.0);
