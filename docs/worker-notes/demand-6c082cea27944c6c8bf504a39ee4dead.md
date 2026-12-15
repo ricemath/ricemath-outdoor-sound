@@ -12,3 +12,4 @@ Rust, ARM64, microcontroller and documentation checks passed. The gate is buildi
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target, without changing repository configuration.
 The cache override fixed the gate failure. Go staticcheck and golangci-lint now pass with zero issues; the gate is running Go tests.
 Go tests and lint pass. The full gate is still running the declared cross-build checks; no new failures or code changes.
+Gate found the Ada logical-file budget includes project metadata. Moved the absorption checks into the existing AUnit runner and removed the new test unit; the limit stays unchanged.
