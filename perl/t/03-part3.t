@@ -29,17 +29,18 @@ for my $line (@rows) {
     my ( $tag, $precision, $number, $variant, $arguments, $expected, $status, $field )
         = split /\t/xms, $line;
     next if $tag ne 'R' || $number < 13 || $number > 24;
-    my $name = $names[ $number - 13 ] . ( $precision eq 'f32' ? '_f32' : q{} );
+    my $name     = $names[ $number - 13 ] . ( $precision eq 'f32' ? '_f32' : q{} );
     my $function = Math::RiceMath::OutdoorSound->can($name);
     next if !$function;
     my @args = map { unpack 'd>', pack 'H*', $_ } split /;/xms, $arguments;
     if ( $number == 15 ) { @args = ( @args[ 0 .. 3 ], [ @args[ 4, 5 ] ] ); }
     if ( $number == 17 ) { @args = ( [ @args[ 0, 1 ] ], $args[2] ); }
+
     if ( !$status ) {
-        my $result = $function->(@args);
-        my @actual = ref $result eq 'ARRAY' ? @{$result} : ($result);
+        my $result    = $function->(@args);
+        my @actual    = ref $result eq 'ARRAY' ? @{$result} : ($result);
         my @reference = map { unpack 'd>', pack 'H*', $_ } split /;/xms, $expected;
-        my $format = $precision eq 'f32' ? 'f' : 'd';
+        my $format    = $precision eq 'f32' ? 'f' : 'd';
         is [ map { unpack 'H*', pack $format, $_ } @actual ],
             [ map { unpack 'H*', pack $format, $_ } @reference ], "$name $variant Rust bits";
         $inputs{$name}{$arguments} = 1;
@@ -58,24 +59,25 @@ for my $name (@exports) {
 
 # Given invalid inputs per module, when either precision runs, then full C detail survives.
 for my $case (
-    [ path_length_difference       => [ 1, 1, 0 ], 'distance', 2 ],
-    [ delany_bazley_impedance      => [ 1, 0 ], 'flow_resistivity', 1 ],
-    [ ray_height                  => [ 0, 0, 0, 1 ], 'sound_speed', 0 ],
-    [ point_source_level          => [ 100, 1, 0 ], 'distance', 2 ]
+    [ path_length_difference  => [ 1, 1, 0 ],    'distance',         2 ],
+    [ delany_bazley_impedance => [ 1, 0 ],       'flow_resistivity', 1 ],
+    [ ray_height              => [ 0, 0, 0, 1 ], 'sound_speed',      0 ],
+    [ point_source_level      => [ 100, 1, 0 ],  'distance',         2 ]
     )
 {
     for my $suffix ( q{}, '_f32' ) {
-        my $name = $case->[0] . $suffix;
+        my $name     = $case->[0] . $suffix;
         my $function = Math::RiceMath::OutdoorSound->can($name);
         next if !$function;
         my $error = dies { $function->( @{ $case->[1] } ); };
         isa_ok $error, 'Math::RiceMath::OutdoorSound::Error::InvalidInput';
-        is $error->status, 1 + 256 * ( $case->[3] + 1 ), "$name full status";
-        is $error->kind,      1,                        "$name kind";
-        is $error->kind_name, 'invalid_input',          "$name kind name";
-        is $error->field,     $case->[2],               "$name field";
-        is $error->reason,    'must be greater than 0', "$name reason";
-        is $error->position,  $case->[3],               "$name C position";
+        is $error->status,    1 + 256 * ( $case->[3] + 1 ), "$name full status";
+        is $error->kind,      1,                            "$name kind";
+        is $error->kind_name, 'invalid_input',              "$name kind name";
+        is $error->field,     $case->[2],                   "$name field";
+        is $error->reason,    'must be greater than 0',     "$name reason";
+        is $error->position,  $case->[3],                   "$name C position";
+
         for my $field (qw(expected found index expected_value found_value)) {
             is $error->$field(), undef, "$name absent $field";
         }

@@ -52,12 +52,13 @@ sub library {
 
 sub argument_kind {
     my ($name) = @_;
-    my %kinds = qw(source 2 edge 2 receiver 2 attenuations 1 band_levels 1 a_corrections 1);
+    my %kinds
+        = qw(source 2 edge 2 receiver 2 reflection 2 impedance 2 attenuations 1 band_levels 1 a_corrections 1);
     return $kinds{$name} // 0;
 }
 
 sub bind_function {
-    my ( $c_name, $arguments, $single ) = @_;
+    my ( $c_name, $arguments, $single, $complex ) = @_;
     my $type = $single ? 'float' : 'double';
     my @types;
     for my $argument ( @{$arguments} ) {
@@ -65,9 +66,11 @@ sub bind_function {
         push @types, $kind ? "$type\[\]" : $type;
         push @types, 'size_t' if $kind == 1;
     }
+    my $class  = 'Math::RiceMath::OutdoorSound::FFI::Complex' . ( $single ? 'F32' : q{} );
+    my $output = $complex ? "record($class)*" : "$type*";
     return library()
         ->function( $c_name,
-        [ @types, "$type*", 'record(Math::RiceMath::OutdoorSound::FFI::Detail)*' ], 'sint32' );
+        [ @types, $output, 'record(Math::RiceMath::OutdoorSound::FFI::Detail)*' ], 'sint32' );
 }
 
 sub check {
