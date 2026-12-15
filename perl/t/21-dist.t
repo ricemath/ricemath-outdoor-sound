@@ -42,6 +42,7 @@ my $copy      = "$temporary/perl";
 
 # Given a copy of perl/ outside the tree, when built, then the dist checks pass.
 my $root = "$Bin/..";
+make_path($copy);
 find(
     {   no_chdir => 1,
         wanted   => sub {
