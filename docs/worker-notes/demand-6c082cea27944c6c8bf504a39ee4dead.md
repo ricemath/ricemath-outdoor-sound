@@ -10,3 +10,4 @@ AUnit and formatter checks pass; the full offline project gate is still running.
 The gate hit a read-only staticcheck cache; reran it with writable build-directory cache paths, without changing repository settings.
 - 2026-12-15T04:25:44Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: ada/src/ricemath_outdoor_sound-absorption.adb, ada/src/ricemath_outdoor_sound-absorption.ads, ada/tests/ada_tests.adb, docs/worker-notes/demand-6c082cea27944c6c8bf504a39ee4dead.md.
 Ada checks passed. A truncated file list from the environment find wrapper broke the Perl gate; rerunning with system tools.
+The system-tool gate rerun has passed Rust, Python, and Go checks; Ada and the remaining bindings are next.
