@@ -6,3 +6,4 @@ Run focused Ada tests and the configured project gate; record tool limits.
 Initial AUnit replay passed. Refactored test aliases and count assertions; checking the formatted line total next.
 Both precision replays and all absorption properties still pass after helper consolidation; reducing the remaining declaration overhead.
 The port now shares result construction and sample evaluation. Checking the final budget and full gate next.
+AUnit and formatter checks pass; the full offline project gate is still running.
