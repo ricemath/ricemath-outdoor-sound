@@ -206,6 +206,10 @@ is
       Assert
         (R.Rows = 16 and R.Error_Rows = 4 and R.Failures > 0,
          "wrong values and errors rejected");
+      Assert
+        (Replay.Error_OK
+           ("NoValue", Double.Result'(No_Value, 0, 0, (No_Value, 0, 0, ""))),
+         "NoValue kind");
       Assert (Replay.Value_OK (1.0, 1.0, 0.0, 16.0), "zero scale exact");
       Assert (not Replay.Value_OK (1.1, 1.0, 0.0, 16.0), "zero scale wrong");
       Assert (not Replay.Value_OK (D.Nan, 1.0, 1.0, 16.0), "NaN rejected");

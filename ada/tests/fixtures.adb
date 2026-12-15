@@ -108,7 +108,7 @@ is
          use Ricemath_Outdoor_Sound;
          Prefix : constant String := "InvalidInput:";
       begin
-         if Ada.Strings.Fixed.Index (Want, Prefix) = 1 then
+         if Ada.Strings.Fixed.Index (Want, Prefix) = Want'First then
             return
               Got.Kind = Invalid_Input
               and then Got.Fault.Name
