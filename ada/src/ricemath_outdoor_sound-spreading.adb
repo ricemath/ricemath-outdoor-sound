@@ -3,24 +3,27 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 package body Ricemath_Outdoor_Sound.Spreading is
    package H is new Float_Helpers (Real);
    use API;
+   function Source_Check (Power, Distance : Real) return Result
+   is (First
+         (Check ("sound_power_level", Power),
+          Check ("distance", Distance, API.Positive)));
    function Point_Source_Level
      (Sound_Power_Level, Directivity_Factor, Distance : Real) return Result
-   is
-      Fault   : constant Result :=
-        First
-          (Check ("sound_power_level", Sound_Power_Level),
-           Check ("directivity_factor", Directivity_Factor, API.Positive),
-           Check ("distance", Distance, API.Positive));
-      Four_Pi : constant Real := H.Pi * 4.0;
-   begin
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      return
-        Value
-          ((Sound_Power_Level + 10.0 * H.Log10 (Directivity_Factor / Four_Pi))
-           - 20.0 * H.Log10 (Distance));
-   end Point_Source_Level;
+   is (declare
+         Fault   : constant Result :=
+           First
+             (Check ("sound_power_level", Sound_Power_Level),
+              Check ("directivity_factor", Directivity_Factor, API.Positive),
+              Check ("distance", Distance, API.Positive));
+         Four_Pi : constant Real := H.Pi * 4.0;
+       begin
+         (if Fault.Kind /= Success
+          then Fault
+          else
+            Value
+              ((Sound_Power_Level
+                + 10.0 * H.Log10 (Directivity_Factor / Four_Pi))
+               - 20.0 * H.Log10 (Distance))));
    function Divergence_Between
      (Reference_Distance, Distance : Real) return Result
    is
@@ -45,27 +48,23 @@ package body Ricemath_Outdoor_Sound.Spreading is
    end Divergence_Between;
    function Line_Source_Level
      (Sound_Power_Level, Distance : Real) return Result
-   is
-      Fault         : constant Result :=
-        First
-          (Check ("sound_power_level", Sound_Power_Level),
-           Check ("distance", Distance, API.Positive));
-      Log10_Four_64 : constant Long_Float := 2.0 * 0.3010299956639812;
-      Log10_Four    : constant Real := Real (Log10_Four_64);
-   begin
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      return
-        Value (Sound_Power_Level - 10.0 * (H.Log10 (Distance) + Log10_Four));
-   end Line_Source_Level;
+   is (declare
+         Fault         : constant Result :=
+           Source_Check (Sound_Power_Level, Distance);
+         Log10_Four_64 : constant Long_Float := 2.0 * 0.3010299956639812;
+         Log10_Four    : constant Real := Real (Log10_Four_64);
+       begin
+         (if Fault.Kind /= Success
+          then Fault
+          else
+            Value
+              (Sound_Power_Level - 10.0 * (H.Log10 (Distance) + Log10_Four))));
    function Finite_Line_Source_Level
      (Sound_Power_Level, Distance, Start, Endpoint : Real) return Result
    is
       Fault   : constant Result :=
         First
-          (Check ("sound_power_level", Sound_Power_Level),
-           Check ("distance", Distance, API.Positive),
+          (Source_Check (Sound_Power_Level, Distance),
            Check ("start", Start),
            Check ("end", Endpoint));
       Four_Pi : constant Real := H.Pi * 4.0;
