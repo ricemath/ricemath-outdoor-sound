@@ -18,12 +18,6 @@ is
    is (if Real'Machine_Mantissa = 24
        then Real (Single_Bits (16#7F80_0000#))
        else Real (Double_Bits (16#7FF0_0000_0000_0000#)));
-   function Is_Nan (X : Real) return Boolean
-   is (X /= X);
-   function Is_Finite (X : Real) return Boolean
-   is (X >= Real'First and then X <= Real'Last);
-   function Sqrt (X : Real) return Real
-   is (if X < 0.0 then Nan else Math.Sqrt (X));
    function Exp (X : Real) return Real is
    begin
       return Math.Exp (X);
@@ -44,8 +38,6 @@ is
          then U
          else (U - 1.0) * (X / Ln (U)));
    end Exp_M1;
-   function Ln (X : Real) return Real
-   is (if X < 0.0 then Nan elsif X = 0.0 then -Infinity else Math.Log (X));
    function Ln_1p (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
@@ -57,10 +49,6 @@ is
          then Ln (U)
          else Ln (U) * (X / (U - 1.0)));
    end Ln_1p;
-   function Log10 (X : Real) return Real
-   is (if X <= 0.0 then Ln (X) else Math.Log (X, 10.0));
-   function Exp10 (X : Real) return Real
-   is (Powf (10.0, X));
    function Powf (X, Y : Real) return Real is
       Odd       : Boolean := False;
       Magnitude : Real;
@@ -91,16 +79,6 @@ is
          Magnitude := (if (abs X > 1.0) = (Y > 0.0) then Infinity else 0.0);
          return (if Odd then Real'Copy_Sign (Magnitude, X) else Magnitude);
    end Powf;
-   function Sin (X : Real) return Real
-   is (if Is_Finite (X) then Math.Sin (X) else Nan);
-   function Cos (X : Real) return Real
-   is (if Is_Finite (X) then Math.Cos (X) else Nan);
-   function Tanh (X : Real) return Real
-   is (if Is_Nan (X)
-       then Nan
-       elsif not Is_Finite (X)
-       then Real'Copy_Sign (1.0, X)
-       else Math.Tanh (X));
    function Atan2 (Y, X : Real) return Real is
       function Normal (A, B : Real) return Real
       is (if not Is_Finite (A)
