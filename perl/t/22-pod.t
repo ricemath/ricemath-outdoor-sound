@@ -6,10 +6,13 @@ use warnings;
 use Carp       qw(croak);
 use English    qw(-no_match_vars);
 use File::Temp qw(tempdir);
+use File::Find qw(find);
+use Pod::Checker;
+use Math::RiceMath::OutdoorSound ();
 use FindBin    qw($Bin);
 use Test2::V0;
 
-plan skip_all => 'repository checkout required' if !-e "$Bin/../../.git";
+
 
 sub read_text {
     my ($path) = @_;
@@ -18,6 +21,70 @@ sub read_text {
     my $text = <$handle>;
     close $handle or croak "Cannot close $path: $OS_ERROR";
     return $text;
+}
+
+# Given the installed distribution, when checked, then every module has clean POD.
+my @modules;
+find( { no_chdir => 1, wanted => sub {
+    push @modules, $File::Find::name if -f && /[.]pm\z/xms;
+    return;
+} }, "$Bin/../lib" );
+ok scalar @modules, 'module files found';
+for my $path (sort @modules) {
+    my $diagnostics = q{};
+    open my $sink, '>', \$diagnostics or croak "Cannot capture POD: $OS_ERROR";
+    my $checker = Pod::Checker->new( -warnings => 2 );
+    $checker->parse_from_file( $path, $sink );
+    close $sink or croak "Cannot close POD capture: $OS_ERROR";
+    is $checker->num_errors, 0, "$path has no POD errors" or diag $diagnostics;
+    is $checker->num_warnings, 0, "$path has no POD warnings" or diag $diagnostics;
+}
+
+# Given the public API, when POD is inspected, then sections and all exports are documented.
+my $source = read_text("$Bin/../lib/Math/RiceMath/OutdoorSound.pm");
+my (undef, $pod) = split / ^__END__\n /xms, $source, 2;
+$pod //= q{};
+my @sections = $pod =~ /^=head1[ ]([^\n]+)/xmsg;
+is \@sections, [ 'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION',
+    'EXPORTS', 'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO',
+    'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE' ], '13 CPAN sections in order';
+like $pod, qr{https://justanyone[.]com}xms, 'author homepage';
+like $pod, qr/ v0[.]1[.]1 /xms, 'documented version';
+for my $name (@Math::RiceMath::OutdoorSound::EXPORT_OK) {
+    my ($body) = $pod =~ /^=head2[ ]\Q$name\E\n(.*?)(?=^=head[12]|^=cut|\z)/xms;
+    like $body // q{}, qr/\S/xms, "$name has a nonempty head2 section";
+}
+
+# Given SYNOPSIS, when extracted and executed, then it calls the API and prints results.
+my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/xms;
+my $snippet = join q{}, ($synopsis // q{}) =~ /^(    [^\n]*\n)/xmsg;
+$snippet =~ s/^    //xmsg;
+like $snippet, qr/use[ ]strict;/xms, 'self-contained strict example';
+like $snippet, qr/use[ ]warnings;/xms, 'example enables warnings';
+like $snippet, qr/use[ ]Math::RiceMath::OutdoorSound[ ]qw/xms, 'example imports functions';
+unlike $snippet, qr/\$VERSION/xms, 'example does not merely print VERSION';
+SKIP: {
+    my $path = eval { Math::RiceMath::OutdoorSound::library_path(); };
+    my $error = $@;
+    skip 'Native library unavailable on this machine', 2
+        if !defined $path && !$ENV{RICEMATH_OUTDOOR_SOUND_LIB}
+        && ref $error && $error->isa('Math::RiceMath::OutdoorSound::Error::LibraryNotFound');
+    open my $process, '-|', $EXECUTABLE_NAME, "-I$Bin/../lib", '-e', $snippet
+        or croak "Cannot run SYNOPSIS: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $output = <$process>;
+    ok close($process), 'SYNOPSIS exits with zero';
+    like $output // q{}, qr/\S/xms, 'SYNOPSIS prints results';
+}
+
+# Given Changes, when read, then it records the current release.
+my $version = $Math::RiceMath::OutdoorSound::VERSION;
+$version =~ s/\Av//xms;
+like read_text("$Bin/../Changes"), qr/(?<![\d.])v?\Q$version\E(?![\d.])/xms,
+    'Changes records current version';
+if ( !-e "$Bin/../../.git" ) {
+    done_testing;
+    exit 0;
 }
 
 # Given POD diagnostics, when checked, then filenames do not count as errors.
