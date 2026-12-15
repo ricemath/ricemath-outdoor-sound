@@ -303,8 +303,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
          function Sample32 is new Absorption_Sample (Float, Single);
          function Sample64 is new Absorption_Sample (Long_Float, Double);
       begin
-         Assert (abs (Sample32 ("values_f32.tsv") / Sample64 ("values.tsv") - 1.0)
-                 < 1.0E-5, "f32 agrees with f64");
+         Assert
+           (abs (Sample32 ("values_f32.tsv") / Sample64 ("values.tsv") - 1.0)
+            < 1.0E-5,
+            "f32 agrees with f64");
       end Check_Absorption;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);

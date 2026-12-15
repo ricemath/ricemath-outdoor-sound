@@ -4,7 +4,7 @@ package body Ricemath_Outdoor_Sound.Absorption is
    package H is new Float_Helpers (Real);
    subtype Result is API.Result;
    function C (X : Long_Float) return Real renames H.From_F64;
-   Good : constant Result := (Success, 0, 0, 0.0);
+   Good    : constant Result := (Success, 0, 0, 0.0);
    function Invalid (Name, Reason : String) return Result
    is (Invalid_Input,
        Name'Length,
@@ -30,10 +30,11 @@ package body Ricemath_Outdoor_Sound.Absorption is
    end Check;
    function First (Left, Right : Result) return Result
    is (if Left.Kind /= Success then Left else Right);
-   Missing : constant Status :=
-     (No_Value, 0, 43, "the result is not a finite value of the type");
+   Reason  : constant String := "the result is not a finite value of the type";
+   Missing : constant Status := (No_Value, 0, Reason'Length, Reason);
    function Value (Y : Real) return Result
-   is (if H.Is_Finite (Y) then (Success, 0, 0, Y)
+   is (if H.Is_Finite (Y)
+       then (Success, 0, 0, Y)
        else (No_Value, 0, Missing.Reason_Length, Missing));
    function Saturation (Temperature : Real) return Real
    is (H.Exp10
