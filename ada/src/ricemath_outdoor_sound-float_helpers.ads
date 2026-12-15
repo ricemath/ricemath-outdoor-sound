@@ -32,9 +32,9 @@ package Ricemath_Outdoor_Sound.Float_Helpers with SPARK_Mode => Off is
    function Log10 (X : Real) return Real;
    function Exp10 (X : Real) return Real;
    function Powf (X, Y : Real) return Real;
-   function Sin (X : Real) return Real renames Math.Sin;
-   function Cos (X : Real) return Real renames Math.Cos;
-   function Tanh (X : Real) return Real renames Math.Tanh;
+   function Sin (X : Real) return Real;
+   function Cos (X : Real) return Real;
+   function Tanh (X : Real) return Real;
    function Atan2 (Y, X : Real) return Real;
    function Hypot (X, Y : Real) return Real;
 end Ricemath_Outdoor_Sound.Float_Helpers;

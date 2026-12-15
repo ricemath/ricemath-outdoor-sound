@@ -105,9 +105,37 @@ is
       end if;
       return Math."**" (X, Y);
    end Powf;
+   function Sin (X : Real) return Real is
+   begin
+      return (if Is_Finite (X) then Math.Sin (X) else Nan);
+   end Sin;
+   function Cos (X : Real) return Real is
+   begin
+      return (if Is_Finite (X) then Math.Cos (X) else Nan);
+   end Cos;
+   function Tanh (X : Real) return Real is
+   begin
+      if Is_Nan (X) then
+         return Nan;
+      elsif not Is_Finite (X) then
+         return Real'Copy_Sign (1.0, X);
+      end if;
+      return Math.Tanh (X);
+   end Tanh;
    function Atan2 (Y, X : Real) return Real is
    begin
-      if Y = 0.0 then
+      if Is_Nan (X) or else Is_Nan (Y) then
+         return Nan;
+      elsif not Is_Finite (Y) then
+         if not Is_Finite (X) then
+            return
+              Real'Copy_Sign
+                ((if X > 0.0 then Pi / 4.0 else 3.0 * Pi / 4.0), Y);
+         end if;
+         return Real'Copy_Sign (Pi / 2.0, Y);
+      elsif not Is_Finite (X) then
+         return Real'Copy_Sign ((if X > 0.0 then 0.0 else Pi), Y);
+      elsif Y = 0.0 then
          return
            Real'Copy_Sign
              ((if Real'Copy_Sign (1.0, X) < 0.0 then Pi else 0.0), Y);
