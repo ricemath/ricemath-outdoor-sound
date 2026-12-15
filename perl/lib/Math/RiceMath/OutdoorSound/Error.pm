@@ -40,10 +40,8 @@ Math::RiceMath::OutdoorSound::Error - C status and per-call error detail
 
 =head1 DESCRIPTION
 
-Errors stringify to a message. Read-only accessors expose status (the full C code),
-kind, kind_name, field, reason and position (zero-based C position, or undef).
-expected, found, index, expected_value and found_value are undef unless present.
-throw accepts named fields. Subclasses are InvalidInput, NoValue, NullPointer,
-Panic, UnknownError and LibraryNotFound under this namespace.
+Read-only accessors expose C status, kind, kind_name, field, reason and position
+(zero-based or undef). Numeric accessors are undef unless present. Errors stringify
+to a message; throw accepts named fields. See OutdoorSound for subclasses.
 
 =cut

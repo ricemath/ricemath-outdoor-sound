@@ -51,14 +51,7 @@ sub library {
 
 sub argument_kind {
     my ($name) = @_;
-    my %kinds = (
-        source        => 2,
-        edge          => 2,
-        receiver      => 2,
-        attenuations  => 1,
-        band_levels   => 1,
-        a_corrections => 1
-    );
+    my %kinds = qw(source 2 edge 2 receiver 2 attenuations 1 band_levels 1 a_corrections 1);
     return $kinds{$name} // 0;
 }
 

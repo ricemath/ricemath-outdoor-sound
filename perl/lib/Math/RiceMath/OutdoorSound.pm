@@ -88,20 +88,31 @@ for my $row (@functions) {
 }
 1;
 __END__
+
 =head1 NAME
+
 Math::RiceMath::OutdoorSound - Outdoor sound propagation through the C library
+
 =head1 SYNOPSIS
+
     use Math::RiceMath::OutdoorSound qw(fresnel_number);
     my $number = fresnel_number(0.5, 0.34);
+
 =head1 FUNCTIONS
+
 All functions return a scalar. Arguments are positional, in the order below.
 The _f32 forms use single precision. Points and slices are array references.
 Units are SI; humidity and molar concentration are percentages; levels are dB.
 Coefficients and band corrections are supplied by the caller.
+
 =over
+
 =item saturation_pressure_ratio, saturation_pressure_ratio_f32 (temperature)
+
 =item molar_concentration_water_vapour, molar_concentration_water_vapour_f32 (relative_humidity, temperature, pressure)
+
 =item relaxation_frequency_oxygen, relaxation_frequency_oxygen_f32 (molar_concentration, pressure)
+
 =item relaxation_frequency_nitrogen, relaxation_frequency_nitrogen_f32 (molar_concentration, temperature, pressure)
 
 =item attenuation_coefficient, attenuation_coefficient_f32 (frequency, temperature, relative_humidity, pressure)
@@ -138,3 +149,4 @@ library; otherwise the repository target/release shared library is used.
 MIT OR Apache-2.0
 
 =cut
+
