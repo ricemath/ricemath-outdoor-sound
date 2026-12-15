@@ -108,6 +108,24 @@ for my $case (
         $case->[1], "exception validation: $case->[0]";
 }
 
+# Given missing Perl prerequisites, when probed, then the gate fails by name.
+my ($module_checks) = $gate =~ /(perl[ ]-MFFI::Platypus.*?)(?=cargo[ ]build)/xms;
+ok defined $module_checks, 'Perl module prerequisite checks exist';
+for my $missing ( 'FFI::Platypus', 'Test2::V0' ) {
+    local $ENV{MISSING_PERL_MODULE} = $missing;
+    my $mock   = 'perl() { [[ "$*" != *"$MISSING_PERL_MODULE"* ]]; }';
+    my $result = run_shell("$setup\n$mock\n$module_checks");
+    is $result->[0], 1, "missing $missing fails";
+    like $result->[1], qr/required[ ]Perl[ ]module[ ]\Q$missing\E/xms,
+        'failure names missing module';
+}
+my ($required_tool) = $gate =~ /(require_tool\(\)[ ]\{.*?^\})/xms;
+ok defined $required_tool, 'required tool helper exists';
+my $missing_critic
+    = run_shell("$setup\n$required_tool\ncommand() { return 1; }\nrequire_tool perlcritic");
+is $missing_critic->[0], 1, 'missing perlcritic fails';
+like $missing_critic->[1], qr/required[ ]tool[ ]perlcritic/xms, 'failure names missing perlcritic';
+
 done_testing;
 
 1;
