@@ -4,3 +4,4 @@ Expected values will come from a local run of the Rust core, with both float wid
 I will keep edits within the authorized Perl files and run focused checks and the project gate.
 All C exports exist; the new test replays the gate's native Rust-core results and checks error details, malformed complex inputs, and POD. Building the native producer for the failing-test run.
 The new tests failed on the base for all 24 missing names. Added the table rows, complex FFI result handling, POD, MANIFEST entry, and adjusted the part-2 test to require its exports without forbidding later additions; running the full Perl suite next.
+The new bit replay and error tests pass. The full suite exposed an older distribution check fixed at 26 exports; updated it to 50. Split replay into a helper to meet Perl complexity lint without an exception; checking lint and the full suite before the gate.
