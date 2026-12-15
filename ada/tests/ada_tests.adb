@@ -326,7 +326,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          package U is new Budget (Real, API);
          package R is new Fixtures.Replays (Real, API);
          package G is new Ground (Real, API);
-         package Reflection_API is new Reflection (Real, API);
+         package Z is new Reflection (Real, API);
          subtype Result is API.Result;
          T     : constant Fixtures.Table :=
            Fixtures.Read ("tests/fixtures/" & File);
@@ -369,12 +369,11 @@ procedure Ada_Tests with SPARK_Mode => Off is
                  G.Two_Ray_Excess_Attenuation
                    (V (1), V (2), V (3), V (4), (V (5), V (6)));
             elsif Name = "delany_bazley_impedance" then
-               return
-                 Part (Reflection_API.Delany_Bazley_Impedance (V (1), V (2)));
+               return Part (Z.Delany_Bazley_Impedance (V (1), V (2)));
             elsif Name = "plane_wave_reflection_coefficient" then
                return
                  Part
-                   (Reflection_API.Plane_Wave_Reflection_Coefficient
+                   (Z.Plane_Wave_Reflection_Coefficient
                       ((V (1), V (2)), V (3)));
             elsif Name = "barrier_path_difference" then
                return
@@ -524,11 +523,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
             Q := Reflect ((1.0, 0.0), 1.0).Value;
             Assert (abs Q.Re + abs Q.Im <= 0.0, "matched incidence");
          end Reflection_Properties;
-         procedure Near (Y, Expected, Bound : Real);
-         procedure Near (Y, Expected, Bound : Real) is
-         begin
-            Assert (abs (Y - Expected) <= Bound, "ground property bound");
-         end Near;
          procedure Ground_Properties;
          procedure Ground_Properties is
             Distances : constant API.Real_Array := [1.0, 50.0, 1.0E8];
@@ -544,11 +538,13 @@ procedure Ada_Tests with SPARK_Mode => Off is
                  (abs Attenuation (2.0, 1.0, D, 3.0, (0.0, 0.0)).Value <= 0.0,
                   "free field");
             end loop;
-            Near (Y, -20.0 * H.Log10 (1.0 + R1 / R2), 32.0 * H.Epsilon);
-            Near
-              (Path_Excess (2.0, 1.0, 1.0E4).Value / (4.0 / 1.0E4),
-               1.0,
-               1.0E-6);
+            Assert
+              (abs (Y + 20.0 * H.Log10 (1.0 + R1 / R2)) <= 32.0 * H.Epsilon,
+               "constructive phase");
+            Assert
+              (abs (Path_Excess (2.0, 1.0, 1.0E4).Value / (4.0 / 1.0E4) - 1.0)
+               <= 1.0E-6,
+               "far path");
             Assert
               (Far > 0.0
                and then Far < Cosine (2.0, 1.0, 1.0).Value
@@ -565,42 +561,33 @@ procedure Ada_Tests with SPARK_Mode => Off is
               (Attenuation (0.0, 1.0, 50.0, 3.0, (-1.0, 0.0)).Kind = No_Value,
                "exact null");
          end Ground_Properties;
-         function Bad (Z : API.Complex_Result; Name : String) return Boolean
-         is (Z.Kind = Invalid_Input and then Z.Fault.Name = Name);
-         function Bad (Z : API.Result; Name : String) return Boolean
-         is (Z.Kind = Invalid_Input and then Z.Fault.Name = Name);
-         procedure Error_Order;
-         procedure Error_Order is
-            Cosines : constant API.Real_Array :=
-              [-0.1, 1.5, H.Nan, H.Infinity];
-         begin
-            Assert
-              (Bad (Path_Excess (-1.0, H.Nan, 0.0), "source_height")
-               and then Bad (Cosine (-1.0, 1.0, 50.0), "source_height")
-               and then Bad
-                          (Attenuation (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)),
-                           "source_height")
-               and then Bad
-                          (Attenuation (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)),
-                           "wavenumber"),
-               "ground argument order");
-            for C of Cosines loop
-               Assert (Bad (Reflect ((1.0, 0.0), C), "cos_angle"), "angle");
-            end loop;
-            for Z of
-              Complex_Array'[(-1.0, 0.0), (H.Nan, 0.0), (1.0, H.Infinity)]
-            loop
-               Assert (Bad (Reflect (Z, 1.5), "impedance"), "impedance");
-            end loop;
-            Assert
-              (Bad (Impedance (0.0, 0.0), "frequency")
-               and then Bad (Impedance (1.0, 0.0), "flow_resistivity"),
-               "impedance order");
-         end Error_Order;
+         function Bad (Fault : Status; Name : String) return Boolean
+         is (Fault.Kind = Invalid_Input and then Fault.Name = Name);
+         Cosines : constant API.Real_Array := [-0.1, 1.5, H.Nan, H.Infinity];
       begin
          Reflection_Properties;
          Ground_Properties;
-         Error_Order;
+         Assert
+           (Bad (Path_Excess (-1.0, H.Nan, 0.0).Fault, "source_height")
+            and then Bad (Cosine (-1.0, 1.0, 50.0).Fault, "source_height")
+            and then Bad
+                       (Attenuation (-1.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)),
+                        "source_height")
+            and then Bad
+                       (Attenuation (2.0, 1.0, 50.0, 0.0, (H.Nan, 0.0)),
+                        "wavenumber"),
+            "ground argument order");
+         for C of Cosines loop
+            Assert (Bad (Reflect ((1.0, 0.0), C).Fault, "cos_angle"), "angle");
+         end loop;
+         for Z of Complex_Array'[(-1.0, 0.0), (H.Nan, 0.0), (1.0, H.Infinity)]
+         loop
+            Assert (Bad (Reflect (Z, 1.5).Fault, "impedance"), "impedance");
+         end loop;
+         Assert
+           (Bad (Impedance (0.0, 0.0).Fault, "frequency")
+            and then Bad (Impedance (1.0, 0.0).Fault, "flow_resistivity"),
+            "impedance order");
          return
            Long_Float (Attenuation (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1)).Value);
       end Ground_Reflection_Sample;

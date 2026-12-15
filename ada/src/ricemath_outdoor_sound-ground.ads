@@ -8,13 +8,12 @@ package Ricemath_Outdoor_Sound.Ground with SPARK_Mode => Off is
    --  Invalid_Input names the first failure; No_Value: non-finite output.
    function Path_Length_Difference
      (Source_Height, Receiver_Height, Distance : Real) return API.Result;
-   --  Cosine = (hs + hr) / hypot (d, hs + hr), dimensionless.
-   --  Lengths use one unit. Errors and checks match Path_Length_Difference.
+   --  (hs + hr) / hypot (d, hs + hr), no unit; same checks and errors.
    function Specular_Cos_Angle
      (Source_Height, Receiver_Height, Distance : Real) return API.Result;
    --  A = -10 log10 |1 + Q (r1/r2) exp (-i k delta)|**2, dB.
-   --  Q: dimensionless, exp (+i omega t); k: radians per length unit.
-   --  Check finite heights >= 0, d > 0, k > 0, then finite Q parts.
+   --  Q: exp (+i omega t), no unit; k: rad/length. Same geometry checks,
+   --  then finite k > 0, then finite Q parts (argument name reflection).
    --  Invalid_Input: first bad argument; No_Value: null or non-finite result.
    function Two_Ray_Excess_Attenuation
      (Source_Height, Receiver_Height, Distance, Wavenumber : Real;
