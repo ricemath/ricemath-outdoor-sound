@@ -22,6 +22,8 @@ with Ricemath_Outdoor_Sound.Budget;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 with Ricemath_Outdoor_Sound.Ground;
 with Ricemath_Outdoor_Sound.Reflection;
+with Ricemath_Outdoor_Sound.Refraction;
+with Ricemath_Outdoor_Sound.Spreading;
 
 --  IEEE arithmetic and fixture IO are outside SPARK proof.
 
@@ -610,9 +612,54 @@ procedure Ada_Tests with SPARK_Mode => Off is
          pragma Unreferenced (Test);
          procedure Single_Check is new Path_Checks (Float, Single);
          procedure Double_Check is new Path_Checks (Long_Float, Double);
+         package R32 is new Refraction (Float, Single);
+         package R64 is new Refraction (Long_Float, Double);
+         package S32 is new Spreading (Float, Single);
+         package S64 is new Spreading (Long_Float, Double);
+         procedure Near (X : Float; Y : Long_Float; Bound : Long_Float);
+         procedure Near (X : Float; Y : Long_Float; Bound : Long_Float) is
+         begin
+            Assert
+              (abs (Long_Float (X) / Y - 1.0) <= Bound,
+               "single and double agree");
+         end Near;
       begin
          Single_Check ("values_f32.tsv");
          Double_Check ("values.tsv");
+         for G of Single.Real_Array'[-0.1, 0.1, 1.0E-9] loop
+            Near
+              (R32.Ray_Radius_Of_Curvature (340.0, G, 0.3).Value,
+               R64.Ray_Radius_Of_Curvature (340.0, Long_Float (G), 0.3).Value,
+               1.0E-4);
+            Near
+              (R32.Ray_Height (340.0, G, 0.3, 100.0).Value,
+               R64.Ray_Height (340.0, Long_Float (G), 0.3, 100.0).Value,
+               1.0E-4);
+            Near
+              (R32.Shadow_Zone_Distance (2.0, 1.0, 340.0, -abs G).Value,
+               R64.Shadow_Zone_Distance (2.0, 1.0, 340.0, -abs Long_Float (G))
+                 .Value,
+               1.0E-4);
+         end loop;
+         for D of Single.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
+            Near
+              (S32.Point_Source_Level (90.0, 2.0, D).Value,
+               S64.Point_Source_Level (90.0, 2.0, Long_Float (D)).Value,
+               1.0E-5);
+            Near
+              (S32.Divergence_Between (2.0, D).Value,
+               S64.Divergence_Between (2.0, Long_Float (D)).Value,
+               1.0E-5);
+            Near
+              (S32.Line_Source_Level (90.0, D).Value,
+               S64.Line_Source_Level (90.0, Long_Float (D)).Value,
+               1.0E-5);
+            Near
+              (S32.Finite_Line_Source_Level (90.0, D, -3.0, 7.0).Value,
+               S64.Finite_Line_Source_Level (90.0, Long_Float (D), -3.0, 7.0)
+                 .Value,
+               1.0E-5);
+         end loop;
       end Check_Paths;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
