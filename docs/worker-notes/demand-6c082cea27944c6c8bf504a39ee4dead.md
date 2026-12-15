@@ -8,3 +8,4 @@ Both precision replays and all absorption properties still pass after helper con
 The port now shares result construction and sample evaluation. Checking the final budget and full gate next.
 AUnit and formatter checks pass; the full offline project gate is still running.
 The gate hit a read-only staticcheck cache; reran it with writable build-directory cache paths, without changing repository settings.
+- 2026-12-15T04:25:44Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: ada/src/ricemath_outdoor_sound-absorption.adb, ada/src/ricemath_outdoor_sound-absorption.ads, ada/tests/ada_tests.adb, docs/worker-notes/demand-6c082cea27944c6c8bf504a39ee4dead.md.
