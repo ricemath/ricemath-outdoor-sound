@@ -6,3 +6,4 @@ The new AUnit test failed as expected because the absorption package was absent;
 All 501 absorption fixture rows passed in both precisions; strict Ada compilation and AUnit passed. Adding explicit error order, overflow, and public Debye branch checks.
 Expanded AUnit checks pass, including multiple-invalid-input precedence, exact error reasons, nonfinite results, branch continuity, and f32/f64 agreement.
 The full gate is running. It has reported existing page and lint-baseline diagnostics outside Ada; Ada-focused checks remain green.
+Ada formatting passes and the complete AUnit suite takes 0.10 seconds. The full gate is still compiling and testing the Rust workspace.
