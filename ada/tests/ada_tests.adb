@@ -149,8 +149,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
    end Path_Checks;
 
    package body Path_Checks is
-      use AUnit.Assertions;
-      use Ricemath_Outdoor_Sound;
       package H is new Float_Helpers (Real);
       package R is new Refraction (Real, API);
       package S is new Spreading (Real, API);
