@@ -223,27 +223,15 @@ Version v0.1.1.
 
 =head1 DESCRIPTION
 
-Calculate air absorption, geometric spreading, ground reflection, barrier screening,
-linear-profile refraction and combined sound levels. This binding calls the verified
-Rust core through the ricemath-outdoor-sound-capi C shared library via FFI::Platypus.
-You supply all standard table values, coefficients and band corrections.
-The library supplies equations. It does not check their physical range of validity.
+Calculate air absorption, geometric spreading, ground reflection, barrier screening, linear-profile refraction and combined sound levels. This binding calls the verified Rust core through the ricemath-outdoor-sound-capi C shared library via FFI::Platypus. You supply all standard table values, coefficients and band corrections. The library supplies equations. It does not check their physical range of validity.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later and FFI::Platypus 2.00 or later.
-Get the prebuilt ricemath-outdoor-sound-capi shared library from
-L<https://github.com/ricemath/ricemath-outdoor-sound/releases>.
-Extract the archive. Install the shared library in a system search path.
-Alternatively, set C<RICEMATH_OUTDOOR_SOUND_LIB> to its full file path.
-Then install the Perl module:
+Use Perl 5.20 or later and FFI::Platypus 2.00 or later. Get the prebuilt ricemath-outdoor-sound-capi shared library from L<https://github.com/ricemath/ricemath-outdoor-sound/releases>. Extract the archive. Install the shared library in a system search path. Alternatively, set C<RICEMATH_OUTDOOR_SOUND_LIB> to its full file path. Then install the Perl module:
 
     cpanm Math::RiceMath::OutdoorSound
 
-Discovery checks the explicit environment path first. A missing explicit path fails.
-Otherwise it checks Alien::RiceMath, installed share directories, FFI::CheckLib,
-system paths, then target/release in a repository checkout.
-Importing functions does not load the native library. The first numeric call loads it.
+Discovery checks the explicit environment path first. A missing explicit path fails. Otherwise it checks Alien::RiceMath, installed share directories, FFI::CheckLib, system paths, then target/release in a repository checkout. Importing functions does not load the native library. The first numeric call loads it.
 
 =head1 EXPORTS
 
@@ -253,14 +241,7 @@ Nothing is exported by default. Select names from C<@EXPORT_OK>:
 
 =head1 FUNCTIONS
 
-The index gives each call's argument order. Points are C<[x, y]> array references.
-Slices are array references. Complex numbers are C<[re, im]> array references.
-Use SI units, percent and dB as stated below. Geometry can use one common length unit.
-Every input number must be finite. Each function throws C<InvalidInput> for a domain
-failure and C<NoValue> for a non-finite result, unless stated otherwise below.
-All calls can throw the library errors in L</ERRORS>.
-A wrong argument count or array shape throws a plain Perl error.
-Each example assumes that you import the function in use.
+The index gives each call's argument order. Points are C<[x, y]> array references. Slices are array references. Complex numbers are C<[re, im]> array references. Use SI units, percent and dB as stated below. Geometry can use one common length unit. Every input number must be finite. Each function throws C<InvalidInput> for a domain failure and C<NoValue> for a non-finite result, unless stated otherwise below. All calls can throw the library errors in L</ERRORS>. A wrong argument count or array shape throws a plain Perl error. Each example assumes that you import the function in use.
 
 =over
 
@@ -518,9 +499,7 @@ Single-precision form of L</finite_line_source_level>. The argument order, domai
 
 =head1 ERRORS
 
-Failed calls die with subclasses of L<Math::RiceMath::OutdoorSound::Error>.
-Test the object with C<< $error->isa('Math::RiceMath::OutdoorSound::Error') >>.
-The prefix for each class below is C<Math::RiceMath::OutdoorSound::Error::>.
+Failed calls die with subclasses of L<Math::RiceMath::OutdoorSound::Error>. Test the object with C<< $error->isa('Math::RiceMath::OutdoorSound::Error') >>. The prefix for each class below is C<Math::RiceMath::OutdoorSound::Error::>.
 
 =over
 
@@ -546,41 +525,23 @@ The native library returned an unrecognized error. Report this error.
 
 =item LibraryNotFound
 
-The native library was not found. C<reason> names the searched path and library names.
-Set C<RICEMATH_OUTDOOR_SOUND_LIB> to a shared-library file.
+The native library was not found. C<reason> names the searched path and library names. Set C<RICEMATH_OUTDOOR_SOUND_LIB> to a shared-library file.
 
 =back
 
-Read-only methods are C<status> (full C code), C<kind> (decoded kind), C<kind_name>, C<field>, C<reason> and C<position> (zero-based C parameter position, including C length arguments, or C<undef>). Optional numeric methods C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return C<undef> when absent. LibraryNotFound supplies C<kind_name> and C<reason>; its other fields are absent. C<message> and string conversion give the kind name, field and reason.
-C<throw> accepts named fields and throws an error object of its invocant class.
-Wrong argument counts and malformed arrays throw plain Perl errors via Carp.
+Read-only methods are C<status> (full C code), C<kind> (decoded kind), C<kind_name>, C<field>, C<reason> and C<position> (zero-based C parameter position, including C length arguments, or C<undef>). Optional numeric methods C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return C<undef> when absent. LibraryNotFound supplies C<kind_name> and C<reason>; its other fields are absent. C<message> and string conversion give the kind name, field and reason. C<throw> accepts named fields and throws an error object of its invocant class. Wrong argument counts and malformed arrays throw plain Perl errors via Carp.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Unsuffixed functions pass C double values to the core. C<_f32> functions pass C float
-values. Perl integers and numeric strings undergo the normal FFI numeric conversion.
-There is no separate exact-integer or decimal-string API and no exact-integer result
-guarantee. Values can round when converted to the selected type. Supply numeric values;
-this binding does not validate string syntax before conversion.
-Double precision has about 15 decimal digits. Single precision has about 7.
-The Perl binding repeats no formulas. Results match the C library and Rust core bits
-for the same converted inputs. All core transcendental math uses libm.
-Core validation uses independent 60-digit calculations, float64 comparisons and properties.
-The recorded largest errors are 1.228 eps * scale for f64 and 1.473 for f32.
-The fixture limit is 16 eps * scale. Scale includes result size and input sensitivity.
-These checks compare code with equations, not with measurements.
+Unsuffixed functions pass C double values to the core. C<_f32> functions pass C float values. Perl integers and numeric strings undergo the normal FFI numeric conversion. There is no separate exact-integer or decimal-string API and no exact-integer result guarantee. Values can round when converted to the selected type. Supply numeric values; this binding does not validate string syntax before conversion. Double precision has about 15 decimal digits. Single precision has about 7. The Perl binding repeats no formulas. Results match the C library and Rust core bits for the same converted inputs. All core transcendental math uses libm. Core validation uses independent 60-digit calculations, float64 comparisons and properties. The recorded largest errors are 1.228 eps * scale for f64 and 1.473 for f32. The fixture limit is 16 eps * scale. Scale includes result size and input sensitivity. These checks compare code with equations, not with measurements.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath::OutdoorSound::Error>, L<Math::RiceMath::OutdoorSound::FFI>,
-L<Math::RiceMath>,
-L<https://github.com/ricemath/ricemath-outdoor-sound/blob/HEAD/docs/perl.md>,
-L<https://ricemath.com/>.
+L<Math::RiceMath::OutdoorSound::Error>, L<Math::RiceMath::OutdoorSound::FFI>, L<Math::RiceMath>, L<https://github.com/ricemath/ricemath-outdoor-sound/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report problems at L<https://github.com/ricemath/ricemath-outdoor-sound/issues>.
-See L<https://metacpan.org/pod/Math::RiceMath::OutdoorSound> for the published POD.
+Report problems at L<https://github.com/ricemath/ricemath-outdoor-sound/issues>. See L<https://metacpan.org/pod/Math::RiceMath::OutdoorSound> for the published POD.
 
 =head1 AUTHOR
 
@@ -588,7 +549,6 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>.
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under MIT. See the distribution LICENSE.
-L<https://justanyone.com> is the author's home page.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT. See the distribution LICENSE. L<https://justanyone.com> is the author's home page.
 
 =cut
