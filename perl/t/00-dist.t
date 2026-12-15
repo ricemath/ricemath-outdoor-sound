@@ -65,6 +65,7 @@ if ( -f "$root/../Cargo.toml" ) {
 is scalar @Math::RiceMath::OutdoorSound::EXPORT_OK, 50, 'all functions are exportable';
 
 if ( -e "$root/../.git" ) {
+
     # Given the repository, when the CPAN workflow is read, then publishing is tag-only and guarded.
     my $workflow = read_text("$root/../.github/workflows/cpan.yml");
     like $workflow, qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*[^\]]*\]/xms,
