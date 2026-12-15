@@ -42,7 +42,7 @@ package body API_Tests is
       Assert (Display (Bad) = "invalid input distance: x", "invalid input");
       Assert (Display (Missing) = "no value: r", "no value");
       Assert (Display (Empty) = "invalid input : ", "empty error fields");
-      Assert (Display ((Success, 0, 0, "")) = "", "success text");
+      Assert (Display (Status'(Success, 0, 0, "")) = "", "success text");
       Assert
         (Display (Batch_Status'(Length_Mismatch, 0, 12))
          = "length mismatch: expected 0, found 12",
