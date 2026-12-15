@@ -118,8 +118,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
       end Check_Reader;
       procedure Absorption_Checks;
       procedure Absorption_Checks is
-         use AUnit.Assertions;
-         use Ricemath_Outdoor_Sound;
          generic
             type Real is digits <>;
             with package API is new Numerics (Real);
