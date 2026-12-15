@@ -8,7 +8,7 @@ is
    --  The test reader uses IO, containers and IEEE arithmetic.
    package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
    subtype Row is Fields.Vector;
-   package Rows is new Ada.Containers.Vectors (Positive, Row);
+   package Rows is new Ada.Containers.Vectors (Positive, Row, Fields."=");
    type Table is tagged record
       Columns : Fields.Vector;
       Rows    : Fixtures.Rows.Vector;

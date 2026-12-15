@@ -18,7 +18,11 @@ is
    procedure Check (Name : String; Count : Natural) is
       package H is new Float_Helpers (Real);
       package R is new Fixtures.Replays (Real, API);
-      T : constant Fixtures.Table := Fixtures.Read ("tests/fixtures/" & Name);
+      T   : constant Fixtures.Table :=
+        Fixtures.Read ("tests/fixtures/" & Name);
+      Row : constant Fixtures.Row := T.Rows.First_Element;
+      O   : constant Real :=
+        Real (Fixtures.Number (Row.Element (T.Column ("o"))));
       procedure Near (Y, O : Real);
       procedure Near (Y, O : Real) is
       begin
@@ -47,20 +51,8 @@ is
         (H.Is_Nan (Real (Fixtures.Number ("nan")))
          and then not H.Is_Finite (Real (Fixtures.Number ("inf"))),
          "IEEE fields");
-      Assert
-        (R.Matches
-           (T,
-            T.Rows.First_Element,
-            (Success,
-             0,
-             0,
-             Real
-               (Fixtures.Number
-                  (T.Rows.First_Element.Element (T.Column ("o")))))),
-         "oracle accepted");
-      Assert
-        (not R.Matches (T, T.Rows.First_Element, (Success, 0, 0, 0.0)),
-         "wrong oracle rejected");
+      Assert (R.Matches (T, Row, (Success, 0, 0, O)), "oracle accepted");
+      Assert (not R.Matches (T, Row, (Success, 0, 0, 0.0)), "oracle rejected");
       Assert
         (not R.Value_OK (1.1, 1.0, 0.0, 16.0)
          and then not R.Value_OK (Long_Float (H.Nan), 1.0, 1.0, 16.0),

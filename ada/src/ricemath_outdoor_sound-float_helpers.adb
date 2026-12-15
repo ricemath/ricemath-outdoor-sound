@@ -32,34 +32,30 @@ is
          return (if X < 0.0 then 0.0 else Infinity);
    end Exp;
    function Exp_M1 (X : Real) return Real is
-      Term : Real := X;
-      Sum  : Real := X;
-      Next : Real;
+      U : constant Real := Exp (X);
    begin
-      if abs X > 0.5 then
-         return Exp (X) - 1.0;
-      end if;
-      --  The series avoids subtraction near zero.
-      for N in 2 .. 64 loop
-         Term := Term * (X / Real (N));
-         Next := Sum + Term;
-         exit when Next = Sum;
-         Sum := Next;
-      end loop;
-      return Sum;
+      --  The logarithm corrects rounding near zero.
+      return
+        (if U = 1.0
+         then X
+         elsif U = 0.0
+         then -1.0
+         elsif not Is_Finite (U)
+         then U
+         else (U - 1.0) * (X / Ln (U)));
    end Exp_M1;
    function Ln (X : Real) return Real
    is (if X < 0.0 then Nan elsif X = 0.0 then -Infinity else Math.Log (X));
    function Ln_1p (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
-      if U = 1.0 then
-         return X;
-      elsif X <= -1.0 or else not Is_Finite (U) then
-         return Ln (U);
-      end if;
       --  Correct the rounding lost when forming 1 + X.
-      return Ln (U) * (X / (U - 1.0));
+      return
+        (if U = 1.0
+         then X
+         elsif X <= -1.0 or else not Is_Finite (U)
+         then Ln (U)
+         else Ln (U) * (X / (U - 1.0)));
    end Ln_1p;
    function Log10 (X : Real) return Real
    is (if X <= 0.0 then Ln (X) else Math.Log (X, 10.0));
@@ -105,23 +101,25 @@ is
        elsif not Is_Finite (X)
        then Real'Copy_Sign (1.0, X)
        else Math.Tanh (X));
-   function Atan2 (Y, X : Real) return Real
-   is (if Is_Nan (X) or else Is_Nan (Y)
-       then Nan
-       elsif not Is_Finite (Y)
-       then
-         Real'Copy_Sign
-           ((if Is_Finite (X)
-             then Pi / 2.0
-             elsif X > 0.0
-             then Pi / 4.0
-             else 3.0 * Pi / 4.0),
-            Y)
-       elsif not Is_Finite (X) or else Y = 0.0
-       then
-         Real'Copy_Sign
-           ((if Real'Copy_Sign (1.0, X) < 0.0 then Pi else 0.0), Y)
-       else Math.Arctan (Y, X));
+   function Atan2 (Y, X : Real) return Real is
+      function Normal (A, B : Real) return Real
+      is (if not Is_Finite (A)
+          then Real'Copy_Sign (1.0, A)
+          elsif not Is_Finite (B)
+          then Real'Copy_Sign (0.0, A)
+          else A);
+      A : constant Real := Normal (Y, X);
+      B : constant Real := Normal (X, Y);
+   begin
+      return
+        (if Is_Nan (X) or else Is_Nan (Y)
+         then Nan
+         elsif A = 0.0
+         then
+           Real'Copy_Sign
+             ((if Real'Copy_Sign (1.0, B) < 0.0 then Pi else 0.0), A)
+         else Math.Arctan (A, B));
+   end Atan2;
    function Hypot (X, Y : Real) return Real is
       A : constant Real := Maximum (abs X, abs Y);
       B : constant Real := Minimum (abs X, abs Y);
