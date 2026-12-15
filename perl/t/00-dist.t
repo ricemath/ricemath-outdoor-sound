@@ -7,6 +7,7 @@ use warnings;
 use Carp       qw(croak);
 use English    qw( -no_match_vars );
 use File::Find qw(find);
+use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use Test2::V0;
 
@@ -50,6 +51,62 @@ my ($version) = $cargo =~ /\A\[package\]\n.*?^version\s*=\s*"([^"]+)"/xms;
 ok defined $version, 'crate version found';
 is $Math::RiceMath::OutdoorSound::VERSION,    $version, 'Perl version equals crate version';
 is \@Math::RiceMath::OutdoorSound::EXPORT_OK, [],       'no functions exported yet';
+
+# Given POD diagnostics, when checked, then filenames do not count as errors.
+my $gate = read_text("$root/../tools/gate.sh");
+my ($pod_step) = $gate =~ /(step[ ]"Perl:[ ]perl[ ]-c.*?)(?=step[ ]"Perl:[ ]perlcritic)/xms;
+ok defined $pod_step, 'Perl syntax and POD gate step exists';
+my $temporary = tempdir( CLEANUP => 1 );
+my $module    = "$temporary/Error.pm";
+open my $module_file, '>', $module or croak "Cannot create $module: $OS_ERROR";
+print {$module_file} "package Error;\n1;\n__END__\n=head1 NAME\n\nError - test\n\n=cut\n"
+    or croak "Cannot write $module: $OS_ERROR";
+close $module_file or croak "Cannot close $module: $OS_ERROR";
+
+sub run_shell {
+    my ($script) = @_;
+    open my $process, '-|', '/bin/bash', '-c', "exec 2>&1\n$script"
+        or croak "Cannot run bash: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $output  = <$process>;
+    my $success = close $process;
+    return [ $success ? 0 : 1, $output ];
+}
+
+my $setup = <<'SHELL';
+set -euo pipefail
+step() { :; }
+fail() { printf '%s\n' "$*"; exit 1; }
+require_tool() { command -v "$1" >/dev/null || fail "required tool $1"; }
+find() { printf '%s\0' "$POD_TEST_MODULE"; }
+SHELL
+local $ENV{POD_TEST_MODULE} = $module;
+is run_shell("$setup\n$pod_step")->[0], 0, 'Error.pm with valid POD passes';
+for my $diagnostic ( '*** ERROR: broken POD', '*** WARNING: ambiguous POD' ) {
+    local $ENV{POD_TEST_DIAGNOSTIC} = $diagnostic;
+    my $mock = 'podchecker() { printf "%s\\n" "$POD_TEST_DIAGNOSTIC"; }';
+    is run_shell("$setup\n$mock\n$pod_step")->[0], 1,
+        'POD diagnostic fails even with a zero checker exit';
+}
+is run_shell("$setup\npodchecker() { return 7; }\n$pod_step")->[0], 1,
+    'nonzero POD checker exit fails';
+
+# Given a lint exception, when checked, then it needs policies and a reason.
+my ($exception_step) = $gate =~ /(\#\ Validate\ exceptions.*?)(?=require_tool\ perlcritic)/xms;
+ok defined $exception_step, 'independent exception check exists';
+for my $case (
+    [ '## no critic',                                       1 ],
+    [ '## no critic (Policy::Name)',                        1 ],
+    [ '## no critic (Policy::Name) -- ',                    1 ],
+    [ '## no critic (Policy::Name) -- justified exception', 0 ],
+    )
+{
+    open my $exception, '>', $module or croak "Cannot create $module: $OS_ERROR";
+    print {$exception} "$case->[0]\n" or croak "Cannot write $module: $OS_ERROR";
+    close $exception                  or croak "Cannot close $module: $OS_ERROR";
+    is run_shell("$setup\nperl_files=(\"\$POD_TEST_MODULE\")\n$exception_step")->[0],
+        $case->[1], "exception validation: $case->[0]";
+}
 
 done_testing;
 
