@@ -116,8 +116,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
                > 0,
                "line diagnostic");
       end Check_Reader;
-      procedure Absorption_Checks;
-      procedure Absorption_Checks is
+      procedure Check_Absorption (Test : in out Fixture) is
+         pragma Unreferenced (Test);
          generic
             type Real is digits <>;
             with package API is new Numerics (Real);
@@ -126,10 +126,20 @@ procedure Ada_Tests with SPARK_Mode => Off is
             package A is new Absorption (Real, API);
             package H is new Float_Helpers (Real);
             package R is new Fixtures.Replays (Real, API);
-            T      : constant Fixtures.Table :=
+            function S (T : Real) return API.Result
+            renames A.Saturation_Pressure_Ratio;
+            function M (H, T, P : Real) return API.Result
+            renames A.Molar_Concentration_Water_Vapour;
+            function O (H, P : Real) return API.Result
+            renames A.Relaxation_Frequency_Oxygen;
+            function N (H, T, P : Real) return API.Result
+            renames A.Relaxation_Frequency_Nitrogen;
+            function Alpha (F, T, H, P : Real) return API.Result
+            renames A.Attenuation_Coefficient;
+            T              : constant Fixtures.Table :=
               Fixtures.Read ("tests/fixtures/" & File);
-            Counts : array (1 .. 5) of Natural := [others => 0];
-            Errors : array (1 .. 5) of Natural := [others => 0];
+            type Counts_Array is array (1 .. 5) of Natural;
+            Counts, Errors : Counts_Array := [others => 0];
             function Evaluate
               (Index : Positive; Args : Fixtures.Fields.Vector)
                return API.Result;
@@ -142,23 +152,19 @@ procedure Ada_Tests with SPARK_Mode => Off is
             begin
                case Index is
                   when 1      =>
-                     return A.Saturation_Pressure_Ratio (V (1));
+                     return S (V (1));
 
                   when 2      =>
-                     return
-                       A.Molar_Concentration_Water_Vapour
-                         (V (1), V (2), V (3));
+                     return M (V (1), V (2), V (3));
 
                   when 3      =>
-                     return A.Relaxation_Frequency_Oxygen (V (1), V (2));
+                     return O (V (1), V (2));
 
                   when 4      =>
-                     return
-                       A.Relaxation_Frequency_Nitrogen (V (1), V (2), V (3));
+                     return N (V (1), V (2), V (3));
 
                   when others =>
-                     return
-                       A.Attenuation_Coefficient (V (1), V (2), V (3), V (4));
+                     return Alpha (V (1), V (2), V (3), V (4));
                end case;
             end Evaluate;
             procedure Near (Y, O : Real);
@@ -178,44 +184,27 @@ procedure Ada_Tests with SPARK_Mode => Off is
                      and then Got.Fault.Reason = Reason,
                      "error: " & Name);
                end Invalid;
+               Positive : constant String := "must be greater than 0";
+               Percent  : constant String :=
+                 "must be in the stated closed range";
                Overflow : constant API.Result :=
-                 A.Attenuation_Coefficient
-                   (Real'Last, 293.15, 50.0, 101_325.0);
+                 Alpha (Real'Last, 293.15, 50.0, 101_325.0);
             begin
+               Invalid (S (0.0), "temperature", Positive);
+               Invalid (M (100.5, 0.0, 0.0), "relative_humidity", Percent);
+               Invalid (M (50.0, 0.0, 0.0), "temperature", Positive);
                Invalid
-                 (A.Saturation_Pressure_Ratio (0.0),
-                  "temperature",
-                  "must be greater than 0");
+                 (O (-1.0, 0.0), "molar_concentration", "must be at least 0");
+               Invalid (N (0.0, 0.0, 0.0), "temperature", Positive);
+               Invalid (Alpha (0.0, 0.0, -1.0, 0.0), "frequency", Positive);
                Invalid
-                 (A.Molar_Concentration_Water_Vapour (100.5, 0.0, 0.0),
+                 (Alpha (1000.0, 0.0, -1.0, 0.0), "temperature", Positive);
+               Invalid
+                 (Alpha (1000.0, 293.15, -1.0, 0.0),
                   "relative_humidity",
-                  "must be in the stated closed range");
+                  Percent);
                Invalid
-                 (A.Molar_Concentration_Water_Vapour (50.0, 0.0, 0.0),
-                  "temperature",
-                  "must be greater than 0");
-               Invalid
-                 (A.Relaxation_Frequency_Oxygen (-1.0, 0.0),
-                  "molar_concentration",
-                  "must be at least 0");
-               Invalid
-                 (A.Relaxation_Frequency_Nitrogen (0.0, 0.0, 0.0),
-                  "temperature",
-                  "must be greater than 0");
-               Invalid
-                 (A.Attenuation_Coefficient (0.0, 0.0, -1.0, 0.0),
-                  "frequency",
-                  "must be greater than 0");
-               Invalid
-                 (A.Attenuation_Coefficient (1000.0, 0.0, -1.0, 0.0),
-                  "temperature",
-                  "must be greater than 0");
-               Invalid
-                 (A.Attenuation_Coefficient (1000.0, 293.15, -1.0, 0.0),
-                  "relative_humidity",
-                  "must be in the stated closed range");
-               Invalid
-                 (A.Attenuation_Coefficient (1000.0, 293.15, 50.0, H.Nan),
+                 (Alpha (1000.0, 293.15, 50.0, H.Nan),
                   "pressure",
                   "must be finite");
                Assert
@@ -240,15 +229,12 @@ procedure Ada_Tests with SPARK_Mode => Off is
                for F of Switches loop
                   declare
                      Below : constant Real :=
-                       A.Attenuation_Coefficient
-                         (F * (1.0 - Delta_F), 293.15, 0.0, 101_325.0)
+                       Alpha (F * (1.0 - Delta_F), 293.15, 0.0, 101_325.0)
                          .Value;
                      At_F  : constant Real :=
-                       A.Attenuation_Coefficient (F, 293.15, 0.0, 101_325.0)
-                         .Value;
+                       Alpha (F, 293.15, 0.0, 101_325.0).Value;
                      Above : constant Real :=
-                       A.Attenuation_Coefficient
-                         (F * (1.0 + Delta_F), 293.15, 0.0, 101_325.0)
+                       Alpha (F * (1.0 + Delta_F), 293.15, 0.0, 101_325.0)
                          .Value;
                   begin
                      Assert
@@ -258,10 +244,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
                         "Debye switch continuity through public API");
                   end;
                end loop;
-               Near
-                 (A.Attenuation_Coefficient (Far, 293.15, 0.0, 101_325.0)
-                    .Value,
-                  Classical);
+               Near (Alpha (Far, 293.15, 0.0, 101_325.0).Value, Classical);
             end Branches;
             procedure Properties;
             procedure Properties is
@@ -270,61 +253,44 @@ procedure Ada_Tests with SPARK_Mode => Off is
                  [10.0, 63.0, 125.0, 500.0, 1000.0, 4000.0, 16_000.0, 1.0E5];
                Humidities  : constant API.Real_Array := [0.0, 0.5, 2.3];
                H1          : constant Real :=
-                 A.Molar_Concentration_Water_Vapour (20.0, 293.15, 101_325.0)
-                   .Value;
+                 M (20.0, 293.15, 101_325.0).Value;
+               Classical   : constant Real :=
+                 Real (Long_Float'(8.686))
+                 * 1.0E7
+                 * 1.0E7
+                 * Real (Long_Float'(1.84E-11))
+                 * (101_325.0 / 90_000.0);
             begin
                for F of Frequencies loop
                   declare
                      Y : constant Real :=
-                       A.Attenuation_Coefficient (F, 283.15, 70.0, 101_325.0)
-                         .Value;
+                       Alpha (F, 283.15, 70.0, 101_325.0).Value;
                   begin
                      Assert (Y > Last, "attenuation rises");
                      Last := Y;
                   end;
                end loop;
                Assert
-                 (abs (A.Attenuation_Coefficient
-                         (1.0E7, 293.15, 50.0, 90_000.0)
-                         .Value
-                       / (Real (Long_Float'(8.686))
-                          * 1.0E7
-                          * 1.0E7
-                          * Real (Long_Float'(1.84E-11))
-                          * (101_325.0 / 90_000.0))
+                 (abs (Alpha (1.0E7, 293.15, 50.0, 90_000.0).Value
+                       / Classical
                        - 1.0)
                   < 1.0E-3,
                   "classical limit");
-               for M of Humidities loop
+               for Hum of Humidities loop
                   Near
-                    (A.Relaxation_Frequency_Oxygen (M, 100_000.0).Value,
-                     2.0 * A.Relaxation_Frequency_Oxygen (M, 50_000.0).Value);
+                    (O (Hum, 100_000.0).Value, 2.0 * O (Hum, 50_000.0).Value);
                   Near
-                    (A.Relaxation_Frequency_Nitrogen (M, 300.0, 100_000.0)
-                       .Value,
-                     2.0
-                     * A.Relaxation_Frequency_Nitrogen (M, 300.0, 50_000.0)
-                         .Value);
+                    (N (Hum, 300.0, 100_000.0).Value,
+                     2.0 * N (Hum, 300.0, 50_000.0).Value);
                end loop;
+               Near (O (0.0, 101_325.0).Value, 24.0);
                Near
-                 (A.Relaxation_Frequency_Oxygen (0.0, 101_325.0).Value, 24.0);
-               Near
-                 (A.Relaxation_Frequency_Nitrogen
-                    (0.0, 4.0 * API.Reference_Temperature, 101_325.0)
-                    .Value,
+                 (N (0.0, 4.0 * API.Reference_Temperature, 101_325.0).Value,
                   4.5);
-               Near
-                 (A.Molar_Concentration_Water_Vapour (80.0, 293.15, 101_325.0)
-                    .Value,
-                  4.0 * H1);
-               Near
-                 (A.Molar_Concentration_Water_Vapour (20.0, 293.15, 50_662.5)
-                    .Value,
-                  2.0 * H1);
+               Near (M (80.0, 293.15, 101_325.0).Value, 4.0 * H1);
+               Near (M (20.0, 293.15, 50_662.5).Value, 2.0 * H1);
                Assert
-                 (abs (A.Saturation_Pressure_Ratio (273.16).Value - 0.00603)
-                  < 1.0E-5,
-                  "triple point");
+                 (abs (S (273.16).Value - 0.00603) < 1.0E-5, "triple point");
             end Properties;
          begin
             for Row of T.Rows loop
@@ -366,20 +332,14 @@ procedure Ada_Tests with SPARK_Mode => Off is
                end;
             end loop;
             Assert
-              (Counts (1) = 16
-               and Counts (2) = 47
-               and Counts (3) = 31
-               and Counts (4) = 41
-               and Counts (5)
-                   = (if Real'Machine_Mantissa = 24 then 115 else 116),
+              (Counts
+               = [16,
+                  47,
+                  31,
+                  41,
+                  (if Real'Machine_Mantissa = 24 then 115 else 116)],
                "row counts");
-            Assert
-              (Errors (1) = 4
-               and Errors (2) = 11
-               and Errors (3) = 7
-               and Errors (4) = 11
-               and Errors (5) = 15,
-               "error counts");
+            Assert (Errors = [4, 11, 7, 11, 15], "error counts");
             Properties;
             Check_Errors;
             Branches;
@@ -402,11 +362,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
                  - 1.0)
             < 1.0E-5,
             "f32 agrees with f64");
-      end Absorption_Checks;
-      procedure Check_Absorption (Test : in out Fixture) is
-         pragma Unreferenced (Test);
-      begin
-         Absorption_Checks;
       end Check_Absorption;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);
