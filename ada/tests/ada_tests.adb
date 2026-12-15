@@ -786,7 +786,9 @@ procedure Ada_Tests with SPARK_Mode => Off is
                   Line := Line + 1;
                end if;
             end loop;
-            Assert (Actual = Expected, Name & " differs at the end");
+            Assert
+              (Actual = Expected,
+               Name & " differs at the end; expected:" & ASCII.LF & Expected);
          end Same;
          Names : constant String :=
            "Saturation_Pressure_Ratio Molar_Concentration_Water_Vapour "
