@@ -2,6 +2,7 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
+with AUnit.Test_Caller;
 with Fixtures;
 with Ricemath_Outdoor_Sound.Float_Helpers;
 
@@ -57,7 +58,12 @@ is
          and Report.Error_Rows = 4
          and Report.X_Rows = 12
          and Report.Failures = 0,
-         "oracle results pass both routes and expected errors");
+         "oracle replay "
+         & File_Name
+         & Natural'Image (Report.Rows)
+         & Natural'Image (Report.Error_Rows)
+         & Natural'Image (Report.X_Rows)
+         & Natural'Image (Report.Failures));
       Assert
         (R.Value_OK (1.0 + 2.0**(-24), 1.0, 1.0, 1.0)
          = (Real'Machine_Mantissa = 24),
@@ -216,4 +222,20 @@ is
                   (Invalid_Input, 1, 1, (Invalid_Input, 1, 1, "r", "x"))),
          "wrong error name");
    end Check_Replay;
+   package Caller is new AUnit.Test_Caller (Fixture);
+   procedure Add_To_Suite (Tests : AUnit.Test_Suites.Access_Test_Suite) is
+   begin
+      Tests.Add_Test
+        (Caller.Create
+           ("Given fixtures, when read, then counts and fields agree",
+            Check_Reader'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Given Go helper values, when Ada computes, then bounds hold",
+            Check_Math'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Given replay rows, when results differ, then checks reject them",
+            Check_Replay'Access));
+   end Add_To_Suite;
 end Support_Tests;
