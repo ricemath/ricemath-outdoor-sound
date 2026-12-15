@@ -64,8 +64,7 @@ find(
 for my $step (
     [ $EXECUTABLE_NAME, 'Makefile.PL' ],
     [ 'make',           'distmeta' ],
-    [ 'make',           'distcheck' ],
-    [ 'make',           'dist' ]
+    [ 'make',           'distcheck' ]
     )
 {
     my $result = run_in( $copy, @{$step} );
@@ -82,6 +81,8 @@ is $resources->{repository}{web}, 'https://github.com/ricemath/ricemath-outdoor-
     'repository web';
 ok $resources->{homepage},        'homepage';
 ok $resources->{bugtracker}{web}, 'bugtracker';
+my $dist = run_in( $copy, 'make', 'dist' );
+is $dist->[0], 0, 'make dist works' or diag $dist->[1];
 chdir $start or croak "Cannot return: $OS_ERROR";
 my @tarballs = glob "$copy/*.tar.gz";
 is \@tarballs, ["$copy/Math-RiceMath-OutdoorSound-v0.1.1.tar.gz"], 'release tarball name';

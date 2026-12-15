@@ -46,15 +46,16 @@ sub discovery_order {
         close $file or croak "Cannot close $path: $OS_ERROR";
     }
     my $alien = mock 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return $paths[1]; } ] );
-    my $check = mock 'FFI::CheckLib'   => ( override => [ find_lib => sub { return $paths[3]; } ] );
+    my $check = mock 'FFI::CheckLib'   => ( add => [ find_lib     => sub { return $paths[3]; } ] );
     local $INC{'Alien/RiceMath.pm'}        = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}          = __FILE__;
     local @INC                             = ( "$temporary/share", @INC );
     local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = $paths[0];
     local $ENV{LD_LIBRARY_PATH}            = $directories[4];
     local $ENV{DYLD_LIBRARY_PATH}          = $directories[4];
     local $ENV{PATH}                       = $directories[4];
     is Math::RiceMath::OutdoorSound::library_path(), $paths[0], 'override precedes Alien';
-    $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = q{};
+    local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = q{};
     is Math::RiceMath::OutdoorSound::library_path(), $paths[1], 'Alien precedes share';
     $alien->override( dynamic_libs => sub { return; } );
     is Math::RiceMath::OutdoorSound::library_path(), $paths[2], 'share precedes CheckLib';
