@@ -5,9 +5,9 @@ package Ricemath_Outdoor_Sound.Reflection with SPARK_Mode => Off is
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  Z = 1 + 9.08 x**(-0.75) - i 11.9 x**(-0.73), x = 1000 f/sigma.
    --  Frequency is Hz, flow resistivity is Pa s/m**2, Z is dimensionless.
-   --  Time convention: exp (+i omega t). The model range is not enforced.
-   --  Invalid_Input names frequency, then flow_resistivity if not finite
-   --  and positive. No_Value means either result part is not finite.
+   --  exp (+i omega t). The model range is not enforced.
+   --  Check finite frequency > 0, then finite flow_resistivity > 0.
+   --  Invalid_Input: first bad argument; No_Value: either part not finite.
    function Delany_Bazley_Impedance
      (Frequency, Flow_Resistivity : Real) return API.Complex_Result;
    --  R = (Z cos_angle - 1) / (Z cos_angle + 1), dimensionless.
