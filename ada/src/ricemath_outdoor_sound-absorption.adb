@@ -2,21 +2,22 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 
 package body Ricemath_Outdoor_Sound.Absorption is
    package H is new Float_Helpers (Real);
+   subtype Result is API.Result;
    function C (X : Long_Float) return Real renames H.From_F64;
-   Good : constant API.Result := (Success, 0, 0, 0.0);
-   function Invalid (Name, Reason : String) return API.Result
+   Good : constant Result := (Success, 0, 0, 0.0);
+   function Invalid (Name, Reason : String) return Result
    is (Invalid_Input,
        Name'Length,
        Reason'Length,
        (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    type Check_Kind is (Positive, Non_Negative, Percent);
    function Check
-     (Name : String; X : Real; Rule : Check_Kind) return API.Result;
-   function Value (Y : Real) return API.Result;
+     (Name : String; X : Real; Rule : Check_Kind) return Result;
+   function Value (Y : Real) return Result;
    function Nitrogen (M, Temperature, Pressure : Real) return Real;
    function Debye (X, Fr, F : Real) return Real;
    function Check
-     (Name : String; X : Real; Rule : Check_Kind) return API.Result
+     (Name : String; X : Real; Rule : Check_Kind) return Result
    is
       Reason : constant String :=
         (if not H.Is_Finite (X)
@@ -31,9 +32,9 @@ package body Ricemath_Outdoor_Sound.Absorption is
    begin
       return (if Reason'Length = 0 then Good else Invalid (Name, Reason));
    end Check;
-   function First (Left, Right : API.Result) return API.Result
+   function First (Left, Right : Result) return Result
    is (if Left.Kind /= Success then Left else Right);
-   function Value (Y : Real) return API.Result is
+   function Value (Y : Real) return Result is
       Reason : constant String :=
         "the result is not a finite value of the type";
    begin
@@ -77,63 +78,63 @@ package body Ricemath_Outdoor_Sound.Absorption is
          return (X * F * R) / (1.0 + R * R);
       end if;
    end Debye;
-   function Saturation_Pressure_Ratio (Temperature : Real) return API.Result is
-      Fault : constant API.Result :=
+   function Saturation_Pressure_Ratio (Temperature : Real) return Result is
+      Fault : constant Result :=
         Check ("temperature", Temperature, Positive);
    begin
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      return Value (Saturation (Temperature));
+      return
+        (if Fault.Kind /= Success
+         then Fault
+         else Value (Saturation (Temperature)));
    end Saturation_Pressure_Ratio;
    function Molar_Concentration_Water_Vapour
-     (Relative_Humidity, Temperature, Pressure : Real) return API.Result
+     (Relative_Humidity, Temperature, Pressure : Real) return Result
    is
-      Fault : constant API.Result :=
+      Fault : constant Result :=
         First
           (Check ("relative_humidity", Relative_Humidity, Percent),
            First
              (Check ("temperature", Temperature, Positive),
               Check ("pressure", Pressure, Positive)));
    begin
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      return Value (Molar (Relative_Humidity, Temperature, Pressure));
+      return
+        (if Fault.Kind /= Success
+         then Fault
+         else Value (Molar (Relative_Humidity, Temperature, Pressure)));
    end Molar_Concentration_Water_Vapour;
    function Relaxation_Frequency_Oxygen
-     (Molar_Concentration, Pressure : Real) return API.Result
+     (Molar_Concentration, Pressure : Real) return Result
    is
-      Fault : constant API.Result :=
+      Fault : constant Result :=
         First
           (Check ("molar_concentration", Molar_Concentration, Non_Negative),
            Check ("pressure", Pressure, Positive));
    begin
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      return Value (Oxygen (Molar_Concentration, Pressure));
+      return
+        (if Fault.Kind /= Success
+         then Fault
+         else Value (Oxygen (Molar_Concentration, Pressure)));
    end Relaxation_Frequency_Oxygen;
    function Relaxation_Frequency_Nitrogen
-     (Molar_Concentration, Temperature, Pressure : Real) return API.Result
+     (Molar_Concentration, Temperature, Pressure : Real) return Result
    is
-      Fault : constant API.Result :=
+      Fault : constant Result :=
         First
           (Check ("molar_concentration", Molar_Concentration, Non_Negative),
            First
              (Check ("temperature", Temperature, Positive),
               Check ("pressure", Pressure, Positive)));
    begin
-      if Fault.Kind /= Success then
-         return Fault;
-      end if;
-      return Value (Nitrogen (Molar_Concentration, Temperature, Pressure));
+      return
+        (if Fault.Kind /= Success
+         then Fault
+         else Value (Nitrogen (Molar_Concentration, Temperature, Pressure)));
    end Relaxation_Frequency_Nitrogen;
    function Attenuation_Coefficient
      (Frequency, Temperature, Relative_Humidity, Pressure : Real)
-      return API.Result
+      return Result
    is
-      Fault : constant API.Result :=
+      Fault : constant Result :=
         First
           (Check ("frequency", Frequency, Positive),
            First
