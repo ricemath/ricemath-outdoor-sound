@@ -11,3 +11,4 @@ Full gate Rust tests passed in default, no_std and SIMD modes; ARM64 checks are 
 Rust, ARM64, microcontroller and documentation checks passed. The gate is building the Python wheel before the remaining language checks.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target, without changing repository configuration.
 The cache override fixed the gate failure. Go staticcheck and golangci-lint now pass with zero issues; the gate is running Go tests.
+Go tests and lint pass. The full gate is still running the declared cross-build checks; no new failures or code changes.
