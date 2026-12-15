@@ -5,8 +5,7 @@ package Ricemath_Outdoor_Sound.Reflection with SPARK_Mode => Off is
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  Z = 1 + 9.08 x**(-0.75) - i 11.9 x**(-0.73), x = 1000 f/sigma.
    --  f: Hz; sigma: Pa s/m**2; Z: no unit, exp (+i wt). Model range unchecked.
-   --  Invalid_Input: first non-positive or non-finite f, then sigma.
-   --  No_Value: either output part not finite.
+   --  Invalid_Input: first bad f, then sigma (finite > 0); No_Value: bad output.
    function Delany_Bazley_Impedance
      (Frequency, Flow_Resistivity : Real) return API.Complex_Result;
    --  (Z cos_angle - 1) / (Z cos_angle + 1), no unit; Smith division.

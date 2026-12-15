@@ -3,7 +3,6 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 package body Ricemath_Outdoor_Sound.Ground is
    package H is new Float_Helpers (Real);
    subtype Result is API.Result;
-   Good    : constant Result := (Success, 0, 0, 0.0);
    function Invalid (Name, Reason : String) return Result
    is (Invalid_Input,
        Name'Length,
@@ -17,7 +16,7 @@ package body Ricemath_Outdoor_Sound.Ground is
        then Invalid (Name, "must be greater than 0")
        elsif Rule = Non_Negative and then X < 0.0
        then Invalid (Name, "must be at least 0")
-       else Good);
+       else (Success, 0, 0, 0.0));
    function First (Left, Right : Result) return Result
    is (if Left.Kind /= Success then Left else Right);
    Reason  : constant String := "the result is not a finite value of the type";

@@ -515,6 +515,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
             declare
                Name : constant String := Row.Element (T.Column ("function"));
                Args : constant String := Row.Element (T.Column ("args"));
+               Part : constant String := Row.Element (T.Column ("variant"));
             begin
                if Name
                   in "barrier_path_difference"
@@ -533,11 +534,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
                then
                   Count := Count + 1;
                   Assert
-                    (R.Matches
-                       (T,
-                        Row,
-                        Evaluate
-                          (Name, Args, Row.Element (T.Column ("variant")))),
+                    (R.Matches (T, Row, Evaluate (Name, Args, Part)),
                      File & ": " & Name & " " & Args);
                end if;
             end;
