@@ -1,12 +1,13 @@
-# Build and test the CPAN distribution for every run.
-# Publish only a tagged release. Manual runs never upload.
-name: cpan
+name: CPAN
+
 on:
   push:
     tags: ["v*", "perl-v*"]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -14,95 +15,86 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-outdoor-sound-capi
-      - name: Install Perl test dependencies
-        run: cpanm --notest FFI::Platypus Test2::V0
-      - name: Build and test the distribution tarball
-        shell: bash
+      - name: Install Perl dependencies
         run: |
-          set -euo pipefail
-          cd perl
+          sudo apt-get update
+          sudo apt-get install --yes cpanminus
+          cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and check the CPAN distribution
+        working-directory: perl
+        run: |
           perl Makefile.PL
           make distcheck
           make dist
-          archive="$(find . -maxdepth 1 -name 'Math-RiceMath-OutdoorSound-*.tar.gz' -print -quit)"
-          archive_name="$(basename "$archive")"
-          test -n "$archive"
-          temporary="$(mktemp -d "$RUNNER_TEMP/cpan-test.XXXXXX")"
-          mkdir -p "$GITHUB_WORKSPACE/dist"
-          cp "$GITHUB_WORKSPACE/perl/$archive_name" "$GITHUB_WORKSPACE/dist/"
-          tar -xzf "$archive" -C "$temporary"
-          distribution="$(find "$temporary" -mindepth 1 -maxdepth 1 -type d -print -quit)"
-          cd "$distribution"
-          perl Makefile.PL
-          RICEMATH_OUTDOOR_SOUND_LIB="$GITHUB_WORKSPACE/target/release/libricemath_outdoor_sound_capi.so" make test
+      - name: Test the unpacked CPAN distribution
+        run: |
+          mkdir -p "$RUNNER_TEMP/perl-dist"
+          tar -xzf perl/Math-RiceMath-OutdoorSound-*.tar.gz -C "$RUNNER_TEMP/perl-dist"
+          cd "$RUNNER_TEMP/perl-dist/Math-RiceMath-OutdoorSound-v0.1.1"
+          RICEMATH_OUTDOOR_SOUND_LIB="$GITHUB_WORKSPACE/target/release/libricemath_outdoor_sound_capi.so" \
+            perl Makefile.PL
+          RICEMATH_OUTDOOR_SOUND_LIB="$GITHUB_WORKSPACE/target/release/libricemath_outdoor_sound_capi.so" \
+            make test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cpan-dist
-          path: dist/Math-RiceMath-OutdoorSound-*.tar.gz
+          path: perl/Math-RiceMath-OutdoorSound-*.tar.gz
           if-no-files-found: error
+
   publish:
     needs: test
     if: ${{ github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v')) }}
     runs-on: ubuntu-24.04
     environment: cpan
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cpan-dist
           path: dist
-      - name: Check the tag and CPAN release version
-        id: version
+      - name: Check tag and distribution versions
         shell: bash
         run: |
-          set -euo pipefail
-          tag="${GITHUB_REF_NAME#perl-v}"
-          tag="${tag#v}"
-          archive=(dist/Math-RiceMath-OutdoorSound-*.tar.gz)
-          test "${#archive[@]}" -eq 1
-          filename="$(basename "${archive[0]}")"
-          version="${filename#Math-RiceMath-OutdoorSound-}"
-          version="${version%.tar.gz}"
-          version="${version#v}"
-          if [ "$tag" != "$version" ]; then
-            echo "tag version $tag does not match tarball version $version" >&2
+          shopt -s nullglob
+          files=(dist/Math-RiceMath-OutdoorSound-*.tar.gz)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "expected one CPAN distribution archive" >&2
             exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Skip an existing CPAN release
-        id: duplicate
+          tag="${GITHUB_REF_NAME#perl-}"
+          tag="${tag#v}"
+          archive="$(basename "${files[0]}")"
+          archive_version="${archive#Math-RiceMath-OutdoorSound-v}"
+          archive_version="${archive_version%.tar.gz}"
+          if [ "$tag" != "$archive_version" ]; then
+            echo "tag version $tag does not match distribution version $archive_version" >&2
+            exit 1
+          fi
+      - name: Check MetaCPAN for an existing release
+        id: metacpan
         shell: bash
         run: |
-          set -euo pipefail
-          status="$(python3 - <<'PYTHON'
-          import urllib.error
-          import urllib.request
-
-          url = "https://fastapi.metacpan.org/v1/release/Math-RiceMath-OutdoorSound-${{ steps.version.outputs.version }}"
-          request = urllib.request.Request(url, method="HEAD")
-          try:
-              response = urllib.request.urlopen(request, timeout=20)
-              print(response.status)
-          except urllib.error.HTTPError as error:
-              print(error.code)
-          except urllib.error.URLError:
-              print("network-error")
-          PYTHON
-          )"
+          version="${GITHUB_REF_NAME#perl-}"
+          version="${version#v}"
+          status="$(perl -MHTTP::Tiny -e '
+            my $response = HTTP::Tiny->new(timeout => 20)->get($ARGV[0]);
+            print $response->{status};
+          ' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-OutdoorSound-${version}")"
           if [ "$status" = 200 ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Release already exists on MetaCPAN; skipping upload."
-          elif [ "$status" = 404 ]; then
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "MetaCPAN returned $status; refusing to publish." >&2
+            echo "Math-RiceMath-OutdoorSound $version already exists on MetaCPAN."
+            exit 0
+          fi
+          if [ "$status" != 404 ]; then
+            echo "MetaCPAN returned HTTP $status" >&2
             exit 1
           fi
       - name: Install CPAN uploader
-        if: steps.duplicate.outputs.exists == 'false'
-        run: cpanm --notest CPAN::Uploader
-      - name: Upload to PAUSE
-        if: steps.duplicate.outputs.exists == 'false'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cpanminus
+          cpanm --notest CPAN::Uploader
+      - name: Upload to CPAN
+        if: steps.metacpan.outputs.exists != 'true'
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
