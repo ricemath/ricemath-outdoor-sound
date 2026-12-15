@@ -91,6 +91,13 @@
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
 7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
 
+8. Ada rows edit only `ada/`. The crate row also edits this file and `tools/gate.sh`.
+   Ada uses Ada 2022 and no library dependency. AUnit is for tests only.
+   Keep build output in `target/ada` through `ADA_BUILD_ROOT`.
+   For a lint exception, put `pragma Annotate (GNATcheck, Exempt_On, "rule", "reason");`
+   before the smallest region and `pragma Annotate (GNATcheck, Exempt_Off, "rule");`
+   after it. Give a specific reason. Do not weaken the lint rules.
+
 ## 7. Where things are
 
 | Path | Content |
