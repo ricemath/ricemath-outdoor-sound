@@ -9,7 +9,7 @@ LANGUAGES = (
     " | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go)"
     " | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md)"
     " | [JavaScript and TypeScript (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#js)"
-    " | [C (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#c)"
+    " | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md)"
     " | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r)"
     " | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl)"
     " | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java)"
@@ -56,7 +56,7 @@ def public_names(root: Path) -> set[str]:
 
 def normalize(name: str, *, go: bool = False) -> str:
     """Match Rust, Go and camel-case spellings of a callable name."""
-    name = name.rsplit("::", 1)[-1].replace("_", "").lower()
+    name = name.rsplit("::", 1)[-1].replace("_", "").lower().removeprefix("rmoutdoorsound")
     return name.removeprefix("new") if go and name != "new" else name
 
 
