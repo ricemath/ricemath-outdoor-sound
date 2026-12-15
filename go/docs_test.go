@@ -150,9 +150,11 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func TestGoUserPageHasEveryFunctionSection(t *testing.T) {
 	page := readDocFile(t, "go/README.md")
-	for _, banned := range []string{"factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
+	for _, banned := range []string{
+		"factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
 		"fixture", "route O", "route X", "not yet published", "names no overlap",
-		"## Status", "## Why this route", "## Lint and tests"} {
+		"## Status", "## Why this route", "## Lint and tests",
+	} {
 		if strings.Contains(strings.ToLower(page), strings.ToLower(banned)) {
 			t.Errorf("go/README.md: banned text %q", banned)
 		}
@@ -163,8 +165,10 @@ func TestGoUserPageHasEveryFunctionSection(t *testing.T) {
 	if !strings.Contains(page, "**[justanyone.com](https://justanyone.com)**") {
 		t.Error("go/README.md: missing footer")
 	}
-	for _, heading := range []string{"## Install", "## Quick start", "## Functions", "## Errors",
-		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"} {
+	for _, heading := range []string{
+		"## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
+	} {
 		if !strings.Contains(page, "\n"+heading+"\n") {
 			t.Errorf("go/README.md: missing section %q", heading)
 		}
@@ -180,8 +184,10 @@ func TestGoUserPageHasEveryFunctionSection(t *testing.T) {
 	if len(exported) != 25 {
 		t.Fatalf("found %d public functions, want 25", len(exported))
 	}
-	fields := []string{"**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**",
-		"**Errors:**", "**Example:**", "**Method:**", "| Name | Type | Unit | Meaning | Limits |"}
+	fields := []string{
+		"**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**",
+		"**Errors:**", "**Example:**", "**Method:**", "| Name | Type | Unit | Meaning | Limits |",
+	}
 	for name := range exported {
 		_, after, found := strings.Cut(page, "\n### `"+name+"`\n")
 		if !found {
