@@ -95,6 +95,10 @@ Each function has a double precision name and a single precision name with the s
 
 **Combined sound levels:** [`receiver_level`](#receiver_level), [`meteorological_correction`](#meteorological_correction), [`a_weighted_level`](#a_weighted_level), [`ground_attenuation_alternative`](#ground_attenuation_alternative)
 
+Not in this language: new, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, log10, exp10, powf, sin, cos, tanh, atan2, hypot, is_nan, is_finite
+
+The line above lists helper functions of the Rust number trait. Python has its own numbers and the `math` module, so the package does not repeat them.
+
 ### `saturation_pressure_ratio`
 
 - **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
