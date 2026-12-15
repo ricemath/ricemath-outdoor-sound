@@ -32,31 +32,28 @@ package body Ricemath_Outdoor_Sound.Ground is
           First
             (Check ("receiver_height", Hr, Non_Negative),
              Check ("distance", D, Positive))));
+   function Geometry (Hs, Hr, D : Real; Angle : Boolean) return Result;
+   function Geometry (Hs, Hr, D : Real; Angle : Boolean) return Result is
+      Fault : constant Result := Heights (Hs, Hr, D);
+      Sum   : Real;
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      end if;
+      Sum := Hs + Hr;
+      return
+        Value
+          ((if Angle
+            then Sum / H.Hypot (D, Sum)
+            else
+              (4.0 * Hs) * (Hr / (H.Hypot (D, Hs - Hr) + H.Hypot (D, Sum)))));
+   end Geometry;
    function Path_Length_Difference
      (Source_Height, Receiver_Height, Distance : Real) return Result
-   is (declare
-         Fault : constant Result :=
-           Heights (Source_Height, Receiver_Height, Distance);
-       begin
-         (if Fault.Kind /= Success
-          then Fault
-          else
-            Value
-              ((4.0 * Source_Height)
-               * (Receiver_Height
-                  / (H.Hypot (Distance, Source_Height - Receiver_Height)
-                     + H.Hypot
-                         (Distance, Source_Height + Receiver_Height))))));
+   is (Geometry (Source_Height, Receiver_Height, Distance, False));
    function Specular_Cos_Angle
      (Source_Height, Receiver_Height, Distance : Real) return Result
-   is (declare
-         Fault : constant Result :=
-           Heights (Source_Height, Receiver_Height, Distance);
-         Sum   : constant Real := Source_Height + Receiver_Height;
-       begin
-         (if Fault.Kind /= Success
-          then Fault
-          else Value (Sum / H.Hypot (Distance, Sum))));
+   is (Geometry (Source_Height, Receiver_Height, Distance, True));
    function Two_Ray_Excess_Attenuation
      (Source_Height, Receiver_Height, Distance, Wavenumber : Real;
       Reflection                                           : API.Complex)

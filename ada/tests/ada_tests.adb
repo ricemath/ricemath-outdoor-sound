@@ -539,19 +539,15 @@ procedure Ada_Tests with SPARK_Mode => Off is
                   "free field");
             end loop;
             Assert
-              (abs (Y + 20.0 * H.Log10 (1.0 + R1 / R2)) <= 32.0 * H.Epsilon,
-               "constructive phase");
-            Assert
-              (abs (Path_Excess (2.0, 1.0, 1.0E4).Value / (4.0 / 1.0E4) - 1.0)
-               <= 1.0E-6,
-               "far path");
-            Assert
-              (Far > 0.0
+              (abs (Y + 20.0 * H.Log10 (1.0 + R1 / R2)) <= 32.0 * H.Epsilon
+               and then abs (Path_Excess (2.0, 1.0, 1.0E4).Value
+                             / (4.0 / 1.0E4)
+                             - 1.0)
+                        <= 1.0E-6
+               and then Far > 0.0
                and then Far < Cosine (2.0, 1.0, 1.0).Value
-               and then abs (Far - H.From_F64 (3.0E-8)) <= H.Epsilon,
-               "far angle");
-            Assert
-              (abs Path_Excess (0.0, 1.0, 50.0).Value <= 0.0
+               and then abs (Far - H.From_F64 (3.0E-8)) <= H.Epsilon
+               and then abs Path_Excess (0.0, 1.0, 50.0).Value <= 0.0
                and then abs Cosine (0.0, 0.0, 50.0).Value <= 0.0
                and then Excess (2.0, 1.0, 1.0E8, 3.0, (-1.0, 0.0)).Value
                         > 100.0

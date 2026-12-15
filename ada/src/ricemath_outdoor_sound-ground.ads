@@ -4,8 +4,8 @@ generic
 package Ricemath_Outdoor_Sound.Ground with SPARK_Mode => Off is
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  4 hs (hr / (r1 + r2)): reflected minus direct length, one length unit.
-   --  Invalid_Input: first non-finite or negative height, then distance <= 0
-   --  or non-finite. No_Value: non-finite output. Checks follow argument order.
+   --  Invalid_Input: first bad height (finite, >= 0), then distance (finite,
+   --  > 0). No_Value: non-finite output. Lengths use one unit.
    function Path_Length_Difference
      (Source_Height, Receiver_Height, Distance : Real) return API.Result;
    --  (hs + hr) / hypot (d, hs + hr), no unit; same checks and errors.
