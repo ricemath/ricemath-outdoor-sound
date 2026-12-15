@@ -3,9 +3,8 @@ generic
    with package API is new Numerics (Real);
 package Ricemath_Outdoor_Sound.Refraction with SPARK_Mode => Off is
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
-   --  Inputs are finite; errors name the first bad input in argument order.
    --  c0/(abs g cos theta), m; c0: m/s > 0, g: 1/s, theta: rad, abs < pi/2.
-   --  Invalid_Input: bounds above. No_Value: g=0 or nonfinite output.
+   --  Invalid_Input: first nonfinite/bad bound. No_Value: g=0/nonfinite output.
    function Ray_Radius_Of_Curvature
      (Sound_Speed, Gradient, Launch_Angle : Real) return API.Result;
    --  x(2 sin theta-a x)/(cos theta+sqrt((1-t)(1+t))), m; a=g cos theta/c0,
@@ -13,8 +12,8 @@ package Ricemath_Outdoor_Sound.Refraction with SPARK_Mode => Off is
    function Ray_Height
      (Sound_Speed, Gradient, Launch_Angle, Distance : Real) return API.Result;
    --  sqrt hs sqrt(2 H-hs)+sqrt hr sqrt(2 H-hr), m; H=c0/-g.
-   --  Invalid_Input: hs,hr>=0 m, c0>0 m/s, g in 1/s; No_Value: g>=0,
-   --  height>=H or nonfinite output.
+   --  Invalid_Input: hs,hr>=0 m, c0>0 m/s, g: 1/s; No_Value: g>=0,
+   --  height>=H/nonfinite. All inputs are finite; check in argument order.
    function Shadow_Zone_Distance
      (Source_Height, Receiver_Height, Sound_Speed, Gradient : Real)
       return API.Result;

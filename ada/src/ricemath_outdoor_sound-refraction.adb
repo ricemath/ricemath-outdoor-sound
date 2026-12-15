@@ -3,7 +3,7 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 package body Ricemath_Outdoor_Sound.Refraction is
    package H is new Float_Helpers (Real);
    use API;
-   function Ray_Check (C, G, Theta : Real) return Result
+   function Ray_Check (C, G : Real; Theta : Real := 0.0) return Result
    is (First
          (Check ("sound_speed", C, API.Positive),
           Check ("gradient", G, Finite),
@@ -22,6 +22,7 @@ package body Ricemath_Outdoor_Sound.Refraction is
       return Value (Sound_Speed / (abs Gradient * H.Cos (Launch_Angle)));
    end Ray_Radius_Of_Curvature;
    --  Binary attributes normalize exactly, including subnormal inputs.
+   function Exceeds_Radius (G0, X0, C0 : Real) return Boolean;
    function Exceeds_Radius (G0, X0, C0 : Real) return Boolean is
       G                 : constant Real := Real'Fraction (G0);
       X                 : constant Real := Real'Fraction (X0);
@@ -81,9 +82,10 @@ package body Ricemath_Outdoor_Sound.Refraction is
         First
           (Check ("source_height", Source_Height, Non_Negative),
            Check ("receiver_height", Receiver_Height, Non_Negative),
-           Check ("sound_speed", Sound_Speed, API.Positive),
-           Check ("gradient", Gradient, Finite));
+           Ray_Check (Sound_Speed, Gradient));
       Hh    : Real;
+      function Span (Height : Real) return Real
+      is (H.Sqrt (Height) * H.Sqrt (2.0 * Hh - Height));
    begin
       if Fault.Kind /= Success then
          return Fault;
@@ -94,10 +96,6 @@ package body Ricemath_Outdoor_Sound.Refraction is
       if Source_Height >= Hh or else Receiver_Height >= Hh then
          return Missing ("heights must be below the zero sound speed height");
       end if;
-      return
-        Value
-          (H.Sqrt (Source_Height)
-           * H.Sqrt (2.0 * Hh - Source_Height)
-           + H.Sqrt (Receiver_Height) * H.Sqrt (2.0 * Hh - Receiver_Height));
+      return Value (Span (Source_Height) + Span (Receiver_Height));
    end Shadow_Zone_Distance;
 end Ricemath_Outdoor_Sound.Refraction;
