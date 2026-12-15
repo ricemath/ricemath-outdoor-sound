@@ -449,4 +449,16 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+require_tool node
+node wasm/js/example.mjs target/wasm/ricemath_outdoor_sound_wasm.wasm > target/wasm/example-actual.txt
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marked = 1; next }
+  marked && $0 == "```text" { printing = 1; next }
+  printing && $0 == "```" { exit }
+  printing { print }
+' docs/wasm.md > target/wasm/example-expected.txt
+test -s target/wasm/example-expected.txt
+diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
+
 printf '\nGATE GREEN\n'

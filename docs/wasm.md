@@ -4,10 +4,10 @@
 
 | Part | Status |
 |---|---|
-| 1: numbered module ABI and native tests | Implemented |
+| 1: numbered module ABI and native tests | done |
 | 2: JavaScript wrapper | done |
-| 3: gate types check and fixture replay | Implemented |
-| 4: wrapper guide and example | Planned |
+| 3: gate types check and fixture replay | done |
+| 4: wrapper guide and example | done |
 
 ## Module ABI
 
