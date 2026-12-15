@@ -22,10 +22,9 @@ function run(t, { missing, failure, aunit = true } = {}) {
   writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "0.1.1"\n');
   writeFileSync(join(root, 'target/ada/bin/ada_tests'), '#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\n', { mode: 0o755 });
   for (const tool of ['nice', 'sed', 'head', 'timeout']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
-  for (const tool of tools) {
+  for (const tool of [...tools, 'gprls']) {
     if (tool === missing) continue;
-    const probe = tool === 'gprbuild'
-      ? `if [[ "$*" == *--display-paths* ]]; then exit ${aunit ? 0 : 1}; fi\n` : '';
+    const probe = tool === 'gprls' ? `exit ${aunit ? 0 : 1}\n` : '';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${probe}printf 'CALLED: ${tool} %s\\n' "$*"\nexit ${tool === failure ? 7 : 0}\n`, { mode: 0o755 });
   }
   return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${block}\nprintf 'GATE GREEN\\n'`], {
@@ -72,11 +71,19 @@ test('Given all Ada tools, when gate runs, then strict checks and AUnit run', (t
 });
 test('Given gprbuild, when building Ada tests, then no file is left under ada', (t) => {
   if (spawnSync('gprbuild', ['--version']).error) return t.skip('gprbuild missing');
-  if (spawnSync('gprbuild', ['-q', '-P', 'ada/tests.gpr', '--display-paths']).status !== 0) return t.skip('AUnit missing');
+  if (spawnSync('gprls', ['-P', 'ada/tests.gpr', '-s']).status !== 0) return t.skip('AUnit missing');
   const before = readdirSync('ada', { recursive: true }).sort();
   const result = spawnSync('nice', ['-n', '10', 'gprbuild', '-p', '-j2', '-P', 'ada/tests.gpr'], {
     encoding: 'utf8', timeout: 30000, env: { ...process.env, ADA_BUILD_ROOT: resolve('target/ada') },
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.deepEqual(readdirSync('ada', { recursive: true }).sort(), before);
+});
+
+test('Given Cargo version, when Alire metadata is read, then versions agree', () => {
+  const cargo = readFileSync('Cargo.toml', 'utf8').match(/^version = "([^"]+)"/m)[1];
+  const alire = readFileSync('ada/alire.toml', 'utf8');
+  assert.equal(alire.match(/^version = "([^"]+)"/m)[1], cargo);
+  assert.match(alire, /^name = "ricemath_outdoor_sound"$/m);
+  assert.match(alire, /^licenses = "MIT OR Apache-2.0"$/m);
 });

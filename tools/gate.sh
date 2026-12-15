@@ -425,11 +425,11 @@ step "Ada: SPARK silver proof at level 2"
 if ada_tool gnatprove; then
   nice -n 10 gnatprove -P ada/ricemath_outdoor_sound.gpr -j2 \
     --level=2 --mode=silver --warnings=error --checks-as-errors=on \
-    -u ricemath_outdoor_sound.adb
+    -U
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1; then
-  if gprbuild -q -P ada/tests.gpr --display-paths >/dev/null 2>&1; then
+  if command -v gprls >/dev/null 2>&1 && gprls -P ada/tests.gpr -s >/dev/null 2>&1; then
     nice -n 10 gprbuild -p -j2 -P ada/tests.gpr
     crate_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
     timeout 60 "$ADA_BUILD_ROOT/bin/ada_tests" "$crate_version"
