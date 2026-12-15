@@ -396,6 +396,9 @@ if have_go "Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
 # Ada gate begin
 step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
@@ -441,9 +444,6 @@ else
   skip_ada_tool AUnit
 fi
 # Ada gate end
-
-step "C library: header is generated"
-python3 -I tools/gen_capi.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
