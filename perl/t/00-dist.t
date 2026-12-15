@@ -64,6 +64,24 @@ if ( -f "$root/../Cargo.toml" ) {
 }
 is scalar @Math::RiceMath::OutdoorSound::EXPORT_OK, 50, 'all functions are exportable';
 
+if ( -e "$root/../.git" ) {
+
+    # Given the repository, when the CPAN workflow is read, then publishing is tag-only and guarded.
+    my $workflow = read_text("$root/../.github/workflows/cpan.yml");
+    like $workflow, qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*[^\]]*\]/xms,
+        'workflow triggers on version tags';
+    like $workflow, qr/workflow_dispatch/xms,        'workflow supports manual test runs';
+    like $workflow, qr/environment:\s*cpan/xms,      'publish uses the cpan environment';
+    like $workflow, qr/fastapi[.]metacpan[.]org/xms, 'publish checks MetaCPAN for duplicates';
+    like $workflow, qr/if:\s*\$\{\{\s*github[.]event_name\s*==\s*'push'/xms,
+        'publish requires a push event';
+    like $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'/xms, 'publish accepts v tags';
+    like $workflow, qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'/xms,
+        'publish accepts perl-v tags';
+    like $workflow, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
+        'publish uses cpan-upload credentials';
+}
+
 done_testing;
 
 1;
