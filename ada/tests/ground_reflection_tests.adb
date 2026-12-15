@@ -11,8 +11,11 @@ package body Ground_Reflection_Tests is
    generic
       type Real is digits <>;
       with package API is new Numerics (Real);
-   function Check (File : String) return Long_Float;
-   function Check (File : String) return Long_Float is
+      File : String;
+   package Checks is
+      function Run return Long_Float;
+   end Checks;
+   package body Checks is
       package G is new Ground (Real, API);
       package F is new Reflection (Real, API);
       package H is new Float_Helpers (Real);
@@ -214,42 +217,72 @@ package body Ground_Reflection_Tests is
            (Part (F.Delany_Bazley_Impedance (1.0, 0.0), "re"),
             "flow_resistivity");
       end Error_Order;
-   begin
-      for Op in Operation loop
-         for Row of T.Rows loop
-            if Row.Element (T.Column ("function"))
-              = Ada.Characters.Handling.To_Lower (Operation'Image (Op))
-            then
-               Counts (Op) := Counts (Op) + 1;
-               if Row.Element (T.Column ("error")) /= "-" then
-                  Errors (Op) := Errors (Op) + 1;
+      function Run return Long_Float is
+      begin
+         for Op in Operation loop
+            for Row of T.Rows loop
+               if Row.Element (T.Column ("function"))
+                 = Ada.Characters.Handling.To_Lower (Operation'Image (Op))
+               then
+                  Counts (Op) := Counts (Op) + 1;
+                  if Row.Element (T.Column ("error")) /= "-" then
+                     Errors (Op) := Errors (Op) + 1;
+                  end if;
+                  Assert
+                    (R.Matches (T, Row, Evaluate (Op, Row)),
+                     Operation'Image (Op)
+                     & " "
+                     & Row.Element (T.Column ("args")));
                end if;
-               Assert
-                 (R.Matches (T, Row, Evaluate (Op, Row)),
-                  Operation'Image (Op)
-                  & " "
-                  & Row.Element (T.Column ("args")));
-            end if;
+            end loop;
          end loop;
-      end loop;
-      Assert
-        (Counts = [18, 18, 71, 44, 88] and then Errors = [10, 10, 11, 8, 8],
-         "all rows replayed");
-      Reflection_Properties;
-      Ground_Properties;
-      Error_Order;
-      return
-        Long_Float
-          (G.Two_Ray_Excess_Attenuation (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1))
-             .Value);
-   end Check;
+         Assert
+           (Counts = [18, 18, 71, 44, 88] and then Errors = [10, 10, 11, 8, 8],
+            "all rows replayed");
+         Reflection_Properties;
+         Ground_Properties;
+         Error_Order;
+         return
+           Long_Float
+             (G.Two_Ray_Excess_Attenuation (2.0, 1.0, 50.0, 3.0, (-0.8, 0.1))
+                .Value);
+      end Run;
+   end Checks;
    procedure Run (Test : in out AUnit.Test_Fixtures.Test_Fixture'Class) is
       pragma Unreferenced (Test);
-      function Single_Check is new Check (Float, Single);
-      function Double_Check is new Check (Long_Float, Double);
-      S : constant Long_Float := Single_Check ("values_f32.tsv");
-      D : constant Long_Float := Double_Check ("values.tsv");
+      package Single_Check is new Checks (Float, Single, "values_f32.tsv");
+      package Double_Check is new Checks (Long_Float, Double, "values.tsv");
+      package F32 is new Reflection (Float, Single);
+      package F64 is new Reflection (Long_Float, Double);
+      Frequencies : constant Single.Real_Array :=
+        [20.0, 100.0, 1000.0, 20_000.0];
+      Cosines     : constant Single.Real_Array := [0.01, 0.5, 1.0];
+      Z32, R32    : Single.Complex;
+      Z64, R64    : Double.Complex;
+      procedure Near (X : Float; Y : Long_Float);
+      procedure Near (X : Float; Y : Long_Float) is
+      begin
+         Assert
+           (abs (Long_Float (X) / Y - 1.0) < 1.0E-5,
+            "reflection precision agreement");
+      end Near;
+      S           : constant Long_Float := Single_Check.Run;
+      D           : constant Long_Float := Double_Check.Run;
    begin
       Assert (abs (S - D) <= 1.0E-3, "ground precision agreement");
+      for Hz of Frequencies loop
+         Z32 := F32.Delany_Bazley_Impedance (Hz, 20_000.0).Value;
+         Z64 := F64.Delany_Bazley_Impedance (Long_Float (Hz), 20_000.0).Value;
+         Near (Z32.Re, Z64.Re);
+         Near (Z32.Im, Z64.Im);
+         for C of Cosines loop
+            R32 := F32.Plane_Wave_Reflection_Coefficient (Z32, C).Value;
+            R64 :=
+              F64.Plane_Wave_Reflection_Coefficient (Z64, Long_Float (C))
+                .Value;
+            Near (R32.Re, R64.Re);
+            Near (R32.Im, R64.Im);
+         end loop;
+      end loop;
    end Run;
 end Ground_Reflection_Tests;
