@@ -3,10 +3,10 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
-use English qw(-no_match_vars);
+use Carp       qw(croak);
+use English    qw(-no_match_vars);
 use File::Temp qw(tempdir);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Test2::V0;
 
 plan skip_all => 'repository checkout required' if !-e "$Bin/../../.git";

@@ -15,13 +15,13 @@ WriteMakefile(
     LICENSE          => 'mit',
     META_MERGE       => {
         'meta-spec' => { version => 2 },
-        license => [qw(mit)],
-        resources => {
+        license     => [qw(mit)],
+        resources   => {
             homepage => 'https://github.com/ricemath/ricemath-outdoor-sound/blob/HEAD/docs/perl.md',
             repository => {
                 type => 'git',
-                url => 'https://github.com/ricemath/ricemath-outdoor-sound.git',
-                web => 'https://github.com/ricemath/ricemath-outdoor-sound',
+                url  => 'https://github.com/ricemath/ricemath-outdoor-sound.git',
+                web  => 'https://github.com/ricemath/ricemath-outdoor-sound',
             },
             bugtracker => { web => 'https://github.com/ricemath/ricemath-outdoor-sound/issues' },
         },

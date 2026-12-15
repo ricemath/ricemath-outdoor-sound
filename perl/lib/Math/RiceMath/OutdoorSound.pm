@@ -2,15 +2,16 @@ package Math::RiceMath::OutdoorSound;
 use 5.020;
 use strict;
 use warnings;
-use Carp     qw(croak);
-use Exporter qw(import);
+use Carp           qw(croak);
+use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::OutdoorSound::FFI;
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+
 # Discovery is lazy: importing the API needs no installed native library.
-sub _library_names {
+sub library_names {
     my ($platform) = @_;
     return qw(ricemath_outdoor_sound_capi.dll libricemath_outdoor_sound_capi.dll)
         if $platform eq 'MSWin32';
@@ -18,47 +19,47 @@ sub _library_names {
     return 'libricemath_outdoor_sound_capi.so';
 }
 
-sub _first_library {
-    for my $path (@_) {
+sub first_library {
+    my (@paths) = @_;
+    for my $path (@paths) {
         return File::Spec->rel2abs($path) if defined $path && length $path && -f $path;
     }
     return;
 }
 
-sub _in_directories {
+sub in_directories {
     my ( $names, @directories ) = @_;
-    return _first_library(
-        map { my $dir = $_; map { File::Spec->catfile( $dir, $_ ) } @{$names} }
-        grep { defined && length && !ref } @directories
-    );
+    for my $directory ( grep { defined && length && !ref } @directories ) {
+        my $found = first_library( map { File::Spec->catfile( $directory, $_ ) } @{$names} );
+        return $found if defined $found;
+    }
+    return;
 }
 
-sub _library_path {
-    my @names = _library_names($^O);
+sub library_path {
+    my @names    = library_names($^O);
     my $override = $ENV{RICEMATH_OUTDOOR_SOUND_LIB};
     if ( defined $override && length $override ) {
-        my $found = _first_library($override);
+        my $found = first_library($override);
         return $found if defined $found;
-        return _library_missing( "RICEMATH_OUTDOOR_SOUND_LIB=$override", @names );
+        return library_missing( "RICEMATH_OUTDOOR_SOUND_LIB=$override", @names );
     }
     my @alien = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs(); };
-    my $found = _first_library(@alien);
+    my $found = first_library(@alien);
     return $found if defined $found;
-    $found = _in_directories(
-        \@names,
+    $found = in_directories( \@names,
         map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-OutdoorSound) ) }
-        grep { !ref } @INC
-    );
+        grep { !ref } @INC );
     return $found if defined $found;
     my @checked = eval {
         require FFI::CheckLib;
         FFI::CheckLib::find_lib( lib => 'ricemath_outdoor_sound_capi' );
     };
-    $found = _first_library(@checked);
+    $found = first_library(@checked);
     return $found if defined $found;
     my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @variables = $^O eq 'MSWin32' ? qw(PATH) : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    $found = _in_directories(
+    $found = in_directories(
         \@names,
         ( map { split $separator, $ENV{$_} // q{} } @variables ),
         qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
@@ -67,16 +68,17 @@ sub _library_path {
     my $root = File::Spec->rel2abs(__FILE__);
     $root = dirname($root) for 1 .. 5;
     my $fallback = File::Spec->catdir( $root, qw(target release) );
-    $found = _in_directories( \@names, $fallback );
+    $found = in_directories( \@names, $fallback );
     return $found if defined $found;
-    return _library_missing( "RICEMATH_OUTDOOR_SOUND_LIB unset; fallback=$fallback", @names );
+    return library_missing( "RICEMATH_OUTDOOR_SOUND_LIB unset; fallback=$fallback", @names );
 }
 
-sub _library_missing {
+sub library_missing {
     my (@locations) = @_;
     Math::RiceMath::OutdoorSound::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason => join( '; ', @locations,
+        reason    => join( '; ',
+            @locations,
             'Get the C library: https://github.com/ricemath/ricemath-outdoor-sound/releases' )
     );
     return;

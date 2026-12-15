@@ -662,7 +662,27 @@ perl -MTest2::V0 -e1 || fail "required Perl module Test2::V0 is not installed"
 cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_OUTDOOR_SOUND_LIB="$PWD/target/release/libricemath_outdoor_sound_capi.so" \
-  RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+perl_library_name=$(perl -Iperl/lib -MMath::RiceMath::OutdoorSound -e 'print((Math::RiceMath::OutdoorSound::library_names($^O))[0])')
+export RICEMATH_OUTDOOR_SOUND_LIB="$PWD/target/release/$perl_library_name"
+RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball"
+require_tool make
+require_tool tar
+perl_dist_build=$(mktemp -d)
+perl_dist_unpack=$(mktemp -d)
+cp -R perl/. "$perl_dist_build/"
+(
+  cd "$perl_dist_build"
+  perl Makefile.PL
+  make distcheck
+  make dist
+)
+tar -xzf "$perl_dist_build/Math-RiceMath-OutdoorSound-v0.1.1.tar.gz" -C "$perl_dist_unpack"
+(
+  cd "$perl_dist_unpack/Math-RiceMath-OutdoorSound-v0.1.1"
+  perl Makefile.PL
+  env -u RICEMATH_OUTDOOR_SOUND_RESULTS make test
+)
 
 printf '\nGATE GREEN\n'

@@ -16,8 +16,7 @@ my @exports  = map { ( $_, "${_}_f32" ) } @names;
 my %exported = map { $_ => 1 } @Math::RiceMath::OutdoorSound::EXPORT_OK;
 for my $name (@exports) { ok $exported{$name}, "$name exported"; }
 
-plan skip_all => 'repository results required'
-    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_OUTDOOR_SOUND_RESULTS};
+plan skip_all => 'repository checkout required' if !-e "$Bin/../../.git";
 
 # Given a missing override, when loaded, then a typed error names both search paths.
 {

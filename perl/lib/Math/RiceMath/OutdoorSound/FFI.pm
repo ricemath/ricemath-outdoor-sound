@@ -30,7 +30,7 @@ my $ffi;
 
 sub library {
     return $ffi if $ffi;
-    my $path = Math::RiceMath::OutdoorSound::_library_path();
+    my $path   = Math::RiceMath::OutdoorSound::library_path();
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($path);
     $ffi = $loaded;

@@ -35,8 +35,9 @@ find(
             return if !-f $File::Find::name;
             my $name = $File::Find::name;
             $name =~ s{\A\Q$root/\E}{}xms;
-            return if $name =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?
-                |pm_to_blib|OutdoorSound[.]bs)\z/xms;
+            return if $name =~ /\A(?:META|MYMETA)[.](?:yml|json)\z/xms;
+            return if $name =~ /\AMakefile(?:[.]old)?\z/xms;
+            return if $name eq 'pm_to_blib' || $name eq 'OutdoorSound.bs';
             push @files, $name;
             return;
         },
@@ -59,8 +60,7 @@ if ( -f "$root/../Cargo.toml" ) {
     $perl_version =~ s/\Av//xms;
     is $perl_version, $version, 'Perl version equals crate version';
 }
-is scalar @Math::RiceMath::OutdoorSound::EXPORT_OK, 50,       'all functions are exportable';
-
+is scalar @Math::RiceMath::OutdoorSound::EXPORT_OK, 50, 'all functions are exportable';
 
 done_testing;
 
