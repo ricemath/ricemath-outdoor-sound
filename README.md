@@ -10,6 +10,7 @@ You supply the sound from the pump, the distances, and the air conditions.
 You can then compare the result with a case that has a wall between the pump and the house.
 
 A pure Go port of every function is in `go/` (package `outdoorsound`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_outdoor_sound`); see [docs/ada.md](docs/ada.md).
 The Perl binding is available on CPAN. Install it with `cpanm Math::RiceMath::OutdoorSound`; see [docs/perl.md](docs/perl.md) for the C library requirement.
 The crate works with `f32` and `f64`. It allocates no memory, uses no `unsafe` code and has one dependency, `libm`.
 

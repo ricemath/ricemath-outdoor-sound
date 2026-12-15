@@ -1,4 +1,5 @@
 with Ada.Long_Float_Text_IO;
+with Ada.Strings.Fixed;
 with Ricemath_Outdoor_Sound.Absorption;
 with Ricemath_Outdoor_Sound.Spreading;
 
@@ -15,7 +16,7 @@ package body Example is
          return Display (Item.Fault);
       end if;
       Ada.Long_Float_Text_IO.Put (Text, Item.Value, Aft => 9, Exp => 2);
-      return Text;
+      return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Left);
    end Image;
 
    function Output return String is

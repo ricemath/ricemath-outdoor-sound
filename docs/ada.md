@@ -53,6 +53,7 @@ This program calls three functions and one error case. A test keeps this page eq
 
 ```ada
 with Ada.Long_Float_Text_IO;
+with Ada.Strings.Fixed;
 with Ricemath_Outdoor_Sound.Absorption;
 with Ricemath_Outdoor_Sound.Spreading;
 
@@ -69,7 +70,7 @@ package body Example is
          return Display (Item.Fault);
       end if;
       Ada.Long_Float_Text_IO.Put (Text, Item.Value, Aft => 9, Exp => 2);
-      return Text;
+      return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Left);
    end Image;
 
    function Output return String is
@@ -92,7 +93,10 @@ end Example;
 <!-- expected output of ada/examples/example_main.adb -->
 
 ```text
-placeholder
+Saturation pressure ratio: 2.306074960E-2
+Air loss in dB/m: 4.664731874E-3
+Level in dB: 5.803880123E+1
+Error: invalid input temperature: must be greater than 0
 ```
 
 ## Functions
