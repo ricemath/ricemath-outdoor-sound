@@ -97,3 +97,11 @@ test('Given a failing AUnit test, when gate runs, then it fails', (t) => {
   assert.equal(result.status, 9, result.stderr);
   assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
+
+test('Given the Ada crate, when units are counted, then the six-file budget holds', () => {
+  const files = readdirSync('ada', { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath ?? entry.path, entry.name));
+  const units = new Set(files.map((file) => file.replace(/\.ad[bs]$/, '.ada')));
+  assert.ok(units.size <= 6, `Ada logical files: ${units.size}`);
+});
