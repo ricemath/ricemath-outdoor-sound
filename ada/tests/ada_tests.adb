@@ -120,8 +120,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
       generic
          type Real is digits <>;
          with package API is new Numerics (Real);
-      procedure Check_Absorption_Real (File : String);
-      procedure Check_Absorption_Real (File : String) is
+      function Absorption_Sample (File : String) return Long_Float;
+      function Absorption_Sample (File : String) return Long_Float is
          package A is new Absorption (Real, API);
          subtype Result is API.Result;
          package H is new Float_Helpers (Real);
@@ -296,28 +296,15 @@ procedure Ada_Tests with SPARK_Mode => Off is
          Properties;
          Check_Errors;
          Branches;
-      end Check_Absorption_Real;
+         return Long_Float (Alpha (2000.0, 288.15, 60.0, 101_325.0).Value);
+      end Absorption_Sample;
       procedure Check_Absorption (Test : in out Fixture) is
          pragma Unreferenced (Test);
-         procedure Check_Single is new Check_Absorption_Real (Float, Single);
-         procedure Check_Double is new
-           Check_Absorption_Real (Long_Float, Double);
-         package A32 is new Absorption (Float, Single);
-         package A64 is new Absorption (Long_Float, Double);
+         function Sample32 is new Absorption_Sample (Float, Single);
+         function Sample64 is new Absorption_Sample (Long_Float, Double);
       begin
-         Check_Single ("values_f32.tsv");
-         Check_Double ("values.tsv");
-         Assert
-           (abs (Long_Float
-                   (A32.Attenuation_Coefficient
-                      (2000.0, 288.15, 60.0, 101_325.0)
-                      .Value)
-                 / A64.Attenuation_Coefficient
-                     (2000.0, 288.15, 60.0, 101_325.0)
-                     .Value
-                 - 1.0)
-            < 1.0E-5,
-            "f32 agrees with f64");
+         Assert (abs (Sample32 ("values_f32.tsv") / Sample64 ("values.tsv") - 1.0)
+                 < 1.0E-5, "f32 agrees with f64");
       end Check_Absorption;
       procedure Check_API (Test : in out Fixture) is
          pragma Unreferenced (Test);

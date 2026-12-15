@@ -11,14 +11,10 @@ package body Ricemath_Outdoor_Sound.Absorption is
        Reason'Length,
        (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    type Check_Kind is (Positive, Non_Negative, Percent);
-   function Check
-     (Name : String; X : Real; Rule : Check_Kind) return Result;
-   function Value (Y : Real) return Result;
+   function Check (Name : String; X : Real; Rule : Check_Kind) return Result;
    function Nitrogen (M, Temperature, Pressure : Real) return Real;
    function Debye (X, Fr, F : Real) return Real;
-   function Check
-     (Name : String; X : Real; Rule : Check_Kind) return Result
-   is
+   function Check (Name : String; X : Real; Rule : Check_Kind) return Result is
       Reason : constant String :=
         (if not H.Is_Finite (X)
          then "must be finite"
@@ -34,16 +30,11 @@ package body Ricemath_Outdoor_Sound.Absorption is
    end Check;
    function First (Left, Right : Result) return Result
    is (if Left.Kind /= Success then Left else Right);
-   function Value (Y : Real) return Result is
-      Reason : constant String :=
-        "the result is not a finite value of the type";
-   begin
-      return
-        (if H.Is_Finite (Y)
-         then (Success, 0, 0, Y)
-         else
-           (No_Value, 0, Reason'Length, (No_Value, 0, Reason'Length, Reason)));
-   end Value;
+   Missing : constant Status :=
+     (No_Value, 0, 43, "the result is not a finite value of the type");
+   function Value (Y : Real) return Result
+   is (if H.Is_Finite (Y) then (Success, 0, 0, Y)
+       else (No_Value, 0, Missing.Reason_Length, Missing));
    function Saturation (Temperature : Real) return Real
    is (H.Exp10
          (C (4.6151)
@@ -79,8 +70,7 @@ package body Ricemath_Outdoor_Sound.Absorption is
       end if;
    end Debye;
    function Saturation_Pressure_Ratio (Temperature : Real) return Result is
-      Fault : constant Result :=
-        Check ("temperature", Temperature, Positive);
+      Fault : constant Result := Check ("temperature", Temperature, Positive);
    begin
       return
         (if Fault.Kind /= Success
@@ -131,8 +121,7 @@ package body Ricemath_Outdoor_Sound.Absorption is
          else Value (Nitrogen (Molar_Concentration, Temperature, Pressure)));
    end Relaxation_Frequency_Nitrogen;
    function Attenuation_Coefficient
-     (Frequency, Temperature, Relative_Humidity, Pressure : Real)
-      return Result
+     (Frequency, Temperature, Relative_Humidity, Pressure : Real) return Result
    is
       Fault : constant Result :=
         First
