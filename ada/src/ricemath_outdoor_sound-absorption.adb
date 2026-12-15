@@ -8,6 +8,15 @@ package body Ricemath_Outdoor_Sound.Absorption is
    is (Invalid_Input, Name'Length, Reason'Length, Reason, Name);
    function Check
      (Name : String; X : Real; Minimum : Real; Closed : Boolean := False)
+      return Status;
+   function Failure (Fault : Status) return API.Result;
+   function Value (Y : Real) return API.Result;
+   function Saturation (Temperature : Real) return Real;
+   function Oxygen (M, Pressure : Real) return Real;
+   function Nitrogen (M, Temperature, Pressure : Real) return Real;
+   function Debye (X, Fr, F : Real) return Real;
+   function Check
+     (Name : String; X : Real; Minimum : Real; Closed : Boolean := False)
       return Status is
    begin
       if not H.Is_Finite (X) then
@@ -29,8 +38,20 @@ package body Ricemath_Outdoor_Sound.Absorption is
    end Check;
    function First (Left, Right : Status) return Status
    is (if Left.Kind /= Success then Left else Right);
-   function Failure (Fault : Status) return API.Result
-   is (Fault.Kind, Fault.Name_Length, Fault.Reason_Length, Fault);
+   function Failure (Fault : Status) return API.Result is
+   begin
+      case Fault.Kind is
+         when Invalid_Input =>
+            return
+              (Invalid_Input, Fault.Name_Length, Fault.Reason_Length, Fault);
+
+         when No_Value      =>
+            return (No_Value, Fault.Name_Length, Fault.Reason_Length, Fault);
+
+         when Success       =>
+            return (Success, 0, 0, 0.0);
+      end case;
+   end Failure;
    function Value (Y : Real) return API.Result is
       Reason : constant String :=
         "the result is not a finite value of the type";

@@ -18,8 +18,8 @@ procedure Absorption_Checks with SPARK_Mode => Off is
       package R is new Fixtures.Replays (Real, API);
       T      : constant Fixtures.Table :=
         Fixtures.Read ("tests/fixtures/" & File);
-      Counts : array (1 .. 5) of Natural := (others => 0);
-      Errors : array (1 .. 5) of Natural := (others => 0);
+      Counts : array (1 .. 5) of Natural := [others => 0];
+      Errors : array (1 .. 5) of Natural := [others => 0];
       function Evaluate
         (Index : Positive; Args : Fixtures.Fields.Vector) return API.Result;
       function Evaluate
@@ -54,8 +54,8 @@ procedure Absorption_Checks with SPARK_Mode => Off is
       procedure Properties is
          Last        : Real := 0.0;
          Frequencies : constant API.Real_Array :=
-           (10.0, 63.0, 125.0, 500.0, 1000.0, 4000.0, 16_000.0, 1.0E5);
-         Humidities  : constant API.Real_Array := (0.0, 0.5, 2.3);
+           [10.0, 63.0, 125.0, 500.0, 1000.0, 4000.0, 16_000.0, 1.0E5];
+         Humidities  : constant API.Real_Array := [0.0, 0.5, 2.3];
          H1          : constant Real :=
            A.Molar_Concentration_Water_Vapour (20.0, 293.15, 101_325.0).Value;
       begin
