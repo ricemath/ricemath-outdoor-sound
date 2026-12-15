@@ -54,8 +54,9 @@ package body Ricemath_Outdoor_Sound.Refraction is
       X                               : constant Real :=
         Real'Fraction (Distance) * 2.0;
       C                               : Real := Real'Fraction (Speed) * 2.0;
-      Ce : constant Integer := Real'Exponent (Speed) - 1;
-      Exponent : constant Integer :=
+      Ce                              : constant Integer :=
+        Real'Exponent (Speed) - 1;
+      Exponent                        : constant Integer :=
         Real'Exponent (Gradient) + Real'Exponent (Distance) - 2;
       Product, Gs, Gh, Gl, Xs, Xh, Xl : Real;
       Splitter_64                     : constant Long_Float :=
