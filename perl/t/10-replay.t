@@ -16,21 +16,26 @@ use Replay qw(results_path read_results hex_to_double bits_of call_row function_
 
 # Given the native results file, when each R line goes through the public sub, then it agrees.
 my ( $rows, $end ) = read_results( results_path() );
-is $end,          scalar @{$rows}, 'R count equals END';
-is scalar @{$rows}, 1915,          'every fixture row is present';
+is $end,            scalar @{$rows}, 'R count equals END';
+is scalar @{$rows}, 1915,            'every fixture row is present';
 my ( %seen, @differences, %count );
 for my $row ( @{$rows} ) {
     my $function = Math::RiceMath::OutdoorSound->can( function_name($row) );
     $seen{ $row->{precision} }{ $row->{number} }++;
     $count{ $row->{precision} }++;
     if ( !$function ) { push @differences, function_name($row) . ' missing'; next; }
-    my $expected = $row->{results} eq q{-} ? q{-}
+    my $expected
+        = $row->{results} eq q{-}
+        ? q{-}
         : join q{;}, map { bits_of( $row->{precision}, hex_to_double($_) ) }
         split /;/xms, $row->{results};
     my @actual = call_row( $function, $row );
     my @wanted = ( $expected, $row->{status}, $row->{field} );
     next if $actual[1] eq $wanted[0] && $actual[0] eq $wanted[1] && $actual[2] eq $wanted[2];
-    push @differences, "$row->{precision} " . function_name($row) . " $row->{variant}: "
+    push @differences,
+          "$row->{precision} "
+        . function_name($row)
+        . " $row->{variant}: "
         . "expected @wanted, got @actual[1,0,2]";
 }
 note "replayed $count{f64} f64 and $count{f32} f32 lines";
