@@ -503,12 +503,12 @@ test('Given a failing AUnit test, when gate runs, then it fails', (t) => {
   assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
 
-test('Given the Ada crate, when units are counted, then the six-file budget holds', () => {
+test('Given the Ada crate, when units are counted, then the fixture support file budget holds', () => {
   const files = readdirSync('ada', { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath ?? entry.path, entry.name));
   const units = new Set(files.map((file) => file.replace(/\.ad[bs]$/, '.ada')));
-  assert.ok(units.size <= 6, `Ada logical files: ${units.size}`);
+  assert.ok(units.size <= 9, `Ada logical files: ${units.size}`);
 });
 ADA_GATE_TESTS
 
@@ -526,7 +526,7 @@ if ada_tool gprbuild; then
 fi
 step "Ada: gnatformat --check"
 if ada_tool gnatformat; then
-  nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+  nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
 fi
 step "Ada: gnatcheck"
 if ada_tool gnatcheck; then

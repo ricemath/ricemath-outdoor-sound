@@ -95,7 +95,7 @@ is
          Result : API.Real_Array (0 .. Natural (Parts.Length) - 1);
       begin
          if Field = "-" then
-            return (1 .. 0 => 0.0);
+            return [1 .. 0 => 0.0];
          end if;
          for I in Result'Range loop
             Result (I) := Real (Number (Parts.Element (I + 1)));

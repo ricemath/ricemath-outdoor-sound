@@ -4,12 +4,12 @@ is
    --  NaNs and infinities are valid IEEE inputs to these helpers.
    pragma Suppress (Validity_Check);
    function Nan return Real is
-      Zero : Real := 0.0;
+      Zero : constant Real := Real'Copy_Sign (0.0, 1.0);
    begin
       return Zero / Zero;
    end Nan;
    function Infinity return Real is
-      Zero : Real := 0.0;
+      Zero : constant Real := Real'Copy_Sign (0.0, 1.0);
    begin
       return 1.0 / Zero;
    end Infinity;
