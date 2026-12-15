@@ -199,13 +199,9 @@ procedure Ada_Tests with SPARK_Mode => Off is
          for Sign of API.Real_Array'[-1.0, 1.0] loop
             Near (Ray (1.0, Sign, 0.0, 1.0).Value, -Sign, 0.0);
             for I in -1 .. 1 loop
+               X := 10.0 * (1.0 + Real (I) * 2.0 * H.Epsilon);
                Assert
-                 (Ray
-                    (1.0,
-                     Sign * H.From_F64 (0.1),
-                     0.0,
-                     10.0 * (1.0 + Real (I) * 2.0 * H.Epsilon))
-                    .Kind
+                 (Ray (1.0, Sign * H.From_F64 (0.1), 0.0, X).Kind
                   = (if I < 0 then Success else No_Value),
                   "endpoint");
             end loop;
@@ -244,28 +240,10 @@ procedure Ada_Tests with SPARK_Mode => Off is
                0.0);
          end if;
       end Levels;
-      procedure Invalid (Got : API.Result; Name : String);
-      procedure Invalid (Got : API.Result; Name : String) is
-      begin
-         Assert
-           (Got.Kind = Invalid_Input and then Got.Fault.Name = Name, Name);
-      end Invalid;
    begin
       Rays;
       Levels;
-      for E of API.Real_Array'[-2.0, -1.0] loop
-         Invalid (S.Finite_Line_Source_Level (90.0, 1.0, -1.0, E), "end");
-      end loop;
-      Assert
-        (R.Ray_Radius_Of_Curvature (340.0, 0.0, 0.0).Kind = No_Value,
-         "straight radius");
-      Invalid (Ray (340.0, 0.1, 2.0, 1.0), "launch_angle");
-      Invalid (R.Ray_Radius_Of_Curvature (0.0, 0.0, 2.0), "sound_speed");
-      Invalid (Ray (340.0, 1.0, 2.0, -1.0), "launch_angle");
-      Invalid (R.Shadow_Zone_Distance (-1.0, -1.0, 0.0, 0.0), "source_height");
-      Assert
-        (R.Shadow_Zone_Distance (340.0, 0.0, 340.0, -1.0).Kind = No_Value,
-         "zero speed height");
+      --  Invalid inputs and model errors are covered by fixture error rows.
       return
         [Long_Float (R.Ray_Radius_Of_Curvature (340.0, G, 0.3).Value),
          Long_Float (Z (G, 0.3, 100.0)),

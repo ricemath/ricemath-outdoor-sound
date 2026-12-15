@@ -22,35 +22,33 @@ package body Ricemath_Outdoor_Sound.Refraction is
       return Value (Sound_Speed / (abs Gradient * H.Cos (Launch_Angle)));
    end Ray_Radius_Of_Curvature;
    --  Binary attributes normalize exactly, including subnormal inputs.
-   function Exceeds_Radius (Gradient, Distance, Speed : Real) return Boolean;
-   function Exceeds_Radius (Gradient, Distance, Speed : Real) return Boolean is
-      G                       : constant Real :=
-        Real'Fraction (Gradient) * 2.0;
-      X                       : constant Real :=
-        Real'Fraction (Distance) * 2.0;
-      C                       : Real := Real'Fraction (Speed) * 2.0;
-      Ce                      : constant Integer := Real'Exponent (Speed) - 1;
-      Exponent                : constant Integer :=
-        Real'Exponent (Gradient) + Real'Exponent (Distance) - 2;
-      Product, Gh, Gl, Xh, Xl : Real;
-      Half_Bits               : constant Positive := Real'Machine_Mantissa / 2;
+   function Exceeds_Radius (G0, X0, C0 : Real) return Boolean;
+   function Exceeds_Radius (G0, X0, C0 : Real) return Boolean is
+      G                 : constant Real := Real'Fraction (G0) * 2.0;
+      X                 : constant Real := Real'Fraction (X0) * 2.0;
+      C                 : Real := Real'Fraction (C0) * 2.0;
+      Ce                : constant Integer := Real'Exponent (C0) - 1;
+      E                 : constant Integer :=
+        Real'Exponent (G0) + Real'Exponent (X0) - 2;
+      P, Gh, Gl, Xh, Xl : Real;
+      Bits              : constant Positive := Real'Machine_Mantissa / 2;
    begin
-      if Exponent > Ce then
+      if E > Ce then
          return True;
-      elsif Exponent < Ce - 1 then
+      elsif E < Ce - 1 then
          return False;
-      elsif Exponent < Ce then
+      elsif E < Ce then
          C := C * 2.0;
       end if;
-      Product := G * X;
-      if Product /= C then
-         return Product > C;
+      P := G * X;
+      if P /= C then
+         return P > C;
       end if;
-      Gh := Real'Leading_Part (G, Half_Bits);
+      Gh := Real'Leading_Part (G, Bits);
       Gl := G - Gh;
-      Xh := Real'Leading_Part (X, Half_Bits);
+      Xh := Real'Leading_Part (X, Bits);
       Xl := X - Xh;
-      return (((Gh * Xh - Product) + Gh * Xl) + Gl * Xh) + Gl * Xl > 0.0;
+      return (((Gh * Xh - P) + Gh * Xl) + Gl * Xh) + Gl * Xl > 0.0;
    end Exceeds_Radius;
    function Ray_Height
      (Sound_Speed, Gradient, Launch_Angle, Distance : Real) return Result
