@@ -1,3 +1,5 @@
+package Math::RiceMath::OutdoorSound::FFI;
+## no critic (Modules::ProhibitMultiplePackages) -- Keep internal ABI records in the loader file.
 package Math::RiceMath::OutdoorSound::FFI::Detail;
 use 5.020;
 use strict;
@@ -10,14 +12,17 @@ record_layout_1(
     'string(128)' => 'reason'
 );
 
+## no critic (Modules::ProhibitMultiplePackages) -- Keep internal ABI records in the loader file.
 package Math::RiceMath::OutdoorSound::FFI::Complex;
 use FFI::Platypus::Record;
 record_layout_1(qw(double re double im));
 
+## no critic (Modules::ProhibitMultiplePackages) -- Keep internal ABI records in the loader file.
 package Math::RiceMath::OutdoorSound::FFI::ComplexF32;
 use FFI::Platypus::Record;
 record_layout_1(qw(float re float im));
 
+## no critic (Modules::ProhibitMultiplePackages) -- Resume the loader after its internal records.
 package Math::RiceMath::OutdoorSound::FFI;
 use Carp           qw(croak);
 use File::Basename qw(dirname);
@@ -45,19 +50,30 @@ sub library {
     return $ffi;
 }
 
-sub bind {
-    my ( $name, $arguments, $single ) = @_;
+sub argument_kind {
+    my ($name) = @_;
+    my %kinds = (
+        source        => 2,
+        edge          => 2,
+        receiver      => 2,
+        attenuations  => 1,
+        band_levels   => 1,
+        a_corrections => 1
+    );
+    return $kinds{$name} // 0;
+}
+
+sub bind_function {
+    my ( $c_name, $arguments, $single ) = @_;
     my $type = $single ? 'float' : 'double';
     my @types;
     for my $argument ( @{$arguments} ) {
-        push @types,
-            $argument =~ /\A(?:source|edge|receiver|attenuations|band_levels|a_corrections)\z/xms
-            ? "$type\[\]"
-            : $type;
-        push @types, 'size_t' if $argument =~ /\A(?:attenuations|band_levels|a_corrections)\z/xms;
+        my $kind = argument_kind($argument);
+        push @types, $kind ? "$type\[\]" : $type;
+        push @types, 'size_t' if $kind == 1;
     }
     return library()
-        ->function( "rm_outdoorsound_$name",
+        ->function( $c_name,
         [ @types, "$type*", 'record(Math::RiceMath::OutdoorSound::FFI::Detail)*' ], 'sint32' );
 }
 
@@ -74,8 +90,8 @@ sub check {
         status    => $status,
         kind      => $kind,
         kind_name => $kind_name,
-        field     => $detail->field,
-        reason    => $detail->reason,
+        field     => unpack( 'Z*', $detail->field ),
+        reason    => unpack( 'Z*', $detail->reason ),
         position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
     );
     my $bit = 1;

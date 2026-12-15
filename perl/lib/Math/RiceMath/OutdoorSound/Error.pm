@@ -2,6 +2,7 @@ package Math::RiceMath::OutdoorSound::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => 'message', fallback => 1;
 
 our @KINDS = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
@@ -23,7 +24,7 @@ for my $field (
 
 sub throw {
     my ( $class, %fields ) = @_;
-    die bless \%fields, $class;
+    croak bless \%fields, $class;
 }
 
 sub message {
