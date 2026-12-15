@@ -4,3 +4,4 @@ Change only the conflicted document and this required progress note; leave Git m
 Validate conflict removal and run the relevant repository checks available offline.
 Resolved the install conflict: kept runtime requirements, CPAN/prebuilt instructions, and checkout build steps; removed the obsolete no-CPAN claim and duplicate heading. Next run page and Perl documentation checks.
 Page validation reports an existing missing Languages line in go/README.md, outside this task. The Perl docs test needs a built C library; the full offline gate is running, and I will rerun the focused test with an explicit library path.
+Built the C library offline and reran perl/t/20-docs.t with its explicit path: all 256 tests pass. Perl-only page validation, install-heading checks, preserved instruction checks, and git diff --check pass; the gate additionally reports existing lint issues outside task scope.
