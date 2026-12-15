@@ -12,8 +12,9 @@ my @names = qw(saturation_pressure_ratio molar_concentration_water_vapour
     relaxation_frequency_oxygen relaxation_frequency_nitrogen attenuation_coefficient
     barrier_path_difference fresnel_number barrier_attenuation kurze_anderson_attenuation
     receiver_level meteorological_correction a_weighted_level ground_attenuation_alternative);
-my @exports = map { ( $_, "${_}_f32" ) } @names;
-is [ sort @Math::RiceMath::OutdoorSound::EXPORT_OK ], [ sort @exports ], '26 public functions';
+my @exports  = map { ( $_, "${_}_f32" ) } @names;
+my %exported = map { $_ => 1 } @Math::RiceMath::OutdoorSound::EXPORT_OK;
+for my $name (@exports) { ok $exported{$name}, "$name exported"; }
 
 # Given a missing override, when loaded, then a typed error names both search paths.
 {

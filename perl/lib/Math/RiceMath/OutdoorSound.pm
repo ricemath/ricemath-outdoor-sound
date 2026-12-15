@@ -47,10 +47,45 @@ my @functions = (
     [   'ground_attenuation_alternative', 'rm_outdoorsound_ground_attenuation_alternative',
         [qw(mean_height distance)]
     ],
+    [   'path_length_difference', 'rm_outdoorsound_path_length_difference',
+        [qw(source_height receiver_height distance)]
+    ],
+    [   'specular_cos_angle', 'rm_outdoorsound_specular_cos_angle',
+        [qw(source_height receiver_height distance)]
+    ],
+    [   'two_ray_excess_attenuation',
+        'rm_outdoorsound_two_ray_excess_attenuation',
+        [qw(source_height receiver_height distance wavenumber reflection)]
+    ],
+    [   'delany_bazley_impedance',        'rm_outdoorsound_delany_bazley_impedance',
+        [qw(frequency flow_resistivity)], 1
+    ],
+    [   'plane_wave_reflection_coefficient', 'rm_outdoorsound_plane_wave_reflection_coefficient',
+        [qw(impedance cos_angle)],           1
+    ],
+    [   'ray_radius_of_curvature', 'rm_outdoorsound_ray_radius_of_curvature',
+        [qw(sound_speed gradient launch_angle)]
+    ],
+    [   'ray_height', 'rm_outdoorsound_ray_height', [qw(sound_speed gradient launch_angle distance)]
+    ],
+    [   'shadow_zone_distance',
+        'rm_outdoorsound_shadow_zone_distance',
+        [qw(source_height receiver_height sound_speed gradient)]
+    ],
+    [   'point_source_level', 'rm_outdoorsound_point_source_level',
+        [qw(sound_power_level directivity_factor distance)]
+    ],
+    [   'divergence_between', 'rm_outdoorsound_divergence_between',
+        [qw(reference_distance distance)]
+    ],
+    [ 'line_source_level', 'rm_outdoorsound_line_source_level', [qw(sound_power_level distance)] ],
+    [   'finite_line_source_level', 'rm_outdoorsound_finite_line_source_level',
+        [qw(sound_power_level distance start end)]
+    ],
 );
 
 for my $row (@functions) {
-    my ( $base, $c_name, $arguments ) = @{$row};
+    my ( $base, $c_name, $arguments, $complex ) = @{$row};
     for my $single ( 0, 1 ) {
         my $name = $base . ( $single ? '_f32' : q{} );
         my $function;
@@ -62,7 +97,7 @@ for my $row (@functions) {
             $function
                 //= Math::RiceMath::OutdoorSound::FFI::bind_function(
                 $c_name . ( $single ? '_f32' : q{} ),
-                $arguments, $single );
+                $arguments, $single, $complex );
             my @values;
             for my $index ( 0 .. $#{$arguments} ) {
                 my $value    = $_[$index];
@@ -79,10 +114,11 @@ for my $row (@functions) {
                 else { push @values, $value; }
             }
             my $detail = Math::RiceMath::OutdoorSound::FFI::Detail->new;
-            my $result = 0;
-            my $status = $function->call( @values, \$result, $detail );
+            my $class  = 'Math::RiceMath::OutdoorSound::FFI::Complex' . ( $single ? 'F32' : q{} );
+            my $result = $complex ? $class->new : 0;
+            my $status = $function->call( @values, $complex ? $result : \$result, $detail );
             Math::RiceMath::OutdoorSound::FFI::check( $status, $detail );
-            return $result;
+            return $complex ? [ $result->re, $result->im ] : $result;
         };
     }
 }
@@ -100,7 +136,9 @@ Math::RiceMath::OutdoorSound - Outdoor sound propagation through the C library
 
 =head1 FUNCTIONS
 
-Functions return scalars; _f32 uses single precision. Arguments follow the order below.
+Functions return scalars, except the two reflection functions return [re, im].
+Complex inputs (reflection and impedance) are [re, im] array references.
+_f32 uses single precision. Arguments follow the order below.
 Points and slices are array references. Units are SI, percentages and dB.
 Coefficients and band corrections come from the caller.
 
@@ -131,6 +169,30 @@ Coefficients and band corrections come from the caller.
 =item a_weighted_level, a_weighted_level_f32 (band_levels, a_corrections)
 
 =item ground_attenuation_alternative, ground_attenuation_alternative_f32 (mean_height, distance)
+
+=item path_length_difference, path_length_difference_f32 (source_height, receiver_height, distance)
+
+=item specular_cos_angle, specular_cos_angle_f32 (source_height, receiver_height, distance)
+
+=item two_ray_excess_attenuation, two_ray_excess_attenuation_f32 (source_height, receiver_height, distance, wavenumber, reflection)
+
+=item delany_bazley_impedance, delany_bazley_impedance_f32 (frequency, flow_resistivity)
+
+=item plane_wave_reflection_coefficient, plane_wave_reflection_coefficient_f32 (impedance, cos_angle)
+
+=item ray_radius_of_curvature, ray_radius_of_curvature_f32 (sound_speed, gradient, launch_angle)
+
+=item ray_height, ray_height_f32 (sound_speed, gradient, launch_angle, distance)
+
+=item shadow_zone_distance, shadow_zone_distance_f32 (source_height, receiver_height, sound_speed, gradient)
+
+=item point_source_level, point_source_level_f32 (sound_power_level, directivity_factor, distance)
+
+=item divergence_between, divergence_between_f32 (reference_distance, distance)
+
+=item line_source_level, line_source_level_f32 (sound_power_level, distance)
+
+=item finite_line_source_level, finite_line_source_level_f32 (sound_power_level, distance, start, end)
 
 =back
 

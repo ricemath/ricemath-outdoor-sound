@@ -50,7 +50,7 @@ my $cargo = read_text("$root/../Cargo.toml");
 my ($version) = $cargo =~ /\A\[package\]\n.*?^version\s*=\s*"([^"]+)"/xms;
 ok defined $version, 'crate version found';
 is $Math::RiceMath::OutdoorSound::VERSION,          $version, 'Perl version equals crate version';
-is scalar @Math::RiceMath::OutdoorSound::EXPORT_OK, 26,       'part 2 functions are exportable';
+is scalar @Math::RiceMath::OutdoorSound::EXPORT_OK, 50,       'all functions are exportable';
 
 # Given POD diagnostics, when checked, then filenames do not count as errors.
 my $gate = read_text("$root/../tools/gate.sh");
