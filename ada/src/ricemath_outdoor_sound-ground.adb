@@ -10,19 +10,14 @@ package body Ricemath_Outdoor_Sound.Ground is
        Reason'Length,
        (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    type Check_Kind is (Finite, Positive, Non_Negative);
-   function Check (Name : String; X : Real; Rule : Check_Kind) return Result;
-   function Check (Name : String; X : Real; Rule : Check_Kind) return Result is
-      Reason : constant String :=
-        (if not H.Is_Finite (X)
-         then "must be finite"
-         elsif Rule = Positive and then X <= 0.0
-         then "must be greater than 0"
-         elsif Rule = Non_Negative and then X < 0.0
-         then "must be at least 0"
-         else "");
-   begin
-      return (if Reason'Length = 0 then Good else Invalid (Name, Reason));
-   end Check;
+   function Check (Name : String; X : Real; Rule : Check_Kind) return Result
+   is (if not H.Is_Finite (X)
+       then Invalid (Name, "must be finite")
+       elsif Rule = Positive and then X <= 0.0
+       then Invalid (Name, "must be greater than 0")
+       elsif Rule = Non_Negative and then X < 0.0
+       then Invalid (Name, "must be at least 0")
+       else Good);
    function First (Left, Right : Result) return Result
    is (if Left.Kind /= Success then Left else Right);
    Reason  : constant String := "the result is not a finite value of the type";
@@ -37,13 +32,6 @@ package body Ricemath_Outdoor_Sound.Ground is
           First
             (Check ("receiver_height", Hr, Non_Negative),
              Check ("distance", D, Positive))));
-   function Path_Excess (Hs, Hr, D : Real) return Real;
-   function Path_Excess (Hs, Hr, D : Real) return Real is
-      R1 : constant Real := H.Hypot (D, Hs - Hr);
-      R2 : constant Real := H.Hypot (D, Hs + Hr);
-   begin
-      return (4.0 * Hs) * (Hr / (R1 + R2));
-   end Path_Excess;
    function Path_Length_Difference
      (Source_Height, Receiver_Height, Distance : Real) return Result
    is
@@ -53,7 +41,12 @@ package body Ricemath_Outdoor_Sound.Ground is
       if Fault.Kind /= Success then
          return Fault;
       end if;
-      return Value (Path_Excess (Source_Height, Receiver_Height, Distance));
+      return
+        Value
+          ((4.0 * Source_Height)
+           * (Receiver_Height
+              / (H.Hypot (Distance, Source_Height - Receiver_Height)
+                 + H.Hypot (Distance, Source_Height + Receiver_Height))));
    end Path_Length_Difference;
    function Specular_Cos_Angle
      (Source_Height, Receiver_Height, Distance : Real) return Result

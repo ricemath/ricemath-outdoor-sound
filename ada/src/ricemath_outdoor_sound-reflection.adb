@@ -3,25 +3,29 @@ with Ricemath_Outdoor_Sound.Float_Helpers;
 package body Ricemath_Outdoor_Sound.Reflection is
    package H is new Float_Helpers (Real);
    subtype Result is API.Complex_Result;
-   Good : constant Result := (Success, 0, 0, (0.0, 0.0));
+   Good   : constant Result := (Success, 0, 0, (0.0, 0.0));
    function Invalid (Name, Reason : String) return Result
-   is (Invalid_Input, Name'Length, Reason'Length,
+   is (Invalid_Input,
+       Name'Length,
+       Reason'Length,
        (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    type Check_Kind is (Finite, Positive, Non_Negative);
    function Check (Name : String; X : Real; Rule : Check_Kind) return Result
-   is (if not H.Is_Finite (X) then Invalid (Name, "must be finite")
-       elsif Rule = Positive and then X <= 0.0 then
-         Invalid (Name, "must be greater than 0")
-       elsif Rule = Non_Negative and then X < 0.0 then
-         Invalid (Name, "must be at least 0")
+   is (if not H.Is_Finite (X)
+       then Invalid (Name, "must be finite")
+       elsif Rule = Positive and then X <= 0.0
+       then Invalid (Name, "must be greater than 0")
+       elsif Rule = Non_Negative and then X < 0.0
+       then Invalid (Name, "must be at least 0")
        else Good);
    function First (Left, Right : Result) return Result
    is (if Left.Kind /= Success then Left else Right);
    Reason : constant String := "the result is not a finite value of the type";
    function Pair (Re, Im : Real) return Result
-   is (if H.Is_Finite (Re) and then H.Is_Finite (Im) then
-         (Success, 0, 0, (Re, Im))
-       else (No_Value, 0, Reason'Length, (No_Value, 0, Reason'Length, Reason)));
+   is (if H.Is_Finite (Re) and then H.Is_Finite (Im)
+       then (Success, 0, 0, (Re, Im))
+       else
+         (No_Value, 0, Reason'Length, (No_Value, 0, Reason'Length, Reason)));
    function Delany_Bazley_Impedance
      (Frequency, Flow_Resistivity : Real) return API.Complex_Result
    is
