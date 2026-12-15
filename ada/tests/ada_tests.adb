@@ -497,7 +497,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
             API_Tests.Check_Barrier_Budget'Access));
       Tests.Add_Test
         (Caller.Create
-           ("Given ground/reflection fixtures, when replayed, then both types pass",
+           ("Given ground/reflection rows, when replayed, then both types pass",
             API_Tests.Check_Ground_Reflection'Access));
       return Tests;
    end Suite;
