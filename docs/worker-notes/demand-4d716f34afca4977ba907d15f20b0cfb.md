@@ -11,3 +11,4 @@ The gate built the Python wheel and passed all 90 Python tests; it has reached t
 The full gate stopped at Go staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing existing gate steps.
 The rerun with writable cache paths passed Rust and all 90 Python tests again, and is now executing Go staticcheck and golangci-lint; focused Perl checks remain green.
 Writable cache paths resolved the environment fault: Go staticcheck and golangci-lint passed with zero issues. The gate is running Go race tests and benchmarks next.
+Go race tests and benchmarks passed. The gate is compiling its existing cross-platform Go targets before the C, wasm and Perl steps.
