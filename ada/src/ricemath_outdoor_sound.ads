@@ -37,15 +37,9 @@ is
    generic
       type Real is digits <>;
    package Numerics with SPARK_Mode => Off is
-      Reference_Pressure_64       : constant Long_Float := 101_325.0;
-      Reference_Temperature_64    : constant Long_Float := 293.15;
-      Triple_Point_Temperature_64 : constant Long_Float := 273.16;
-      Reference_Pressure          : constant Real :=
-        Real (Reference_Pressure_64);
-      Reference_Temperature       : constant Real :=
-        Real (Reference_Temperature_64);
-      Triple_Point_Temperature    : constant Real :=
-        Real (Triple_Point_Temperature_64);
+      Reference_Pressure       : constant Real;
+      Reference_Temperature    : constant Real;
+      Triple_Point_Temperature : constant Real;
 
       type Complex is record
          Re : Real;
@@ -79,5 +73,15 @@ is
                Fault : Status (Kind, Name_Length, Reason_Length);
          end case;
       end record;
+   private
+      Reference_Pressure_64       : constant Long_Float := 101_325.0;
+      Reference_Temperature_64    : constant Long_Float := 293.15;
+      Triple_Point_Temperature_64 : constant Long_Float := 273.16;
+      Reference_Pressure          : constant Real :=
+        Real (Reference_Pressure_64);
+      Reference_Temperature       : constant Real :=
+        Real (Reference_Temperature_64);
+      Triple_Point_Temperature    : constant Real :=
+        Real (Triple_Point_Temperature_64);
    end Numerics;
 end Ricemath_Outdoor_Sound;
