@@ -4,8 +4,10 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use English    qw( -no_match_vars );
+use Carp    qw(croak);
+use English qw( -no_match_vars );
+use CPAN::Meta;
+use CPAN::Meta::Validator;
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Find qw(find);
@@ -16,6 +18,8 @@ use Test2::V0;
 
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
+
+plan skip_all => 'repository checkout required' if !-e "$Bin/../../.git";
 
 sub run_in {
     my ( $directory, @command ) = @_;
@@ -58,13 +62,31 @@ find(
     },
     $root
 );
-for my $step ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ 'make', 'distcheck' ], [ 'make', 'dist' ] ) {
+for my $step ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ 'make', 'distmeta' ],
+    [ 'make', 'distcheck' ] )
+{
     my $result = run_in( $copy, @{$step} );
     is $result->[0], 0, "@{$step} works" or diag $result->[1];
 }
+
+# Given generated metadata, when validated, then meta-spec 2 and release resources exist.
+my $meta      = CPAN::Meta->load_file("$copy/Math-RiceMath-OutdoorSound-v0.1.1/META.json");
+my $validator = CPAN::Meta::Validator->new( $meta->as_struct, { version => 2 } );
+ok $validator->is_valid, 'metadata validates against meta-spec 2';
+is $meta->meta_spec_version, 2,                                     'meta-spec version 2';
+is [ $meta->authors ],       ['Kevin J. Rice <info@ricemath.com>'], 'author';
+my %licenses = map { $_ => 1 } $meta->licenses;
+is [ sort keys %licenses ], ['mit'], 'MIT license';
+my $resources = $meta->resources;
+is $resources->{repository}{web}, 'https://github.com/ricemath/ricemath-outdoor-sound',
+    'repository web';
+ok $resources->{homepage},        'homepage';
+ok $resources->{bugtracker}{web}, 'bugtracker';
+my $dist = run_in( $copy, 'make', 'dist' );
+is $dist->[0], 0, 'make dist works' or diag $dist->[1];
 chdir $start or croak "Cannot return: $OS_ERROR";
 my @tarballs = glob "$copy/*.tar.gz";
-is scalar @tarballs, 1, 'make dist made one tarball';
+is \@tarballs, ["$copy/Math-RiceMath-OutdoorSound-v0.1.1.tar.gz"], 'release tarball name';
 
 done_testing;
 

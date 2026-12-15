@@ -8,6 +8,9 @@ use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::OutdoorSound;
 
+plan skip_all => 'repository results required'
+    if !-e "$Bin/../../.git" && !$ENV{RICEMATH_OUTDOOR_SOUND_RESULTS};
+
 my @names = qw(path_length_difference specular_cos_angle two_ray_excess_attenuation
     delany_bazley_impedance plane_wave_reflection_coefficient ray_radius_of_curvature
     ray_height shadow_zone_distance point_source_level divergence_between

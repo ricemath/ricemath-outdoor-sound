@@ -24,26 +24,13 @@ record_layout_1(qw(float re float im));
 
 ## no critic (Modules::ProhibitMultiplePackages) -- Resume the loader after its internal records.
 package Math::RiceMath::OutdoorSound::FFI;
-use File::Basename qw(dirname);
-use File::Spec;
 use FFI::Platypus;
 use Math::RiceMath::OutdoorSound::Error;
-my $root = dirname(
-    dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
 my $ffi;
 
 sub library {
     return $ffi if $ffi;
-    my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $fallback
-        = File::Spec->rel2abs("$root/target/release/libricemath_outdoor_sound_capi.$suffix");
-    my $path = $ENV{RICEMATH_OUTDOOR_SOUND_LIB} // $fallback;
-    if ( !-f $path ) {
-        Math::RiceMath::OutdoorSound::Error::LibraryNotFound->throw(
-            kind_name => 'library_not_found',
-            reason    => "RICEMATH_OUTDOOR_SOUND_LIB=$path; fallback=$fallback"
-        );
-    }
+    my $path   = Math::RiceMath::OutdoorSound::library_path();
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($path);
     $ffi = $loaded;
@@ -107,7 +94,7 @@ __END__
 
 Math::RiceMath::OutdoorSound::FFI - Internal C loader and ABI records
 
-Uses RICEMATH_OUTDOOR_SOUND_LIB, otherwise target/release under the repository root.
+Uses the library discovery routine in Math::RiceMath::OutdoorSound.
 Detail and complex records follow the C header field order and native types.
 
 =cut
