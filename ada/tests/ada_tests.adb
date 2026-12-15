@@ -142,15 +142,13 @@ procedure Ada_Tests with SPARK_Mode => Off is
    end Surface_Sample;
    generic
       type Real is digits <>;
-      with package API is new Ricemath_Outdoor_Sound.Numerics (Real);
-   function Path_Sample return Double.Real_Array;
-   function Path_Sample return Double.Real_Array is
+      with package API is new Numerics (Real);
+   function Path_Sample (G, D : Real) return Double.Real_Array;
+   function Path_Sample (G, D : Real) return Double.Real_Array is
       package H is new Float_Helpers (Real);
       package R is new Refraction (Real, API);
       package S is new Spreading (Real, API);
       function Ray (C, G, A, X : Real) return API.Result renames R.Ray_Height;
-      function Divergence (A, B : Real) return Real
-      is (S.Divergence_Between (A, B).Value);
       function Z (G, A, X : Real) return Real
       is (Ray (340.0, G, A, X).Value);
       function Shadow (Hs, Hr, G : Real) return Real
@@ -159,155 +157,123 @@ procedure Ada_Tests with SPARK_Mode => Off is
       is (S.Point_Source_Level (90.0, Q, D).Value);
       function Line (D : Real) return Real
       is (S.Line_Source_Level (90.0, D).Value);
-      function Segment (L : Real) return Real
-      is (S.Finite_Line_Source_Level (90.0, 1.0, -L, L).Value);
-      procedure Near (Actual, Expected : Real; Factor : Real := 64.0);
-      procedure Near (Actual, Expected : Real; Factor : Real := 64.0) is
+      function Divergence (A, B : Real) return Real
+      is (S.Divergence_Between (A, B).Value);
+      procedure Near (A, B : Real; K : Real := 64.0);
+      procedure Near (A, B : Real; K : Real := 64.0) is
       begin
          Assert
-           (abs (Actual - Expected)
-            <= Factor * H.Epsilon * H.Maximum (1.0, abs Expected),
+           (abs (A - B) <= K * H.Epsilon * H.Maximum (1.0, abs B),
             "property bound");
       end Near;
-      function Bad (Got : API.Result; Name : String) return Boolean
-      is (Got.Kind = Invalid_Input and then Got.Fault.Name = Name);
       procedure Rays;
       procedure Rays is
-         Height_Value, Straight, Radius, Cx, Cz, X, G : Real;
+         Radius, Cx, Cz, X : Real;
       begin
-         for Angle of API.Real_Array'[-0.4, 0.0, 0.3] loop
-            for D of API.Real_Array'[0.0, 1.0, 200.0] loop
-               Straight := D * H.Sin (Angle) / H.Cos (Angle);
-               Height_Value := Z (0.0, Angle, D);
-               Near (Height_Value, Straight);
-               if D > 0.0 then
-                  Assert
-                    (Z (0.1, Angle, D) < Height_Value
-                     and then Z (-0.1, Angle, D) > Height_Value,
-                     "gradient direction");
-               end if;
+         for A of API.Real_Array'[-0.4, 0.0, 0.3] loop
+            for X of API.Real_Array'[0.0, 1.0, 200.0] loop
+               Near (Z (0.0, A, X), X * H.Sin (A) / H.Cos (A));
+               Assert
+                 (X = 0.0
+                  or else (Z (0.1, A, X) < Z (0.0, A, X)
+                           and then Z (-0.1, A, X) > Z (0.0, A, X)),
+                  "gradient direction");
             end loop;
          end loop;
-         for Height of API.Real_Array'[0.1, 2.0, 100.0] loop
-            for Gradient of API.Real_Array'[-0.1, -0.01, -1.0E-9] loop
-               X := Shadow (Height, 0.0, Gradient);
-               Near (Z (Gradient, 0.0, X) / Height, 1.0);
+         for Ht of API.Real_Array'[0.1, 2.0, 100.0] loop
+            for G of API.Real_Array'[-0.1, -0.01, -1.0E-9] loop
+               X := Shadow (Ht, 0.0, G);
+               Near (Z (G, 0.0, X) / Ht, 1.0);
             end loop;
          end loop;
-         for Gradient of API.Real_Array'[-0.1, 0.1] loop
-            for Angle of API.Real_Array'[-0.2, 0.0, 0.3] loop
-               Radius :=
-                 R.Ray_Radius_Of_Curvature (340.0, Gradient, Angle).Value;
-               Cx := 340.0 * H.Sin (Angle) / (Gradient * H.Cos (Angle));
-               Cz := -340.0 / Gradient;
-               for D of API.Real_Array'[0.0, 50.0, 200.0] loop
-                  Height_Value := Z (Gradient, Angle, D);
-                  Near (H.Hypot (D - Cx, Height_Value - Cz) / Radius, 1.0);
+         for G of API.Real_Array'[-0.1, 0.1] loop
+            for A of API.Real_Array'[-0.2, 0.0, 0.3] loop
+               Radius := R.Ray_Radius_Of_Curvature (340.0, G, A).Value;
+               Cx := 340.0 * H.Sin (A) / (G * H.Cos (A));
+               Cz := -340.0 / G;
+               for X of API.Real_Array'[0.0, 50.0, 200.0] loop
+                  Near (H.Hypot (X - Cx, Z (G, A, X) - Cz) / Radius, 1.0);
                end loop;
             end loop;
          end loop;
          for Sign of API.Real_Array'[-1.0, 1.0] loop
-            G := H.From_F64 (0.1) * Sign;
-            Assert
-              (Ray (1.0, G, 0.0, 10.0).Kind = No_Value,
-               "rounded endpoint rejected");
             Near (Ray (1.0, Sign, 0.0, 1.0).Value, -Sign, 0.0);
-            Assert
-              (Ray (1.0, G, 0.0, 10.0 * (1.0 - 2.0 * H.Epsilon)).Kind = Success
-               and then R.Ray_Height
-                          (1.0, G, 0.0, 10.0 * (1.0 + 2.0 * H.Epsilon))
-                          .Kind
-                        = No_Value,
-               "endpoint neighbors");
+            for I in -1 .. 1 loop
+               Assert
+                 (Ray
+                    (1.0,
+                     Sign * H.From_F64 (0.1),
+                     0.0,
+                     10.0 * (1.0 + Real (I) * 2.0 * H.Epsilon))
+                    .Kind
+                  = (if I < 0 then Success else No_Value),
+                  "endpoint");
+            end loop;
          end loop;
          Near (Z (-1.0, 0.0, 340.0), 340.0);
-         Assert
-           (Ray (340.0, -1.0, 0.0, 341.0).Kind = No_Value,
-            "vertical endpoint");
+         Assert (Ray (340.0, -1.0, 0.0, 341.0).Kind = No_Value, "vertical");
          Near (Shadow (1.0, 5.0, -0.1), Shadow (5.0, 1.0, -0.1));
       end Rays;
       procedure Levels;
       procedure Levels is
-         Point_Level, Line_Level, Gap : Real;
-         Previous                     : Real := H.Infinity;
-         Log_Two                      : constant Real := H.Log10 (2.0);
+         Gap      : Real;
+         Previous : Real := H.Infinity;
+         Log_Two  : constant Real := H.Log10 (2.0);
       begin
-         for D of API.Real_Array'[0.125, 1.0, 10.0, 1.0E20] loop
-            Point_Level := Point (1.0, D);
-            Line_Level := Line (D);
+         for X of API.Real_Array'[0.125, 1.0, 10.0, 1.0E20] loop
             Near
-              ((Point_Level - Point (1.0, 2.0 * D)) / (20.0 * Log_Two), 1.0);
-            Near ((Line_Level - Line (2.0 * D)) / (10.0 * Log_Two), 1.0);
-            Near ((Point (2.0, D) - Point_Level) / (10.0 * Log_Two), 1.0);
+              ((Point (1.0, X) - Point (1.0, 2.0 * X)) / (20.0 * Log_Two),
+               1.0);
+            Near ((Line (X) - Line (2.0 * X)) / (10.0 * Log_Two), 1.0);
+            Near ((Point (2.0, X) - Point (1.0, X)) / (10.0 * Log_Two), 1.0);
          end loop;
-         Line_Level := Line (1.0);
-         for Length of API.Real_Array'[1.0, 10.0, 100.0, 1.0E4] loop
-            Gap := Line_Level - Segment (Length);
+         for L of API.Real_Array'[1.0, 10.0, 100.0, 1.0E4] loop
+            Gap :=
+              Line (1.0) - S.Finite_Line_Source_Level (90.0, 1.0, -L, L).Value;
             Assert (Gap > 0.0 and then Gap < Previous, "line limit trend");
             Previous := Gap;
          end loop;
-         Assert (Previous <= 1.0E-3, "infinite line limit");
-         for D of API.Real_Array'[2.0, 1000.0, 1.0E30] loop
-            Near (Divergence (0.1, D) + Divergence (D, 0.1), 0.0, 1024.0);
+         Assert (Previous <= 1.0E-3, "line limit");
+         for X of API.Real_Array'[2.0, 1000.0, 1.0E30] loop
+            Near (Divergence (0.1, X) + Divergence (X, 0.1), 0.0, 1024.0);
          end loop;
          if Real'Machine_Mantissa = 53 then
             Near
-              (S.Divergence_Between (Real (1.0E-300), Real (1.0E300)).Value
-               + S.Divergence_Between (Real (1.0E300), Real (1.0E-300)).Value,
+              (Divergence (Real (1.0E-300), Real (1.0E300))
+               + Divergence (Real (1.0E300), Real (1.0E-300)),
                0.0);
          end if;
-         for Endpoint of API.Real_Array'[-2.0, -1.0] loop
-            Assert
-              (Bad
-                 (S.Finite_Line_Source_Level (90.0, 1.0, -1.0, Endpoint),
-                  "end"),
-               "end follows start");
-         end loop;
       end Levels;
-      procedure Errors_First;
-      procedure Errors_First is
-         procedure Invalid (Got : API.Result; Name : String);
-         procedure Invalid (Got : API.Result; Name : String) is
-         begin
-            Assert (Bad (Got, Name), Name);
-         end Invalid;
+      procedure Invalid (Got : API.Result; Name : String);
+      procedure Invalid (Got : API.Result; Name : String) is
       begin
          Assert
-           (R.Ray_Radius_Of_Curvature (340.0, 0.0, 0.0).Kind = No_Value,
-            "straight radius");
-         Invalid (Ray (340.0, 0.1, 2.0, 1.0), "launch_angle");
-         Invalid (R.Ray_Radius_Of_Curvature (0.0, 0.0, 2.0), "sound_speed");
-         Invalid (Ray (340.0, 1.0, 2.0, -1.0), "launch_angle");
-         Invalid
-           (R.Shadow_Zone_Distance (-1.0, -1.0, 0.0, 0.0), "source_height");
-         Assert
-           (R.Shadow_Zone_Distance (340.0, 0.0, 340.0, -1.0).Kind = No_Value,
-            "zero speed height");
-      end Errors_First;
-      Samples : Double.Real_Array (1 .. 25);
-      Last    : Natural := 0;
-      procedure Save (Y : Real);
-      procedure Save (Y : Real) is
-      begin
-         Last := Last + 1;
-         Samples (Last) := Long_Float (Y);
-      end Save;
+           (Got.Kind = Invalid_Input and then Got.Fault.Name = Name, Name);
+      end Invalid;
    begin
       Rays;
       Levels;
-      Errors_First;
-      for G of API.Real_Array'[-0.1, 0.1, 1.0E-9] loop
-         Save (R.Ray_Radius_Of_Curvature (340.0, G, 0.3).Value);
-         Save (Z (G, 0.3, 100.0));
-         Save (Shadow (2.0, 1.0, -abs G));
+      for E of API.Real_Array'[-2.0, -1.0] loop
+         Invalid (S.Finite_Line_Source_Level (90.0, 1.0, -1.0, E), "end");
       end loop;
-      for D of API.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
-         Save (Point (2.0, D));
-         Save (Divergence (2.0, D));
-         Save (Line (D));
-         Save (S.Finite_Line_Source_Level (90.0, D, -3.0, 7.0).Value);
-      end loop;
-      return Samples;
+      Assert
+        (R.Ray_Radius_Of_Curvature (340.0, 0.0, 0.0).Kind = No_Value,
+         "straight radius");
+      Invalid (Ray (340.0, 0.1, 2.0, 1.0), "launch_angle");
+      Invalid (R.Ray_Radius_Of_Curvature (0.0, 0.0, 2.0), "sound_speed");
+      Invalid (Ray (340.0, 1.0, 2.0, -1.0), "launch_angle");
+      Invalid (R.Shadow_Zone_Distance (-1.0, -1.0, 0.0, 0.0), "source_height");
+      Assert
+        (R.Shadow_Zone_Distance (340.0, 0.0, 340.0, -1.0).Kind = No_Value,
+         "zero speed height");
+      return
+        [Long_Float (R.Ray_Radius_Of_Curvature (340.0, G, 0.3).Value),
+         Long_Float (Z (G, 0.3, 100.0)),
+         Long_Float (Shadow (2.0, 1.0, -abs G)),
+         Long_Float (Point (2.0, D)),
+         Long_Float (Divergence (2.0, D)),
+         Long_Float (Line (D)),
+         Long_Float (S.Finite_Line_Source_Level (90.0, D, -3.0, 7.0).Value)];
    end Path_Sample;
    package API_Tests is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
@@ -806,14 +772,22 @@ procedure Ada_Tests with SPARK_Mode => Off is
          pragma Unreferenced (Test);
          function Sample32 is new Path_Sample (Float, Single);
          function Sample64 is new Path_Sample (Long_Float, Double);
-         S : constant Double.Real_Array := Sample32;
-         D : constant Double.Real_Array := Sample64;
       begin
-         for I in S'Range loop
-            Assert
-              (abs (S (I) / D (I) - 1.0)
-               <= (if I <= 9 then 1.0E-4 else 1.0E-5),
-               "precision agreement" & I'Image);
+         for G of Single.Real_Array'[-0.1, 0.1, 1.0E-9] loop
+            for X of Single.Real_Array'[0.5, 1.0, 10.0, 100.0] loop
+               declare
+                  S : constant Double.Real_Array := Sample32 (G, X);
+                  D : constant Double.Real_Array :=
+                    Sample64 (Long_Float (G), Long_Float (X));
+               begin
+                  for I in S'Range loop
+                     Assert
+                       (abs (S (I) / D (I) - 1.0)
+                        <= (if I <= 3 then 1.0E-4 else 1.0E-5),
+                        "precision");
+                  end loop;
+               end;
+            end loop;
          end loop;
       end Check_Paths;
       procedure Check_API (Test : in out Fixture) is
