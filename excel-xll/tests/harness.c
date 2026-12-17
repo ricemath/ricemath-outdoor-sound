@@ -83,18 +83,7 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
     return xlretInvXlfn;
 }
 
-#define TYPE_B1 "QB$"
-#define TYPE_B2 "QBB$"
-#define TYPE_B3 "QBBB$"
-#define TYPE_B4 "QBBBB$"
-#define TYPE_B5 "QBBBBB$"
-#define TYPE_P3 "QQQQ$"
-#define TYPE_BBS "QBBQ$"
-#define TYPE_W2 "QQQ$"
-#define TYPE_B4P "QBBBBQ$"
-#define TYPE_C2 "QBB$"
-#define TYPE_QB "QQB$"
-
+// NOLINTNEXTLINE(bugprone-suspicious-include)
 #include "replay.c"
 
 /* One valid input for each row, in the order of udf_list.h; the invalid input is the same count of -1. */
@@ -187,13 +176,19 @@ static size_t check_row(size_t index, FARPROC proc)
     return 1;
 }
 
-static size_t expected_rows(void)
+static void check_registered(const char *proc, const char *type, const char *name);
+
+static size_t check_one(HMODULE lib, size_t row_no)
 {
-    size_t n = 0;
-#define UDF_X(shape, fn, id, args, help) n++;
-#include "udf_list.h"
-#undef UDF_X
-    return n;
+    const row_t *row = &ROWS[row_no];
+    FARPROC found;
+    check_registered(row->proc, row->type, row->excel);
+    found = GetProcAddress(lib, row->proc);
+    if (found == NULL) {
+        fail("export missing", row->proc);
+        return 0;
+    }
+    return check_row(row_no, found);
 }
 
 static void check_registered(const char *proc, const char *type, const char *name)
@@ -245,21 +240,13 @@ int main(int argc, char **argv)
     if (auto_open() != 1) {
         fail("xlAutoOpen did not return 1", "xlAutoOpen");
     }
-    if (g_reg_count != expected_rows()) {
+    if (g_reg_count != ROW_COUNT) {
         fail("registration count differs", "xlAutoOpen");
     }
     check_exports();
-#define UDF_X(shape, fn, id, args, help) \
-    check_registered("xll_" #fn, TYPE_##shape, "OUTDOORSOUND." #id); \
-    found = GetProcAddress(lib, "xll_" #fn); \
-    if (found == NULL) { \
-        fail("export missing", "xll_" #fn); \
-    } else { \
-        checked += check_row(row_no, found); \
-    } \
-    row_no++;
-#include "udf_list.h"
-#undef UDF_X
+    for (row_no = 0; row_no < ROW_COUNT; row_no++) {
+        checked += check_one(lib, row_no);
+    }
     (void)printf("harness: %lu rows registered, %lu UDFs checked, %d failures\n", (unsigned long)g_reg_count,
                  (unsigned long)checked, g_failures);
     if (argc >= 3) {
