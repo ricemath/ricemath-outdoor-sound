@@ -18,7 +18,11 @@ end
 %!  pkg('local_list', list_file);
 %!  path(old_path);
 %!  confirm_recursive_rmdir(false, 'local');
-%!  rmdir(folder, 's');
+%!  % Return status so a busy temporary file does not fail the test.
+%!  [ok, message] = rmdir(folder, 's');
+%!  if ~ok
+%!    warning('test_pkg:cleanup', '%s: %s', folder, message);
+%!  end
 %!endfunction
 
 %!test
