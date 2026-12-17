@@ -805,4 +805,19 @@ env -u WAYLAND_DISPLAY -u DISPLAY XDG_RUNTIME_DIR="$PWD/target/xll/tmp" TMPDIR="
   wine target/xll/harness.exe target/xll/ricemath_outdoorsound.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps: $((SECONDS - xll_started)) s"
 
+step "R: package builds against the C library; testthat tests replay the native results (r/)"
+require_tool R
+require_tool Rscript
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || fail "required R package testthat is not installed"
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+mkdir -p target/r/lib
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/r/fixture_results.tsv
+r_build=$(mktemp -d)
+cp -R r/. "$r_build/"
+rm -f "$r_build"/src/*.o "$r_build"/src/*.so
+PKG_CPPFLAGS="-I$PWD/capi/include" PKG_LIBS="$PWD/target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm" \
+  R CMD INSTALL --no-docs --library=target/r/lib "$r_build"
+R_LIBS="$PWD/target/r/lib" RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/r/fixture_results.tsv" \
+  Rscript -e 'library(testthat); library(ricemathoutdoorsound); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+
 printf '\nGATE GREEN\n'
