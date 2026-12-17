@@ -1,0 +1,22 @@
+name = "ricemath_outdoorsound"
+version = "0.1.2"
+license = "MIT"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Outdoor sound propagation for Fortran, through the C library ricemath-outdoor-sound."
+
+[build]
+auto-executables = false
+auto-examples = true
+auto-tests = true
+# The C library of this repository (capi/) and the C maths library.
+link = ["ricemath_outdoor_sound_capi", "m"]
+
+[library]
+source-dir = "src"
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
