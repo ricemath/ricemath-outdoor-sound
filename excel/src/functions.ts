@@ -1,25 +1,29 @@
 import type { Complex, Point } from "../../wasm/js/outdoor-sound.js";
 import { call, engine } from "./engine.ts";
 
+type N = number;
+type R = number[][];
+const f64 = () => engine().f64;
+
 /** Flattens a range (row by row) to a list of numbers. */
-function list(range: number[][]): number[] {
+function list(range: R): number[] {
   return range.flat();
 }
 
 /** Reads a point from a range of two cells. */
-function point(range: number[][]): Point {
+function point(range: R): Point {
   const [x, y] = range.flat();
   return { x: x ?? Number.NaN, y: y ?? Number.NaN };
 }
 
 /** Reads a complex number from a range of two cells. */
-function complex(range: number[][]): Complex {
+function complex(range: R): Complex {
   const [re, im] = range.flat();
   return { re: re ?? Number.NaN, im: im ?? Number.NaN };
 }
 
 /** A complex result as a one-row array. */
-function row(value: Complex): number[][] {
+function row(value: Complex): R {
   return [[value.re, value.im]];
 }
 
@@ -90,8 +94,15 @@ export function relaxationFrequencyNitrogen(
  * @param pressure Ambient pressure in Pa, finite and greater than 0.
  * @returns Attenuation coefficient in dB/m.
  */
-export function attenuationCoefficient(frequency: number, temperature: number, relativeHumidity: number, pressure: number): number {
-  return call(() => engine().f64.attenuationCoefficient(frequency, temperature, relativeHumidity, pressure));
+export function attenuationCoefficient(
+  frequency: N,
+  temperature: N,
+  relativeHumidity: N,
+  pressure: N,
+): N {
+  return call(() =>
+    f64().attenuationCoefficient(frequency, temperature, relativeHumidity, pressure),
+  );
 }
 
 /**
@@ -102,8 +113,8 @@ export function attenuationCoefficient(frequency: number, temperature: number, r
  * @param receiver Receiver point as a range of x and y in m.
  * @returns Path difference in m.
  */
-export function barrierPathDifference(source: number[][], edge: number[][], receiver: number[][]): number {
-  return call(() => engine().f64.barrierPathDifference(point(source), point(edge), point(receiver)));
+export function barrierPathDifference(source: R, edge: R, receiver: R): N {
+  return call(() => f64().barrierPathDifference(point(source), point(edge), point(receiver)));
 }
 
 /**
@@ -113,8 +124,8 @@ export function barrierPathDifference(source: number[][], edge: number[][], rece
  * @param wavelength Wavelength in m, finite and greater than 0.
  * @returns Fresnel number, dimensionless.
  */
-export function fresnelNumber(pathDifference: number, wavelength: number): number {
-  return call(() => engine().f64.fresnelNumber(pathDifference, wavelength));
+export function fresnelNumber(pathDifference: N, wavelength: N): N {
+  return call(() => f64().fresnelNumber(pathDifference, wavelength));
 }
 
 /**
@@ -127,8 +138,16 @@ export function fresnelNumber(pathDifference: number, wavelength: number): numbe
  * @param meteorologicalFactor Meteorological factor, finite.
  * @returns Attenuation in dB.
  */
-export function barrierAttenuation(pathDifference: number, wavelength: number, c2: number, c3: number, meteorologicalFactor: number): number {
-  return call(() => engine().f64.barrierAttenuation(pathDifference, wavelength, c2, c3, meteorologicalFactor));
+export function barrierAttenuation(
+  pathDifference: N,
+  wavelength: N,
+  c2: N,
+  c3: N,
+  meteorologicalFactor: N,
+): N {
+  return call(() =>
+    f64().barrierAttenuation(pathDifference, wavelength, c2, c3, meteorologicalFactor),
+  );
 }
 
 /**
@@ -137,8 +156,8 @@ export function barrierAttenuation(pathDifference: number, wavelength: number, c
  * @param fresnelNumber Fresnel number, finite.
  * @returns Attenuation in dB.
  */
-export function kurzeAndersonAttenuation(fresnelNumber: number): number {
-  return call(() => engine().f64.kurzeAndersonAttenuation(fresnelNumber));
+export function kurzeAndersonAttenuation(fresnelNumber: N): N {
+  return call(() => f64().kurzeAndersonAttenuation(fresnelNumber));
 }
 
 /**
@@ -149,8 +168,10 @@ export function kurzeAndersonAttenuation(fresnelNumber: number): number {
  * @param attenuations Attenuations in dB as a range, finite.
  * @returns Level in dB.
  */
-export function receiverLevel(soundPowerLevel: number, directivityCorrection: number, attenuations: number[][]): number {
-  return call(() => engine().f64.receiverLevel(soundPowerLevel, directivityCorrection, list(attenuations)));
+export function receiverLevel(soundPowerLevel: N, directivityCorrection: N, attenuations: R): N {
+  return call(() =>
+    f64().receiverLevel(soundPowerLevel, directivityCorrection, list(attenuations)),
+  );
 }
 
 /**
@@ -162,8 +183,13 @@ export function receiverLevel(soundPowerLevel: number, directivityCorrection: nu
  * @param distance Horizontal distance in m, finite and greater than 0.
  * @returns Correction in dB.
  */
-export function meteorologicalCorrection(c0: number, sourceHeight: number, receiverHeight: number, distance: number): number {
-  return call(() => engine().f64.meteorologicalCorrection(c0, sourceHeight, receiverHeight, distance));
+export function meteorologicalCorrection(
+  c0: N,
+  sourceHeight: N,
+  receiverHeight: N,
+  distance: N,
+): N {
+  return call(() => f64().meteorologicalCorrection(c0, sourceHeight, receiverHeight, distance));
 }
 
 /**
@@ -173,8 +199,8 @@ export function meteorologicalCorrection(c0: number, sourceHeight: number, recei
  * @param aCorrections A-weighting corrections in dB as a range of the same size, finite.
  * @returns Level in dB.
  */
-export function aWeightedLevel(bandLevels: number[][], aCorrections: number[][]): number {
-  return call(() => engine().f64.aWeightedLevel(list(bandLevels), list(aCorrections)));
+export function aWeightedLevel(bandLevels: R, aCorrections: R): N {
+  return call(() => f64().aWeightedLevel(list(bandLevels), list(aCorrections)));
 }
 
 /**
@@ -184,8 +210,8 @@ export function aWeightedLevel(bandLevels: number[][], aCorrections: number[][])
  * @param distance Distance in m, finite and greater than 0.
  * @returns Attenuation in dB.
  */
-export function groundAttenuationAlternative(meanHeight: number, distance: number): number {
-  return call(() => engine().f64.groundAttenuationAlternative(meanHeight, distance));
+export function groundAttenuationAlternative(meanHeight: N, distance: N): N {
+  return call(() => f64().groundAttenuationAlternative(meanHeight, distance));
 }
 
 /**
@@ -196,8 +222,8 @@ export function groundAttenuationAlternative(meanHeight: number, distance: numbe
  * @param distance Horizontal distance in m, finite and greater than 0.
  * @returns Length difference in m.
  */
-export function pathLengthDifference(sourceHeight: number, receiverHeight: number, distance: number): number {
-  return call(() => engine().f64.pathLengthDifference(sourceHeight, receiverHeight, distance));
+export function pathLengthDifference(sourceHeight: N, receiverHeight: N, distance: N): N {
+  return call(() => f64().pathLengthDifference(sourceHeight, receiverHeight, distance));
 }
 
 /**
@@ -208,8 +234,8 @@ export function pathLengthDifference(sourceHeight: number, receiverHeight: numbe
  * @param distance Horizontal distance in m, finite and greater than 0.
  * @returns Cosine, dimensionless.
  */
-export function specularCosAngle(sourceHeight: number, receiverHeight: number, distance: number): number {
-  return call(() => engine().f64.specularCosAngle(sourceHeight, receiverHeight, distance));
+export function specularCosAngle(sourceHeight: N, receiverHeight: N, distance: N): N {
+  return call(() => f64().specularCosAngle(sourceHeight, receiverHeight, distance));
 }
 
 /**
@@ -222,8 +248,16 @@ export function specularCosAngle(sourceHeight: number, receiverHeight: number, d
  * @param reflection Reflection coefficient as a range of real and imaginary part.
  * @returns Excess attenuation in dB.
  */
-export function twoRayExcessAttenuation(sourceHeight: number, receiverHeight: number, distance: number, wavenumber: number, reflection: number[][]): number {
-  return call(() => engine().f64.twoRayExcessAttenuation(sourceHeight, receiverHeight, distance, wavenumber, complex(reflection)));
+export function twoRayExcessAttenuation(
+  sourceHeight: N,
+  receiverHeight: N,
+  distance: N,
+  wavenumber: N,
+  reflection: R,
+): N {
+  return call(() =>
+    f64().twoRayExcessAttenuation(sourceHeight, receiverHeight, distance, wavenumber, complex(reflection)),
+  );
 }
 
 /**
@@ -233,8 +267,8 @@ export function twoRayExcessAttenuation(sourceHeight: number, receiverHeight: nu
  * @param flowResistivity Flow resistivity in Pa s/m2, finite and greater than 0.
  * @returns One row: real part, imaginary part, dimensionless.
  */
-export function delanyBazleyImpedance(frequency: number, flowResistivity: number): number[][] {
-  return call(() => row(engine().f64.delanyBazleyImpedance(frequency, flowResistivity)));
+export function delanyBazleyImpedance(frequency: N, flowResistivity: N): R {
+  return call(() => row(f64().delanyBazleyImpedance(frequency, flowResistivity)));
 }
 
 /**
@@ -244,8 +278,8 @@ export function delanyBazleyImpedance(frequency: number, flowResistivity: number
  * @param cosAngle Cosine of the angle, from 0 to 1.
  * @returns One row: real part, imaginary part, dimensionless.
  */
-export function planeWaveReflectionCoefficient(impedance: number[][], cosAngle: number): number[][] {
-  return call(() => row(engine().f64.planeWaveReflectionCoefficient(complex(impedance), cosAngle)));
+export function planeWaveReflectionCoefficient(impedance: R, cosAngle: N): R {
+  return call(() => row(f64().planeWaveReflectionCoefficient(complex(impedance), cosAngle)));
 }
 
 /**
@@ -256,8 +290,8 @@ export function planeWaveReflectionCoefficient(impedance: number[][], cosAngle: 
  * @param launchAngle Launch angle in rad, finite.
  * @returns Radius in m.
  */
-export function rayRadiusOfCurvature(soundSpeed: number, gradient: number, launchAngle: number): number {
-  return call(() => engine().f64.rayRadiusOfCurvature(soundSpeed, gradient, launchAngle));
+export function rayRadiusOfCurvature(soundSpeed: N, gradient: N, launchAngle: N): N {
+  return call(() => f64().rayRadiusOfCurvature(soundSpeed, gradient, launchAngle));
 }
 
 /**
@@ -269,8 +303,8 @@ export function rayRadiusOfCurvature(soundSpeed: number, gradient: number, launc
  * @param distance Horizontal distance in m, finite.
  * @returns Height in m.
  */
-export function rayHeight(soundSpeed: number, gradient: number, launchAngle: number, distance: number): number {
-  return call(() => engine().f64.rayHeight(soundSpeed, gradient, launchAngle, distance));
+export function rayHeight(soundSpeed: N, gradient: N, launchAngle: N, distance: N): N {
+  return call(() => f64().rayHeight(soundSpeed, gradient, launchAngle, distance));
 }
 
 /**
@@ -282,8 +316,13 @@ export function rayHeight(soundSpeed: number, gradient: number, launchAngle: num
  * @param gradient Sound speed gradient in 1/s, finite.
  * @returns Distance in m.
  */
-export function shadowZoneDistance(sourceHeight: number, receiverHeight: number, soundSpeed: number, gradient: number): number {
-  return call(() => engine().f64.shadowZoneDistance(sourceHeight, receiverHeight, soundSpeed, gradient));
+export function shadowZoneDistance(
+  sourceHeight: N,
+  receiverHeight: N,
+  soundSpeed: N,
+  gradient: N,
+): N {
+  return call(() => f64().shadowZoneDistance(sourceHeight, receiverHeight, soundSpeed, gradient));
 }
 
 /**
@@ -294,8 +333,8 @@ export function shadowZoneDistance(sourceHeight: number, receiverHeight: number,
  * @param distance Distance in m, finite and greater than 0.
  * @returns Level in dB.
  */
-export function pointSourceLevel(soundPowerLevel: number, directivityFactor: number, distance: number): number {
-  return call(() => engine().f64.pointSourceLevel(soundPowerLevel, directivityFactor, distance));
+export function pointSourceLevel(soundPowerLevel: N, directivityFactor: N, distance: N): N {
+  return call(() => f64().pointSourceLevel(soundPowerLevel, directivityFactor, distance));
 }
 
 /**
@@ -305,8 +344,8 @@ export function pointSourceLevel(soundPowerLevel: number, directivityFactor: num
  * @param distance Distance in m, finite and greater than 0.
  * @returns Level change in dB.
  */
-export function divergenceBetween(referenceDistance: number, distance: number): number {
-  return call(() => engine().f64.divergenceBetween(referenceDistance, distance));
+export function divergenceBetween(referenceDistance: N, distance: N): N {
+  return call(() => f64().divergenceBetween(referenceDistance, distance));
 }
 
 /**
@@ -316,8 +355,8 @@ export function divergenceBetween(referenceDistance: number, distance: number): 
  * @param distance Distance in m, finite and greater than 0.
  * @returns Level in dB.
  */
-export function lineSourceLevel(soundPowerLevel: number, distance: number): number {
-  return call(() => engine().f64.lineSourceLevel(soundPowerLevel, distance));
+export function lineSourceLevel(soundPowerLevel: N, distance: N): N {
+  return call(() => f64().lineSourceLevel(soundPowerLevel, distance));
 }
 
 /**
@@ -329,6 +368,6 @@ export function lineSourceLevel(soundPowerLevel: number, distance: number): numb
  * @param end End of the line in m, finite and greater than start.
  * @returns Level in dB.
  */
-export function finiteLineSourceLevel(soundPowerLevel: number, distance: number, start: number, end: number): number {
-  return call(() => engine().f64.finiteLineSourceLevel(soundPowerLevel, distance, start, end));
+export function finiteLineSourceLevel(soundPowerLevel: N, distance: N, start: N, end: N): N {
+  return call(() => f64().finiteLineSourceLevel(soundPowerLevel, distance, start, end));
 }
