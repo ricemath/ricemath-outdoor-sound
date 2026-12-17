@@ -1,0 +1,131 @@
+with Ricemath_Outdoor_Sound.Float_Helpers;
+
+package body Ricemath_Outdoor_Sound.Barrier is
+   package H is new Float_Helpers (Real);
+   subtype Result is API.Result;
+   Good    : constant Result := (Success, 0, 0, 0.0);
+   function Invalid (Name, Reason : String) return Result
+   is (Invalid_Input,
+       Name'Length,
+       Reason'Length,
+       (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+   type Check_Kind is (Finite, Positive, Non_Negative);
+   function Check (Name : String; X : Real; Rule : Check_Kind) return Result;
+   function Geometry (Source, Edge, Receiver : API.Point) return Real;
+   function Check (Name : String; X : Real; Rule : Check_Kind) return Result is
+      Reason : constant String :=
+        (if not H.Is_Finite (X)
+         then "must be finite"
+         elsif Rule = Positive and then X <= 0.0
+         then "must be greater than 0"
+         elsif Rule = Non_Negative and then X < 0.0
+         then "must be at least 0"
+         else "");
+   begin
+      return (if Reason'Length = 0 then Good else Invalid (Name, Reason));
+   end Check;
+   function First (Left, Right : Result) return Result
+   is (if Left.Kind /= Success then Left else Right);
+   Reason  : constant String := "the result is not a finite value of the type";
+   Missing : constant Status := (No_Value, 0, Reason'Length, Reason);
+   function Value (Y : Real) return Result
+   is (if H.Is_Finite (Y)
+       then (Success, 0, 0, Y)
+       else (No_Value, 0, Missing.Reason_Length, Missing));
+   function Check_Point (Name : String; P : API.Point) return Result
+   is (First (Check (Name, P (1), Finite), Check (Name, P (2), Finite)));
+   function Geometry (Source, Edge, Receiver : API.Point) return Real is
+      Ux     : constant Real := Edge (1) - Source (1);
+      Uy     : constant Real := Edge (2) - Source (2);
+      Vx     : constant Real := Receiver (1) - Edge (1);
+      Vy     : constant Real := Receiver (2) - Edge (2);
+      A      : constant Real := H.Hypot (Ux, Uy);
+      B      : constant Real := H.Hypot (Vx, Vy);
+      D      : constant Real :=
+        H.Hypot (Receiver (1) - Source (1), Receiver (2) - Source (2));
+      Cr     : constant Real := Ux * Vy - Uy * Vx;
+      Dt     : constant Real := Ux * Vx + Uy * Vy;
+      Excess : constant Real :=
+        (if Dt > 0.0
+         then ((2.0 * Cr) * (Cr / (A * B + Dt))) / (A + B + D)
+         else 2.0 * (A * B - Dt) / (A + B + D));
+   begin
+      return (if Cr < 0.0 then Excess else -Excess);
+   end Geometry;
+   function Path_Difference (Source, Edge, Receiver : API.Point) return Result
+   is
+      Fault : constant Result :=
+        First
+          (Check_Point ("source", Source),
+           First
+             (Check_Point ("edge", Edge), Check_Point ("receiver", Receiver)));
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      elsif Receiver (1) <= Source (1) then
+         return Invalid ("receiver", "must be to the right of source");
+      end if;
+      return Value (Geometry (Source, Edge, Receiver));
+   end Path_Difference;
+   function Fresnel_Number (Path_Difference, Wavelength : Real) return Result
+   is
+      Fault : constant Result :=
+        First
+          (Check ("path_difference", Path_Difference, Finite),
+           Check ("wavelength", Wavelength, Positive));
+   begin
+      return
+        (if Fault.Kind /= Success
+         then Fault
+         else Value ((2.0 * Path_Difference) / Wavelength));
+   end Fresnel_Number;
+   function Attenuation
+     (Path_Difference, Wavelength, C2, C3, Meteorological_Factor : Real)
+      return Result
+   is
+      Fault : constant Result :=
+        First
+          (Check ("path_difference", Path_Difference, Finite),
+           First
+             (Check ("wavelength", Wavelength, Positive),
+              First
+                (Check ("c2", C2, Positive),
+                 First
+                   (Check ("c3", C3, Positive),
+                    Check
+                      ("meteorological_factor",
+                       Meteorological_Factor,
+                       Positive)))));
+      Text  : constant String := "the logarithm argument must be positive";
+      Arg   : Real;
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      elsif Meteorological_Factor > 1.0 then
+         return Invalid ("meteorological_factor", "must be at most 1");
+      end if;
+      Arg :=
+        H.From_F64 (3.0)
+        + ((((C2 / Wavelength) * C3) * Path_Difference)
+           * Meteorological_Factor);
+      if Arg > 0.0 then
+         return Value (10.0 * H.Log10 (Arg));
+      end if;
+      return (No_Value, 0, Text'Length, (No_Value, 0, Text'Length, Text));
+   end Attenuation;
+   function Kurze_Anderson_Attenuation (Fresnel_Number : Real) return Result is
+      Fault : constant Result :=
+        Check ("fresnel_number", Fresnel_Number, Non_Negative);
+   begin
+      if Fault.Kind /= Success then
+         return Fault;
+      elsif Fresnel_Number <= 0.0 then
+         return Value (5.0);
+      end if;
+      declare
+         S : constant Real := H.Sqrt ((2.0 * H.Pi) * Fresnel_Number);
+      begin
+         return Value (5.0 + 20.0 * H.Log10 (S / H.Tanh (S)));
+      end;
+   end Kurze_Anderson_Attenuation;
+end Ricemath_Outdoor_Sound.Barrier;

@@ -1,0 +1,29 @@
+with Ada.Containers.Indefinite_Vectors;
+with Ada.Containers.Vectors;
+with Ricemath_Outdoor_Sound;
+
+package Fixtures
+  with SPARK_Mode => Off
+is
+   --  The test reader uses IO, containers and IEEE arithmetic.
+   package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
+   subtype Row is Fields.Vector;
+   package Rows is new Ada.Containers.Vectors (Positive, Row, Fields."=");
+   type Table is tagged record
+      Columns : Fields.Vector;
+      Rows    : Fixtures.Rows.Vector;
+   end record;
+   Format_Error : exception;
+   function Split
+     (Text : String; Separator : Character := ASCII.HT) return Fields.Vector;
+   function Read (Path : String) return Table;
+   function Column (T : Table; Name : String) return Positive;
+   function Number (Field : String) return Long_Float;
+   generic
+      type Real is digits <>;
+      with package API is new Ricemath_Outdoor_Sound.Numerics (Real);
+   package Replays is
+      function Value_OK (Y, O, Scale, K : Long_Float) return Boolean;
+      function Matches (T : Table; R : Row; Got : API.Result) return Boolean;
+   end Replays;
+end Fixtures;
