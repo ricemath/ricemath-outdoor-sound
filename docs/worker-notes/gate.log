@@ -1,0 +1,281 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing required tool c++ fails before cargo
+ok 1 - missing required tool c++ fails before cargo
+  ---
+  duration_ms: 18.135408
+  type: 'test'
+  ...
+# Subtest: missing required tool cargo fails before cargo
+ok 2 - missing required tool cargo fails before cargo
+  ---
+  duration_ms: 13.070747
+  type: 'test'
+  ...
+# Subtest: missing required tool clang-tidy fails before cargo
+ok 3 - missing required tool clang-tidy fails before cargo
+  ---
+  duration_ms: 9.971494
+  type: 'test'
+  ...
+# Subtest: missing required tool cppcheck fails before cargo
+ok 4 - missing required tool cppcheck fails before cargo
+  ---
+  duration_ms: 14.050267
+  type: 'test'
+  ...
+# Subtest: missing required tool g++ fails before cargo
+ok 5 - missing required tool g++ fails before cargo
+  ---
+  duration_ms: 14.010741
+  type: 'test'
+  ...
+# Subtest: missing required tool gcc fails before cargo
+ok 6 - missing required tool gcc fails before cargo
+  ---
+  duration_ms: 13.376664
+  type: 'test'
+  ...
+# Subtest: missing required tool maturin fails before cargo
+ok 7 - missing required tool maturin fails before cargo
+  ---
+  duration_ms: 12.932263
+  type: 'test'
+  ...
+# Subtest: missing required tool node fails before cargo
+ok 8 - missing required tool node fails before cargo
+  ---
+  duration_ms: 13.238119
+  type: 'test'
+  ...
+# Subtest: missing required tool ruff fails before cargo
+ok 9 - missing required tool ruff fails before cargo
+  ---
+  duration_ms: 16.964617
+  type: 'test'
+  ...
+# Subtest: missing required tool rustup fails before cargo
+ok 10 - missing required tool rustup fails before cargo
+  ---
+  duration_ms: 17.756887
+  type: 'test'
+  ...
+# Subtest: missing required tool tsc fails before cargo
+ok 11 - missing required tool tsc fails before cargo
+  ---
+  duration_ms: 15.200108
+  type: 'test'
+  ...
+# Subtest: missing required Rust target fails before cargo
+ok 12 - missing required Rust target fails before cargo
+  ---
+  duration_ms: 18.478222
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported before cargo
+ok 13 - rustup failure is reported before cargo
+  ---
+  duration_ms: 15.617378
+  type: 'test'
+  ...
+# Subtest: missing fmt component fails in prerequisites
+ok 14 - missing fmt component fails in prerequisites
+  ---
+  duration_ms: 18.40441
+  type: 'test'
+  ...
+# Subtest: missing clippy component fails in prerequisites
+ok 15 - missing clippy component fails in prerequisites
+  ---
+  duration_ms: 20.154331
+  type: 'test'
+  ...
+# Subtest: workflow pin check accepts absent directory
+ok 16 - workflow pin check accepts absent directory
+  ---
+  duration_ms: 53.876231
+  type: 'test'
+  ...
+# Subtest: workflow pin check accepts ""
+ok 17 - workflow pin check accepts ""
+  ---
+  duration_ms: 57.915001
+  type: 'test'
+  ...
+# Subtest: workflow pin check accepts "    - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 \# v4\\n"
+ok 18 - workflow pin check accepts "    - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 \# v4\\n"
+  ---
+  duration_ms: 55.365658
+  type: 'test'
+  ...
+# Subtest: workflow pin check accepts "      uses: owner/repo/path@0123456789ABCDEF0123456789ABCDEF01234567 \# v1\\n"
+ok 19 - workflow pin check accepts "      uses: owner/repo/path@0123456789ABCDEF0123456789ABCDEF01234567 \# v1\\n"
+  ---
+  duration_ms: 62.015558
+  type: 'test'
+  ...
+# Subtest: workflow pin check rejects "    - uses: actions/checkout@v4\\n"
+ok 20 - workflow pin check rejects "    - uses: actions/checkout@v4\\n"
+  ---
+  duration_ms: 53.136391
+  type: 'test'
+  ...
+# Subtest: workflow pin check rejects "      uses: actions/checkout@0123456789abcdef0123456789abcdef01234567\\n"
+ok 21 - workflow pin check rejects "      uses: actions/checkout@0123456789abcdef0123456789abcdef01234567\\n"
+  ---
+  duration_ms: 60.078626
+  type: 'test'
+  ...
+# Subtest: lint and microcontroller steps have no optional prerequisite paths
+ok 22 - lint and microcontroller steps have no optional prerequisite paths
+  ---
+  duration_ms: 1.312697
+  type: 'test'
+  ...
+# Subtest: given real release files, when validated, then empty owner fields pass
+ok 23 - given real release files, when validated, then empty owner fields pass
+  ---
+  duration_ms: 45.813658
+  type: 'test'
+  ...
+# Subtest: given Zenodo with filled or incorrect doi, when validated, then it fails
+ok 24 - given Zenodo with filled or incorrect doi, when validated, then it fails
+  ---
+  duration_ms: 54.962979
+  type: 'test'
+  ...
+# Subtest: given Zenodo with filled or incorrect publication_date, when validated, then it fails
+ok 25 - given Zenodo with filled or incorrect publication_date, when validated, then it fails
+  ---
+  duration_ms: 56.307404
+  type: 'test'
+  ...
+# Subtest: given Zenodo with filled or incorrect orcid, when validated, then it fails
+ok 26 - given Zenodo with filled or incorrect orcid, when validated, then it fails
+  ---
+  duration_ms: 42.708711
+  type: 'test'
+  ...
+# Subtest: given Zenodo with filled or incorrect title, when validated, then it fails
+ok 27 - given Zenodo with filled or incorrect title, when validated, then it fails
+  ---
+  duration_ms: 57.120785
+  type: 'test'
+  ...
+# Subtest: given Zenodo with filled or incorrect license, when validated, then it fails
+ok 28 - given Zenodo with filled or incorrect license, when validated, then it fails
+  ---
+  duration_ms: 43.401127
+  type: 'test'
+  ...
+# Subtest: given CFF with filled doi, when validated, then it fails
+ok 29 - given CFF with filled doi, when validated, then it fails
+  ---
+  duration_ms: 54.838961
+  type: 'test'
+  ...
+# Subtest: given CFF with filled date-released, when validated, then it fails
+ok 30 - given CFF with filled date-released, when validated, then it fails
+  ---
+  duration_ms: 52.273441
+  type: 'test'
+  ...
+# Subtest: given CFF with filled orcid, when validated, then it fails
+ok 31 - given CFF with filled orcid, when validated, then it fails
+  ---
+  duration_ms: 51.733549
+  type: 'test'
+  ...
+# Subtest: given CFF with explicitly empty owner fields, when validated, then it passes
+ok 32 - given CFF with explicitly empty owner fields, when validated, then it passes
+  ---
+  duration_ms: 80.62038
+  type: 'test'
+  ...
+# Subtest: given CI workflow, when inspected, then both events run setup, tests and the gate with pinned actions
+ok 33 - given CI workflow, when inspected, then both events run setup, tests and the gate with pinned actions
+  ---
+  duration_ms: 56.611631
+  type: 'test'
+  ...
+# Subtest: given Zenodo with malformed JSON, when validated, then it fails
+ok 34 - given Zenodo with malformed JSON, when validated, then it fails
+  ---
+  duration_ms: 41.431513
+  type: 'test'
+  ...
+# Subtest: given Zenodo with missing fields, when validated, then it fails
+ok 35 - given Zenodo with missing fields, when validated, then it fails
+  ---
+  duration_ms: 49.007055
+  type: 'test'
+  ...
+# Subtest: given the package list of this repository, when checked, then it passes with count and size
+ok 36 - given the package list of this repository, when checked, then it passes with count and size
+  ---
+  duration_ms: 157.558676
+  type: 'test'
+  ...
+# Subtest: given a package list with tools/gate.sh, when checked, then it fails and names the path
+ok 37 - given a package list with tools/gate.sh, when checked, then it fails and names the path
+  ---
+  duration_ms: 72.966273
+  type: 'test'
+  ...
+# Subtest: given a package list without LICENSE-MIT, when checked, then it fails
+ok 38 - given a package list without LICENSE-MIT, when checked, then it fails
+  ---
+  duration_ms: 75.792732
+  type: 'test'
+  ...
+# Subtest: given a cargo that exits 1, when checked, then it fails
+ok 39 - given a cargo that exits 1, when checked, then it fails
+  ---
+  duration_ms: 74.732062
+  type: 'test'
+  ...
+# Subtest: given the release workflow, when inspected, then it publishes with the organisation token from a v tag only
+ok 40 - given the release workflow, when inspected, then it publishes with the organisation token from a v tag only
+  ---
+  duration_ms: 66.519681
+  type: 'test'
+  ...
+# Subtest: given the token at job level or in a second step, when the release workflow is checked, then the check fails
+ok 41 - given the token at job level or in a second step, when the release workflow is checked, then the check fails
+  ---
+  duration_ms: 4.088483
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1886.117385
+
+== workflow actions are pinned by full commit hash
+
+== release files: CITATION.cff and .zenodo.json
+
+== Python package version equals the crate version
+
+== crates.io package: file list and size
+crates.io package: 43 files, archive 118822 bytes
+
+== PyPI: wheels.yml publishes only on a py-v tag, with trusted publishing and pinned actions
+wheels.yml: publish job checked
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 7 specs, 25 functions, 25 implemented, all consistent
+
+== shared user pages and page-check regression tests
+go/README.md: missing Languages line
+
+== cargo fmt --check
