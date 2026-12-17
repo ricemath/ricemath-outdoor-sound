@@ -78,6 +78,7 @@ static XLOPER12 *finish(int32_t status, double value)
 }
 
 #define DEF_B1(fn) \
+    XLL_EXPORT XLOPER12 *xll_##fn(double a); \
     XLL_EXPORT XLOPER12 *xll_##fn(double a) \
     { \
         double out = 0.0; \
@@ -86,6 +87,7 @@ static XLOPER12 *finish(int32_t status, double value)
         return finish(status, out); \
     }
 #define DEF_B2(fn) \
+    XLL_EXPORT XLOPER12 *xll_##fn(double a, double b); \
     XLL_EXPORT XLOPER12 *xll_##fn(double a, double b) \
     { \
         double out = 0.0; \
@@ -94,6 +96,7 @@ static XLOPER12 *finish(int32_t status, double value)
         return finish(status, out); \
     }
 #define DEF_B3(fn) \
+    XLL_EXPORT XLOPER12 *xll_##fn(double a, double b, double c); \
     XLL_EXPORT XLOPER12 *xll_##fn(double a, double b, double c) \
     { \
         double out = 0.0; \

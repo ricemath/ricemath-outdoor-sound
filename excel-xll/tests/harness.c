@@ -44,6 +44,7 @@ static void to_text(const XLOPER12 *op, char *out)
 
 static XCHAR g_module_name[16] = {11, 'h', 'a', 'r', 'n', 'e', 's', 's', '.', 'x', 'l', 'l'};
 
+__declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 **args, XLOPER12 *result);
 __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 **args, XLOPER12 *result)
 {
     if (xlfn == xlfRegister) {
@@ -231,6 +232,7 @@ int main(int argc, char **argv)
     }
 #include "udf_list.h"
 #undef UDF_X
-    (void)printf("harness: %zu rows registered, %zu UDFs checked, %d failures\n", g_reg_count, checked, g_failures);
+    (void)printf("harness: %lu rows registered, %lu UDFs checked, %d failures\n", (unsigned long)g_reg_count,
+                 (unsigned long)checked, g_failures);
     return g_failures == 0 ? 0 : 1;
 }
