@@ -450,7 +450,7 @@ for (const tool of tools.slice(1)) {
     const result = run(t, { missing: tool });
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, new RegExp(`${skipped}${tool}`));
-    assert.match(result.stdout, /AUNIT: 0\.1\.1/);
+    assert.match(result.stdout, /AUNIT: 0\.1\.2/);
   });
 }
 for (const tool of tools) {
@@ -472,7 +472,7 @@ test('Given all Ada tools, when gate runs, then strict checks and AUnit run', (t
   assert.match(result.stdout, /gnatformat --check/);
   assert.match(result.stdout, /gnatcheck .* -rules -from=ada\/gnatcheck.rules/);
   assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver --warnings=error --checks-as-errors=on/);
-  assert.match(result.stdout, /AUNIT: 0\.1\.1/);
+  assert.match(result.stdout, /AUNIT: 0\.1\.2/);
 });
 test('Given gprbuild, when building Ada tests, then no file is left under ada', (t) => {
   if (spawnSync('gprbuild', ['--version']).error) return t.skip('gprbuild missing');
