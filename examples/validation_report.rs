@@ -13,6 +13,7 @@
 //! `f64`) and the text of the error, with tabs between them and `-` for none. The last line is
 //! `END` and the count of the lines before it.
 
+use core::fmt::Write as _;
 use core::panic::AssertUnwindSafe;
 use std::fs;
 use std::io::Write;
@@ -344,7 +345,7 @@ fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
 }
 
 /// The text of a panic caught around a replay.
-fn panic_message(name: &str, payload: Box<dyn core::any::Any + Send>) -> String {
+fn panic_message(name: &str, payload: &(dyn core::any::Any + Send)) -> String {
     payload
         .downcast_ref::<String>()
         .cloned()
@@ -360,7 +361,7 @@ fn panic_message(name: &str, payload: Box<dyn core::any::Any + Send>) -> String 
 fn caught_report<T: Float>(name: &str, call: &Call<T>) -> Result<Report, String> {
     match panic::catch_unwind(AssertUnwindSafe(|| replay(name, call))) {
         Ok(result) => result,
-        Err(payload) => Err(panic_message(name, payload)),
+        Err(payload) => Err(panic_message(name, &*payload)),
     }
 }
 
@@ -593,7 +594,7 @@ fn emit_fixture_results() -> ExitCode {
         return ExitCode::FAILURE;
     };
     let count = n64 + n32;
-    lines.push_str(&format!("END {count}\n"));
+    let _ = writeln!(lines, "END {count}");
     match std::io::stdout().write_all(lines.as_bytes()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(_) => ExitCode::FAILURE,
