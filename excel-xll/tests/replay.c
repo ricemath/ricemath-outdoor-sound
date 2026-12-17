@@ -53,73 +53,45 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
 }
 
 /* uc_<fn> calls the UDF through its GetProcAddress pointer; cc_<fn> calls the C export. */
-#define RD_UC(fn, sig, ...) \
+#define RD_UC(fn, sig, ucargs) \
     static XLOPER12 *uc_##fn(FARPROC p, const double *a, size_t n) \
     { \
-        sig f = NULL; \
-        (void)a; \
-        (void)n; \
+        XLOPER12 *(*f) sig = NULL; \
+        (void)a; (void)n; \
         memcpy((void *)&f, (const void *)&p, sizeof f); \
-        return f(__VA_ARGS__); \
+        return f ucargs; \
     }
-#define RD_NUM(fn, sig, cargs, ...) \
+#define RD_NUM(fn, sig, cargs, ucargs) \
     static int32_t cc_##fn(const double *a, size_t n, double *o, rm_outdoorsound_error_detail *d) \
     { \
-        (void)a; \
-        (void)n; \
-        return rm_outdoorsound_##fn(cargs); \
+        (void)a; (void)n; \
+        return rm_outdoorsound_##fn cargs; \
     } \
-    RD_UC(fn, sig, __VA_ARGS__)
+    RD_UC(fn, sig, ucargs)
 /* A complex result: cc returns re and im in o[0] and o[1]. */
-#define RD_CPLX(fn, sig, cargs, ...) \
+#define RD_CPLX(fn, sig, cargs, ucargs) \
     static int32_t cc_##fn(const double *a, size_t n, double *o, rm_outdoorsound_error_detail *d) \
     { \
         rm_outdoorsound_complex c = {0.0, 0.0}; \
-        int32_t status = rm_outdoorsound_##fn(cargs); \
+        int32_t status = rm_outdoorsound_##fn cargs; \
         (void)n; \
         o[0] = c.re; \
         o[1] = c.im; \
         return status; \
     } \
-    RD_UC(fn, sig, __VA_ARGS__)
+    RD_UC(fn, sig, ucargs)
 
-typedef XLOPER12 *(*sig_B1)(double);
-typedef XLOPER12 *(*sig_B2)(double, double);
-typedef XLOPER12 *(*sig_B3)(double, double, double);
-typedef XLOPER12 *(*sig_B4)(double, double, double, double);
-typedef XLOPER12 *(*sig_B5)(double, double, double, double, double);
-typedef XLOPER12 *(*sig_P3)(XLOPER12 *, XLOPER12 *, XLOPER12 *);
-typedef XLOPER12 *(*sig_BBS)(double, double, XLOPER12 *);
-typedef XLOPER12 *(*sig_W2)(XLOPER12 *, XLOPER12 *);
-typedef XLOPER12 *(*sig_B4P)(double, double, double, double, XLOPER12 *);
-typedef XLOPER12 *(*sig_C2)(double, double);
-typedef XLOPER12 *(*sig_QB)(XLOPER12 *, double);
-
-#define CA_B1 a[0], o, d
-#define CA_B2 a[0], a[1], o, d
-#define CA_B3 a[0], a[1], a[2], o, d
-#define CA_B4 a[0], a[1], a[2], a[3], o, d
-#define CA_B5 a[0], a[1], a[2], a[3], a[4], o, d
-#define CA_P3 &a[0], &a[2], &a[4], o, d
-#define CA_BBS a[0], a[1], &a[2], n - 2u, o, d
-#define CA_W2 a, n / 2u, &a[n / 2u], n / 2u, o, d
-#define CA_B4P a[0], a[1], a[2], a[3], &a[4], o, d
-#define CA_C2 a[0], a[1], &c, d
-#define CA_QB &a[0], a[2], &c, d
-
-#define RD_B1(fn) RD_NUM(fn, sig_B1, CA_B1, a[0])
-#define RD_B2(fn) RD_NUM(fn, sig_B2, CA_B2, a[0], a[1])
-#define RD_B3(fn) RD_NUM(fn, sig_B3, CA_B3, a[0], a[1], a[2])
-#define RD_B4(fn) RD_NUM(fn, sig_B4, CA_B4, a[0], a[1], a[2], a[3])
-#define RD_B5(fn) RD_NUM(fn, sig_B5, CA_B5, a[0], a[1], a[2], a[3], a[4])
-#define RD_P3(fn) RD_NUM(fn, sig_P3, CA_P3, mk(0, &a[0], 2u), mk(1, &a[2], 2u), mk(2, &a[4], 2u))
-#define RD_BBS(fn) RD_NUM(fn, sig_BBS, CA_BBS, a[0], a[1], mk(0, &a[2], n - 2u))
-#define RD_W2(fn) RD_NUM(fn, sig_W2, CA_W2, mk(0, a, n / 2u), mk(1, &a[n / 2u], n / 2u))
-#define RD_B4P(fn) RD_NUM(fn, sig_B4P, CA_B4P, a[0], a[1], a[2], a[3], mk(0, &a[4], 2u))
-#define RD_C2(fn) RD_CPLX(fn, sig_C2, CA_C2, a[0], a[1])
-#define RD_QB(fn) RD_CPLX(fn, sig_QB, CA_QB, mk(0, &a[0], 2u), a[2])
-
-
+#define RD_B1(fn) RD_NUM(fn, (double), (a[0], o, d), (a[0]))
+#define RD_B2(fn) RD_NUM(fn, (double, double), (a[0], a[1], o, d), (a[0], a[1]))
+#define RD_B3(fn) RD_NUM(fn, (double, double, double), (a[0], a[1], a[2], o, d), (a[0], a[1], a[2]))
+#define RD_B4(fn) RD_NUM(fn, (double, double, double, double), (a[0], a[1], a[2], a[3], o, d), (a[0], a[1], a[2], a[3]))
+#define RD_B5(fn) RD_NUM(fn, (double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4], o, d), (a[0], a[1], a[2], a[3], a[4]))
+#define RD_P3(fn) RD_NUM(fn, (XLOPER12 *, XLOPER12 *, XLOPER12 *), (&a[0], &a[2], &a[4], o, d), (mk(0, &a[0], 2u), mk(1, &a[2], 2u), mk(2, &a[4], 2u)))
+#define RD_BBS(fn) RD_NUM(fn, (double, double, XLOPER12 *), (a[0], a[1], &a[2], n - 2u, o, d), (a[0], a[1], mk(0, &a[2], n - 2u)))
+#define RD_W2(fn) RD_NUM(fn, (XLOPER12 *, XLOPER12 *), (a, n / 2u, &a[n / 2u], n / 2u, o, d), (mk(0, a, n / 2u), mk(1, &a[n / 2u], n / 2u)))
+#define RD_B4P(fn) RD_NUM(fn, (double, double, double, double, XLOPER12 *), (a[0], a[1], a[2], a[3], &a[4], o, d), (a[0], a[1], a[2], a[3], mk(0, &a[4], 2u)))
+#define RD_C2(fn) RD_CPLX(fn, (double, double), (a[0], a[1], &c, d), (a[0], a[1]))
+#define RD_QB(fn) RD_CPLX(fn, (XLOPER12 *, double), (&a[0], a[2], &c, d), (mk(0, &a[0], 2u), a[2]))
 
 #define META_B1 "QB$", 1u, 0, 1
 #define META_B2 "QBB$", 2u, 0, 1
