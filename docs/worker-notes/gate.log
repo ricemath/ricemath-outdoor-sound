@@ -1213,3 +1213,266 @@ ok  	github.com/ricemath/ricemath-outdoor-sound/go	0.006s
 == C library: header is generated
 
 == Ada: gate regression tests
+TAP version 13
+# Subtest: Given no gprbuild, when Ada gate runs, then all five steps skip and end green
+ok 1 - Given no gprbuild, when Ada gate runs, then all five steps skip and end green
+  ---
+  duration_ms: 16.940906
+  type: 'test'
+  ...
+# Subtest: Given no gnatformat, when Ada gate runs, then only that step skips
+ok 2 - Given no gnatformat, when Ada gate runs, then only that step skips
+  ---
+  duration_ms: 56.103676
+  type: 'test'
+  ...
+# Subtest: Given no gnatcheck, when Ada gate runs, then only that step skips
+ok 3 - Given no gnatcheck, when Ada gate runs, then only that step skips
+  ---
+  duration_ms: 49.949649
+  type: 'test'
+  ...
+# Subtest: Given no gnatprove, when Ada gate runs, then only that step skips
+ok 4 - Given no gnatprove, when Ada gate runs, then only that step skips
+  ---
+  duration_ms: 51.201032
+  type: 'test'
+  ...
+# Subtest: Given failing gprbuild, when Ada gate runs, then it fails
+ok 5 - Given failing gprbuild, when Ada gate runs, then it fails
+  ---
+  duration_ms: 15.926123
+  type: 'test'
+  ...
+# Subtest: Given failing gnatformat, when Ada gate runs, then it fails
+ok 6 - Given failing gnatformat, when Ada gate runs, then it fails
+  ---
+  duration_ms: 22.228936
+  type: 'test'
+  ...
+# Subtest: Given failing gnatcheck, when Ada gate runs, then it fails
+ok 7 - Given failing gnatcheck, when Ada gate runs, then it fails
+  ---
+  duration_ms: 23.66982
+  type: 'test'
+  ...
+# Subtest: Given failing gnatprove, when Ada gate runs, then it fails
+ok 8 - Given failing gnatprove, when Ada gate runs, then it fails
+  ---
+  duration_ms: 32.340041
+  type: 'test'
+  ...
+# Subtest: Given missing AUnit, when Ada gate runs, then tests skip
+ok 9 - Given missing AUnit, when Ada gate runs, then tests skip
+  ---
+  duration_ms: 42.126523
+  type: 'test'
+  ...
+# Subtest: Given all Ada tools, when gate runs, then strict checks and AUnit run
+ok 10 - Given all Ada tools, when gate runs, then strict checks and AUnit run
+  ---
+  duration_ms: 59.670392
+  type: 'test'
+  ...
+# Subtest: Given gprbuild, when building Ada tests, then no file is left under ada
+ok 11 - Given gprbuild, when building Ada tests, then no file is left under ada
+  ---
+  duration_ms: 11919.579581
+  type: 'test'
+  ...
+# Subtest: Given Cargo version, when Alire metadata is read, then versions agree
+ok 12 - Given Cargo version, when Alire metadata is read, then versions agree
+  ---
+  duration_ms: 0.712318
+  type: 'test'
+  ...
+# Subtest: Given a failing AUnit test, when gate runs, then it fails
+ok 13 - Given a failing AUnit test, when gate runs, then it fails
+  ---
+  duration_ms: 54.336845
+  type: 'test'
+  ...
+# Subtest: Given the Ada crate, when units are counted, then the fixture support file budget holds
+ok 14 - Given the Ada crate, when units are counted, then the fixture support file budget holds
+  ---
+  duration_ms: 1.613452
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12373.212379
+
+== Ada: build with warnings as errors
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: SPARK silver proof at level 2
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (14 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-135834-d6d8233d64ef42e2bad41b04b7411691/demand-9196c90dfdd7442f856f79f70850a271-20261216-195913/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+gprbuild: "ada_tests" up to date
+gprbuild: "example_main" up to date
+
+OK Given Rust API, when Ada values are read, then they agree
+OK Given fixtures and helpers, when replayed, then bounds hold
+OK Given absorption fixtures, when replayed, then both types pass
+OK Given propagation fixtures, when replayed, then both types pass
+OK Given ground and reflection, when checked, then properties hold
+OK Given rays and spreading, when replayed, then both types pass
+OK Given docs/ada.md, when the example runs, then page agrees
+
+Total Tests Run:   7
+Successful Tests:  7
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 155, failed: 0
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports, 26 Functions members
+readme check: 25 function sections
+wasm replay: 1915 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/OutdoorSound.pm syntax OK
+perl/lib/Math/RiceMath/OutdoorSound/Error.pm syntax OK
+perl/lib/Math/RiceMath/OutdoorSound/FFI.pm syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/OutdoorSound.pm source OK
+perl/lib/Math/RiceMath/OutdoorSound/Error.pm source OK
+perl/lib/Math/RiceMath/OutdoorSound/FFI.pm source OK
+perl/t/21-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/lib/Replay.pm source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/22-pod.t source OK
+perl/t/02-part2.t source OK
+perl/t/00-dist.t source OK
+perl/t/03-part3.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=3588,  3 wallclock secs ( 0.36 usr  0.05 sys +  2.52 cusr  0.58 csys =  3.51 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::OutdoorSound
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-OutdoorSound-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-OutdoorSound-v0.1.1', 'best');"
+mkdir Math-RiceMath-OutdoorSound-v0.1.1
+mkdir Math-RiceMath-OutdoorSound-v0.1.1/t
+mkdir Math-RiceMath-OutdoorSound-v0.1.1/lib
+mkdir Math-RiceMath-OutdoorSound-v0.1.1/lib/Math
+mkdir Math-RiceMath-OutdoorSound-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-OutdoorSound-v0.1.1/lib/Math/RiceMath/OutdoorSound
+mkdir Math-RiceMath-OutdoorSound-v0.1.1/examples
+mkdir Math-RiceMath-OutdoorSound-v0.1.1/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-OutdoorSound-v0.1.1.tar Math-RiceMath-OutdoorSound-v0.1.1
+Math-RiceMath-OutdoorSound-v0.1.1/
+Math-RiceMath-OutdoorSound-v0.1.1/META.json
+Math-RiceMath-OutdoorSound-v0.1.1/META.yml
+Math-RiceMath-OutdoorSound-v0.1.1/LICENSE
+Math-RiceMath-OutdoorSound-v0.1.1/.perlcriticrc
+Math-RiceMath-OutdoorSound-v0.1.1/.perltidyrc
+Math-RiceMath-OutdoorSound-v0.1.1/README.md
+Math-RiceMath-OutdoorSound-v0.1.1/examples/
+Math-RiceMath-OutdoorSound-v0.1.1/examples/example.pl
+Math-RiceMath-OutdoorSound-v0.1.1/MANIFEST
+Math-RiceMath-OutdoorSound-v0.1.1/lib/
+Math-RiceMath-OutdoorSound-v0.1.1/lib/Math/
+Math-RiceMath-OutdoorSound-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-OutdoorSound-v0.1.1/lib/Math/RiceMath/OutdoorSound.pm
+Math-RiceMath-OutdoorSound-v0.1.1/lib/Math/RiceMath/OutdoorSound/
+Math-RiceMath-OutdoorSound-v0.1.1/lib/Math/RiceMath/OutdoorSound/FFI.pm
+Math-RiceMath-OutdoorSound-v0.1.1/lib/Math/RiceMath/OutdoorSound/Error.pm
+Math-RiceMath-OutdoorSound-v0.1.1/Makefile.PL
+Math-RiceMath-OutdoorSound-v0.1.1/t/
+Math-RiceMath-OutdoorSound-v0.1.1/t/03-part3.t
+Math-RiceMath-OutdoorSound-v0.1.1/t/20-docs.t
+Math-RiceMath-OutdoorSound-v0.1.1/t/02-part2.t
+Math-RiceMath-OutdoorSound-v0.1.1/t/01-smoke.t
+Math-RiceMath-OutdoorSound-v0.1.1/t/10-replay.t
+Math-RiceMath-OutdoorSound-v0.1.1/t/00-dist.t
+Math-RiceMath-OutdoorSound-v0.1.1/t/lib/
+Math-RiceMath-OutdoorSound-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-OutdoorSound-v0.1.1/t/21-dist.t
+Math-RiceMath-OutdoorSound-v0.1.1/t/22-pod.t
+Math-RiceMath-OutdoorSound-v0.1.1/Changes
+rm -rf Math-RiceMath-OutdoorSound-v0.1.1
+gzip --best Math-RiceMath-OutdoorSound-v0.1.1.tar
+Created Math-RiceMath-OutdoorSound-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::OutdoorSound
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/OutdoorSound.pm blib/lib/Math/RiceMath/OutdoorSound.pm
+cp lib/Math/RiceMath/OutdoorSound/Error.pm blib/lib/Math/RiceMath/OutdoorSound/Error.pm
+cp lib/Math/RiceMath/OutdoorSound/FFI.pm blib/lib/Math/RiceMath/OutdoorSound/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... skipped: repository checkout required
+t/03-part3.t ... skipped: repository results required
+t/10-replay.t .. skipped: repository results required
+t/20-docs.t .... skipped: repository checkout required
