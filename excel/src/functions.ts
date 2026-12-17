@@ -20,7 +20,6 @@ const complex = (range: R): Complex => ({ re: cell(range, 0), im: cell(range, 1)
 /** A complex result as a one-row array. */
 const row = (value: Complex): R => [[value.re, value.im]];
 
-
 /**
  * Saturation vapour pressure divided by the reference pressure.
  * @customfunction SATURATION_PRESSURE_RATIO

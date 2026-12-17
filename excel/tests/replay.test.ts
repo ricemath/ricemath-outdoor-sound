@@ -48,12 +48,19 @@ await test("every R line of a bound function replays with equal bits", async ():
     let actual: number[] = [];
     let error = "";
     try {
-      const result = (custom as (...a: unknown[]) => unknown)(...(shapes[name]?.(row.args) ?? row.args));
+      const result = (custom as (...a: unknown[]) => unknown)(
+        ...(shapes[name]?.(row.args) ?? row.args),
+      );
       actual = typeof result === "number" ? [result] : (result as number[][]).flat();
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught);
     }
-    const want = row.status !== 0 ? ([1, 2].includes(row.status & 0xff) ? "#NUM!" : "#VALUE!") : row.expected.map(toBits).join(";");
+    const want =
+      row.status !== 0
+        ? [1, 2].includes(row.status & 0xff)
+          ? "#NUM!"
+          : "#VALUE!"
+        : row.expected.map(toBits).join(";");
     const got =
       row.status !== 0 ? error.slice(0, want.length) : error + actual.map(toBits).join(";");
     if (want !== got) {
