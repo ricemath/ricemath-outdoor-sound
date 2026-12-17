@@ -26,7 +26,7 @@ static int excel12v(int xlfn, XLOPER12 *result, int count, XLOPER12 **args)
         if (found == NULL) {
             return xlretFailed;
         }
-        memcpy(&callback, &found, sizeof callback);
+        memcpy((void *)&callback, (const void *)&found, sizeof callback);
     }
     return callback(xlfn, count, args, result);
 }

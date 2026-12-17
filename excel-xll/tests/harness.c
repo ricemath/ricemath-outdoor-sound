@@ -129,7 +129,7 @@ static int check_B1(const char *name, FARPROC proc, c1_t cfn)
     double out = 0.0;
     rm_outdoorsound_error_detail detail = {0};
     int32_t status = cfn(VALID1[0], &out, &detail);
-    memcpy(&udf, &proc, sizeof udf);
+    memcpy((void *)&udf, (const void *)&proc, sizeof udf);
     check_value(name, udf(VALID1[0]), status, out);
     status = cfn(-1.0, &out, &detail);
     check_error(name, udf(-1.0), status);
@@ -142,7 +142,7 @@ static int check_B2(const char *name, FARPROC proc, c2_t cfn)
     double out = 0.0;
     rm_outdoorsound_error_detail detail = {0};
     int32_t status = cfn(VALID2[0], VALID2[1], &out, &detail);
-    memcpy(&udf, &proc, sizeof udf);
+    memcpy((void *)&udf, (const void *)&proc, sizeof udf);
     check_value(name, udf(VALID2[0], VALID2[1]), status, out);
     status = cfn(-1.0, -1.0, &out, &detail);
     check_error(name, udf(-1.0, -1.0), status);
@@ -155,7 +155,7 @@ static int check_B3(const char *name, FARPROC proc, c3_t cfn)
     double out = 0.0;
     rm_outdoorsound_error_detail detail = {0};
     int32_t status = cfn(VALID[0], VALID[1], VALID[2], &out, &detail);
-    memcpy(&udf, &proc, sizeof udf);
+    memcpy((void *)&udf, (const void *)&proc, sizeof udf);
     check_value(name, udf(VALID[0], VALID[1], VALID[2]), status, out);
     status = cfn(-1.0, -1.0, -1.0, &out, &detail);
     check_error(name, udf(-1.0, -1.0, -1.0), status);
@@ -215,7 +215,7 @@ int main(int argc, char **argv)
         fail("export missing", "xlAutoOpen");
         return 1;
     }
-    memcpy(&auto_open, &found, sizeof auto_open);
+    memcpy((void *)&auto_open, (const void *)&found, sizeof auto_open);
     if (auto_open() != 1) {
         fail("xlAutoOpen did not return 1", "xlAutoOpen");
     }

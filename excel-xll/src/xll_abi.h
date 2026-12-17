@@ -2,7 +2,7 @@
 #ifndef XLL_ABI_H
 #define XLL_ABI_H
 
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error "excel-xll is 64-bit Windows only"
 #endif
 
