@@ -1,2 +1,3 @@
 Start: fix R DESCRIPTION install failure in gate (author/maintainer field). Check r/DESCRIPTION.
 - 2026-12-17T16:10:44Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: .github/workflows/cpan.yml, .gitignore, CITATION.cff, Cargo.lock, Cargo.toml, ada/alire.toml, ada/src/ricemath_outdoor_sound.ads, capi/Cargo.toml, docs/c-api.md, docs/logs/gate.log, docs/matlab.md, docs/python-release.md.
+- 2026-12-17T16:11:45Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: .github/workflows/cpan.yml, .gitignore, CITATION.cff, Cargo.lock, Cargo.toml, ada/alire.toml, ada/src/ricemath_outdoor_sound.ads, capi/Cargo.toml, docs/c-api.md, docs/logs/gate.log, docs/matlab.md, docs/python-release.md.
