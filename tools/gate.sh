@@ -773,7 +773,7 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/xll/fixture_results.tsv
 mkdir -p target/xll/wine target/xll/tmp
-XDG_RUNTIME_DIR="$PWD/target/xll/tmp" TMPDIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+env -u WAYLAND_DISPLAY -u DISPLAY XDG_RUNTIME_DIR="$PWD/target/xll/tmp" TMPDIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_outdoorsound.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps: $((SECONDS - xll_started)) s"
 
