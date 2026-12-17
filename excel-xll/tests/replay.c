@@ -6,19 +6,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-
 #include "ricemath_outdoorsound.h"
 #include "xll_abi.h"
-
 #define CELL_CAP 64u
 #define LINE_CAP 4096u
 #define REPLAY_SHOW 10u
 #define STATUS_KIND_MASK 255
 #define A_WEIGHTED_NUMBER 11u
-
 typedef int32_t (*cc_t)(const double *, size_t, double *, rm_outdoorsound_error_detail *);
 typedef XLOPER12 *(*uc_t)(FARPROC, const double *, size_t);
-
 typedef struct {
     const char *name, *proc, *excel;
     cc_t cc;
@@ -27,14 +23,11 @@ typedef struct {
     size_t need;
     int variable, parts;
 } row_t;
-
 typedef struct {
     unsigned long skipped_empty, replayed, skipped_f32, unregistered, differences, records;
 } counts_t;
-
 static XLOPER12 g_ops[3];
 static XLOPER12 g_cells[3][CELL_CAP];
-/* A one-row xltypeMulti of the numbers v[0..len), as Excel passes a slice after xlCoerce. */
 static XLOPER12 *mk(size_t slot, const double *v, size_t len)
 {
     size_t count = len < CELL_CAP ? len : CELL_CAP;
@@ -51,8 +44,6 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
     op->xltype = xltypeMulti;
     return op;
 }
-
-/* uc_<fn>: the UDF through its GetProcAddress pointer; cc_<fn>: the C export (complex: re, im in o[0], o[1]). */
 #define RD_UC(fn, sig, ucargs) \
     static XLOPER12 *uc_##fn(FARPROC p, const double *a, size_t n) \
     { \
@@ -79,12 +70,16 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
         return status; \
     } \
     RD_UC(fn, sig, ucargs)
-
-#define RD_B1(fn) RD_NUM(fn, (double), (a[0], o, d), (a[0]))
-#define RD_B2(fn) RD_NUM(fn, (double, double), (a[0], a[1], o, d), (a[0], a[1]))
-#define RD_B3(fn) RD_NUM(fn, (double, double, double), (a[0], a[1], a[2], o, d), (a[0], a[1], a[2]))
-#define RD_B4(fn) RD_NUM(fn, (double, double, double, double), (a[0], a[1], a[2], a[3], o, d), (a[0], a[1], a[2], a[3]))
-#define RD_B5(fn) RD_NUM(fn, (double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4], o, d), (a[0], a[1], a[2], a[3], a[4]))
+#define A1 a[0]
+#define A2 A1, a[1]
+#define A3 A2, a[2]
+#define A4 A3, a[3]
+#define A5 A4, a[4]
+#define RD_B1(fn) RD_NUM(fn, (double), (A1, o, d), (A1))
+#define RD_B2(fn) RD_NUM(fn, (double, double), (A2, o, d), (A2))
+#define RD_B3(fn) RD_NUM(fn, (double, double, double), (A3, o, d), (A3))
+#define RD_B4(fn) RD_NUM(fn, (double, double, double, double), (A4, o, d), (A4))
+#define RD_B5(fn) RD_NUM(fn, (double, double, double, double, double), (A5, o, d), (A5))
 #define RD_P3(fn) RD_NUM(fn, (XLOPER12 *, XLOPER12 *, XLOPER12 *), (&a[0], &a[2], &a[4], o, d), (mk(0, &a[0], 2u), mk(1, &a[2], 2u), mk(2, &a[4], 2u)))
 #define RD_BBS(fn) RD_NUM(fn, (double, double, XLOPER12 *), (a[0], a[1], &a[2], n - 2u, o, d), (a[0], a[1], mk(0, &a[2], n - 2u)))
 #define RD_W2(fn) RD_NUM(fn, (XLOPER12 *, XLOPER12 *), (a, n / 2u, &a[n / 2u], n / 2u, o, d), (mk(0, a, n / 2u), mk(1, &a[n / 2u], n / 2u)))
@@ -102,7 +97,6 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
 #define META_B4P "QBBBBQ$", 6u, 0, 1
 #define META_C2 "QBB$", 2u, 0, 2
 #define META_QB "QQB$", 3u, 0, 2
-
 #define UDF_X(shape, fn, id, args, help) RD_##shape(fn)
 #include "udf_list.h"
 #undef UDF_X
@@ -119,10 +113,7 @@ static uint64_t replay_bits(double v)
     memcpy(&b, &v, sizeof b);
     return b;
 }
-
 #define bits_match(cell, expected) ((cell)->xltype == xltypeNum && replay_bits((cell)->val.num) == replay_bits(expected))
-
-/* The status of the C library gives a number or the mapped error; part picks re (0) or im (1). */
 static const char *check_result(const XLOPER12 *got, int32_t status, double expected, size_t part)
 {
     if (got == NULL) {
@@ -141,8 +132,6 @@ static const char *check_result(const XLOPER12 *got, int32_t status, double expe
     }
     return bits_match(got, expected) ? NULL : "bits differ";
 }
-
-/* Split a line at tabs, in place; returns the column count. */
 static size_t split_tabs(char *line, char **col, size_t cap)
 {
     size_t n = 0;
@@ -155,8 +144,6 @@ static size_t split_tabs(char *line, char **col, size_t cap)
     }
     return n;
 }
-
-/* Parse hex bit fields separated by ';'; a '-' field is none. Returns the count, or SIZE_MAX if bad. */
 static size_t parse_bits(const char *text, double *out, size_t cap)
 {
     size_t n = 0;
@@ -175,10 +162,7 @@ static size_t parse_bits(const char *text, double *out, size_t cap)
     }
     return n;
 }
-
-/* Excel cannot pass an empty range: such a row is counted, not replayed. */
 static const char EMPTY_SLICE[] = "empty slice";
-/* Run one R line of an f64 row: col are the 8 columns. Returns NULL or the reason of a difference. */
 static const char *replay_row(HMODULE lib, const row_t *row, size_t index, char **col)
 {
     double a[CELL_CAP];
@@ -204,7 +188,6 @@ static const char *replay_row(HMODULE lib, const row_t *row, size_t index, char 
     }
     return proc == NULL ? "export missing" : check_result(row->uc(proc, a, n), status, (status == 0 && m > part) ? r[part] : 0.0, part);
 }
-
 static void replay_line(HMODULE lib, char **col, counts_t *counts)
 {
     size_t index;
@@ -229,8 +212,6 @@ static void replay_line(HMODULE lib, char **col, counts_t *counts)
         }
     }
 }
-
-/* Replays every R line of f64; returns the number of differences, or -1 when the file cannot be used. */
 static int replay_run(HMODULE lib, const char *path)
 {
     static char line[LINE_CAP];
