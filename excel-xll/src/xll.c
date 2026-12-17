@@ -97,16 +97,15 @@ static int read_slice(XLOPER12 *in, double *buf, size_t exact, size_t *len)
 {
     XLOPER12 coerced;
     XLOPER12 target;
-    XLOPER12 *list[2];
     const XLOPER12 *multi = in;
     int owned = 0;
     int ok = 0;
     size_t count = 0;
-    size_t i;
     if (in == NULL) {
         return 0;
     }
     if ((in->xltype & 0x0fffu) != xltypeMulti) {
+        XLOPER12 *list[2];
         set_kind(&coerced, xltypeNil);
         set_kind(&target, xltypeInt);
         target.val.w = (int)xltypeMulti;
@@ -122,7 +121,7 @@ static int read_slice(XLOPER12 *in, double *buf, size_t exact, size_t *len)
         multi->val.array.columns > 0) {
         count = (size_t)multi->val.array.rows * (size_t)multi->val.array.columns;
         ok = count <= SLICE_CAP && (exact == 0u || count == exact);
-        for (i = 0; ok && i < count; i++) {
+        for (size_t i = 0; ok && i < count; i++) {
             const XLOPER12 *cell = &multi->val.array.values[i];
             if ((cell->xltype & 0x0fffu) == xltypeNum) {
                 buf[i] = cell->val.num;
