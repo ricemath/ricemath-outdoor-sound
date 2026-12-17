@@ -1164,3 +1164,186 @@ test fresnel_edge_lanes_equal_scalar ... ok
 test common::common_helpers_are_used ... ok
 test lanes_equal_scalar_f64 ... ok
 test lanes_equal_scalar_f32 ... ok
+test kernel_name_and_forced_scalar ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.47s
+
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-135834-d6d8233d64ef42e2bad41b04b7411691/demand-9196c90dfdd7442f856f79f70850a271-20261216-195913/work/target/doc/ricemath_outdoor_sound/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== Python lint v1 (python/)
+All checks passed!
+
+== Python: pyo3 module, fmt and clippy (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+
+== Python: wheel (maturin, pyo3 abi3) build, install in a new venv, tests with the fixture replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathoutdoorsound/py.typed"
+📦 Including files matching "pyrmathoutdoorsound/__init__.pyi"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathoutdoorsound-0.1.1-cp311-abi3-linux_x86_64.whl
+........................................................................ [ 80%]
+..................                                                       [100%]
+90 passed in 0.42s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-outdoor-sound/go	1.672s
+?   	github.com/ricemath/ricemath-outdoor-sound/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-outdoor-sound/go	0.007s
+?   	github.com/ricemath/ricemath-outdoor-sound/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== Ada: gate regression tests
+TAP version 13
+# Subtest: Given no gprbuild, when Ada gate runs, then all five steps skip and end green
+ok 1 - Given no gprbuild, when Ada gate runs, then all five steps skip and end green
+  ---
+  duration_ms: 13.783501
+  type: 'test'
+  ...
+# Subtest: Given no gnatformat, when Ada gate runs, then only that step skips
+ok 2 - Given no gnatformat, when Ada gate runs, then only that step skips
+  ---
+  duration_ms: 50.875668
+  type: 'test'
+  ...
+# Subtest: Given no gnatcheck, when Ada gate runs, then only that step skips
+ok 3 - Given no gnatcheck, when Ada gate runs, then only that step skips
+  ---
+  duration_ms: 43.743151
+  type: 'test'
+  ...
+# Subtest: Given no gnatprove, when Ada gate runs, then only that step skips
+ok 4 - Given no gnatprove, when Ada gate runs, then only that step skips
+  ---
+  duration_ms: 43.478371
+  type: 'test'
+  ...
+# Subtest: Given failing gprbuild, when Ada gate runs, then it fails
+ok 5 - Given failing gprbuild, when Ada gate runs, then it fails
+  ---
+  duration_ms: 18.299401
+  type: 'test'
+  ...
+# Subtest: Given failing gnatformat, when Ada gate runs, then it fails
+ok 6 - Given failing gnatformat, when Ada gate runs, then it fails
+  ---
+  duration_ms: 25.807023
+  type: 'test'
+  ...
+# Subtest: Given failing gnatcheck, when Ada gate runs, then it fails
+ok 7 - Given failing gnatcheck, when Ada gate runs, then it fails
+  ---
+  duration_ms: 31.067348
+  type: 'test'
+  ...
+# Subtest: Given failing gnatprove, when Ada gate runs, then it fails
+ok 8 - Given failing gnatprove, when Ada gate runs, then it fails
+  ---
+  duration_ms: 29.980245
+  type: 'test'
+  ...
+# Subtest: Given missing AUnit, when Ada gate runs, then tests skip
+ok 9 - Given missing AUnit, when Ada gate runs, then tests skip
+  ---
+  duration_ms: 40.422503
+  type: 'test'
+  ...
+# Subtest: Given all Ada tools, when gate runs, then strict checks and AUnit run
+ok 10 - Given all Ada tools, when gate runs, then strict checks and AUnit run
+  ---
+  duration_ms: 55.976794
+  type: 'test'
+  ...
+# Subtest: Given gprbuild, when building Ada tests, then no file is left under ada
+ok 11 - Given gprbuild, when building Ada tests, then no file is left under ada
+  ---
+  duration_ms: 12379.249992
+  type: 'test'
+  ...
+# Subtest: Given Cargo version, when Alire metadata is read, then versions agree
+ok 12 - Given Cargo version, when Alire metadata is read, then versions agree
+  ---
+  duration_ms: 0.920994
+  type: 'test'
+  ...
+# Subtest: Given a failing AUnit test, when gate runs, then it fails
+ok 13 - Given a failing AUnit test, when gate runs, then it fails
+  ---
+  duration_ms: 60.541241
+  type: 'test'
+  ...
+# Subtest: Given the Ada crate, when units are counted, then the fixture support file budget holds
+ok 14 - Given the Ada crate, when units are counted, then the fixture support file budget holds
+  ---
+  duration_ms: 1.862949
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12825.803472
+
+== Ada: build with warnings as errors
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: SPARK silver proof at level 2
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (14 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-135834-d6d8233d64ef42e2bad41b04b7411691/demand-9196c90dfdd7442f856f79f70850a271-20261216-195913/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+gprbuild: "ada_tests" up to date
+gprbuild: "example_main" up to date
+
+OK Given Rust API, when Ada values are read, then they agree
+OK Given fixtures and helpers, when replayed, then bounds hold
+OK Given absorption fixtures, when replayed, then both types pass
+OK Given propagation fixtures, when replayed, then both types pass
+OK Given ground and reflection, when checked, then properties hold
+OK Given rays and spreading, when replayed, then both types pass
+OK Given docs/ada.md, when the example runs, then page agrees
+
+Total Tests Run:   7
+Successful Tests:  7
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
