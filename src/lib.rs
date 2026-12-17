@@ -68,7 +68,7 @@ pub mod spreading;
 ))]
 #[expect(
     unsafe_code,
-    reason = "vector intrinsics need unsafe; this is the only module that has it"
+    reason = "the unsafe intrinsics in src/simd/x86_64.rs and src/simd/aarch64.rs need it"
 )]
 mod simd {
     #[cfg(target_arch = "aarch64")]
