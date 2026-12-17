@@ -24,14 +24,16 @@ UNITS = {
 }
 
 
-def copyright_line():
+def copyright_line() -> str:
+    """Return the copyright line of LICENSE-MIT."""
     for line in (ROOT / "LICENSE-MIT").read_text().splitlines():
         if line.startswith("Copyright"):
             return line
-    raise SystemExit("gen_mex: no copyright line in LICENSE-MIT")
+    msg = "gen_mex: no copyright line in LICENSE-MIT"
+    raise SystemExit(msg)
 
 
-def parse():
+def parse() -> tuple[list[dict], list[str]]:
     """Return (bound, skipped): bound is a list of dicts, skipped a list of names."""
     text = HEADER.read_text()
     bound, skipped = [], []
@@ -45,7 +47,7 @@ def parse():
         for item in items[:-2]:
             ptype, pname = item.rsplit(" ", 1)
             pname = pname.lstrip("*")
-            if "(*" in item or ptype.startswith("size_t") or ptype.endswith("*") and False:
+            if "(*" in item or ptype.startswith("size_t"):
                 pending = True
             elif ptype.replace(" ", "").endswith("*") and "const" in ptype:
                 args.append((pname, "p"))
@@ -61,15 +63,15 @@ def parse():
     return bound, skipped
 
 
-def shim(fn):
-    """The C shim of one function: both precisions."""
+def shim(fn: dict) -> tuple[str, int]:
+    """Return the C shim of one function, both precisions, and its slot count."""
     cname = PREFIX + fn["name"]
     slots, calls32, calls64 = 0, [], []
     inits = []
     for _, kind in fn["args"]:
         if kind == "s":
             inits.append(f"(float)a[{slots}]")
-            calls32.append(f"&f[{slots}]" if False else f"f[{slots}]")
+            calls32.append(f"f[{slots}]")
             calls64.append(f"a[{slots}]")
             slots += 1
         else:
@@ -112,7 +114,8 @@ def shim(fn):
     return "\n".join(lines), slots
 
 
-def table_header(bound):
+def table_header(bound: list[dict]) -> str:
+    """Return the gateway table header."""
     parts = [f"/* {BANNER} */", "#ifndef RICEMATH_OUTDOORSOUND_MEX_TABLE_H",
              "#define RICEMATH_OUTDOORSOUND_MEX_TABLE_H", "",
              "typedef int32_t (*rm_shim_fn)(int, const double *, double *,",
@@ -139,7 +142,8 @@ def table_header(bound):
     return "\n".join(parts)
 
 
-def wrapper(fn, lic):
+def wrapper(fn: dict, lic: str) -> str:
+    """Return the MATLAB wrapper of one function."""
     names = ", ".join(n for n, _ in fn["args"])
     lines = [f"function result = {fn['name']}({names})",
              f"%{fn['name'].upper()}  {fn['doc']}",
@@ -157,7 +161,7 @@ def wrapper(fn, lic):
         lines.append("%   Output: struct with the C fields re and im (arrays of the input shape).")
     else:
         lines.append("%   Output: array of the input shape.")
-    lines += ["%   Errors: ricemath:outdoorsound:<kind name> with the detail text of the C library.",
+    lines += ["%   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.",
               "%", f"%   {lic}", ""]
     lines.append(f"    result = ricemath_outdoorsound_call('{fn['name']}'"
                  + "".join(f", {n}" for n, _ in fn["args"]) + ");")
@@ -165,7 +169,8 @@ def wrapper(fn, lic):
     return "\n".join(lines)
 
 
-def version_wrapper(lic):
+def version_wrapper(lic: str) -> str:
+    """Return the MATLAB wrapper of version."""
     return "\n".join([
         "function result = version()",
         "%VERSION  Version text of the C library.",
@@ -177,7 +182,8 @@ def version_wrapper(lic):
         "end", ""])
 
 
-def build():
+def build() -> tuple[dict, list[dict], list[str]]:
+    """Return the files to write, the bound functions and the skipped names."""
     bound, skipped = parse()
     lic = copyright_line()
     files = {
@@ -190,7 +196,36 @@ def build():
     return files, bound, skipped
 
 
-def main(argv):
+def check(files: dict) -> int:
+    """Print a diff for each changed or stale file; return the count."""
+    bad = 0
+    for path, text in files.items():
+        old = path.read_text() if path.exists() else ""
+        if old != text:
+            bad += 1
+            sys.stdout.writelines(difflib.unified_diff(
+                old.splitlines(keepends=True), text.splitlines(keepends=True),
+                str(path), "generated"))
+    expected = {p.relative_to(OUT) for p in files}
+    for path in sorted(OUT.rglob("*")):
+        if path.is_file() and path.relative_to(OUT) not in expected:
+            bad += 1
+            print(f"stale file: {path}")
+    return bad
+
+
+def write(files: dict) -> None:
+    """Write the files and remove stale wrappers."""
+    for path, text in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    for path in sorted(OUT.rglob("*.m")):
+        if path not in files:
+            path.unlink()
+
+
+def main(argv: list[str]) -> int:
+    """Run the command named by the first argument."""
     files, bound, skipped = build()
     mode = argv[1] if len(argv) > 1 else ""
     if mode == "--list":
@@ -198,26 +233,9 @@ def main(argv):
     elif mode == "--list-skipped":
         print("\n".join(skipped))
     elif mode == "--check":
-        bad = 0
-        for path, text in files.items():
-            old = path.read_text() if path.exists() else ""
-            if old != text:
-                bad += 1
-                sys.stdout.writelines(difflib.unified_diff(
-                    old.splitlines(True), text.splitlines(True), str(path), "generated"))
-        expected = {p.relative_to(OUT) for p in files}
-        for path in sorted(OUT.rglob("*")):
-            if path.is_file() and path.relative_to(OUT) not in expected:
-                bad += 1
-                print(f"stale file: {path}")
-        return 1 if bad else 0
+        return 1 if check(files) else 0
     elif mode == "":
-        for path, text in files.items():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
-        for path in sorted(OUT.rglob("*.m")):
-            if path not in files:
-                path.unlink()
+        write(files)
     else:
         print("usage: gen_mex.py [--check | --list | --list-skipped]", file=sys.stderr)
         return 2
