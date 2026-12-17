@@ -14,7 +14,10 @@ end
 %! assert(err.status, 257);
 %! assert(err.kind_name, 'invalid_input');
 %! assert(err.field, 'temperature');
-%! assert(! isempty(err.message));
+%! assert(err.message, 'invalid input temperature: must be greater than 0');
+%! assert(! isfield(err, 'expected') && ! isfield(err, 'found'));
+%! assert(! isfield(err, 'index'));
+%! assert(! isfield(err, 'expected_value') && ! isfield(err, 'found_value'));
 
 %!test
 %! % Given a valid input, when the two-output form runs, then err is empty.
@@ -28,6 +31,7 @@ end
 %! assert(isempty(r));
 %! assert(err.status, 2);
 %! assert(err.kind_name, 'no_value');
+%! assert(err.message, 'no value: the logarithm argument must be positive');
 %! assert(! isfield(err, 'field'));
 
 %!test
@@ -37,6 +41,7 @@ end
 %!   assert(false);
 %! catch e
 %!   assert(e.identifier, 'ricemath:outdoorsound:no_value');
+%!   assert(e.message, 'no value: the logarithm argument must be positive');
 %! end
 
 %!test
@@ -45,8 +50,9 @@ end
 %!   assert(false);
 %! catch e
 %!   assert(e.identifier, 'ricemath:outdoorsound:invalid_input');
+%!   assert(e.message, 'invalid input temperature: must be greater than 0');
 %!   [~, err] = ricemath.outdoorsound.saturation_pressure_ratio(-1);
-%!   assert(! isempty(strfind(e.message, err.message)));
+%!   assert(e.message, err.message);
 %! end
 
 %!test
