@@ -160,8 +160,17 @@ def table_header(bound: list[dict]) -> str:
     return "\n".join(parts)
 
 
+KEYWORDS = {"end", "if", "for", "while", "function", "case", "switch", "global"}
+
+
+def safe(name: str) -> str:
+    """Return a MATLAB-legal variable name for a C parameter name."""
+    return name + "_" if name in KEYWORDS else name
+
+
 def wrapper(fn: dict, lic: str) -> str:
     """Return the MATLAB wrapper of one function."""
+    fn = {**fn, "args": [(safe(n), k) for n, k in fn["args"]]}
     names = ", ".join(n for n, _ in fn["args"])
     lines = [f"function result = {fn['name']}({names})",
              f"%{fn['name'].upper()}  {fn['doc']}",
