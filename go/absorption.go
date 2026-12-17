@@ -1,7 +1,7 @@
 package outdoorsound
 
 // Atmospheric absorption of sound by ISO 9613-1, the Go side of src/absorption.rs. Units: hertz,
-// kelvin, pascal, percent (humidity, molar concentration), decibel per metre. The functions
+// kelvin, pascal, percent (humidity, molar concentration), decibel per meter. The functions
 // compute outside the range of validity of the standard: the caller checks it.
 
 // Reference pressure pr in pascal, reference temperature T0 and triple-point temperature T01 in kelvin.
@@ -62,7 +62,7 @@ func SaturationPressureRatio[T Float](temperature T) (T, error) {
 // MolarConcentrationWaterVapour is h = hr (psat / pr) / (pa / pr) in percent. Errors:
 // InvalidInputError "relative_humidity" (not in [0, 100]), "temperature" or "pressure" (not
 // finite and greater than 0); NoValueError when the result is not finite.
-func MolarConcentrationWaterVapour[T Float](relativeHumidity T, temperature T, pressure T) (T, error) {
+func MolarConcentrationWaterVapour[T Float](relativeHumidity, temperature, pressure T) (T, error) {
 	if err := checkClosed("relative_humidity", relativeHumidity, 0, 100); err != nil {
 		return 0, err
 	}
@@ -75,7 +75,7 @@ func MolarConcentrationWaterVapour[T Float](relativeHumidity T, temperature T, p
 // RelaxationFrequencyOxygen is frO = (pa / pr) (24 + 4.04e4 h (0.02 + h) / (0.391 + h)) in
 // hertz. Errors: InvalidInputError "molar_concentration" (not finite and at least 0) or
 // "pressure" (not finite and greater than 0); NoValueError when the result is not finite.
-func RelaxationFrequencyOxygen[T Float](molarConcentration T, pressure T) (T, error) {
+func RelaxationFrequencyOxygen[T Float](molarConcentration, pressure T) (T, error) {
 	if err := checkNonNegative("molar_concentration", molarConcentration); err != nil {
 		return 0, err
 	}
@@ -89,7 +89,7 @@ func RelaxationFrequencyOxygen[T Float](molarConcentration T, pressure T) (T, er
 // (tau^(-1/3) - 1))) in hertz. Errors: InvalidInputError "molar_concentration" (not finite
 // and at least 0), "temperature" or "pressure" (not finite and greater than 0); NoValueError
 // when the result is not finite.
-func RelaxationFrequencyNitrogen[T Float](molarConcentration T, temperature T, pressure T) (T, error) {
+func RelaxationFrequencyNitrogen[T Float](molarConcentration, temperature, pressure T) (T, error) {
 	if err := checkNonNegative("molar_concentration", molarConcentration); err != nil {
 		return 0, err
 	}
@@ -99,11 +99,11 @@ func RelaxationFrequencyNitrogen[T Float](molarConcentration T, temperature T, p
 	return value(nitrogen(molarConcentration, temperature, pressure))
 }
 
-// AttenuationCoefficient is the pure-tone attenuation coefficient alpha in decibels per metre
+// AttenuationCoefficient is the pure-tone attenuation coefficient alpha in decibels per meter
 // (formula in src/absorption.rs). Errors: InvalidInputError "frequency", "temperature",
 // "pressure" (not finite and greater than 0) or "relative_humidity" (not in [0, 100]);
 // NoValueError when the result is not finite.
-func AttenuationCoefficient[T Float](frequency T, temperature T, relativeHumidity T, pressure T) (T, error) {
+func AttenuationCoefficient[T Float](frequency, temperature, relativeHumidity, pressure T) (T, error) {
 	if err := firstErr(checkPositive("frequency", frequency), checkPositive("temperature", temperature),
 		checkClosed("relative_humidity", relativeHumidity, 0, 100), checkPositive("pressure", pressure)); err != nil {
 		return 0, err

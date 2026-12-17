@@ -4,7 +4,7 @@ package outdoorsound
 // with r1 = hypot(d, hs - hr) and r2 = hypot(d, hs + hr); no cancellation.
 // InvalidInputError names the first invalid of source_height, receiver_height (finite, at least 0) and distance (finite, above 0).
 // NoValueError means a non-finite result.
-func PathLengthDifference[T Float](sourceHeight T, receiverHeight T, distance T) (T, error) {
+func PathLengthDifference[T Float](sourceHeight, receiverHeight, distance T) (T, error) {
 	if err := checkHeights(sourceHeight, receiverHeight, distance); err != nil {
 		return 0, err
 	}
@@ -14,7 +14,7 @@ func PathLengthDifference[T Float](sourceHeight T, receiverHeight T, distance T)
 // SpecularCosAngle is the dimensionless (hs + hr) / hypot(d, hs + hr), the cosine of the specular angle from the ground normal.
 // InvalidInputError names the first invalid of source_height, receiver_height (finite, at least 0) and distance (finite, above 0).
 // NoValueError means a non-finite result.
-func SpecularCosAngle[T Float](sourceHeight T, receiverHeight T, distance T) (T, error) {
+func SpecularCosAngle[T Float](sourceHeight, receiverHeight, distance T) (T, error) {
 	if err := checkHeights(sourceHeight, receiverHeight, distance); err != nil {
 		return 0, err
 	}
@@ -26,7 +26,7 @@ func SpecularCosAngle[T Float](sourceHeight T, receiverHeight T, distance T) (T,
 // positive means a level below the direct ray. Q is dimensionless (time convention exp(+i omega t)), k in radians per length unit.
 // InvalidInputError names the first invalid of source_height, receiver_height, distance, wavenumber, or reflection (a non-finite part).
 // NoValueError means an exact interference null or a non-finite result.
-func TwoRayExcessAttenuation[T Float](sourceHeight T, receiverHeight T, distance T, wavenumber T, reflection Complex[T]) (T, error) {
+func TwoRayExcessAttenuation[T Float](sourceHeight, receiverHeight, distance, wavenumber T, reflection Complex[T]) (T, error) {
 	if err := firstErr(checkHeights(sourceHeight, receiverHeight, distance), checkPositive("wavenumber", wavenumber),
 		checkFinite("reflection", reflection.Re), checkFinite("reflection", reflection.Im)); err != nil {
 		return 0, err

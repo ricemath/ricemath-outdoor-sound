@@ -2,10 +2,10 @@ package outdoorsound
 
 import "math"
 
-// RayRadiusOfCurvature is the circular ray radius c0 / (|g| cos(theta)), in metres.
+// RayRadiusOfCurvature is the circular ray radius c0 / (|g| cos(theta)), in meters.
 // sound_speed is finite and above 0 (m/s), gradient is finite (1/s), launch_angle is finite in radians with |theta| < pi/2.
 // InvalidInputError names the first invalid input in argument order; NoValueError means a zero gradient or a non-finite result.
-func RayRadiusOfCurvature[T Float](soundSpeed T, gradient T, launchAngle T) (T, error) {
+func RayRadiusOfCurvature[T Float](soundSpeed, gradient, launchAngle T) (T, error) {
 	if err := firstErr(checkPositive("sound_speed", soundSpeed), checkFinite("gradient", gradient), checkLaunchAngle(launchAngle)); err != nil {
 		return 0, err
 	}
@@ -15,11 +15,11 @@ func RayRadiusOfCurvature[T Float](soundSpeed T, gradient T, launchAngle T) (T, 
 	return value(T(soundSpeed / T(abs(gradient)*cos(launchAngle))))
 }
 
-// RayHeight is the ray height above its launch point, in metres: with s = sin(theta), c = cos(theta), a = g c / c0,
+// RayHeight is the ray height above its launch point, in meters: with s = sin(theta), c = cos(theta), a = g c / c0,
 // t = a x - s, the height is x (2 s - a x) / (c + sqrt((1 - t)(1 + t))).
 // InvalidInputError names the first invalid of sound_speed (above 0), gradient (finite), launch_angle (|theta| < pi/2)
 // and distance (at least 0); NoValueError means the ray turns vertical before the distance, or a non-finite result.
-func RayHeight[T Float](soundSpeed T, gradient T, launchAngle T, distance T) (T, error) {
+func RayHeight[T Float](soundSpeed, gradient, launchAngle, distance T) (T, error) {
 	if err := firstErr(checkPositive("sound_speed", soundSpeed), checkFinite("gradient", gradient), checkLaunchAngle(launchAngle), checkNonNegative("distance", distance)); err != nil {
 		return 0, err
 	}
@@ -84,11 +84,11 @@ func normalized[T Float](v T) (T, int) {
 	return v, e
 }
 
-// ShadowZoneDistance is the start of the shadow zone for upward refraction, in metres:
+// ShadowZoneDistance is the start of the shadow zone for upward refraction, in meters:
 // sqrt(hs) sqrt(2 H - hs) + sqrt(hr) sqrt(2 H - hr), H = c0 / (-g).
 // InvalidInputError names the first invalid of source_height, receiver_height (at least 0), sound_speed (above 0)
 // and gradient (finite); NoValueError means a gradient of 0 or more, a height at or above H, or a non-finite result.
-func ShadowZoneDistance[T Float](sourceHeight T, receiverHeight T, soundSpeed T, gradient T) (T, error) {
+func ShadowZoneDistance[T Float](sourceHeight, receiverHeight, soundSpeed, gradient T) (T, error) {
 	if err := firstErr(checkNonNegative("source_height", sourceHeight), checkNonNegative("receiver_height", receiverHeight), checkPositive("sound_speed", soundSpeed), checkFinite("gradient", gradient)); err != nil {
 		return 0, err
 	}
