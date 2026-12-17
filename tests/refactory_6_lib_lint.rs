@@ -31,6 +31,15 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
+/// True when `python3` runs; otherwise print the reason for the skip.
+fn python_available() -> bool {
+    let ok = Command::new("python3").arg("--version").output().is_ok();
+    if !ok {
+        eprintln!("skipped: python3 is not installed");
+    }
+    ok
+}
+
 /// Run `check_lints.py` of the tree; return its success and its output.
 fn check_lints(tree: &Path) -> (bool, String) {
     let done = Command::new("python3")
@@ -55,6 +64,9 @@ fn kept_simd_expect_is_the_only_one_and_is_recorded() {
     let Ok(baseline) = fs::read_to_string(root().join("tools/lint/baseline.txt")) else {
         return;
     };
+    if !python_available() {
+        return;
+    }
     assert_eq!(baseline.lines().filter(|l| *l == "src/lib.rs 1").count(), 1);
     // only the faults of this file: the whole-repository check is a gate step
     let (_, out) = check_lints(&root());
@@ -63,7 +75,7 @@ fn kept_simd_expect_is_the_only_one_and_is_recorded() {
 
 #[test]
 fn unsafe_code_expect_outside_mod_simd_fails_check_lints() {
-    if !root().join("tools/lint/check_lints.py").is_file() {
+    if !root().join("tools/lint/check_lints.py").is_file() || !python_available() {
         return;
     }
     let tree = env::temp_dir().join(format!("refactory_6_lib_lint_{}", std::process::id()));
