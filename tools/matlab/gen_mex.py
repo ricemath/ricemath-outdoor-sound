@@ -170,7 +170,7 @@ def safe(name: str) -> str:
 
 def wrapper(fn: dict, lic: str) -> str:
     """Return the MATLAB wrapper of one function."""
-    fn = {**fn, "args": [(safe(n), k) for n, k in fn["args"]]}
+    fn = fn | {"args": [(safe(n), k) for n, k in fn["args"]]}
     names = ", ".join(n for n, _ in fn["args"])
     lines = [f"function result = {fn['name']}({names})",
              f"%{fn['name'].upper()}  {fn['doc']}",
