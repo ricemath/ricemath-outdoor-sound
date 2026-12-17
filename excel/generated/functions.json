@@ -1,0 +1,711 @@
+{
+  "functions": [
+    {
+      "id": "SATURATION_PRESSURE_RATIO",
+      "name": "SATURATION_PRESSURE_RATIO",
+      "description": "Saturation vapour pressure divided by the reference pressure.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Air temperature in K, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOLAR_CONCENTRATION_WATER_VAPOUR",
+      "name": "MOLAR_CONCENTRATION_WATER_VAPOUR",
+      "description": "Molar concentration of water vapour in air, in percent.",
+      "parameters": [
+        {
+          "name": "relativeHumidity",
+          "description": "Relative humidity in percent, from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Air temperature in K, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Ambient pressure in Pa, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RELAXATION_FREQUENCY_OXYGEN",
+      "name": "RELAXATION_FREQUENCY_OXYGEN",
+      "description": "Relaxation frequency of oxygen.",
+      "parameters": [
+        {
+          "name": "molarConcentration",
+          "description": "Molar concentration of water vapour in percent, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Ambient pressure in Pa, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RELAXATION_FREQUENCY_NITROGEN",
+      "name": "RELAXATION_FREQUENCY_NITROGEN",
+      "description": "Relaxation frequency of nitrogen.",
+      "parameters": [
+        {
+          "name": "molarConcentration",
+          "description": "Molar concentration of water vapour in percent, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Air temperature in K, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Ambient pressure in Pa, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ATTENUATION_COEFFICIENT",
+      "name": "ATTENUATION_COEFFICIENT",
+      "description": "Atmospheric absorption coefficient of pure tones.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Air temperature in K, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "relativeHumidity",
+          "description": "Relative humidity in percent, from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Ambient pressure in Pa, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BARRIER_PATH_DIFFERENCE",
+      "name": "BARRIER_PATH_DIFFERENCE",
+      "description": "Path difference over a barrier edge in a vertical plane.",
+      "parameters": [
+        {
+          "name": "source",
+          "description": "Source point as a range of x and y in m.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edge",
+          "description": "Edge point as a range of x and y in m.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "receiver",
+          "description": "Receiver point as a range of x and y in m.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRESNEL_NUMBER",
+      "name": "FRESNEL_NUMBER",
+      "description": "Fresnel number of a barrier path.",
+      "parameters": [
+        {
+          "name": "pathDifference",
+          "description": "Path difference in m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BARRIER_ATTENUATION",
+      "name": "BARRIER_ATTENUATION",
+      "description": "Barrier attenuation of a path.",
+      "parameters": [
+        {
+          "name": "pathDifference",
+          "description": "Path difference in m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c2",
+          "description": "Coefficient C2, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c3",
+          "description": "Coefficient C3, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meteorologicalFactor",
+          "description": "Meteorological factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KURZE_ANDERSON_ATTENUATION",
+      "name": "KURZE_ANDERSON_ATTENUATION",
+      "description": "Barrier attenuation by the Kurze-Anderson formula.",
+      "parameters": [
+        {
+          "name": "fresnelNumber",
+          "description": "Fresnel number, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECEIVER_LEVEL",
+      "name": "RECEIVER_LEVEL",
+      "description": "Sound level at the receiver from the power level and the attenuations.",
+      "parameters": [
+        {
+          "name": "soundPowerLevel",
+          "description": "Sound power level in dB, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "directivityCorrection",
+          "description": "Directivity correction in dB, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuations",
+          "description": "Attenuations in dB as a range, finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "METEOROLOGICAL_CORRECTION",
+      "name": "METEOROLOGICAL_CORRECTION",
+      "description": "Meteorological correction for a path.",
+      "parameters": [
+        {
+          "name": "c0",
+          "description": "Coefficient C0 in dB, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "A_WEIGHTED_LEVEL",
+      "name": "A_WEIGHTED_LEVEL",
+      "description": "A-weighted level from band levels.",
+      "parameters": [
+        {
+          "name": "bandLevels",
+          "description": "Band levels in dB as a range, finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "aCorrections",
+          "description": "A-weighting corrections in dB as a range of the same size, finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GROUND_ATTENUATION_ALTERNATIVE",
+      "name": "GROUND_ATTENUATION_ALTERNATIVE",
+      "description": "Alternative ground attenuation.",
+      "parameters": [
+        {
+          "name": "meanHeight",
+          "description": "Mean height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PATH_LENGTH_DIFFERENCE",
+      "name": "PATH_LENGTH_DIFFERENCE",
+      "description": "Path length difference of the reflected and the direct ray.",
+      "parameters": [
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPECULAR_COS_ANGLE",
+      "name": "SPECULAR_COS_ANGLE",
+      "description": "Cosine of the angle of the specular ray.",
+      "parameters": [
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TWO_RAY_EXCESS_ATTENUATION",
+      "name": "TWO_RAY_EXCESS_ATTENUATION",
+      "description": "Excess attenuation of the two-ray ground model.",
+      "parameters": [
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavenumber",
+          "description": "Wavenumber in rad/m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reflection",
+          "description": "Reflection coefficient as a range of real and imaginary part.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DELANY_BAZLEY_IMPEDANCE",
+      "name": "DELANY_BAZLEY_IMPEDANCE",
+      "description": "Normalised surface impedance of the Delany-Bazley model.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flowResistivity",
+          "description": "Flow resistivity in Pa s/m2, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PLANE_WAVE_REFLECTION_COEFFICIENT",
+      "name": "PLANE_WAVE_REFLECTION_COEFFICIENT",
+      "description": "Plane wave reflection coefficient of a surface.",
+      "parameters": [
+        {
+          "name": "impedance",
+          "description": "Normalised impedance as a range of real and imaginary part.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cosAngle",
+          "description": "Cosine of the angle, from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAY_RADIUS_OF_CURVATURE",
+      "name": "RAY_RADIUS_OF_CURVATURE",
+      "description": "Radius of curvature of a ray in a linear sound speed profile.",
+      "parameters": [
+        {
+          "name": "soundSpeed",
+          "description": "Sound speed in m/s, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Sound speed gradient in 1/s, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "launchAngle",
+          "description": "Launch angle in rad, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAY_HEIGHT",
+      "name": "RAY_HEIGHT",
+      "description": "Height of a ray at a distance.",
+      "parameters": [
+        {
+          "name": "soundSpeed",
+          "description": "Sound speed in m/s, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Sound speed gradient in 1/s, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "launchAngle",
+          "description": "Launch angle in rad, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHADOW_ZONE_DISTANCE",
+      "name": "SHADOW_ZONE_DISTANCE",
+      "description": "Distance to the start of the shadow zone.",
+      "parameters": [
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soundSpeed",
+          "description": "Sound speed in m/s, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Sound speed gradient in 1/s, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POINT_SOURCE_LEVEL",
+      "name": "POINT_SOURCE_LEVEL",
+      "description": "Level of a point source at a distance.",
+      "parameters": [
+        {
+          "name": "soundPowerLevel",
+          "description": "Sound power level in dB, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "directivityFactor",
+          "description": "Directivity factor, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIVERGENCE_BETWEEN",
+      "name": "DIVERGENCE_BETWEEN",
+      "description": "Level change from spherical spreading between two distances.",
+      "parameters": [
+        {
+          "name": "referenceDistance",
+          "description": "Reference distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LINE_SOURCE_LEVEL",
+      "name": "LINE_SOURCE_LEVEL",
+      "description": "Level of an infinite line source at a distance.",
+      "parameters": [
+        {
+          "name": "soundPowerLevel",
+          "description": "Sound power level per length in dB, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FINITE_LINE_SOURCE_LEVEL",
+      "name": "FINITE_LINE_SOURCE_LEVEL",
+      "description": "Level of a finite line source at a distance.",
+      "parameters": [
+        {
+          "name": "soundPowerLevel",
+          "description": "Sound power level per length in dB, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Start of the line in m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "end",
+          "description": "End of the line in m, finite and greater than start.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
