@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -332,7 +332,7 @@ cargo run --offline --locked $J --quiet --example validation_report -- --fixture
   "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
   "$OLDPWD/python/tests")
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
+export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 skip_go_tool() { printf '%s: %s\n' SKIPPED "$*"; }
@@ -615,6 +615,34 @@ awk '
 ' docs/wasm.md > target/wasm/example-expected.txt
 test -s target/wasm/example-expected.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
+
+step "Fortran: fpm build, fixture replay, error tests and the README example (fortran/)"
+require_tool gfortran
+require_tool fpm
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+rm -rf target/fortran
+mkdir -p target/fortran/lib target/fortran/package
+# The static library alone, so the programs need no library path when they run.
+cp target/release/libricemath_outdoor_sound_capi.a target/fortran/lib/
+cp -R fortran/. target/fortran/package/
+rm -rf target/fortran/package/build
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/fortran/fixture_results.tsv
+(
+  cd target/fortran/package
+  export LIBRARY_PATH="$OLDPWD/target/fortran/lib"
+  export RICEMATH_OUTDOOR_SOUND_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv"
+  flags="-std=f2018 -Wall -Wextra -Werror -fcheck=all"
+  fpm test --flag "$flags"
+  fpm run --flag "$flags" --example traffic > ../example-actual.txt
+)
+awk '
+  $0 == "<!-- expected output of fortran/example/traffic.f90 -->" { marked = 1; next }
+  marked && $0 == "```text" { printing = 1; next }
+  printing && $0 == "```" { exit }
+  printing { print }
+' fortran/README.md > target/fortran/example-expected.txt
+test -s target/fortran/example-expected.txt
+diff -u target/fortran/example-expected.txt target/fortran/example-actual.txt
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"

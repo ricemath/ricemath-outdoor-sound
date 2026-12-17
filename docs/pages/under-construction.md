@@ -43,14 +43,6 @@ Under construction.
 The package will let Kotlin users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
 For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
 
-<a id="fortran"></a>
-
-## Fortran
-
-Under construction.
-The package will let Fortran users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
-
 <a id="matlab"></a>
 
 ## MATLAB and Octave
