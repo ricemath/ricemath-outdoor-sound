@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The URLs on https://localhost:3000/ are a placeholder for sideloading. -->
 <OfficeApp
-  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
-  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
-  xsi:type="TaskPaneApp">
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
   <Id>6f1d3c8a-2b7e-4d59-9a64-0c8e5f2b1a73</Id>
   <Version>0.1.0.0</Version>
   <ProviderName>ricemath</ProviderName>
@@ -24,9 +22,7 @@
     <SourceLocation DefaultValue="https://localhost:3000/excel/src/functions.html" />
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
-  <VersionOverrides
-    xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
-    xsi:type="VersionOverridesV1_0">
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Hosts>
       <Host xsi:type="Workbook">
         <Runtimes>
@@ -34,15 +30,9 @@
         </Runtimes>
         <AllFormFactors>
           <ExtensionPoint xsi:type="CustomFunctions">
-            <Script>
-              <SourceLocation resid="Functions.Script.Url" />
-            </Script>
-            <Page>
-              <SourceLocation resid="Shared.Url" />
-            </Page>
-            <Metadata>
-              <SourceLocation resid="Functions.Metadata.Url" />
-            </Metadata>
+            <Script><SourceLocation resid="Functions.Script.Url" /></Script>
+            <Page><SourceLocation resid="Shared.Url" /></Page>
+            <Metadata><SourceLocation resid="Functions.Metadata.Url" /></Metadata>
             <Namespace resid="Functions.Namespace" />
           </ExtensionPoint>
         </AllFormFactors>
