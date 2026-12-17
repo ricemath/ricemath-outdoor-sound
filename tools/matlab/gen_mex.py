@@ -172,9 +172,12 @@ def wrapper(fn: dict, lic: str) -> str:
     """Return the MATLAB wrapper of one function."""
     fn = fn | {"args": [(safe(n), k) for n, k in fn["args"]]}
     names = ", ".join(n for n, _ in fn["args"])
-    lines = [f"function result = {fn['name']}({names})",
+    lines = [f"function [result, err] = {fn['name']}({names})",
              f"%{fn['name'].upper()}  {fn['doc']}",
              f"%   RESULT = ricemath.outdoorsound.{fn['name']}({names})",
+             f"%   [RESULT, ERR] = ricemath.outdoorsound.{fn['name']}({names})",
+             "%   The two-output form does not throw for a C status: RESULT is [] and ERR a struct",
+             "%   with status, kind_name, message and the set detail fields; ERR is [] on success.",
              "%",
              "%   Inputs (real arrays, broadcast; the shape of the first array is kept;",
              "%   single input calls the single precision export and gives single):"]
@@ -192,8 +195,10 @@ def wrapper(fn: dict, lic: str) -> str:
         lines.append("%   Output: array of the input shape.")
     lines += ["%   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.",
               "%", f"%   {lic}", ""]
-    lines.append(f"    result = ricemath_outdoorsound_call('{fn['name']}'"
-                 + "".join(f", {n}" for n, _ in fn["args"]) + ");")
+    call = (f"ricemath_outdoorsound_call('{fn['name']}'"
+            + "".join(f", {n}" for n, _ in fn["args"]) + ");")
+    lines += ["    if nargout > 1", f"        [result, err] = {call}",
+              "    else", f"        result = {call}", "    end"]
     lines += ["end", ""]
     return "\n".join(lines)
 
