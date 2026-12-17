@@ -292,7 +292,7 @@ static const char *replay_row(HMODULE lib, const row_t *row, size_t index, char 
     if (proc == NULL) {
         return "export missing";
     }
-    return check_result(row->uc(proc, a, n), status, (status == 0 && m > 0u) ? r[0] : 0.0, part);
+    return check_result(row->uc(proc, a, n), status, (status == 0 && m > part) ? r[part] : 0.0, part);
 }
 
 static void replay_line(HMODULE lib, char **col, counts_t *counts)
