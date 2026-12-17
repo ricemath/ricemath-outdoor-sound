@@ -46,7 +46,6 @@
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
-#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod error;
 mod float;
@@ -66,10 +65,6 @@ pub mod spreading;
     feature = "std",
     any(target_arch = "x86_64", target_arch = "aarch64")
 ))]
-#[expect(
-    unsafe_code,
-    reason = "vector intrinsics need unsafe; this is the only module that has it"
-)]
 mod simd {
     #[cfg(target_arch = "aarch64")]
     pub(crate) mod aarch64;
