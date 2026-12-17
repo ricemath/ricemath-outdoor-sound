@@ -21,3 +21,11 @@ version = "0.1.2"
 dependencies = [
  "ricemath-outdoor-sound",
 ]
+
+[[package]]
+name = "ricemath-outdoor-sound-wasm"
+version = "0.1.1"
+dependencies = [
+ "ricemath-outdoor-sound",
+ "ricemath-outdoor-sound-capi",
+]

@@ -1,6 +1,6 @@
 # Language packages
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#js) | [C (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#c) | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
 
 <a id="go"></a>
 
@@ -8,23 +8,8 @@
 
 Under construction.
 The package will let Go users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
-
-<a id="js"></a>
-
-## JavaScript and TypeScript
-
-Under construction.
-The package will let JavaScript and TypeScript users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
-
-<a id="c"></a>
-
-## C
-
-Under construction.
-The package will let C users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
+The [Go user page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md) already shows every function.
+For now, you can also use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
 
 <a id="r"></a>
 
@@ -48,14 +33,6 @@ For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/
 
 Under construction.
 The package will let Java users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
-
-<a id="ada"></a>
-
-## Ada
-
-Under construction.
-The package will let Ada users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
 For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
 
 <a id="kotlin"></a>

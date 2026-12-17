@@ -11,6 +11,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | ISO 9613-1 (absorption of sound by the atmosphere) | as published | standard (cite, no text or table copied) | text | the absorption equations; not read for the seed (`read: none`) |
 | ISO 9613-2 (general method of calculation) | as published | standard (cite, no text or table copied) | text | the combination, barrier, meteorological and alternative ground equations; not read for the seed (`read: none`) |
 | Delany and Bazley (1970), Kurze and Anderson (1971), Maekawa (1968) | as published | papers (cite) | text | the impedance model and the barrier approximation; not read for the seed (`read: none`) |
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | public documentation | documentation (interface facts only) | documentation | Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
 
 The Rust code is written new from the mathematical relations. The stable forms of the methods (the two
 branches of the Debye term, the quotient form `4 hs hr / (r1 + r2)` of the two-ray path difference, the

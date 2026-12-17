@@ -283,6 +283,22 @@ cargo run --offline --locked -j 2 --example validation_report | diff - docs/vali
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
+step "cargo clippy and cargo test with --features simd"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+
+step "ARM64 (NEON): clippy with --features simd, batch tests under qemu-aarch64"
+A64=aarch64-unknown-linux-gnu
+if ! rustup target list --installed 2>/dev/null | grep -qx "$A64" ||
+  ! command -v qemu-aarch64 >/dev/null 2>&1 || ! command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+  echo "SKIPPED: no ARM64 emulator"
+else
+  cargo clippy --offline --locked $J --all-targets --features simd --target "$A64" -- -D warnings
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J --features simd --target "$A64" --test batch
+fi
+
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
@@ -379,5 +395,386 @@ if have_go "Go cross builds"; then
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
+
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+# Ada gate begin
+step "Ada: gate regression tests"
+node --input-type=module <<'ADA_GATE_TESTS'
+// Gate scenarios use isolated tool stubs to cover optional Ada tools offline.
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+
+const source = readFileSync('tools/gate.sh', 'utf8');
+const start = source.indexOf('export ADA_BUILD_ROOT=', source.indexOf('\nADA_GATE_TESTS\n'));
+const end = source.indexOf('# Ada gate end', start);
+assert.ok(start > 0 && end > start);
+const block = source.slice(start, end);
+const skipped = ['SKIPPED', ': '].join('');
+const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove'];
+
+function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
+  mkdirSync('target/ada', { recursive: true });
+  const root = mkdtempSync(resolve('target/ada/gate-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
+  writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "0.1.1"\n');
+  writeFileSync(join(root, 'target/ada/bin/ada_tests'), `#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\nexit ${testFailure ? 9 : 0}\n`, { mode: 0o755 });
+  for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
+  for (const tool of [...tools, 'gprls']) {
+    if (tool === missing) continue;
+    const probe = tool === 'gprls' ? `exit ${aunit ? 0 : 1}\n` : '';
+    writeFileSync(join(bin, tool), `#!/bin/bash\n${probe}printf 'CALLED: ${tool} %s\\n' "$*"\nexit ${tool === failure ? 7 : 0}\n`, { mode: 0o755 });
+  }
+  return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${block}\nprintf 'GATE GREEN\\n'`], {
+    cwd: root, env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+  });
+}
+
+test('Given no gprbuild, when Ada gate runs, then all five steps skip and end green', (t) => {
+  const result = run(t, { missing: 'gprbuild' });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split('\n'), [
+    ...tools.map((tool) => `${skipped}${tool}`), `${skipped}AUnit`, 'GATE GREEN',
+  ]);
+});
+for (const tool of tools.slice(1)) {
+  test(`Given no ${tool}, when Ada gate runs, then only that step skips`, (t) => {
+    const result = run(t, { missing: tool });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, new RegExp(`${skipped}${tool}`));
+    assert.match(result.stdout, /AUNIT: 0\.1\.1/);
+  });
+}
+for (const tool of tools) {
+  test(`Given failing ${tool}, when Ada gate runs, then it fails`, (t) => {
+    const result = run(t, { failure: tool });
+    assert.equal(result.status, 7, result.stderr);
+    assert.doesNotMatch(result.stdout, /GATE GREEN/);
+  });
+}
+test('Given missing AUnit, when Ada gate runs, then tests skip', (t) => {
+  const result = run(t, { aunit: false });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, new RegExp(`${skipped}AUnit`));
+});
+test('Given all Ada tools, when gate runs, then strict checks and AUnit run', (t) => {
+  const result = run(t);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /gprbuild -p -j2/);
+  assert.match(result.stdout, /gnatformat --check/);
+  assert.match(result.stdout, /gnatcheck .* -rules -from=ada\/gnatcheck.rules/);
+  assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver --warnings=error --checks-as-errors=on/);
+  assert.match(result.stdout, /AUNIT: 0\.1\.1/);
+});
+test('Given gprbuild, when building Ada tests, then no file is left under ada', (t) => {
+  if (spawnSync('gprbuild', ['--version']).error) return t.skip('gprbuild missing');
+  const output = mkdtempSync(resolve('target/ada/clean-build-'));
+  t.after(() => rmSync(output, { recursive: true, force: true }));
+  for (const folder of ['obj', 'tests', 'bin']) mkdirSync(join(output, folder));
+  const env = { ...process.env, ADA_BUILD_ROOT: output };
+  if (spawnSync('gprls', ['-P', 'ada/tests.gpr', '-s'], { env }).status !== 0) return t.skip('AUnit missing');
+  const before = readdirSync('ada', { recursive: true }).sort();
+  const result = spawnSync('nice', ['-n', '10', 'gprbuild', '-p', '-j2', '-P', 'ada/tests.gpr'], {
+    encoding: 'utf8', timeout: 30000, env,
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(readdirSync('ada', { recursive: true }).sort(), before);
+});
+
+test('Given Cargo version, when Alire metadata is read, then versions agree', () => {
+  const cargo = readFileSync('Cargo.toml', 'utf8').match(/^version = "([^"]+)"/m)[1];
+  const alire = readFileSync('ada/alire.toml', 'utf8');
+  assert.equal(alire.match(/^version = "([^"]+)"/m)[1], cargo);
+  assert.match(alire, /^name = "ricemath_outdoor_sound"$/m);
+  assert.match(alire, /^licenses = "MIT OR Apache-2.0"$/m);
+});
+
+test('Given a failing AUnit test, when gate runs, then it fails', (t) => {
+  const result = run(t, { testFailure: true });
+  assert.equal(result.status, 9, result.stderr);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
+});
+
+test('Given the Ada crate, when units are counted, then the fixture support file budget holds', () => {
+  const files = readdirSync('ada', { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath ?? entry.path, entry.name));
+  const units = new Set(files.map((file) => file.replace(/\.ad[bs]$/, '.ada')));
+  assert.ok(units.size <= 17, `Ada logical files: ${units.size}`);
+});
+ADA_GATE_TESTS
+
+export ADA_BUILD_ROOT="$PWD/target/ada"
+skip_ada_tool() { printf '%s: %s\n' SKIPPED "$1"; }
+ada_tool() {
+  if ! command -v gprbuild >/dev/null 2>&1 || ! command -v "$1" >/dev/null 2>&1; then
+    skip_ada_tool "$1"
+    return 1
+  fi
+}
+step "Ada: build with warnings as errors"
+if ada_tool gprbuild; then
+  nice -n 10 gprbuild -p -j2 -P ada/ricemath_outdoor_sound.gpr -u
+fi
+step "Ada: gnatformat --check"
+if ada_tool gnatformat; then
+  nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb ada/examples/*.ads ada/examples/*.adb
+fi
+step "Ada: gnatcheck"
+if ada_tool gnatcheck; then
+  nice -n 10 gnatcheck -P ada/ricemath_outdoor_sound.gpr -U \
+    -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+fi
+step "Ada: SPARK silver proof at level 2"
+if ada_tool gnatprove; then
+  nice -n 10 gnatprove -P ada/ricemath_outdoor_sound.gpr -j2 \
+    --level=2 --mode=silver --warnings=error --checks-as-errors=on \
+    -U
+fi
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1; then
+  mkdir -p "$ADA_BUILD_ROOT/tests" "$ADA_BUILD_ROOT/bin"
+  if command -v gprls >/dev/null 2>&1 && gprls -P ada/tests.gpr -s >/dev/null 2>&1; then
+    nice -n 10 gprbuild -p -j2 -P ada/tests.gpr
+    crate_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+    timeout 60 "$ADA_BUILD_ROOT/bin/ada_tests" "$crate_version"
+  else
+    skip_ada_tool AUnit
+  fi
+else
+  skip_ada_tool AUnit
+fi
+# Ada gate end
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+mkdir -p target/capi
+
+step "C library: header names equal the exported symbols"
+require_tool nm
+nm -D --defined-only target/release/libricemath_outdoor_sound_capi.so > target/capi/symbols.txt
+awk '$3 ~ /^rm_outdoorsound_/ { print $3 }' target/capi/symbols.txt | LC_ALL=C sort > target/capi/exported.txt
+sed -n 's/^[^#]* \(rm_outdoorsound_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_outdoorsound.h | LC_ALL=C sort > target/capi/declared.txt
+diff -u target/capi/declared.txt target/capi/exported.txt
+
+step "C library: header is valid C99 and C++11"
+require_tool cc
+require_tool c++
+printf '#include "ricemath_outdoorsound.h"\n' > target/capi/header.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-c.o
+c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-cpp.o
+
+step "C library: C99 smoke test"
+require_tool cc
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+
+step "C library: example of docs/c-api.md, static and shared library, output as in the document"
+require_tool cc
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c \
+  target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c \
+  -L target/release -lricemath_outdoor_sound_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marked = 1; next }
+  marked && $0 == "```text" { printing = 1; next }
+  printing && $0 == "```" { exit }
+  printing { print }
+' docs/c-api.md > target/capi/example-expected.txt
+test -s target/capi/example-expected.txt
+target/capi/example-static > target/capi/example-static.txt
+target/capi/example-shared > target/capi/example-shared.txt
+diff -u target/capi/example-expected.txt target/capi/example-static.txt
+diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+require_tool node
+require_target wasm32-unknown-unknown
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+require_tool node
+node wasm/js/example.mjs target/wasm/ricemath_outdoor_sound_wasm.wasm > target/wasm/example-actual.txt
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marked = 1; next }
+  marked && $0 == "```text" { printing = 1; next }
+  printing && $0 == "```" { exit }
+  printing { print }
+' docs/wasm.md > target/wasm/example-expected.txt
+test -s target/wasm/example-expected.txt
+diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
+
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+require_tool perl
+require_tool podchecker
+mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+for f in "${perl_files[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    pod_output=$(podchecker -warnings -warnings "$f" 2>&1) || fail "$pod_output"
+    if [[ "$pod_output" == *'*** ERROR'* || "$pod_output" == *'*** WARNING'* ]]; then
+      fail "$pod_output"
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Validate exceptions independently of perlcritic's installed policies.
+perl -e '
+  for my $file (@ARGV) {
+    open my $input, "<", $file or die "$file: $!\n";
+    while (<$input>) {
+      next unless /##\s*no\s+critic\b/;
+      /## no critic \([A-Za-z]\w*(?:::\w+)+(?:[ ,]+[A-Za-z]\w*(?:::\w+)+)*\) -- \S/
+        or die "$file:$.: lint exception requires named policies and a reason\n";
+    }
+    close $input or die "$file: $!\n";
+  }
+' "${perl_files[@]}"
+require_tool perlcritic
+perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
+
+step "Perl: perltidy -st shows no change"
+require_tool perltidy
+for f in "${perl_files[@]}"; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
+
+step "Perl: tests under prove"
+require_tool prove
+perl -MFFI::Platypus -e 'FFI::Platypus->VERSION("2.00")' || fail "required Perl module FFI::Platypus 2.00 is not installed"
+perl -MTest2::V0 -e1 || fail "required Perl module Test2::V0 is not installed"
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/perl/fixture_results.tsv
+perl_library_name=$(perl -Iperl/lib -MMath::RiceMath::OutdoorSound -e 'print((Math::RiceMath::OutdoorSound::library_names($^O))[0])')
+export RICEMATH_OUTDOOR_SOUND_LIB="$PWD/target/release/$perl_library_name"
+RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball"
+require_tool make
+require_tool tar
+perl_dist_build=$(mktemp -d)
+perl_dist_unpack=$(mktemp -d)
+cp -R perl/. "$perl_dist_build/"
+(
+  cd "$perl_dist_build"
+  perl Makefile.PL
+  make distcheck
+  make dist
+)
+tar -xzf "$perl_dist_build/Math-RiceMath-OutdoorSound-v0.1.1.tar.gz" -C "$perl_dist_unpack"
+(
+  cd "$perl_dist_unpack/Math-RiceMath-OutdoorSound-v0.1.1"
+  perl Makefile.PL
+  env -u RICEMATH_OUTDOOR_SOUND_RESULTS make test
+)
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+excel_started=$SECONDS
+# A file that a later Excel row adds, not a missing tool or target.
+skip_excel_part() { printf '%s: %s does not exist yet\n' SKIPPED "$1"; }
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool node
+  node excel/tools/addin.mjs functions-json --check
+else
+  skip_excel_part excel/tools/addin.mjs
+fi
+
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict \
+    --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax \
+    --noUncheckedIndexedAccess --skipLibCheck \
+    --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+else
+  fail "required package @types/node is not installed under $JS_TOOLS"
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required package typescript-eslint is not installed under $JS_TOOLS"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' --exclude-dir=node_modules \
+  | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- .+'; then
+  fail "eslint-disable needs a rule and ' -- <reason>' (lines above)"
+fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  require_tool node
+  node excel/tools/addin.mjs check-manifest
+else
+  skip_excel_part excel/manifest.xml
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+test -f target/wasm/ricemath_outdoor_sound_wasm.wasm || fail "required target target/wasm/ricemath_outdoor_sound_wasm.wasm is missing"
+RICEMATH_OUTDOOR_SOUND_WASM="$PWD/target/wasm/ricemath_outdoor_sound_wasm.wasm" \
+  RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  skip_excel_part excel/tools/addin.mjs
+fi
+echo "Excel steps: $((SECONDS - excel_started)) s"
+
+xll_started=$SECONDS
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+require_tool "$XLL_CC"
+require_tool wine
+require_target "$XLL_TARGET"
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_outdoor_sound_capi.a"
+
+step "XLL: capi static library (windows-gnu)"
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-outdoor-sound-capi
+
+step "XLL: cross build with -Werror"
+mkdir -p target/xll
+NATIVE=$(cargo rustc --offline --locked --release --target "$XLL_TARGET" -p ricemath-outdoor-sound-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1 || true)
+[ -n "$NATIVE" ] || NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_outdoorsound.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+
+step "XLL: clang-tidy and cppcheck"
+MINGW_INC=/usr/x86_64-w64-mingw32/include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+
+step "XLL: UDF harness under wine"
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/wine target/xll/tmp
+env -u WAYLAND_DISPLAY -u DISPLAY XDG_RUNTIME_DIR="$PWD/target/xll/tmp" TMPDIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+  wine target/xll/harness.exe target/xll/ricemath_outdoorsound.xll target/xll/fixture_results.tsv tests/fixtures
+echo "XLL steps: $((SECONDS - xll_started)) s"
 
 printf '\nGATE GREEN\n'

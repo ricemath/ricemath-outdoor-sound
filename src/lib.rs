@@ -45,7 +45,8 @@
 //! assert!(l.is_finite() && t.re.is_finite() && d > 0.0 && n > 0.0 && b.is_finite() && g.is_finite());
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod error;
 mod float;
@@ -53,11 +54,28 @@ mod types;
 
 pub mod absorption;
 pub mod barrier;
+pub mod batch;
 pub mod budget;
 pub mod ground;
 pub mod reflection;
 pub mod refraction;
 pub mod spreading;
+
+#[cfg(all(
+    feature = "simd",
+    feature = "std",
+    any(target_arch = "x86_64", target_arch = "aarch64")
+))]
+#[expect(
+    unsafe_code,
+    reason = "the unsafe intrinsics in src/simd/x86_64.rs and src/simd/aarch64.rs need it"
+)]
+mod simd {
+    #[cfg(target_arch = "aarch64")]
+    pub(crate) mod aarch64;
+    #[cfg(target_arch = "x86_64")]
+    pub(crate) mod x86_64;
+}
 
 pub use error::Error;
 pub use float::Float;

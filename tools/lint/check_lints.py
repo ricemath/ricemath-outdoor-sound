@@ -3,7 +3,7 @@
 Rules (ricemath plan file 29, section 1.9):
 R1 root Cargo.toml holds the two [workspace.lints.*] tables exactly; every workspace
    Cargo.toml has [lints] workspace = true and no [lints.*] table; src/lib.rs forbids unsafe
-   code.
+   code (with the simd feature only: denies it, with one expect on `mod simd`).
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    below (blank and comment lines ignored); the compilerOptions of tsconfig.lint.json equal.
 R3 no allow lint attribute (also in cfg_attr) in .rs files; each expect attribute has a reason;
@@ -103,6 +103,13 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
+SIMD_FORM = [
+    re.compile(r'^#!\[cfg_attr\(not\(feature = "simd"\), forbid\(unsafe_code\)\)\]$', re.MULTILINE),
+    re.compile(r'^#!\[cfg_attr\(feature = "simd", deny\(unsafe_code\)\)\]$', re.MULTILINE),
+    re.compile(r'^#\[cfg\(all\(\s*feature = "simd",[^\]]*\)\]\s*'
+               r'#\[expect\(\s*unsafe_code,\s*reason = "[^"]*",?\s*\)\]\s*'
+               r"mod simd \{", re.MULTILINE),
+]
 ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
 
 
@@ -149,9 +156,22 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
             faults.append(f"{rel}: needs [lints] with workspace = true only")
         if re.search(r"^\[lints\.", text, re.MULTILINE):
             faults.append(f"{rel}: has its own [lints.*] table")
-    lib = root / "src" / "lib.rs"
-    if FORBID not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs " + FORBID)
+    if not unsafe_ban_holds((root / "src" / "lib.rs").read_text(encoding="utf-8")):
+        faults.append(f"src/lib.rs: needs {FORBID}, or the simd form with one expect on mod simd")
+
+
+def unsafe_ban_holds(text: str) -> bool:
+    """Tell whether src/lib.rs bans unsafe code.
+
+    Accepted: the plain forbid alone, or (owner decision, question e3be1580) forbid without
+    the simd feature, deny with it, and one expect on the feature-gated `mod simd`. No other
+    mention of the lint is accepted outside comment lines.
+    """
+    code = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("//"))
+    mentions = len(re.findall(r"\bunsafe_code\b", code))
+    if mentions == 1:
+        return FORBID in code.splitlines()
+    return mentions == len(SIMD_FORM) and all(p.search(code) for p in SIMD_FORM)
 
 
 def rule_2(root: pathlib.Path, faults: list[str]) -> None:

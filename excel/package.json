@@ -1,0 +1,12 @@
+{
+  "name": "ricemath-outdoor-sound-excel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Office.js custom functions over the WebAssembly wrapper of ricemath-outdoor-sound.",
+  "prettier": {
+    "printWidth": 100,
+    "trailingComma": "all"
+  }
+}

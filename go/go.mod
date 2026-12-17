@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-outdoor-sound/go
+module ricemath.com/outdoor-sound
 
 go 1.24

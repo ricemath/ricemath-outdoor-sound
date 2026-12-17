@@ -1,0 +1,21 @@
+function [result, err] = saturation_pressure_ratio(temperature)
+%SATURATION_PRESSURE_RATIO  Saturation pressure ratio at temperature in kelvin.
+%   RESULT = ricemath.outdoorsound.saturation_pressure_ratio(temperature)
+%   [RESULT, ERR] = ricemath.outdoorsound.saturation_pressure_ratio(temperature)
+%   The two-output form does not throw for a C status: RESULT is [] and ERR a struct
+%   with status, kind_name, message and the set detail fields; ERR is [] on success.
+%
+%   Inputs (real arrays, broadcast; the shape of the first array is kept;
+%   single input calls the single precision export and gives single):
+%     temperature: scalar or array; unit: kelvin.
+%   Output: array of the input shape.
+%   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+
+    if nargout > 1
+        [result, err] = ricemath_outdoorsound_call('saturation_pressure_ratio', temperature);
+    else
+        result = ricemath_outdoorsound_call('saturation_pressure_ratio', temperature);
+    end
+end

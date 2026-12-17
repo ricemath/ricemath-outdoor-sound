@@ -1,6 +1,6 @@
 # ricemath-outdoor-sound
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#js) | [C (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#c) | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you estimate how much sound reaches a place outdoors.
 It calculates how sound changes as it crosses air, passes over ground, or meets a wall.
@@ -9,6 +9,12 @@ For example, you can estimate how much a pump can be heard at a nearby house.
 You supply the sound from the pump, the distances, and the air conditions.
 You can then compare the result with a case that has a wall between the pump and the house.
 
+A pure Go port of every function is in `go/` (package `outdoorsound`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_outdoor_sound`); see [docs/ada.md](docs/ada.md).
+- The MATLAB and Octave functions are described in [docs/matlab.md](docs/matlab.md).
+The Perl binding is available on CPAN. Install it with `cpanm Math::RiceMath::OutdoorSound`; see [docs/perl.md](docs/perl.md) for the C library requirement.
+- [Excel XLL](docs/excel-xll.md)
+The [Excel add-in](docs/excel.md) is in `excel/`; it is not published.
 The crate works with `f32` and `f64`. It allocates no memory, uses no `unsafe` code and has one dependency, `libm`.
 
 ## Install
@@ -36,6 +42,19 @@ use ricemath_outdoor_sound::attenuation_coefficient;
 ```
 
 The sister crate `ricemath-acoustics` gives decibel arithmetic, bands, frequency weightings and room acoustics. The two crates do not depend on each other.
+
+## Optional feature `simd`
+
+The feature `simd` adds vector kernels for the batch functions. It is off by default. Turn it on with:
+
+```sh
+cargo add ricemath-outdoor-sound --features simd
+```
+
+- It gives an AVX2 kernel (x86-64) or a NEON kernel (ARM64) for `fresnel_number_batch`. The run-time check picks it, and `batch_kernel()` names it.
+- The gain is small. See `docs/benchmarks.md` for the measured table.
+- Results do not change. Each lane has the same bits as the scalar function.
+- Without the feature, the crate has no `unsafe` code.
 
 ## Quick start
 
@@ -2028,6 +2047,16 @@ You supply table coefficients, band corrections, and application limits.
 The ISO 9613-1 and ISO 9613-2 equations have not been checked against the standard text.
 Use engineering judgement to check that a model suits your case.
 
+
+## C library
+
+The C library exposes 25 sound operations as 50 numeric functions in double and single precision, plus three query functions.
+It is not published; see [docs/c-api.md](docs/c-api.md) for build and link commands, status codes and a checked example.
+
+## JavaScript and WebAssembly
+
+A WebAssembly module and a JavaScript wrapper expose the same 25 operations in double and single precision.
+They are not published; see [docs/wasm.md](docs/wasm.md) for the build command, use from Node and a checked example.
 
 The licence is MIT. See [LICENSE-MIT](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).
 
