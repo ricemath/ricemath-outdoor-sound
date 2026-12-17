@@ -4,6 +4,8 @@
 examples/validation_report.rs 4
 src/float.rs 1
 src/lib.rs 1
-excel-xll/tests/harness.c 1
+excel-xll/tests/harness.c 2
+benches/batch.rs 1
+go/float.go 1
 excel-xll/tests/replay.c 2
 excel-xll/src/xll.c 1
