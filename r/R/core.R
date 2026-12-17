@@ -18,14 +18,14 @@
 
 # Low level call: returns list(status, values, field) without raising an error.
 .rm_raw <- function(fn, args, single = FALSE) {
-  .Call(rm_call, as.integer(fn), as.double(args), as.logical(single))
+  .Call(.C_rm_call, as.integer(fn), as.double(args), as.logical(single))
 }
 
 .rm_run <- function(fn, name, args, complex = FALSE) {
   res <- .rm_raw(fn, args, FALSE)
   status <- res[[1L]]
   if (bitwAnd(status, 255L) != 0L) {
-    kind <- .Call(rm_text, status)
+    kind <- .Call(.C_rm_text, status)
     position <- status %/% 256L
     field <- res[[3L]]
     msg <- sprintf("%s: %s", name, kind)
@@ -40,10 +40,8 @@
   if (complex) complex(real = v[1L], imaginary = v[2L]) else v
 }
 
-#' Version of the C library.
-rm_version <- function() .Call(rm_version_call)
+rm_version <- function() .Call(.C_rm_version)
 
-#' Name of the kind of a status code.
 error_kind_name <- function(code) {
-  .Call(rm_text, as.integer(code))
+  .Call(.C_rm_text, as.integer(code))
 }
