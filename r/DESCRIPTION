@@ -2,7 +2,7 @@ Package: ricemathoutdoorsound
 Type: Package
 Title: Outdoor Sound Propagation Calculations
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "noreply@ricemath.com", role = c("aut", "cre", "cph"))
 Description: Calculates the loss of sound outdoors: air absorption, barriers,
     ground effect, refraction, spreading and level budgets. It calls the C
     library of the same project.
