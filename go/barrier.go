@@ -5,7 +5,7 @@ import "math"
 // BarrierPathDifference is +/-(|SE| + |ER| - |SR|) in the coordinate length unit, positive above the sight line.
 // InvalidInputError names the first non-finite point or receiver if not right of source.
 // NoValueError means a non-finite result.
-func BarrierPathDifference[T Float](source [2]T, edge [2]T, receiver [2]T) (T, error) {
+func BarrierPathDifference[T Float](source, edge, receiver [2]T) (T, error) {
 	for i, p := range [3][2]T{source, edge, receiver} {
 		for _, coordinate := range p {
 			if err := checkFinite([3]string{"source", "edge", "receiver"}[i], coordinate); err != nil {
@@ -35,7 +35,7 @@ func BarrierPathDifference[T Float](source [2]T, edge [2]T, receiver [2]T) (T, e
 
 // FresnelNumber is dimensionless (2 pathDifference) / wavelength; lengths share a unit.
 // InvalidInputError names non-finite path_difference or non-positive/non-finite wavelength; NoValueError means a non-finite result.
-func FresnelNumber[T Float](pathDifference T, wavelength T) (T, error) {
+func FresnelNumber[T Float](pathDifference, wavelength T) (T, error) {
 	if err := firstErr(checkFinite("path_difference", pathDifference), checkPositive("wavelength", wavelength)); err != nil {
 		return 0, err
 	}
@@ -46,7 +46,7 @@ func FresnelNumber[T Float](pathDifference T, wavelength T) (T, error) {
 // Path difference z and wavelength share a length unit; coefficients are caller inputs.
 // InvalidInputError names the first non-finite argument, non-positive wavelength/c2/c3, or meteorological_factor outside (0, 1].
 // NoValueError means a non-positive logarithm argument or non-finite result.
-func BarrierAttenuation[T Float](pathDifference T, wavelength T, c2 T, c3 T, meteorologicalFactor T) (T, error) {
+func BarrierAttenuation[T Float](pathDifference, wavelength, c2, c3, meteorologicalFactor T) (T, error) {
 	if err := firstErr(checkFinite("path_difference", pathDifference), checkPositive("wavelength", wavelength), checkPositive("c2", c2), checkPositive("c3", c3), checkPositive("meteorological_factor", meteorologicalFactor)); err != nil {
 		return 0, err
 	}

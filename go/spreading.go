@@ -3,9 +3,9 @@ package outdoorsound
 import "math"
 
 // PointSourceLevel is Lw + 10 log10(Q / (4 pi)) - 20 log10(r), in dB (power re 1 pW, pressure re 20 micropascal).
-// sound_power_level is finite; directivity_factor and distance (metres) are finite and above 0.
+// sound_power_level is finite; directivity_factor and distance (meters) are finite and above 0.
 // InvalidInputError names the first invalid input in argument order; NoValueError means a non-finite result.
-func PointSourceLevel[T Float](soundPowerLevel T, directivityFactor T, distance T) (T, error) {
+func PointSourceLevel[T Float](soundPowerLevel, directivityFactor, distance T) (T, error) {
 	if err := firstErr(checkFinite("sound_power_level", soundPowerLevel), checkPositive("directivity_factor", directivityFactor), checkPositive("distance", distance)); err != nil {
 		return 0, err
 	}
@@ -14,10 +14,10 @@ func PointSourceLevel[T Float](soundPowerLevel T, directivityFactor T, distance 
 	return value(T(head - T(20*log10(distance))))
 }
 
-// DivergenceBetween is 20 log10(distance / reference_distance), in dB; both distances (metres) are finite and above 0.
+// DivergenceBetween is 20 log10(distance / reference_distance), in dB; both distances (meters) are finite and above 0.
 // The logarithms of the separate distances are used when the ratio overflows or underflows.
 // InvalidInputError names the first invalid input in argument order; NoValueError means a non-finite result.
-func DivergenceBetween[T Float](referenceDistance T, distance T) (T, error) {
+func DivergenceBetween[T Float](referenceDistance, distance T) (T, error) {
 	if err := firstErr(checkPositive("reference_distance", referenceDistance), checkPositive("distance", distance)); err != nil {
 		return 0, err
 	}
@@ -40,9 +40,9 @@ func minPositive[T Float]() float64 {
 }
 
 // LineSourceLevel is Lw' - 10 log10(4 d), in dB re 20 micropascal, for an incoherent infinite line.
-// sound_power_level (dB per metre) is finite; distance (metres) is finite and above 0.
+// sound_power_level (dB per meter) is finite; distance (meters) is finite and above 0.
 // InvalidInputError names the first invalid input in argument order; NoValueError means a non-finite result.
-func LineSourceLevel[T Float](soundPowerLevel T, distance T) (T, error) {
+func LineSourceLevel[T Float](soundPowerLevel, distance T) (T, error) {
 	if err := firstErr(checkFinite("sound_power_level", soundPowerLevel), checkPositive("distance", distance)); err != nil {
 		return 0, err
 	}
@@ -51,10 +51,10 @@ func LineSourceLevel[T Float](soundPowerLevel T, distance T) (T, error) {
 }
 
 // FiniteLineSourceLevel is Lw' + 10 log10(dth / (4 pi d)), in dB, with dth = atan2(end - start, d + start (end / d)).
-// sound_power_level, start and end are finite, distance (metres) is finite and above 0, and end is above start.
+// sound_power_level, start and end are finite, distance (meters) is finite and above 0, and end is above start.
 // InvalidInputError names the first invalid of sound_power_level, distance, start and end (end must be above start);
 // NoValueError means a non-finite result.
-func FiniteLineSourceLevel[T Float](soundPowerLevel T, distance T, start T, end T) (T, error) {
+func FiniteLineSourceLevel[T Float](soundPowerLevel, distance, start, end T) (T, error) {
 	if err := firstErr(checkFinite("sound_power_level", soundPowerLevel), checkPositive("distance", distance), checkFinite("start", start), checkFinite("end", end)); err != nil {
 		return 0, err
 	}
