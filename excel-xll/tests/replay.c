@@ -1,5 +1,6 @@
 /* Replay of the fixture results through the UDFs. Included by harness.c, so it is one unit with it.
  * A row of ROWS has the same position as the function number of the results file. */
+#include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,26 +34,25 @@ typedef struct {
 
 static XLOPER12 g_ops[3];
 static XLOPER12 g_cells[3][CELL_CAP];
-
 /* A one-row xltypeMulti of the numbers v[0..len), as Excel passes a slice after xlCoerce. */
 static XLOPER12 *mk(size_t slot, const double *v, size_t len)
 {
-    size_t i;
     size_t count = len < CELL_CAP ? len : CELL_CAP;
+    XLOPER12 *op = &g_ops[slot];
     memset(g_cells[slot], 0, sizeof g_cells[slot]);
-    for (i = 0; i < count; i++) {
+    for (size_t i = 0; i < count; i++) {
         g_cells[slot][i].val.num = v[i];
         g_cells[slot][i].xltype = xltypeNum;
     }
-    memset(&g_ops[slot], 0, sizeof g_ops[slot]);
-    g_ops[slot].val.array.values = g_cells[slot];
-    g_ops[slot].val.array.rows = 1;
-    g_ops[slot].val.array.columns = (int)count;
-    g_ops[slot].xltype = xltypeMulti;
-    return &g_ops[slot];
+    memset(op, 0, sizeof *op);
+    op->val.array.values = g_cells[slot];
+    op->val.array.rows = 1;
+    op->val.array.columns = (int)count;
+    op->xltype = xltypeMulti;
+    return op;
 }
 
-/* uc_<fn> calls the UDF through its GetProcAddress pointer; cc_<fn> calls the C export. */
+/* uc_<fn>: the UDF through its GetProcAddress pointer; cc_<fn>: the C export (complex: re, im in o[0], o[1]). */
 #define RD_UC(fn, sig, ucargs) \
     static XLOPER12 *uc_##fn(FARPROC p, const double *a, size_t n) \
     { \
@@ -68,7 +68,6 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
         return rm_outdoorsound_##fn cargs; \
     } \
     RD_UC(fn, sig, ucargs)
-/* A complex result: cc returns re and im in o[0] and o[1]. */
 #define RD_CPLX(fn, sig, cargs, ucargs) \
     static int32_t cc_##fn(const double *a, size_t n, double *o, rm_outdoorsound_error_detail *d) \
     { \
@@ -92,7 +91,6 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
 #define RD_B4P(fn) RD_NUM(fn, (double, double, double, double, XLOPER12 *), (a[0], a[1], a[2], a[3], &a[4], o, d), (a[0], a[1], a[2], a[3], mk(0, &a[4], 2u)))
 #define RD_C2(fn) RD_CPLX(fn, (double, double), (a[0], a[1], &c, d), (a[0], a[1]))
 #define RD_QB(fn) RD_CPLX(fn, (XLOPER12 *, double), (&a[0], a[2], &c, d), (mk(0, &a[0], 2u), a[2]))
-
 #define META_B1 "QB$", 1u, 0, 1
 #define META_B2 "QBB$", 2u, 0, 1
 #define META_B3 "QBBB$", 3u, 0, 1
@@ -108,7 +106,6 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
 #define UDF_X(shape, fn, id, args, help) RD_##shape(fn)
 #include "udf_list.h"
 #undef UDF_X
-
 static const row_t ROWS[] = {
 #define UDF_X(shape, fn, id, args, help) \
     {#fn, "xll_" #fn, "OUTDOORSOUND." #id, cc_##fn, uc_##fn, META_##shape},
@@ -116,7 +113,6 @@ static const row_t ROWS[] = {
 #undef UDF_X
 };
 #define ROW_COUNT (sizeof ROWS / sizeof ROWS[0])
-
 static uint64_t replay_bits(double v)
 {
     uint64_t b = 0;
@@ -124,10 +120,7 @@ static uint64_t replay_bits(double v)
     return b;
 }
 
-static int bits_match(const XLOPER12 *cell, double expected)
-{
-    return cell->xltype == xltypeNum && replay_bits(cell->val.num) == replay_bits(expected);
-}
+#define bits_match(cell, expected) ((cell)->xltype == xltypeNum && replay_bits((cell)->val.num) == replay_bits(expected))
 
 /* The status of the C library gives a number or the mapped error; part picks re (0) or im (1). */
 static const char *check_result(const XLOPER12 *got, int32_t status, double expected, size_t part)
@@ -217,10 +210,7 @@ static const char *replay_row(HMODULE lib, const row_t *row, size_t index, char 
     if (row->variable && n == row->need) {
         return EMPTY_SLICE;
     }
-    if (proc == NULL) {
-        return "export missing";
-    }
-    return check_result(row->uc(proc, a, n), status, (status == 0 && m > part) ? r[part] : 0.0, part);
+    return proc == NULL ? "export missing" : check_result(row->uc(proc, a, n), status, (status == 0 && m > part) ? r[part] : 0.0, part);
 }
 
 static void replay_line(HMODULE lib, char **col, counts_t *counts)
@@ -237,12 +227,10 @@ static void replay_line(HMODULE lib, char **col, counts_t *counts)
         counts->unregistered++;
         return;
     }
-    counts->replayed++;
     why = replay_row(lib, &ROWS[index], index, col);
-    if (why == EMPTY_SLICE) {
-        counts->replayed--;
-        counts->skipped_empty++;
-    } else if (why != NULL) {
+    counts->replayed += (why != EMPTY_SLICE);
+    counts->skipped_empty += (why == EMPTY_SLICE);
+    if (why != NULL && why != EMPTY_SLICE) {
         counts->differences++;
         if (counts->differences <= REPLAY_SHOW) {
             (void)fprintf(stderr, "DIFF: %s %s: %s\n", ROWS[index].name, col[3], why);
@@ -256,8 +244,7 @@ static int replay_run(HMODULE lib, const char *path)
     static char line[LINE_CAP];
     FILE *file = fopen(path, "r");
     counts_t counts = {0, 0, 0, 0, 0, 0};
-    unsigned long declared = 0;
-    int ended = 0;
+    unsigned long declared = ULONG_MAX;
     char *col[9];
     if (file == NULL) {
         (void)fprintf(stderr, "FAIL: cannot open the results file: %s\n", path);
@@ -267,7 +254,6 @@ static int replay_run(HMODULE lib, const char *path)
         line[strcspn(line, "\r\n") % sizeof line] = '\0';
         if (strncmp(line, "END ", 4) == 0) {
             declared = strtoul(&line[4], NULL, 10);
-            ended = 1;
         } else if (split_tabs(line, col, 9u) == 8u && strcmp(col[0], "R") == 0) {
             replay_line(lib, col, &counts);
         } else {
@@ -278,7 +264,7 @@ static int replay_run(HMODULE lib, const char *path)
     (void)fclose(file);
     (void)printf("replay: %lu lines replayed, %lu f32 lines skipped, %lu lines of unregistered functions, %lu empty-slice lines skipped, %lu differences\n",
                  counts.replayed, counts.skipped_f32, counts.unregistered, counts.skipped_empty, counts.differences);
-    if (!ended || declared != counts.records) {
+    if (declared != counts.records) {
         (void)fprintf(stderr, "FAIL: the END line is missing or its count differs\n");
         return -1;
     }
