@@ -63,551 +63,154 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 | `OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL` | `rm_outdoorsound_finite_line_source_level` | `soundPowerLevel,distance,start,end` |
 
 ### `OUTDOORSOUND.SATURATION_PRESSURE_RATIO`
-
-**In plain words:** Saturation vapour pressure divided by the reference pressure.
-
-**Call:** `=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(temperature)`
-
-**Inputs:** Temperature in K. Ratio of pressures, dimensionless.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `temperature` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(temperature)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_saturation_pressure_ratio` of the C library and does no other math.
+**In plain words:** Saturation vapour pressure divided by the reference pressure.  
+**Call:** `=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(temperature)`  
+**Inputs:** Temperature in K. Ratio of pressures, dimensionless.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_saturation_pressure_ratio` of the C library.
 
 ### `OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR`
-
-**In plain words:** Molar concentration of water vapour in percent.
-
-**Call:** `=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(relativeHumidity, temperature, pressure)`
-
-**Inputs:** Relative humidity in percent, temperature in K, pressure in Pa.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `relativeHumidity` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `temperature` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `pressure` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(relativeHumidity, temperature, pressure)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_molar_concentration_water_vapour` of the C library and does no other math.
+**In plain words:** Molar concentration of water vapour in percent.  
+**Call:** `=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(relativeHumidity, temperature, pressure)`  
+**Inputs:** Relative humidity in percent, temperature in K, pressure in Pa.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_molar_concentration_water_vapour` of the C library.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN`
-
-**In plain words:** Relaxation frequency of oxygen in Hz.
-
-**Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN(molarConcentration, pressure)`
-
-**Inputs:** Molar concentration of water vapour in percent, pressure in Pa.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `molarConcentration` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `pressure` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN(molarConcentration, pressure)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_relaxation_frequency_oxygen` of the C library and does no other math.
+**In plain words:** Relaxation frequency of oxygen in Hz.  
+**Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN(molarConcentration, pressure)`  
+**Inputs:** Molar concentration of water vapour in percent, pressure in Pa.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_relaxation_frequency_oxygen` of the C library.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN`
-
-**In plain words:** Relaxation frequency of nitrogen in Hz.
-
-**Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN(molarConcentration, temperature, pressure)`
-
-**Inputs:** Molar concentration of water vapour in percent, temperature in K, pressure in Pa.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `molarConcentration` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `temperature` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `pressure` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN(molarConcentration, temperature, pressure)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_relaxation_frequency_nitrogen` of the C library and does no other math.
+**In plain words:** Relaxation frequency of nitrogen in Hz.  
+**Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN(molarConcentration, temperature, pressure)`  
+**Inputs:** Molar concentration of water vapour in percent, temperature in K, pressure in Pa.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_relaxation_frequency_nitrogen` of the C library.
 
 ### `OUTDOORSOUND.ATTENUATION_COEFFICIENT`
-
-**In plain words:** Atmospheric attenuation coefficient in dB per m.
-
-**Call:** `=OUTDOORSOUND.ATTENUATION_COEFFICIENT(frequency, temperature, relativeHumidity, pressure)`
-
-**Inputs:** Frequency in Hz, temperature in K, relative humidity in percent, pressure in Pa.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `frequency` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `temperature` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `relativeHumidity` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `pressure` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.ATTENUATION_COEFFICIENT(frequency, temperature, relativeHumidity, pressure)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_attenuation_coefficient` of the C library and does no other math.
+**In plain words:** Atmospheric attenuation coefficient in dB per m.  
+**Call:** `=OUTDOORSOUND.ATTENUATION_COEFFICIENT(frequency, temperature, relativeHumidity, pressure)`  
+**Inputs:** Frequency in Hz, temperature in K, relative humidity in percent, pressure in Pa.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_attenuation_coefficient` of the C library.
 
 ### `OUTDOORSOUND.BARRIER_PATH_DIFFERENCE`
-
-**In plain words:** Path difference over a barrier edge in m.
-
-**Call:** `=OUTDOORSOUND.BARRIER_PATH_DIFFERENCE(source, edge, receiver)`
-
-**Inputs:** Source, edge and receiver are points x,y in m, each a row of 2 cells.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `source` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `edge` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `receiver` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.BARRIER_PATH_DIFFERENCE(source, edge, receiver)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_barrier_path_difference` of the C library and does no other math.
+**In plain words:** Path difference over a barrier edge in m.  
+**Call:** `=OUTDOORSOUND.BARRIER_PATH_DIFFERENCE(source, edge, receiver)`  
+**Inputs:** Source, edge and receiver are points x,y in m, each a row of 2 cells.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_barrier_path_difference` of the C library.
 
 ### `OUTDOORSOUND.FRESNEL_NUMBER`
-
-**In plain words:** Fresnel number, dimensionless.
-
-**Call:** `=OUTDOORSOUND.FRESNEL_NUMBER(pathDifference, wavelength)`
-
-**Inputs:** Path difference in m, wavelength in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `pathDifference` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `wavelength` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.FRESNEL_NUMBER(pathDifference, wavelength)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_fresnel_number` of the C library and does no other math.
+**In plain words:** Fresnel number, dimensionless.  
+**Call:** `=OUTDOORSOUND.FRESNEL_NUMBER(pathDifference, wavelength)`  
+**Inputs:** Path difference in m, wavelength in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_fresnel_number` of the C library.
 
 ### `OUTDOORSOUND.BARRIER_ATTENUATION`
-
-**In plain words:** Barrier attenuation in dB.
-
-**Call:** `=OUTDOORSOUND.BARRIER_ATTENUATION(pathDifference, wavelength, c2, c3, meteorologicalFactor)`
-
-**Inputs:** Path difference in m, wavelength in m, c2 and c3 and the meteorological factor dimensionless.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `pathDifference` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `wavelength` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `c2` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `c3` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `meteorologicalFactor` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.BARRIER_ATTENUATION(pathDifference, wavelength, c2, c3, meteorologicalFactor)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_barrier_attenuation` of the C library and does no other math.
+**In plain words:** Barrier attenuation in dB.  
+**Call:** `=OUTDOORSOUND.BARRIER_ATTENUATION(pathDifference, wavelength, c2, c3, meteorologicalFactor)`  
+**Inputs:** Path difference in m, wavelength in m, c2 and c3 and the meteorological factor dimensionless.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_barrier_attenuation` of the C library.
 
 ### `OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION`
-
-**In plain words:** Kurze and Anderson barrier attenuation in dB.
-
-**Call:** `=OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION(fresnelNumber)`
-
-**Inputs:** Fresnel number, dimensionless.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `fresnelNumber` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION(fresnelNumber)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_kurze_anderson_attenuation` of the C library and does no other math.
+**In plain words:** Kurze and Anderson barrier attenuation in dB.  
+**Call:** `=OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION(fresnelNumber)`  
+**Inputs:** Fresnel number, dimensionless.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_kurze_anderson_attenuation` of the C library.
 
 ### `OUTDOORSOUND.RECEIVER_LEVEL`
-
-**In plain words:** Sound level at the receiver in dB.
-
-**Call:** `=OUTDOORSOUND.RECEIVER_LEVEL(soundPowerLevel, directivityCorrection, attenuations)`
-
-**Inputs:** Sound power level in dB, directivity correction in dB, attenuations in dB as one row.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `soundPowerLevel` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `directivityCorrection` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `attenuations` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.RECEIVER_LEVEL(soundPowerLevel, directivityCorrection, attenuations)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_receiver_level` of the C library and does no other math.
+**In plain words:** Sound level at the receiver in dB.  
+**Call:** `=OUTDOORSOUND.RECEIVER_LEVEL(soundPowerLevel, directivityCorrection, attenuations)`  
+**Inputs:** Sound power level in dB, directivity correction in dB, attenuations in dB as one row.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_receiver_level` of the C library.
 
 ### `OUTDOORSOUND.METEOROLOGICAL_CORRECTION`
-
-**In plain words:** Meteorological correction in dB.
-
-**Call:** `=OUTDOORSOUND.METEOROLOGICAL_CORRECTION(c0, sourceHeight, receiverHeight, distance)`
-
-**Inputs:** C0 in dB, heights in m, distance in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `c0` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `sourceHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `receiverHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.METEOROLOGICAL_CORRECTION(c0, sourceHeight, receiverHeight, distance)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_meteorological_correction` of the C library and does no other math.
+**In plain words:** Meteorological correction in dB.  
+**Call:** `=OUTDOORSOUND.METEOROLOGICAL_CORRECTION(c0, sourceHeight, receiverHeight, distance)`  
+**Inputs:** C0 in dB, heights in m, distance in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_meteorological_correction` of the C library.
 
 ### `OUTDOORSOUND.A_WEIGHTED_LEVEL`
-
-**In plain words:** A-weighted level in dB.
-
-**Call:** `=OUTDOORSOUND.A_WEIGHTED_LEVEL(bandLevels, aCorrections)`
-
-**Inputs:** Band levels in dB and A corrections in dB, each one row of equal length.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `bandLevels` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `aCorrections` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.A_WEIGHTED_LEVEL(bandLevels, aCorrections)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_a_weighted_level` of the C library and does no other math.
+**In plain words:** A-weighted level in dB.  
+**Call:** `=OUTDOORSOUND.A_WEIGHTED_LEVEL(bandLevels, aCorrections)`  
+**Inputs:** Band levels in dB and A corrections in dB, each one row of equal length.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_a_weighted_level` of the C library.
 
 ### `OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE`
-
-**In plain words:** Alternative ground attenuation in dB.
-
-**Call:** `=OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE(meanHeight, distance)`
-
-**Inputs:** Mean height in m, distance in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `meanHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE(meanHeight, distance)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_ground_attenuation_alternative` of the C library and does no other math.
+**In plain words:** Alternative ground attenuation in dB.  
+**Call:** `=OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE(meanHeight, distance)`  
+**Inputs:** Mean height in m, distance in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_ground_attenuation_alternative` of the C library.
 
 ### `OUTDOORSOUND.PATH_LENGTH_DIFFERENCE`
-
-**In plain words:** Path length difference of the reflected ray in m.
-
-**Call:** `=OUTDOORSOUND.PATH_LENGTH_DIFFERENCE(sourceHeight, receiverHeight, distance)`
-
-**Inputs:** Heights in m, distance in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sourceHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `receiverHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.PATH_LENGTH_DIFFERENCE(sourceHeight, receiverHeight, distance)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_path_length_difference` of the C library and does no other math.
+**In plain words:** Path length difference of the reflected ray in m.  
+**Call:** `=OUTDOORSOUND.PATH_LENGTH_DIFFERENCE(sourceHeight, receiverHeight, distance)`  
+**Inputs:** Heights in m, distance in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_path_length_difference` of the C library.
 
 ### `OUTDOORSOUND.SPECULAR_COS_ANGLE`
-
-**In plain words:** Cosine of the specular reflection angle, dimensionless.
-
-**Call:** `=OUTDOORSOUND.SPECULAR_COS_ANGLE(sourceHeight, receiverHeight, distance)`
-
-**Inputs:** Heights in m, distance in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sourceHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `receiverHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.SPECULAR_COS_ANGLE(sourceHeight, receiverHeight, distance)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_specular_cos_angle` of the C library and does no other math.
+**In plain words:** Cosine of the specular reflection angle, dimensionless.  
+**Call:** `=OUTDOORSOUND.SPECULAR_COS_ANGLE(sourceHeight, receiverHeight, distance)`  
+**Inputs:** Heights in m, distance in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_specular_cos_angle` of the C library.
 
 ### `OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION`
-
-**In plain words:** Two-ray excess attenuation in dB.
-
-**Call:** `=OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION(sourceHeight, receiverHeight, distance, wavenumber, reflection)`
-
-**Inputs:** Heights in m, distance in m, wavenumber in rad per m, reflection coefficient as one row re,im.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sourceHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `receiverHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `wavenumber` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `reflection` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION(sourceHeight, receiverHeight, distance, wavenumber, reflection)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_two_ray_excess_attenuation` of the C library and does no other math.
+**In plain words:** Two-ray excess attenuation in dB.  
+**Call:** `=OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION(sourceHeight, receiverHeight, distance, wavenumber, reflection)`  
+**Inputs:** Heights in m, distance in m, wavenumber in rad per m, reflection coefficient as one row re,im.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_two_ray_excess_attenuation` of the C library.
 
 ### `OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE`
-
-**In plain words:** Delany and Bazley surface impedance, dimensionless, as one row re,im.
-
-**Call:** `=OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE(frequency, flowResistivity)`
-
-**Inputs:** Frequency in Hz, flow resistivity in Pa s per m2.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `frequency` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `flowResistivity` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE(frequency, flowResistivity)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_delany_bazley_impedance` of the C library and does no other math.
+**In plain words:** Delany and Bazley surface impedance, dimensionless, as one row re,im.  
+**Call:** `=OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE(frequency, flowResistivity)`  
+**Inputs:** Frequency in Hz, flow resistivity in Pa s per m2.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_delany_bazley_impedance` of the C library.
 
 ### `OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT`
-
-**In plain words:** Plane wave reflection coefficient, dimensionless, as one row re,im.
-
-**Call:** `=OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT(impedance, cosAngle)`
-
-**Inputs:** Impedance as one row re,im, cosine of the angle.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `impedance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `cosAngle` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT(impedance, cosAngle)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_plane_wave_reflection_coefficient` of the C library and does no other math.
+**In plain words:** Plane wave reflection coefficient, dimensionless, as one row re,im.  
+**Call:** `=OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT(impedance, cosAngle)`  
+**Inputs:** Impedance as one row re,im, cosine of the angle.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_plane_wave_reflection_coefficient` of the C library.
 
 ### `OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE`
-
-**In plain words:** Radius of curvature of a ray in m.
-
-**Call:** `=OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE(soundSpeed, gradient, launchAngle)`
-
-**Inputs:** Sound speed in m per s, gradient in 1 per s, launch angle in rad.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `soundSpeed` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `gradient` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `launchAngle` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE(soundSpeed, gradient, launchAngle)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_ray_radius_of_curvature` of the C library and does no other math.
+**In plain words:** Radius of curvature of a ray in m.  
+**Call:** `=OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE(soundSpeed, gradient, launchAngle)`  
+**Inputs:** Sound speed in m per s, gradient in 1 per s, launch angle in rad.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_ray_radius_of_curvature` of the C library.
 
 ### `OUTDOORSOUND.RAY_HEIGHT`
-
-**In plain words:** Ray height in m.
-
-**Call:** `=OUTDOORSOUND.RAY_HEIGHT(soundSpeed, gradient, launchAngle, distance)`
-
-**Inputs:** Sound speed in m per s, gradient in 1 per s, launch angle in rad, distance in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `soundSpeed` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `gradient` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `launchAngle` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.RAY_HEIGHT(soundSpeed, gradient, launchAngle, distance)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_ray_height` of the C library and does no other math.
+**In plain words:** Ray height in m.  
+**Call:** `=OUTDOORSOUND.RAY_HEIGHT(soundSpeed, gradient, launchAngle, distance)`  
+**Inputs:** Sound speed in m per s, gradient in 1 per s, launch angle in rad, distance in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_ray_height` of the C library.
 
 ### `OUTDOORSOUND.SHADOW_ZONE_DISTANCE`
-
-**In plain words:** Distance to the shadow zone in m.
-
-**Call:** `=OUTDOORSOUND.SHADOW_ZONE_DISTANCE(sourceHeight, receiverHeight, soundSpeed, gradient)`
-
-**Inputs:** Heights in m, sound speed in m per s, gradient in 1 per s.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `sourceHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `receiverHeight` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `soundSpeed` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `gradient` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.SHADOW_ZONE_DISTANCE(sourceHeight, receiverHeight, soundSpeed, gradient)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_shadow_zone_distance` of the C library and does no other math.
+**In plain words:** Distance to the shadow zone in m.  
+**Call:** `=OUTDOORSOUND.SHADOW_ZONE_DISTANCE(sourceHeight, receiverHeight, soundSpeed, gradient)`  
+**Inputs:** Heights in m, sound speed in m per s, gradient in 1 per s.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_shadow_zone_distance` of the C library.
 
 ### `OUTDOORSOUND.POINT_SOURCE_LEVEL`
-
-**In plain words:** Sound level of a point source in dB.
-
-**Call:** `=OUTDOORSOUND.POINT_SOURCE_LEVEL(soundPowerLevel, directivityFactor, distance)`
-
-**Inputs:** Sound power level in dB, directivity factor dimensionless, distance in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `soundPowerLevel` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `directivityFactor` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.POINT_SOURCE_LEVEL(soundPowerLevel, directivityFactor, distance)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_point_source_level` of the C library and does no other math.
+**In plain words:** Sound level of a point source in dB.  
+**Call:** `=OUTDOORSOUND.POINT_SOURCE_LEVEL(soundPowerLevel, directivityFactor, distance)`  
+**Inputs:** Sound power level in dB, directivity factor dimensionless, distance in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_point_source_level` of the C library.
 
 ### `OUTDOORSOUND.DIVERGENCE_BETWEEN`
-
-**In plain words:** Geometric divergence between two distances in dB.
-
-**Call:** `=OUTDOORSOUND.DIVERGENCE_BETWEEN(referenceDistance, distance)`
-
-**Inputs:** Distances in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `referenceDistance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.DIVERGENCE_BETWEEN(referenceDistance, distance)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_divergence_between` of the C library and does no other math.
+**In plain words:** Geometric divergence between two distances in dB.  
+**Call:** `=OUTDOORSOUND.DIVERGENCE_BETWEEN(referenceDistance, distance)`  
+**Inputs:** Distances in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_divergence_between` of the C library.
 
 ### `OUTDOORSOUND.LINE_SOURCE_LEVEL`
-
-**In plain words:** Sound level of an infinite line source in dB.
-
-**Call:** `=OUTDOORSOUND.LINE_SOURCE_LEVEL(soundPowerLevel, distance)`
-
-**Inputs:** Sound power level in dB per m, distance in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `soundPowerLevel` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.LINE_SOURCE_LEVEL(soundPowerLevel, distance)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_line_source_level` of the C library and does no other math.
+**In plain words:** Sound level of an infinite line source in dB.  
+**Call:** `=OUTDOORSOUND.LINE_SOURCE_LEVEL(soundPowerLevel, distance)`  
+**Inputs:** Sound power level in dB per m, distance in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_line_source_level` of the C library.
 
 ### `OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL`
-
-**In plain words:** Sound level of a finite line source in dB.
-
-**Call:** `=OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL(soundPowerLevel, distance, start, end)`
-
-**Inputs:** Sound power level in dB per m, distance in m, start and end in m.
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `soundPowerLevel` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `distance` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `start` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-| `end` | number or cell range | see Inputs text | argument of the C function | finite; see the doc comments of `src/` |
-
-**Result:** a number, or a row of 2 cells for a complex result.
-
-**Errors:** `#NUM!`: the input is not valid or has no value. Fix: change the input. `#VALUE!`: the argument has the wrong type or size. Fix: give numbers, or a row of the length named above.
-
-**Example:** `=OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL(soundPowerLevel, distance, start, end)` with your own cell values.
-
-**Method:** the XLL calls `rm_outdoorsound_finite_line_source_level` of the C library and does no other math.
+**In plain words:** Sound level of a finite line source in dB.  
+**Call:** `=OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL(soundPowerLevel, distance, start, end)`  
+**Inputs:** Sound power level in dB per m, distance in m, start and end in m.  
+**Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_finite_line_source_level` of the C library.
 
 ## Errors
 
