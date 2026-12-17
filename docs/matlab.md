@@ -800,7 +800,7 @@ r = ricemath.outdoorsound.delany_bazley_impedance(frequency, flow_resistivity)
 | `frequency` | double or single array | Hz | sound frequency | finite and greater than 0 |
 | `flow_resistivity` | double or single array | Pa s/m² | resistance to air flow through the ground | finite and greater than 0 |
 
-**Result:** Returns `Result<Complex<T>, Error>`, where `T` is `f32` or `f64`. Complex normalized ground impedance, with no unit. The result is a struct with the fields `re` and `im`. The result is `double`, or `single` if an input is `single`.
+**Result:** Complex normalized ground impedance, with no unit. The result is a struct with the fields `re` and `im`. The result is `double`, or `single` if an input is `single`.
 
 **Errors:**
 
@@ -846,7 +846,7 @@ r = ricemath.outdoorsound.plane_wave_reflection_coefficient(impedance, cos_angle
 | `impedance` | two numbers | no unit | complex normalized surface impedance | finite real part at least 0 and any finite imaginary part |
 | `cos_angle` | double or single array | no unit | cosine of the incoming angle from the surface normal | finite, from 0 to 1 inclusive |
 
-**Result:** Returns `Result<Complex<T>, Error>`, where `T` is `f32` or `f64`. Complex reflection coefficient, with no unit. The result is a struct with the fields `re` and `im`. The result is `double`, or `single` if an input is `single`.
+**Result:** Complex reflection coefficient, with no unit. The result is a struct with the fields `re` and `im`. The result is `double`, or `single` if an input is `single`.
 
 **Errors:**
 
