@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-outdoor-sound/go/internal/fixture"
+	"ricemath.com/outdoor-sound/internal/fixture"
 )
 
 func ensure(t testing.TB, ok bool, format string, a ...any) {

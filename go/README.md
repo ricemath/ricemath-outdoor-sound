@@ -19,15 +19,15 @@ The package needs Go 1.24 or newer. It runs on every platform that Go supports. 
 The Go module is not yet on a public module proxy. Clone the repository. Then add a `replace` line to the `go.mod` file of your program. Change the path to match your clone:
 
 ```gomod
-require github.com/ricemath/ricemath-outdoor-sound/go v0.0.0
+require ricemath.com/outdoor-sound v0.0.0
 
-replace github.com/ricemath/ricemath-outdoor-sound/go => ../ricemath-outdoor-sound/go
+replace ricemath.com/outdoor-sound => ../ricemath-outdoor-sound/go
 ```
 
 Import the package in your code:
 
 ```go
-import outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+import outdoorsound "ricemath.com/outdoor-sound"
 ```
 
 ## Quick start
@@ -40,7 +40,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -67,7 +67,7 @@ import (
 	"errors"
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -150,7 +150,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -196,7 +196,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -241,7 +241,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -287,7 +287,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -334,7 +334,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -382,7 +382,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -427,7 +427,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -472,7 +472,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -519,7 +519,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -566,7 +566,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -612,7 +612,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -661,7 +661,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -707,7 +707,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -755,7 +755,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -803,7 +803,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -848,7 +848,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -896,7 +896,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -940,7 +940,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -988,7 +988,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -1035,7 +1035,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -1082,7 +1082,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -1130,7 +1130,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -1177,7 +1177,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -1222,7 +1222,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {
@@ -1267,7 +1267,7 @@ package main
 import (
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func main() {

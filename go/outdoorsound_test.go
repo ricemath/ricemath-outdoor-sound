@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-outdoor-sound/go/internal/fixture"
+	"ricemath.com/outdoor-sound/internal/fixture"
 )
 
 func TestVersionMatchesCargo(t *testing.T) {

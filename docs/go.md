@@ -16,14 +16,14 @@ This file holds the developer notes. The user page, with one section for each fu
 
 ## Use
 
-Module `github.com/ricemath/ricemath-outdoor-sound/go`, package `outdoorsound`: Go 1.24 or newer, standard library only.
+Module `ricemath.com/outdoor-sound`, package `outdoorsound`: Go 1.24 or newer, standard library only.
 
 The Go module is not published. Clone this repository and use a local `replace` line in your application's `go.mod`, adjusting the path to your clone:
 
 ```gomod
-require github.com/ricemath/ricemath-outdoor-sound/go v0.0.0
+require ricemath.com/outdoor-sound v0.0.0
 
-replace github.com/ricemath/ricemath-outdoor-sound/go => ../ricemath-outdoor-sound/go
+replace ricemath.com/outdoor-sound => ../ricemath-outdoor-sound/go
 ```
 
 ## API
@@ -138,7 +138,7 @@ cd go && go test -race -run 'Example|Docs' -v ./...
 ## Example
 
 These snippets are function bodies from `go/example_test.go`. Put them in a function with imports `"fmt"`, `"errors"` (for the error snippet), and
-`outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"`. Values print to 10 significant digits.
+`outdoorsound "ricemath.com/outdoor-sound"`. Values print to 10 significant digits.
 
 ```go
 ratio, err := outdoorsound.SaturationPressureRatio(100.0)

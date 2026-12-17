@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	outdoorsound "github.com/ricemath/ricemath-outdoor-sound/go"
+	outdoorsound "ricemath.com/outdoor-sound"
 )
 
 func ExampleSaturationPressureRatio() {
