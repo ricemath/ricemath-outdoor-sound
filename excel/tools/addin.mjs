@@ -32,7 +32,10 @@ function valueType(type, name) {
 /** Reads one `@customfunction` block and the signature after it. */
 function entry(comment, code) {
   const lines = comment.split("\n").map((l) => l.replace(/^\s*\*? ?/, "").trim());
-  const sections = lines.join("\n").trim().split(/\n(?=@)/);
+  const sections = lines
+    .join("\n")
+    .trim()
+    .split(/\n(?=@)/);
   const description = sections[0].startsWith("@") ? "" : sections[0].replace(/\s+/g, " ").trim();
   const id = /@customfunction[ \t]+(\S+)/.exec(comment)?.[1];
   const signature = /^\s*export function \w+\(([^)]*)\)\s*:\s*([^{]+)\{/.exec(code);
