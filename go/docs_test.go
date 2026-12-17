@@ -5,30 +5,40 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"io"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 )
 
+// docCandidates lists module files first. docs/go.md is read from the repository when
+// this module still sits inside it, then from the byte copy in testdata.
+func docCandidates(path string) []string {
+	if rel, ok := strings.CutPrefix(path, "go/"); ok && !strings.Contains(rel, "..") {
+		return []string{rel}
+	}
+	if path == "docs/go.md" {
+		return []string{
+			filepath.Join("..", "docs", "go.md"),
+			filepath.Join("testdata", "docs", "go.md"),
+		}
+	}
+	return []string{filepath.Join("..", path)}
+}
+
 func readDocFile(t *testing.T, path string) string {
 	t.Helper()
-	root, err := os.OpenRoot("..")
-	if err != nil {
-		t.Fatal(err)
+	var last error
+	for _, name := range docCandidates(path) {
+		data, err := os.ReadFile(name)
+		if err == nil {
+			return string(data)
+		}
+		last = err
 	}
-	defer func() { _ = root.Close() }()
-	file, err := root.Open(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = file.Close() }()
-	data, err := io.ReadAll(file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
+	t.Fatal(last)
+	return ""
 }
 
 func unindentExample(text string) string {

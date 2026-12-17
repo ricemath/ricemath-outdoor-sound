@@ -1314,6 +1314,7 @@ The library checks each result against reference values. You must still check th
 
 ## Release notes
 
+- 0.1.2: the module path is `ricemath.com/outdoor-sound`. This directory stands alone.
 - 0.1.0: first release. The Go package has all 25 sound functions and the `Complex[T]` type.
 
 ## Help
@@ -1327,6 +1328,6 @@ The tests in the `go/` folder replay reference values for all 25 functions, and 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](LICENSE-MIT).
 
 <!-- user-page -->

@@ -3,6 +3,7 @@ package outdoorsound
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"runtime"
@@ -94,7 +95,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"line_source_level":                 LineSourceLevel[float64],
 		"finite_line_source_level":          FiniteLineSourceLevel[float64],
 	}
-	src, err := os.ReadFile("../src/lib.rs")
+	src, err := os.ReadFile(filepath.Join("testdata", "lib.rs"))
 	ensure(t, err == nil, "read lib.rs: %v", err)
 	names := map[string]bool{}
 	for _, m := range regexp.MustCompile(`(?s)pub use [a-z_]+::(\{[^}]*\}|[A-Za-z_]+);`).FindAllStringSubmatch(string(src), -1) {

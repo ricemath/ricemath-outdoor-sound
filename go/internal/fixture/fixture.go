@@ -1,4 +1,4 @@
-// Package fixture reads the tab separated fixture files of tests/fixtures/.
+// Package fixture reads the tab separated fixture files in testdata.
 package fixture
 
 import (
