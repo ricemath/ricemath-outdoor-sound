@@ -14,7 +14,8 @@ end
 %!  at = strfind(text, lead);
 %!  assert(! isempty(at), ['marker not found: ' lead]);
 %!  rest = text(at(1):end);
-%!  tok = regexp(rest, ['```' language '\n(.*?)```'], 'tokens', 'once');
+%!  % dotall: a fenced block has more than one line, and '.' does not cross lines.
+%!  tok = regexp(rest, ['```' language '\n(.*?)```'], 'tokens', 'once', 'dotall');
 %!  assert(! isempty(tok), ['no ' language ' block']);
 %!  body = tok{1};
 %!endfunction
@@ -60,7 +61,7 @@ end
 %! % The document names every function of gen_mex.py --list.
 %! doc = fileread(fullfile(tree_root(), 'docs', 'matlab.md'));
 %! tool = fullfile(tree_root(), 'tools', 'matlab', 'gen_mex.py');
-%! [status, output] = system(sprintf('python3 -I "%s" --list', tool));
+%! [status, output] = system(sprintf('PYTHONDONTWRITEBYTECODE=1 python3 -I "%s" --list', tool));
 %! assert(status, 0);
 %! names = strsplit(strtrim(output), "\n");
 %! assert(numel(names) > 1);

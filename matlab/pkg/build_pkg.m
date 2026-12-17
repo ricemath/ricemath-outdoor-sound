@@ -56,7 +56,8 @@ end
 
 function write_index(path, root)
     script = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
-    [status, output] = system(sprintf('python3 -I "%s" --list', script));
+    % -I and no bytecode: this call must not write a file into the source tree.
+    [status, output] = system(sprintf('PYTHONDONTWRITEBYTECODE=1 python3 -I "%s" --list', script));
     if status ~= 0
         error('build_pkg:list', 'gen_mex.py --list failed: %s', output);
     end
