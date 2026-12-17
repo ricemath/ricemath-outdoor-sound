@@ -10,11 +10,50 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-outdoor-sound/go/internal/fixture"
+	"ricemath.com/outdoor-sound/internal/fixture"
 )
 
+func TestModulePathAndReleaseFiles(t *testing.T) {
+	mod, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const wantMod = "module ricemath.com/outdoor-sound\n\ngo 1.24\n"
+	if string(mod) != wantMod {
+		t.Fatalf("go.mod %q", mod)
+	}
+	for _, name := range []string{"LICENSE-MIT", "NOTICE", "CHANGELOG.md", "doc.go"} {
+		info, err := os.Stat(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if info.IsDir() || info.Size() == 0 {
+			t.Fatalf("%s is empty", name)
+		}
+	}
+	notes, err := os.ReadFile("CHANGELOG.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(notes), "0.1.2") {
+		t.Fatal("CHANGELOG.md has no 0.1.2 entry")
+	}
+	lic, err := os.ReadFile("LICENSE-MIT")
+	if err != nil || !strings.Contains(string(lic), "MIT License") || !strings.Contains(string(lic), "Kevin J. Rice") {
+		t.Fatalf("LICENSE-MIT: %v", err)
+	}
+	notice, err := os.ReadFile("NOTICE")
+	if err != nil || !strings.Contains(string(notice), "Licensed under MIT") {
+		t.Fatalf("NOTICE: %v", err)
+	}
+	doc, err := os.ReadFile("doc.go")
+	if err != nil || !strings.Contains(string(doc), "Package outdoorsound") {
+		t.Fatalf("doc.go: %v", err)
+	}
+}
+
 func TestVersionMatchesCargo(t *testing.T) {
-	b, err := os.ReadFile("../Cargo.toml")
+	b, err := os.ReadFile(filepath.Join("testdata", "Cargo.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +93,7 @@ func TestNoValueError(t *testing.T) {
 
 func TestFixtureReader(t *testing.T) {
 	for file, want := range map[string]int{"values.tsv": 958, "values_f32.tsv": 957} {
-		tb, err := fixture.Read(filepath.Join("..", "tests", "fixtures", file))
+		tb, err := fixture.Read(filepath.Join("testdata", file))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -95,7 +134,7 @@ func TestFixtureFloats(t *testing.T) {
 }
 
 func TestGoGateWithoutGo(t *testing.T) {
-	gate, err := os.ReadFile("../tools/gate.sh")
+	gate, err := os.ReadFile(filepath.Join("testdata", "gate.sh"))
 	if err != nil {
 		t.Fatal(err)
 	}

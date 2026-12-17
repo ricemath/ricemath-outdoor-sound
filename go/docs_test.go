@@ -5,26 +5,48 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"io"
 	"os"
 	"regexp"
 	"strings"
 	"testing"
 )
 
+// readDocFile reads a module file by its repository path. docs/go.md is the developer
+// notes beside this module, or the byte copy in testdata when this directory stands alone.
 func readDocFile(t *testing.T, path string) string {
 	t.Helper()
-	root, err := os.OpenRoot("..")
-	if err != nil {
-		t.Fatal(err)
+	var (
+		data []byte
+		err  error
+	)
+	switch path {
+	case "docs/go.md":
+		data, err = os.ReadFile("../docs/go.md")
+		if err != nil {
+			data, err = os.ReadFile("testdata/docs/go.md")
+		}
+	case "go/README.md":
+		data, err = os.ReadFile("README.md")
+	case "go/example_test.go":
+		data, err = os.ReadFile("example_test.go")
+	case "go/absorption.go":
+		data, err = os.ReadFile("absorption.go")
+	case "go/spreading.go":
+		data, err = os.ReadFile("spreading.go")
+	case "go/reflection.go":
+		data, err = os.ReadFile("reflection.go")
+	case "go/ground.go":
+		data, err = os.ReadFile("ground.go")
+	case "go/barrier.go":
+		data, err = os.ReadFile("barrier.go")
+	case "go/refraction.go":
+		data, err = os.ReadFile("refraction.go")
+	case "go/budget.go":
+		data, err = os.ReadFile("budget.go")
+	default:
+		t.Fatalf("unknown document %s", path)
+		return ""
 	}
-	defer func() { _ = root.Close() }()
-	file, err := root.Open(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = file.Close() }()
-	data, err := io.ReadAll(file)
 	if err != nil {
 		t.Fatal(err)
 	}

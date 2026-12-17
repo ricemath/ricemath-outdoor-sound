@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-outdoor-sound/go/internal/fixture"
+	"ricemath.com/outdoor-sound/internal/fixture"
 )
 
 func ensure(t testing.TB, ok bool, format string, a ...any) {
@@ -29,7 +29,7 @@ type table struct {
 func readTable[T Float](t testing.TB) table {
 	t.Helper()
 	name := map[bool]string{false: "values.tsv", true: "values_f32.tsv"}[is32[T]()]
-	tb, err := fixture.Read("../tests/fixtures/" + name)
+	tb, err := fixture.Read("testdata/" + name)
 	ensure(t, err == nil, "%s: %v", name, err)
 	return table{name, tb}
 }
