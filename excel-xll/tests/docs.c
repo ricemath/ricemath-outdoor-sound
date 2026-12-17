@@ -32,7 +32,7 @@ static void docs_line(HMODULE lib, const example_t *ex, char *out)
 {
     const row_t *row = docs_find(ex->name);
     FARPROC proc = row == NULL ? NULL : GetProcAddress(lib, row->proc);
-    XLOPER12 *res;
+    const XLOPER12 *res;
     int used;
     size_t i;
     out[0] = '\0';
