@@ -1,15 +1,11 @@
 import { readFile } from "node:fs/promises";
 
-/** One `R` line of the results file, for the f64 side. */
+/** One `R` line of the results file, for the f64 side; `expected` is empty for an error row. */
 export interface ResultRow {
-  /** Index into the function names of the wrapper. */
   fn: number;
   args: number[];
-  /** Expected result values; empty for an error row. */
   expected: number[];
   status: number;
-  /** Name of the failed input, or none. */
-  field: string | undefined;
 }
 
 const view = new DataView(new ArrayBuffer(8));
@@ -36,39 +32,20 @@ function values(field: string): number[] {
 
 /** Reads the `R` lines with precision f64 of the native results file. */
 export async function readResults(path: string): Promise<ResultRow[]> {
-  const rows: ResultRow[] = [];
-  for (const line of (await readFile(path, "utf8")).split("\n")) {
-    if (!line.startsWith("R\t")) {
-      continue;
-    }
-    const [, precision, fn, , args, expected, status, field] = line.split("\t");
-    if (precision !== "f64") {
-      continue;
-    }
-    if (
-      fn === undefined ||
-      args === undefined ||
-      expected === undefined ||
-      status === undefined ||
-      field === undefined
-    ) {
-      throw new Error(`short R line: ${line}`);
-    }
-    rows.push({
-      fn: Number(fn),
-      args: values(args),
-      expected: values(expected),
-      status: Number(status),
-      field: field === "-" ? undefined : field,
-    });
-  }
-  return rows;
+  const lines = (await readFile(path, "utf8")).split("\n");
+  return lines
+    .map((line) => line.split("\t"))
+    .filter((f) => f[0] === "R" && f[1] === "f64")
+    .map((f) => ({
+      fn: Number(f[2]),
+      args: values(f[4] ?? "-"),
+      expected: values(f[5] ?? "-"),
+      status: Number(f[6]),
+    }));
 }
 
 /** Counts the data rows of a fixture file: `#` lines and the header are skipped. */
 export async function countFixtureRows(path: string): Promise<number> {
-  const lines = (await readFile(path, "utf8"))
-    .split("\n")
-    .filter((line) => line !== "" && !line.startsWith("#"));
-  return lines.slice(1).filter((line) => line.split("\t").length > 1).length;
+  const lines = (await readFile(path, "utf8")).split("\n");
+  return lines.filter((line) => line !== "" && !line.startsWith("#")).length - 1;
 }

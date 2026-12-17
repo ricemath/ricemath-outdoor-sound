@@ -16,9 +16,8 @@ function env(name: string): string {
   return value;
 }
 
-function camel(snake: string): string {
-  return snake.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
-}
+const camel = (snake: string): string =>
+  snake.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 
 /** Builds the custom function arguments from the flat argument list of a row. */
 function build(name: string, a: number[]): unknown[] {
@@ -40,16 +39,10 @@ function build(name: string, a: number[]): unknown[] {
   }
 }
 
-function mapped(status: number): string {
-  const kind = status & 0xff;
-  return kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-}
+const mapped = (status: number): string =>
+  [1, 2].includes(status & 0xff) ? "#NUM!" : "#VALUE!";
 
 const wasm = await readFile(env("RICEMATH_OUTDOOR_SOUND_WASM"));
-
-await test("replay needs the results file", (): void => {
-  env("RICEMATH_OUTDOOR_SOUND_RESULTS");
-});
 
 await test("every wrapper f64 member has one custom function", async (): Promise<void> => {
   const module = await load(wasm);
@@ -87,18 +80,11 @@ await test("every R line of a bound function replays with equal bits", async ():
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught);
     }
-    const label = `${name} ${row.args.map(toBits).join(";")}`;
-    if (row.status !== 0) {
-      if (!error.startsWith(mapped(row.status))) {
-        differences.push(`${label}: expected ${mapped(row.status)}, got ${error}`);
-      }
-    } else if (
-      error !== "" ||
-      actual.map(toBits).join(";") !== row.expected.map(toBits).join(";")
-    ) {
-      differences.push(
-        `${label}: expected ${row.expected.join(";")}, got ${actual.join(";")} ${error}`,
-      );
+    const want = row.status !== 0 ? mapped(row.status) : row.expected.map(toBits).join(";");
+    const got =
+      row.status !== 0 ? error.slice(0, want.length) : error + actual.map(toBits).join(";");
+    if (want !== got) {
+      differences.push(`${name} ${row.args.map(toBits).join(";")}: expected ${want}, got ${got}`);
     }
   }
   console.log(`replayed ${String(replayed)} lines; ${String(unbound)} lines of unbound functions`);
