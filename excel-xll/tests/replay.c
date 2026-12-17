@@ -133,28 +133,25 @@ static const char *check_result(const XLOPER12 *got, int32_t status, double expe
         int want = (kind == 1 || kind == 2) ? xlerrNum : xlerrValue;
         return (got->xltype == xltypeErr && got->val.err == want) ? NULL : "expected the mapped error";
     }
-    if (got->xltype == xltypeNum && part == 0u) {
-        return bits_match(got, expected) ? NULL : "bits differ";
-    }
     if (got->xltype == xltypeMulti && got->val.array.columns == 2 && got->val.array.rows == 1 &&
         got->val.array.values != NULL && part < 2u) {
-        return bits_match(&got->val.array.values[part], expected) ? NULL : "bits differ";
+        got = &got->val.array.values[part];
+    } else if (part != 0u) {
+        return "expected a number";
     }
-    return "expected a number";
+    return bits_match(got, expected) ? NULL : "bits differ";
 }
 
 /* Split a line at tabs, in place; returns the column count. */
 static size_t split_tabs(char *line, char **col, size_t cap)
 {
     size_t n = 0;
-    char *p = line;
-    while (n < cap) {
+    for (char *p = line; n < cap && p != NULL;) {
         col[n++] = p;
         p = strchr(p, '\t');
-        if (p == NULL) {
-            break;
+        if (p != NULL) {
+            *p++ = '\0';
         }
-        *p++ = '\0';
     }
     return n;
 }
@@ -169,12 +166,8 @@ static size_t parse_bits(const char *text, double *out, size_t cap)
     }
     while (*p != '\0') {
         char *end = NULL;
-        uint64_t v;
-        if (n >= cap) {
-            return SIZE_MAX;
-        }
-        v = strtoull(p, &end, 16);
-        if (end == p || (end - p) != 16 || (*end != ';' && *end != '\0')) {
+        uint64_t v = strtoull(p, &end, 16);
+        if (n >= cap || end == p || (end - p) != 16 || (*end != ';' && *end != '\0')) {
             return SIZE_MAX;
         }
         memcpy(&out[n++], &v, sizeof v);
@@ -183,9 +176,8 @@ static size_t parse_bits(const char *text, double *out, size_t cap)
     return n;
 }
 
-/* Excel cannot pass an empty range, so a row with an empty slice is counted and not replayed. */
+/* Excel cannot pass an empty range: such a row is counted, not replayed. */
 static const char EMPTY_SLICE[] = "empty slice";
-
 /* Run one R line of an f64 row: col are the 8 columns. Returns NULL or the reason of a difference. */
 static const char *replay_row(HMODULE lib, const row_t *row, size_t index, char **col)
 {
