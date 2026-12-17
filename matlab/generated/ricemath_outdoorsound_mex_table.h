@@ -2,8 +2,8 @@
 #ifndef RICEMATH_OUTDOORSOUND_MEX_TABLE_H
 #define RICEMATH_OUTDOORSOUND_MEX_TABLE_H
 
-typedef int32_t (*rm_shim_fn)(int, const double *, double *,
-    rm_outdoorsound_error_detail *);
+typedef int32_t (*rm_shim_fn)(int, const double *, const void *const *,
+    const size_t *, double *, rm_outdoorsound_error_detail *);
 typedef struct {
     const char *name;
     const char *kinds;
@@ -11,10 +11,13 @@ typedef struct {
     rm_shim_fn call;
 } rm_entry;
 
-static int32_t shim_saturation_pressure_ratio(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_saturation_pressure_ratio(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[1] = {(float)a[0]};
         float r = 0.0F;
@@ -32,10 +35,13 @@ static int32_t shim_saturation_pressure_ratio(int single, const double *a, doubl
     return status;
 }
 
-static int32_t shim_molar_concentration_water_vapour(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_molar_concentration_water_vapour(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[3] = {(float)a[0], (float)a[1], (float)a[2]};
         float r = 0.0F;
@@ -53,10 +59,13 @@ static int32_t shim_molar_concentration_water_vapour(int single, const double *a
     return status;
 }
 
-static int32_t shim_relaxation_frequency_oxygen(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_relaxation_frequency_oxygen(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[2] = {(float)a[0], (float)a[1]};
         float r = 0.0F;
@@ -74,10 +83,13 @@ static int32_t shim_relaxation_frequency_oxygen(int single, const double *a, dou
     return status;
 }
 
-static int32_t shim_relaxation_frequency_nitrogen(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_relaxation_frequency_nitrogen(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[3] = {(float)a[0], (float)a[1], (float)a[2]};
         float r = 0.0F;
@@ -95,10 +107,13 @@ static int32_t shim_relaxation_frequency_nitrogen(int single, const double *a, d
     return status;
 }
 
-static int32_t shim_attenuation_coefficient(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_attenuation_coefficient(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[4] = {(float)a[0], (float)a[1], (float)a[2], (float)a[3]};
         float r = 0.0F;
@@ -116,10 +131,13 @@ static int32_t shim_attenuation_coefficient(int single, const double *a, double 
     return status;
 }
 
-static int32_t shim_barrier_path_difference(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_barrier_path_difference(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[6] = {(float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5]};
         float r = 0.0F;
@@ -137,10 +155,13 @@ static int32_t shim_barrier_path_difference(int single, const double *a, double 
     return status;
 }
 
-static int32_t shim_fresnel_number(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_fresnel_number(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[2] = {(float)a[0], (float)a[1]};
         float r = 0.0F;
@@ -158,10 +179,13 @@ static int32_t shim_fresnel_number(int single, const double *a, double *out,
     return status;
 }
 
-static int32_t shim_barrier_attenuation(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_barrier_attenuation(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[5] = {(float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4]};
         float r = 0.0F;
@@ -179,10 +203,13 @@ static int32_t shim_barrier_attenuation(int single, const double *a, double *out
     return status;
 }
 
-static int32_t shim_kurze_anderson_attenuation(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_kurze_anderson_attenuation(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[1] = {(float)a[0]};
         float r = 0.0F;
@@ -200,10 +227,37 @@ static int32_t shim_kurze_anderson_attenuation(int single, const double *a, doub
     return status;
 }
 
-static int32_t shim_meteorological_correction(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_receiver_level(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
+    if (single != 0) {
+        const float f[2] = {(float)a[0], (float)a[1]};
+        float r = 0.0F;
+        status = rm_outdoorsound_receiver_level_f32(f[0], f[1], (const float *)v[0], vn[0], &r, d);
+        if (status == 0) {
+        out[0] = (double)r;
+        }
+    } else {
+        double r = 0.0;
+        status = rm_outdoorsound_receiver_level(a[0], a[1], (const double *)v[0], vn[0], &r, d);
+        if (status == 0) {
+        out[0] = r;
+        }
+    }
+    return status;
+}
+
+static int32_t shim_meteorological_correction(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
+{
+    int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[4] = {(float)a[0], (float)a[1], (float)a[2], (float)a[3]};
         float r = 0.0F;
@@ -221,10 +275,36 @@ static int32_t shim_meteorological_correction(int single, const double *a, doubl
     return status;
 }
 
-static int32_t shim_ground_attenuation_alternative(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_a_weighted_level(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
+    if (single != 0) {
+        float r = 0.0F;
+        status = rm_outdoorsound_a_weighted_level_f32((const float *)v[0], vn[0], (const float *)v[1], vn[1], &r, d);
+        if (status == 0) {
+        out[0] = (double)r;
+        }
+    } else {
+        double r = 0.0;
+        status = rm_outdoorsound_a_weighted_level((const double *)v[0], vn[0], (const double *)v[1], vn[1], &r, d);
+        if (status == 0) {
+        out[0] = r;
+        }
+    }
+    return status;
+}
+
+static int32_t shim_ground_attenuation_alternative(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
+{
+    int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[2] = {(float)a[0], (float)a[1]};
         float r = 0.0F;
@@ -242,10 +322,13 @@ static int32_t shim_ground_attenuation_alternative(int single, const double *a, 
     return status;
 }
 
-static int32_t shim_path_length_difference(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_path_length_difference(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[3] = {(float)a[0], (float)a[1], (float)a[2]};
         float r = 0.0F;
@@ -263,10 +346,13 @@ static int32_t shim_path_length_difference(int single, const double *a, double *
     return status;
 }
 
-static int32_t shim_specular_cos_angle(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_specular_cos_angle(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[3] = {(float)a[0], (float)a[1], (float)a[2]};
         float r = 0.0F;
@@ -284,10 +370,13 @@ static int32_t shim_specular_cos_angle(int single, const double *a, double *out,
     return status;
 }
 
-static int32_t shim_two_ray_excess_attenuation(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_two_ray_excess_attenuation(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[6] = {(float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5]};
         float r = 0.0F;
@@ -305,10 +394,13 @@ static int32_t shim_two_ray_excess_attenuation(int single, const double *a, doub
     return status;
 }
 
-static int32_t shim_delany_bazley_impedance(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_delany_bazley_impedance(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[2] = {(float)a[0], (float)a[1]};
         rm_outdoorsound_complex_f32 r = {0.0F, 0.0F};
@@ -328,10 +420,13 @@ static int32_t shim_delany_bazley_impedance(int single, const double *a, double 
     return status;
 }
 
-static int32_t shim_plane_wave_reflection_coefficient(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_plane_wave_reflection_coefficient(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[3] = {(float)a[0], (float)a[1], (float)a[2]};
         rm_outdoorsound_complex_f32 r = {0.0F, 0.0F};
@@ -351,10 +446,13 @@ static int32_t shim_plane_wave_reflection_coefficient(int single, const double *
     return status;
 }
 
-static int32_t shim_ray_radius_of_curvature(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_ray_radius_of_curvature(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[3] = {(float)a[0], (float)a[1], (float)a[2]};
         float r = 0.0F;
@@ -372,10 +470,13 @@ static int32_t shim_ray_radius_of_curvature(int single, const double *a, double 
     return status;
 }
 
-static int32_t shim_ray_height(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_ray_height(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[4] = {(float)a[0], (float)a[1], (float)a[2], (float)a[3]};
         float r = 0.0F;
@@ -393,10 +494,13 @@ static int32_t shim_ray_height(int single, const double *a, double *out,
     return status;
 }
 
-static int32_t shim_shadow_zone_distance(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_shadow_zone_distance(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[4] = {(float)a[0], (float)a[1], (float)a[2], (float)a[3]};
         float r = 0.0F;
@@ -414,10 +518,13 @@ static int32_t shim_shadow_zone_distance(int single, const double *a, double *ou
     return status;
 }
 
-static int32_t shim_point_source_level(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_point_source_level(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[3] = {(float)a[0], (float)a[1], (float)a[2]};
         float r = 0.0F;
@@ -435,10 +542,13 @@ static int32_t shim_point_source_level(int single, const double *a, double *out,
     return status;
 }
 
-static int32_t shim_divergence_between(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_divergence_between(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[2] = {(float)a[0], (float)a[1]};
         float r = 0.0F;
@@ -456,10 +566,13 @@ static int32_t shim_divergence_between(int single, const double *a, double *out,
     return status;
 }
 
-static int32_t shim_line_source_level(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_line_source_level(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[2] = {(float)a[0], (float)a[1]};
         float r = 0.0F;
@@ -477,10 +590,13 @@ static int32_t shim_line_source_level(int single, const double *a, double *out,
     return status;
 }
 
-static int32_t shim_finite_line_source_level(int single, const double *a, double *out,
-    rm_outdoorsound_error_detail *d)
+static int32_t shim_finite_line_source_level(int single, const double *a, const void *const *v,
+    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
     int32_t status;
+    (void)a;
+    (void)v;
+    (void)vn;
     if (single != 0) {
         const float f[4] = {(float)a[0], (float)a[1], (float)a[2], (float)a[3]};
         float r = 0.0F;
@@ -499,6 +615,7 @@ static int32_t shim_finite_line_source_level(int single, const double *a, double
 }
 
 #define RM_MAX_SLOTS 6
+#define RM_MAX_VECS 2
 static const rm_entry rm_table[] = {
     {"saturation_pressure_ratio", "s", 1, shim_saturation_pressure_ratio},
     {"molar_concentration_water_vapour", "sss", 1, shim_molar_concentration_water_vapour},
@@ -509,7 +626,9 @@ static const rm_entry rm_table[] = {
     {"fresnel_number", "ss", 1, shim_fresnel_number},
     {"barrier_attenuation", "sssss", 1, shim_barrier_attenuation},
     {"kurze_anderson_attenuation", "s", 1, shim_kurze_anderson_attenuation},
+    {"receiver_level", "ssv", 1, shim_receiver_level},
     {"meteorological_correction", "ssss", 1, shim_meteorological_correction},
+    {"a_weighted_level", "vv", 1, shim_a_weighted_level},
     {"ground_attenuation_alternative", "ss", 1, shim_ground_attenuation_alternative},
     {"path_length_difference", "sss", 1, shim_path_length_difference},
     {"specular_cos_angle", "sss", 1, shim_specular_cos_angle},

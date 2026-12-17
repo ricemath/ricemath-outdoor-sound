@@ -83,7 +83,12 @@ static const mxArray *check_args(const rm_entry *e, const mxArray *const *args, 
         if (!is_real_array(args[i])) {
             raise_input("inputs must be real double, single or logical arrays");
         }
-        if (e->kinds[i] == 'p') {
+        if (e->kinds[i] == 'v') {
+            if (mxGetNumberOfDimensions(args[i]) != 2 ||
+                (mxGetM(args[i]) != 1U && mxGetN(args[i]) != 1U && mxGetNumberOfElements(args[i]) != 0U)) {
+                raise_input("a slice argument must be a real vector");
+            }
+        } else if (e->kinds[i] == 'p') {
             if (mxGetNumberOfElements(args[i]) != 2U) {
                 raise_input("a point or pair argument needs exactly two elements");
             }
@@ -121,6 +126,9 @@ static void gather(const rm_entry *e, const mxArray *const *args, mwSize k, doub
 {
     int slot = 0;
     for (int i = 0; e->kinds[i] != '\0'; i++) {
+        if (e->kinds[i] == 'v') {
+            continue;
+        }
         if (e->kinds[i] == 'p') {
             slots[slot] = value_at(args[i], 0);
             slots[slot + 1] = value_at(args[i], 1);
@@ -128,6 +136,30 @@ static void gather(const rm_entry *e, const mxArray *const *args, mwSize k, doub
         } else {
             slots[slot] = value_at(args[i], mxGetNumberOfElements(args[i]) == 1U ? 0U : k);
             slot += 1;
+        }
+    }
+}
+
+/* Copy each vector argument into a buffer of the call precision (freed by the host). */
+static void load_vectors(const rm_entry *e, const mxArray *const *args, int single,
+                         const void **vecs, size_t *lens)
+{
+    int j = 0;
+    for (int i = 0; e->kinds[i] != '\0'; i++) {
+        if (e->kinds[i] == 'v') {
+            mwSize n = mxGetNumberOfElements(args[i]);
+            size_t width = single ? sizeof(float) : sizeof(double);
+            void *buf = mxMalloc(((size_t)n + 1U) * width);
+            for (mwSize k = 0; k < n; k++) {
+                if (single) {
+                    ((float *)buf)[k] = (float)value_at(args[i], k);
+                } else {
+                    ((double *)buf)[k] = value_at(args[i], k);
+                }
+            }
+            vecs[j] = buf;
+            lens[j] = (size_t)n;
+            j++;
         }
     }
 }
@@ -155,11 +187,14 @@ static mxArray *call_entry(const rm_entry *e, const mxArray *const *args, int co
     mwSize n = mxGetNumberOfElements(re);
     double in[RM_MAX_SLOTS];
     double out[2] = {0.0, 0.0};
+    const void *vecs[RM_MAX_VECS] = {NULL};
+    size_t lens[RM_MAX_VECS] = {0U};
+    load_vectors(e, args, single, vecs, lens);
     for (mwSize k = 0; k < n; k++) {
         rm_outdoorsound_error_detail detail;
         int32_t status;
         gather(e, args, k, in);
-        status = e->call(single, in, out, &detail);
+        status = e->call(single, in, vecs, lens, out, &detail);
         if (status != RM_OUTDOORSOUND_OK) {
             raise_detail(status, &detail);
         }
