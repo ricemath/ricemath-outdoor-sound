@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathoutdoorsound"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate how sound travels outdoors: air absorption, spreading, ground, barriers and bent sound paths."
 readme = "README.md"
 license = "MIT"

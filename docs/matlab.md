@@ -1200,7 +1200,7 @@ r = ricemath.outdoorsound.version()
 Printed result:
 
 ```text
-r = 0.1.1
+r = 0.1.2
 ```
 
 **Method:** Reads the version text from the C library.

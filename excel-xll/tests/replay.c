@@ -38,7 +38,7 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
     op->xltype = xltypeMulti;
     return op;
 }
-// NOLINTBEGIN(bugprone-macro-parentheses)
+// NOLINTBEGIN(bugprone-macro-parentheses) -- sig and ucargs are parenthesised lists that a macro cannot wrap again
 #define RD_UC(fn, sig, ucargs) \
     static XLOPER12 *uc_##fn(FARPROC p, const double *a, size_t n) \
     { \

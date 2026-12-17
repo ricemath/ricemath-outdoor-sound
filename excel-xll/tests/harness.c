@@ -75,9 +75,9 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
     return xlretInvXlfn;
 }
 
-// NOLINTNEXTLINE(bugprone-suspicious-include)
+// NOLINTNEXTLINE(bugprone-suspicious-include) -- the harness is one translation unit; it includes the C sources on purpose to reach their static functions
 #include "replay.c"
-// NOLINTNEXTLINE(bugprone-suspicious-include)
+// NOLINTNEXTLINE(bugprone-suspicious-include) -- the harness is one translation unit; it includes the C sources on purpose to reach their static functions
 #include "docs.c"
 
 /* The C exports in scope of the header (no callback): each needs a row. */
