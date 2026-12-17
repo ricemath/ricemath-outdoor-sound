@@ -1,6 +1,9 @@
-function result = barrier_attenuation(path_difference, wavelength, c2, c3, meteorological_factor)
+function [result, err] = barrier_attenuation(path_difference, wavelength, c2, c3, meteorological_factor)
 %BARRIER_ATTENUATION  Barrier attenuation with caller coefficients in decibels.
 %   RESULT = ricemath.outdoorsound.barrier_attenuation(path_difference, wavelength, c2, c3, meteorological_factor)
+%   [RESULT, ERR] = ricemath.outdoorsound.barrier_attenuation(path_difference, wavelength, c2, c3, meteorological_factor)
+%   The two-output form does not throw for a C status: RESULT is [] and ERR a struct
+%   with status, kind_name, message and the set detail fields; ERR is [] on success.
 %
 %   Inputs (real arrays, broadcast; the shape of the first array is kept;
 %   single input calls the single precision export and gives single):
@@ -14,5 +17,9 @@ function result = barrier_attenuation(path_difference, wavelength, c2, c3, meteo
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_outdoorsound_call('barrier_attenuation', path_difference, wavelength, c2, c3, meteorological_factor);
+    if nargout > 1
+        [result, err] = ricemath_outdoorsound_call('barrier_attenuation', path_difference, wavelength, c2, c3, meteorological_factor);
+    else
+        result = ricemath_outdoorsound_call('barrier_attenuation', path_difference, wavelength, c2, c3, meteorological_factor);
+    end
 end

@@ -34,6 +34,52 @@ static void raise_detail(int32_t status, const rm_outdoorsound_error_detail *det
     raise_kind(status, field, reason[0] != '\0' ? reason : "the C library rejected the input");
 }
 
+/* The error struct of the two-output form; set by call_entry when it does not throw. */
+static mxArray *error_out = NULL;
+
+static void add_text(mxArray *s, const char *name, const char *text)
+{
+    mxAddField(s, name);
+    mxSetField(s, 0, name, mxCreateString(text));
+}
+
+static void add_number(mxArray *s, const char *name, double v)
+{
+    mxAddField(s, name);
+    mxSetField(s, 0, name, mxCreateDoubleScalar(v));
+}
+
+static mxArray *make_error(int32_t status, const rm_outdoorsound_error_detail *detail)
+{
+    char field[sizeof detail->field + 1U] = {0};
+    char reason[sizeof detail->reason + 1U] = {0};
+    mxArray *s = mxCreateStructMatrix(1, 1, 0, NULL);
+    (void)memcpy(field, detail->field, sizeof detail->field);
+    (void)memcpy(reason, detail->reason, sizeof detail->reason);
+    add_number(s, "status", (double)status);
+    add_text(s, "kind_name", rm_outdoorsound_error_kind_name(status));
+    add_text(s, "message", reason[0] != '\0' ? reason : "the C library rejected the input");
+    if (field[0] != '\0') {
+        add_text(s, "field", field);
+    }
+    if ((detail->set & RM_OUTDOORSOUND_DETAIL_EXPECTED) != 0U) {
+        add_number(s, "expected", (double)detail->expected);
+    }
+    if ((detail->set & RM_OUTDOORSOUND_DETAIL_FOUND) != 0U) {
+        add_number(s, "found", (double)detail->found);
+    }
+    if ((detail->set & RM_OUTDOORSOUND_DETAIL_INDEX) != 0U) {
+        add_number(s, "index", (double)detail->index);
+    }
+    if ((detail->set & RM_OUTDOORSOUND_DETAIL_EXPECTED_VALUE) != 0U) {
+        add_number(s, "expected_value", detail->expected_value);
+    }
+    if ((detail->set & RM_OUTDOORSOUND_DETAIL_FOUND_VALUE) != 0U) {
+        add_number(s, "found_value", detail->found_value);
+    }
+    return s;
+}
+
 static int is_real_array(const mxArray *a)
 {
     if (mxIsComplex(a) || mxIsSparse(a)) {
@@ -177,7 +223,7 @@ static mxArray *finish(const rm_entry *e, mxArray *re, mxArray *im)
     return s;
 }
 
-static mxArray *call_entry(const rm_entry *e, const mxArray *const *args, int count)
+static mxArray *call_entry(const rm_entry *e, const mxArray *const *args, int count, int soft)
 {
     const mxArray *shape = check_args(e, args, count);
     int single = any_single(args, count);
@@ -196,6 +242,10 @@ static mxArray *call_entry(const rm_entry *e, const mxArray *const *args, int co
         gather(e, args, k, in);
         status = e->call(single, in, vecs, lens, out, &detail);
         if (status != RM_OUTDOORSOUND_OK) {
+            if (soft) {
+                error_out = make_error(status, &detail);
+                return mxCreateDoubleMatrix(0, 0, mxREAL);
+            }
             raise_detail(status, &detail);
         }
         store(re, k, out[0]);
@@ -215,7 +265,7 @@ static mxArray *list_functions(void)
     return cells;
 }
 
-static mxArray *dispatch(const char *name, const mxArray *const *args, int count)
+static mxArray *dispatch(const char *name, const mxArray *const *args, int count, int soft)
 {
     if (strcmp(name, "version") == 0) {
         return mxCreateString(rm_outdoorsound_version());
@@ -225,7 +275,7 @@ static mxArray *dispatch(const char *name, const mxArray *const *args, int count
     }
     for (size_t i = 0; i < RM_TABLE_COUNT; i++) {
         if (strcmp(name, rm_table[i].name) == 0) {
-            return call_entry(&rm_table[i], args, count);
+            return call_entry(&rm_table[i], args, count, soft);
         }
     }
     raise_input("unknown function name");
@@ -238,11 +288,15 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (nrhs < 1 || !mxIsChar(prhs[0])) {
         raise_input("the first argument must be a function name");
     }
-    if (nlhs > 1) {
+    if (nlhs > 2) {
         raise_input("too many output arguments");
     }
     if (mxGetString(prhs[0], name, sizeof name) != 0) {
         raise_input("function name too long");
     }
-    plhs[0] = dispatch(name, &prhs[1], nrhs - 1);
+    error_out = NULL;
+    plhs[0] = dispatch(name, &prhs[1], nrhs - 1, nlhs > 1);
+    if (nlhs > 1) {
+        plhs[1] = error_out != NULL ? error_out : mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
 }
