@@ -1257,7 +1257,7 @@ The C gateway is `matlab/src/mex_core.c`.
 **Tests.** Build the MEX file, then run the tests. The replay test reads the Rust results.
 
 ```sh
-cargo run --locked --example validation_report -- --fixture-results > target/matlab/results.tsv
+cargo run --locked --manifest-path wasm/Cargo.toml --example fixture_results > target/matlab/results.tsv
 RICEMATH_OUTDOOR_SOUND_RESULTS=target/matlab/results.tsv octave --norc --quiet --eval "addpath('matlab/src','matlab/generated','matlab/tests','target/matlab'); exit(run_tests() > 0)"
 ```
 
