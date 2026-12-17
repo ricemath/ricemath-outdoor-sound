@@ -19,24 +19,16 @@ typedef int32_t (*cc_t)(const double *, size_t, double *, rm_outdoorsound_error_
 typedef XLOPER12 *(*uc_t)(FARPROC, const double *, size_t);
 
 typedef struct {
-    const char *name;
-    const char *proc;
-    const char *excel;
+    const char *name, *proc, *excel;
     cc_t cc;
     uc_t uc;
     const char *type;
     size_t need;
-    int variable;
-    int parts;
+    int variable, parts;
 } row_t;
 
 typedef struct {
-    unsigned long skipped_empty;
-    unsigned long replayed;
-    unsigned long skipped_f32;
-    unsigned long unregistered;
-    unsigned long differences;
-    unsigned long records;
+    unsigned long skipped_empty, replayed, skipped_f32, unregistered, differences, records;
 } counts_t;
 
 static XLOPER12 g_ops[3];
@@ -60,6 +52,16 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
     return &g_ops[slot];
 }
 
+/* uc_<fn> calls the UDF through its GetProcAddress pointer; cc_<fn> calls the C export. */
+#define RD_UC(fn, sig, ...) \
+    static XLOPER12 *uc_##fn(FARPROC p, const double *a, size_t n) \
+    { \
+        sig f = NULL; \
+        (void)a; \
+        (void)n; \
+        memcpy((void *)&f, (const void *)&p, sizeof f); \
+        return f(__VA_ARGS__); \
+    }
 #define RD_NUM(fn, sig, cargs, ...) \
     static int32_t cc_##fn(const double *a, size_t n, double *o, rm_outdoorsound_error_detail *d) \
     { \
@@ -67,33 +69,19 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
         (void)n; \
         return rm_outdoorsound_##fn(cargs); \
     } \
-    static XLOPER12 *uc_##fn(FARPROC p, const double *a, size_t n) \
-    { \
-        sig f = NULL; \
-        (void)a; \
-        (void)n; \
-        memcpy((void *)&f, (const void *)&p, sizeof f); \
-        return f(__VA_ARGS__); \
-    }
+    RD_UC(fn, sig, __VA_ARGS__)
 /* A complex result: cc returns re and im in o[0] and o[1]. */
 #define RD_CPLX(fn, sig, cargs, ...) \
     static int32_t cc_##fn(const double *a, size_t n, double *o, rm_outdoorsound_error_detail *d) \
     { \
         rm_outdoorsound_complex c = {0.0, 0.0}; \
-        int32_t status; \
+        int32_t status = rm_outdoorsound_##fn(cargs); \
         (void)n; \
-        status = rm_outdoorsound_##fn(cargs); \
         o[0] = c.re; \
         o[1] = c.im; \
         return status; \
     } \
-    static XLOPER12 *uc_##fn(FARPROC p, const double *a, size_t n) \
-    { \
-        sig f = NULL; \
-        (void)n; \
-        memcpy((void *)&f, (const void *)&p, sizeof f); \
-        return f(__VA_ARGS__); \
-    }
+    RD_UC(fn, sig, __VA_ARGS__)
 
 typedef XLOPER12 *(*sig_B1)(double);
 typedef XLOPER12 *(*sig_B2)(double, double);
@@ -164,13 +152,6 @@ static uint64_t replay_bits(double v)
     return b;
 }
 
-static double replay_double(uint64_t b)
-{
-    double v = 0.0;
-    memcpy(&v, &b, sizeof v);
-    return v;
-}
-
 static int bits_match(const XLOPER12 *cell, double expected)
 {
     return cell->xltype == xltypeNum && replay_bits(cell->val.num) == replay_bits(expected);
@@ -223,7 +204,7 @@ static size_t parse_bits(const char *text, double *out, size_t cap)
     }
     while (*p != '\0') {
         char *end = NULL;
-        unsigned long long v;
+        uint64_t v;
         if (n >= cap) {
             return SIZE_MAX;
         }
@@ -231,7 +212,7 @@ static size_t parse_bits(const char *text, double *out, size_t cap)
         if (end == p || (end - p) != 16 || (*end != ';' && *end != '\0')) {
             return SIZE_MAX;
         }
-        out[n++] = replay_double((uint64_t)v);
+        memcpy(&out[n++], &v, sizeof v);
         p = (*end == ';') ? end + 1 : end;
     }
     return n;
