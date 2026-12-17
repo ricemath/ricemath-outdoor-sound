@@ -1,0 +1,1 @@
+Plan: add slice kind 'v' to gen_mex.py and mex_core.c, regenerate, add test_shapes.m, bump function count in test_part1.m to 25. Generator and gateway edited; next build MEX with mkoctfile and run tests.

@@ -58,7 +58,7 @@ end
 
 %!test
 %! names = ricemath_outdoorsound_mex('functions');
-%! assert(numel(names), 23);
+%! assert(numel(names), 25);
 %! for k = 1:numel(names)
 %!   assert(exist(['ricemath.outdoorsound.' names{k}]) > 0 || ...
 %!          ! isempty(which(['ricemath.outdoorsound.' names{k}])));

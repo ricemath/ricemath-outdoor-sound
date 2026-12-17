@@ -44,17 +44,25 @@ def parse() -> tuple[list[dict], list[str]]:
         items = [p.strip() for p in params.split(",")]
         out_type = items[-2]
         args, pending = [], False
-        for item in items[:-2]:
+        body = items[:-2]
+        idx = 0
+        while idx < len(body):
+            item = body[idx]
             ptype, pname = item.rsplit(" ", 1)
             pname = pname.lstrip("*")
+            nxt = body[idx + 1] if idx + 1 < len(body) else ""
             if "(*" in item or ptype.startswith("size_t"):
                 pending = True
+            elif ptype.replace(" ", "") == "constdouble*" and nxt == f"size_t {pname}_len":
+                args.append((pname, "v"))
+                idx += 1
             elif ptype.replace(" ", "").endswith("*") and "const" in ptype:
                 args.append((pname, "p"))
             elif ptype == "double":
                 args.append((pname, "s"))
             else:
                 pending = True
+            idx += 1
         if pending or f"{cname}_f32" not in text:
             skipped.append(name)
             continue
@@ -63,13 +71,17 @@ def parse() -> tuple[list[dict], list[str]]:
     return bound, skipped
 
 
-def shim(fn: dict) -> tuple[str, int]:
-    """Return the C shim of one function, both precisions, and its slot count."""
+def shim(fn: dict) -> tuple[str, int, int]:
+    """Return the C shim of one function, both precisions, its slot and vector counts."""
     cname = PREFIX + fn["name"]
-    slots, calls32, calls64 = 0, [], []
+    slots, vecs, calls32, calls64 = 0, 0, [], []
     inits = []
     for _, kind in fn["args"]:
-        if kind == "s":
+        if kind == "v":
+            calls32.append(f"(const float *)v[{vecs}], vn[{vecs}]")
+            calls64.append(f"(const double *)v[{vecs}], vn[{vecs}]")
+            vecs += 1
+        elif kind == "s":
             inits.append(f"(float)a[{slots}]")
             calls32.append(f"f[{slots}]")
             calls64.append(f"a[{slots}]")
@@ -88,13 +100,17 @@ def shim(fn: dict) -> tuple[str, int]:
         t64, t32, zero64, zero32 = "double", "float", "0.0", "0.0F"
         take64 = "out[0] = r;"
         take32 = "out[0] = (double)r;"
+    decl_f = [f"        const float f[{slots}] = {{{', '.join(inits)}}};"] if inits else []
     lines = [
-        f"static int32_t shim_{fn['name']}(int single, const double *a, double *out,",
-        "    rm_outdoorsound_error_detail *d)",
+        f"static int32_t shim_{fn['name']}(int single, const double *a, const void *const *v,",
+        "    const size_t *vn, double *out, rm_outdoorsound_error_detail *d)",
         "{",
         "    int32_t status;",
+        "    (void)a;",
+        "    (void)v;",
+        "    (void)vn;",
         "    if (single != 0) {",
-        f"        const float f[{slots}] = {{{', '.join(inits)}}};",
+        *decl_f,
         f"        {t32} r = {zero32};",
         f"        status = {cname}_f32({', '.join(calls32)}, &r, d);",
         "        if (status == 0) {",
@@ -111,27 +127,29 @@ def shim(fn: dict) -> tuple[str, int]:
         "}",
         "",
     ]
-    return "\n".join(lines), slots
+    return "\n".join(lines), slots, vecs
 
 
 def table_header(bound: list[dict]) -> str:
     """Return the gateway table header."""
     parts = [f"/* {BANNER} */", "#ifndef RICEMATH_OUTDOORSOUND_MEX_TABLE_H",
              "#define RICEMATH_OUTDOORSOUND_MEX_TABLE_H", "",
-             "typedef int32_t (*rm_shim_fn)(int, const double *, double *,",
-             "    rm_outdoorsound_error_detail *);",
+             "typedef int32_t (*rm_shim_fn)(int, const double *, const void *const *,",
+             "    const size_t *, double *, rm_outdoorsound_error_detail *);",
              "typedef struct {",
              "    const char *name;",
              "    const char *kinds;",
              "    int outputs;",
              "    rm_shim_fn call;",
              "} rm_entry;", ""]
-    top = 1
+    top, topv = 1, 1
     for fn in bound:
-        text, slots = shim(fn)
+        text, slots, vecs = shim(fn)
         top = max(top, slots)
+        topv = max(topv, vecs)
         parts.append(text)
     parts.append(f"#define RM_MAX_SLOTS {top}")
+    parts.append(f"#define RM_MAX_VECS {topv}")
     parts.append("static const rm_entry rm_table[] = {")
     for fn in bound:
         kinds = "".join(k for _, k in fn["args"])
@@ -155,7 +173,9 @@ def wrapper(fn: dict, lic: str) -> str:
         unit = UNITS.get(pname.split("_")[-1], UNITS.get(pname, "see docs/c-api.md"))
         if pname.endswith("height"):
             unit = "metres"
-        what = "pair of two numbers, not broadcast" if kind == "p" else "scalar or array"
+        what = {"p": "pair of two numbers, not broadcast",
+                "v": "real vector (empty only where the C library allows it), not broadcast",
+                "s": "scalar or array"}[kind]
         lines.append(f"%     {pname}: {what}; unit: {unit}.")
     if fn["complex"]:
         lines.append("%   Output: struct with the C fields re and im (arrays of the input shape).")
