@@ -47,4 +47,13 @@ end
 %! pkg('uninstall', '-local', 'ricemath-outdoorsound');
 %! assert(tree_files(root), before);
 
-%!error <outside the source tree> build_pkg(fileparts(which('test_pkg')), 'x')
+%!test
+%! % Given an out_dir in the tree, when build_pkg runs, then it refuses.
+%! here = fileparts(which('test_pkg'));
+%! old_path = path();
+%! addpath(fullfile(here, '..', 'pkg'));
+%! unwind_protect
+%!   fail('build_pkg(here, ''x'')', 'outside the source tree');
+%! unwind_protect_cleanup
+%!   path(old_path);
+%! end_unwind_protect
