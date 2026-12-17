@@ -38,14 +38,14 @@ fn time(n: usize, mut f: impl FnMut()) -> f64 {
 }
 
 /// `(reps * n)` as `f64`. Every product this bench forms is at most 2_000_000, which is exact.
-fn product_f64(reps: usize, n: usize) -> f64 {
+const fn product_f64(reps: usize, n: usize) -> f64 {
     let Some(product) = reps.checked_mul(n) else {
         return f64::from(u32::MAX);
     };
-    match u32::try_from(product) {
-        Ok(exact) => f64::from(exact),
-        Err(_) => f64::from(u32::MAX),
-    }
+    let Ok(exact) = u32::try_from(product) else {
+        return f64::from(u32::MAX);
+    };
+    f64::from(exact)
 }
 
 fn row(out: &mut impl Write, name: &str, n: usize, times: [f64; 3]) {
