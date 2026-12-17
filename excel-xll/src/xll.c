@@ -40,8 +40,13 @@ int Excel12v(int xlfn, XLOPER12 *result, int count, XLOPER12 **args)
 static void set_text(XLOPER12 *op, XCHAR *buf, const char *text)
 {
     size_t length = 0;
-    while (length + 1u < STR_CAP && text[length] != '\0') {
-        buf[length + 1u] = (XCHAR)(unsigned char)text[length];
+    while (length + 1u < STR_CAP) {
+        /* cppcheck-suppress arrayIndexOutOfBoundsCond ; text is a NUL terminated literal, the loop stops at its end */
+        char c = text[length];
+        if (c == '\0') {
+            break;
+        }
+        buf[length + 1u] = (XCHAR)(unsigned char)c;
         length++;
     }
     buf[0] = (XCHAR)length;
@@ -112,7 +117,7 @@ static XLOPER12 *finish(int32_t status, double value)
 #include "udf_list.h"
 #undef UDF_X
 
-static int register_one(XLOPER12 *module, const char *proc, const char *type, const char *name, const char *args,
+static int register_one(const XLOPER12 *module, const char *proc, const char *type, const char *name, const char *args,
                         const char *help)
 {
     XLOPER12 op[REG_ARGS];
@@ -171,7 +176,6 @@ XLL_EXPORT void __stdcall xlAutoFree12(XLOPER12 *px)
 
 XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action)
 {
-    static XCHAR title[STR_CAP];
     static XLOPER12 reply;
     int wanted = 0;
     if (action != NULL && (action->xltype & 0x0fffu) == xltypeNum) {
@@ -180,6 +184,7 @@ XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action)
         wanted = action->val.w == 1;
     }
     if (wanted) {
+        static XCHAR title[STR_CAP];
         set_text(&reply, title, "ricemath outdoorsound");
     } else {
         set_kind(&reply, xltypeErr);
