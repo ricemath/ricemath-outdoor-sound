@@ -4,22 +4,16 @@ import { call, engine } from "./engine.ts";
 type N = number;
 type R = number[][];
 const f64 = (): OutdoorSound["f64"] => engine().f64;
-
 /** Flattens a range (row by row) to a list of numbers. */
 const list = (range: R): number[] => range.flat();
-
 /** One cell of a range, row by row; NaN when missing. */
 const cell = (range: R, i: number): N => range.flat()[i] ?? Number.NaN;
-
 /** Reads a point from a range of two cells. */
 const point = (range: R): Point => ({ x: cell(range, 0), y: cell(range, 1) });
-
 /** Reads a complex number from a range of two cells. */
 const complex = (range: R): Complex => ({ re: cell(range, 0), im: cell(range, 1) });
-
 /** A complex result as a one-row array. */
 const row = (value: Complex): R => [[value.re, value.im]];
-
 /**
  * Saturation vapour pressure divided by the reference pressure.
  * @customfunction SATURATION_PRESSURE_RATIO
