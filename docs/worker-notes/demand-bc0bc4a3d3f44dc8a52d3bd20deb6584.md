@@ -1,3 +1,4 @@
 # Worker notes: demand-bc0bc4a3d3f44dc8a52d3bd20deb6584
 
 - 2026-12-17T02:30:37Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+- 2026-12-17T02:33:38Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-bc0bc4a3d3f44dc8a52d3bd20deb6584.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
