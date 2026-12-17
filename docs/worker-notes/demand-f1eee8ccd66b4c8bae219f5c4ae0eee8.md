@@ -1,0 +1,5 @@
+# OUTSOUND-REFACTORY-7-VALIDATION-REPORT-BATCH
+
+Clear 5 lint-standard v1 findings in examples/validation_report.rs (indexing_slicing, panic, print_stderr, dead_code) and benches/batch.rs (cast_precision_loss in row). Behaviour, arithmetic order, and public signatures stay the same. Matching #[expect] lines come out and tools/lint/baseline.txt shrinks by those sites only.
+
+Next: read both files, the baseline, and the lint tables, then fix the sites in place.
