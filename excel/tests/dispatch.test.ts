@@ -1,26 +1,26 @@
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import test from 'node:test';
-import { load } from '../../wasm/js/outdoor-sound.js';
-import { engine, setEngine } from '../src/engine.ts';
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { load } from "../../wasm/js/outdoor-sound.js";
+import { engine, setEngine } from "../src/engine.ts";
 import {
   molarConcentrationWaterVapour,
   relaxationFrequencyNitrogen,
   relaxationFrequencyOxygen,
   saturationPressureRatio,
-} from '../src/functions.ts';
+} from "../src/functions.ts";
 
 function wasmPath(): string {
-  const path = process.env['RICEMATH_OUTDOOR_SOUND_WASM'];
-  assert.ok(path !== undefined && path !== '', 'RICEMATH_OUTDOOR_SOUND_WASM is not set');
+  const path = process.env.RICEMATH_OUTDOOR_SOUND_WASM;
+  assert.ok(path !== undefined && path !== "", "RICEMATH_OUTDOOR_SOUND_WASM is not set");
   return path;
 }
 
-await test('engine() before setEngine throws', (): void => {
+await test("engine() before setEngine throws", (): void => {
   assert.throws(() => engine(), /setEngine/);
 });
 
-await test('functions equal the wrapper f64 members bit for bit', async (): Promise<void> => {
+await test("functions equal the wrapper f64 members bit for bit", async (): Promise<void> => {
   const module = await load(await readFile(wasmPath()));
   setEngine(module);
   const f = module.f64;
@@ -39,7 +39,7 @@ await test('functions equal the wrapper f64 members bit for bit', async (): Prom
   );
 });
 
-await test('an invalid input throws #NUM! naming the input', async (): Promise<void> => {
+await test("an invalid input throws #NUM! naming the input", async (): Promise<void> => {
   setEngine(await load(await readFile(wasmPath())));
   assert.throws(() => saturationPressureRatio(-1), /#NUM! .*temperature/);
   assert.throws(() => molarConcentrationWaterVapour(101, 293.15, 101325), /relative_humidity/);

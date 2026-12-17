@@ -1,10 +1,10 @@
-import type { OutdoorSound } from '../../wasm/js/outdoor-sound.js';
+import type { OutdoorSound } from "../../wasm/js/outdoor-sound.js";
 
 /** Error codes that Excel shows in a cell. */
 export const ExcelErrorCode = {
-  NUM: '#NUM!',
-  NA: '#N/A',
-  VALUE: '#VALUE!',
+  NUM: "#NUM!",
+  NA: "#N/A",
+  VALUE: "#VALUE!",
 } as const;
 
 export type ExcelErrorCode = (typeof ExcelErrorCode)[keyof typeof ExcelErrorCode];
@@ -27,7 +27,7 @@ export function setEngine(module: OutdoorSound): void {
 /** Returns the loaded module; throws before `setEngine`. */
 export function engine(): OutdoorSound {
   if (current === undefined) {
-    throw new Error('engine not set: call setEngine first');
+    throw new Error("engine not set: call setEngine first");
   }
   return current;
 }
@@ -46,12 +46,12 @@ interface StatusError extends Error {
 function isStatusError(value: unknown): value is StatusError {
   return (
     value instanceof Error &&
-    'status' in value &&
-    typeof value.status === 'number' &&
-    'input' in value &&
-    typeof value.input === 'string' &&
-    'reason' in value &&
-    typeof value.reason === 'string'
+    "status" in value &&
+    typeof value.status === "number" &&
+    "input" in value &&
+    typeof value.input === "string" &&
+    "reason" in value &&
+    typeof value.reason === "string"
   );
 }
 
@@ -63,8 +63,10 @@ export function call<T>(fn: () => T): T {
     if (!isStatusError(error)) {
       throw error;
     }
-    if (error.status === STATUS_INVALID_INPUT || error.status === STATUS_NO_VALUE) {
-      const named = error.input === '' ? error.reason : `${error.input}: ${error.reason}`;
+    // The low byte of the status is its kind; the higher bytes name the input.
+    const kind = error.status & 0xff;
+    if (kind === STATUS_INVALID_INPUT || kind === STATUS_NO_VALUE) {
+      const named = error.input === "" ? error.reason : `${error.input}: ${error.reason}`;
       throw makeError(ExcelErrorCode.NUM, named);
     }
     throw makeError(ExcelErrorCode.VALUE, error.message);
