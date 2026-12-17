@@ -37,7 +37,7 @@ end
 %! % The text block after the marker is the output of the example.
 %! doc = fileread(fullfile(tree_root(), 'docs', 'matlab.md'));
 %! script = fullfile(tree_root(), 'matlab', 'examples', 'example.m');
-%! got = evalc(sprintf('run(''%s'')', script));
+%! got = evalc(sprintf('source(''%s'')', script));
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! compare_lines(block_after(doc, marker, 'text'), got);
 

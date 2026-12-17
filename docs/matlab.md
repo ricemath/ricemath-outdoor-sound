@@ -55,7 +55,7 @@ loss = ricemath.outdoorsound.attenuation_coefficient(1000, 293.15, 50, 101325);
 fprintf('air absorption at 1 kHz: %.12g dB per metre\n', loss);
 
 level = ricemath.outdoorsound.point_source_level(100, 1, [10 20]);
-fprintf('point source at 10 m and 20 m: %.12g dB, %.12g dB\n', level(1), level(2));
+fprintf('point source at 10 m and 20 m: %.12g dB, %.12g dB\n', level);
 
 number = ricemath.outdoorsound.fresnel_number(0.5, 0.25);
 screen = ricemath.outdoorsound.kurze_anderson_attenuation(number);
