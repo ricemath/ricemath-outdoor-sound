@@ -38,6 +38,7 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
     op->xltype = xltypeMulti;
     return op;
 }
+// NOLINTBEGIN(bugprone-macro-parentheses)
 #define RD_UC(fn, sig, ucargs) \
     static XLOPER12 *uc_##fn(FARPROC p, const double *a, size_t n) \
     { \
@@ -46,6 +47,7 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
         memcpy((void *)&f, (const void *)&p, sizeof f); \
         return f ucargs; \
     }
+// NOLINTEND(bugprone-macro-parentheses)
 #define RD_NUM(fn, sig, cargs, ucargs) \
     static int32_t cc_##fn(const double *a, size_t n, double *o, rm_outdoorsound_error_detail *d) \
     { \
@@ -102,7 +104,8 @@ static const row_t ROWS[] = {
 };
 #define ROW_COUNT (sizeof ROWS / sizeof ROWS[0])
 static unsigned long g_hits[ROW_COUNT];
-#define bits_match(cell, expected) ((cell)->xltype == xltypeNum && memcmp(&(cell)->val.num, &(expected), sizeof(double)) == 0)
+static uint64_t replay_bits(double v) { uint64_t b = 0; memcpy(&b, &v, sizeof b); return b; }
+#define bits_match(cell, expected) ((cell)->xltype == xltypeNum && replay_bits((cell)->val.num) == replay_bits(expected))
 static const char *check_result(const XLOPER12 *got, int32_t status, double expected, size_t part)
 {
     if (got == NULL) { return "no result"; }
