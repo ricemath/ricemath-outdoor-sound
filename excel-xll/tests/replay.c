@@ -288,14 +288,13 @@ static int replay_run(HMODULE lib, const char *path)
         if (strstr(col[3], ":im") != NULL) {
             part = 1;
         }
-        if (n == SIZE_MAX || m == SIZE_MAX || (index == 11u && n > 0u)) {
-            if (index == 11u && n > 0u && n != SIZE_MAX && m != SIZE_MAX) {
-                /* a_weighted_level: the first number is the band count, the UDF takes the slices only. */
-                memmove(a, &a[1], (n - 1u) * sizeof a[0]);
-                n--;
-            } else {
-                why = "unreadable numbers";
-            }
+        if (n == SIZE_MAX || m == SIZE_MAX) {
+            why = "unreadable numbers";
+            n = 0;
+        } else if (index == 11u && n > 0u) {
+            /* a_weighted_level: the first number is the band count, the UDF takes the slices only. */
+            memmove(a, &a[1], (n - 1u) * sizeof a[0]);
+            n--;
         }
         if (why == NULL && ((row->variable && n < row->need) || (!row->variable && n != row->need))) {
             why = "wrong argument count";

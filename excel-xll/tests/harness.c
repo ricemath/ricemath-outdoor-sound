@@ -86,79 +86,104 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
 #define TYPE_B1 "QB$"
 #define TYPE_B2 "QBB$"
 #define TYPE_B3 "QBBB$"
+#define TYPE_B4 "QBBBB$"
+#define TYPE_B5 "QBBBBB$"
+#define TYPE_P3 "QQQQ$"
+#define TYPE_BBS "QBBQ$"
+#define TYPE_W2 "QQQ$"
+#define TYPE_B4P "QBBBBQ$"
+#define TYPE_C2 "QBB$"
+#define TYPE_QB "QQB$"
 
-typedef XLOPER12 *(*udf1_t)(double);
-typedef XLOPER12 *(*udf2_t)(double, double);
-typedef XLOPER12 *(*udf3_t)(double, double, double);
-typedef int32_t (*c1_t)(double, double *, rm_outdoorsound_error_detail *);
-typedef int32_t (*c2_t)(double, double, double *, rm_outdoorsound_error_detail *);
-typedef int32_t (*c3_t)(double, double, double, double *, rm_outdoorsound_error_detail *);
+#include "replay.c"
 
-static const double VALID[3] = {50.0, 293.15, 101325.0};
-static const double VALID2[2] = {1.0, 101325.0};
-static const double VALID1[1] = {293.15};
+/* One valid input for each row, in the order of udf_list.h; the invalid input is the same count of -1. */
+typedef struct {
+    size_t count;
+    double v[8];
+} sample_t;
 
-static uint64_t bits_of(double v)
+static const sample_t VALID[] = {
+    {1, {293.15}},
+    {3, {50.0, 293.15, 101325.0}},
+    {2, {1.0, 101325.0}},
+    {3, {50.0, 293.15, 101325.0}},
+    {4, {1000.0, 293.15, 50.0, 101325.0}},
+    {6, {0.0, 1.0, 5.0, 3.0, 10.0, 1.0}},
+    {2, {0.5, 0.1}},
+    {5, {0.5, 0.1, 20.0, 3.0, 1.0}},
+    {1, {1.0}},
+    {5, {90.0, -3.0, 10.0, 2.0, 1.0}},
+    {4, {2.0, 2.0, 2.0, 100.0}},
+    {4, {60.0, 70.0, -3.0, 1.0}},
+    {2, {1.5, 100.0}},
+    {3, {2.0, 1.5, 100.0}},
+    {3, {2.0, 1.5, 100.0}},
+    {6, {2.0, 1.5, 100.0, 18.4, 0.5, 0.1}},
+    {2, {1000.0, 20000.0}},
+    {3, {10.0, -12.0, 0.5}},
+    {3, {340.0, 0.1, 0.1}},
+    {4, {340.0, 0.1, 0.1, 100.0}},
+    {4, {2.0, 1.5, 340.0, -0.1}},
+    {3, {90.0, 2.0, 10.0}},
+    {2, {1.0, 10.0}},
+    {2, {90.0, 10.0}},
+    {4, {90.0, 10.0, -5.0, 5.0}},
+};
+
+/* The C exports in scope of the header (no callback): each needs a row. */
+static const char *const EXPORTS[] = {
+    "saturation_pressure_ratio", "molar_concentration_water_vapour", "relaxation_frequency_oxygen",
+    "relaxation_frequency_nitrogen", "attenuation_coefficient", "barrier_path_difference", "fresnel_number",
+    "barrier_attenuation", "kurze_anderson_attenuation", "receiver_level", "meteorological_correction",
+    "a_weighted_level", "ground_attenuation_alternative", "path_length_difference", "specular_cos_angle",
+    "two_ray_excess_attenuation", "delany_bazley_impedance", "plane_wave_reflection_coefficient",
+    "ray_radius_of_curvature", "ray_height", "shadow_zone_distance", "point_source_level", "divergence_between",
+    "line_source_level", "finite_line_source_level",
+};
+
+static void check_exports(void)
 {
-    uint64_t b = 0;
-    memcpy(&b, &v, sizeof b);
-    return b;
+    size_t i;
+    size_t j;
+    for (i = 0; i < sizeof EXPORTS / sizeof EXPORTS[0]; i++) {
+        int found = 0;
+        for (j = 0; j < ROW_COUNT; j++) {
+            found |= strcmp(ROWS[j].name, EXPORTS[i]) == 0;
+        }
+        if (!found) {
+            fail("C export without a UDF row", EXPORTS[i]);
+        }
+    }
 }
 
-static void check_value(const char *name, const XLOPER12 *got, int32_t status, double expected)
+/* Each UDF gives the C result for one valid input and the same status mapping for an invalid one. */
+static size_t check_row(size_t index, FARPROC proc)
 {
+    const row_t *row = &ROWS[index];
+    const sample_t *sample = &VALID[index];
+    double out[2] = {0.0, 0.0};
+    double bad[8];
+    size_t i;
+    size_t part;
+    rm_outdoorsound_error_detail detail = {0};
+    int32_t status = row->cc(sample->v, sample->count, out, &detail);
     if (status != 0) {
-        fail("valid input rejected by the C library", name);
-    } else if (got == NULL || got->xltype != xltypeNum || bits_of(got->val.num) != bits_of(expected)) {
-        fail("value differs from the C library", name);
+        fail("valid input rejected by the C library", row->name);
+        return 0;
     }
-}
-
-static void check_error(const char *name, const XLOPER12 *got, int32_t status)
-{
-    if (status == 0) {
-        fail("invalid input accepted by the C library", name);
-    } else if (got == NULL || got->xltype != xltypeErr || got->val.err != xlerrNum) {
-        fail("expected #NUM!", name);
+    for (part = 0; part < (size_t)row->parts; part++) {
+        if (check_result(row->uc(proc, sample->v, sample->count), 0, out[part], part) != NULL) {
+            fail("value differs from the C library", row->name);
+        }
     }
-}
-
-static int check_B1(const char *name, FARPROC proc, c1_t cfn)
-{
-    udf1_t udf = NULL;
-    double out = 0.0;
-    rm_outdoorsound_error_detail detail = {0};
-    int32_t status = cfn(VALID1[0], &out, &detail);
-    memcpy((void *)&udf, (const void *)&proc, sizeof udf);
-    check_value(name, udf(VALID1[0]), status, out);
-    status = cfn(-1.0, &out, &detail);
-    check_error(name, udf(-1.0), status);
-    return 1;
-}
-
-static int check_B2(const char *name, FARPROC proc, c2_t cfn)
-{
-    udf2_t udf = NULL;
-    double out = 0.0;
-    rm_outdoorsound_error_detail detail = {0};
-    int32_t status = cfn(VALID2[0], VALID2[1], &out, &detail);
-    memcpy((void *)&udf, (const void *)&proc, sizeof udf);
-    check_value(name, udf(VALID2[0], VALID2[1]), status, out);
-    status = cfn(-1.0, -1.0, &out, &detail);
-    check_error(name, udf(-1.0, -1.0), status);
-    return 1;
-}
-
-static int check_B3(const char *name, FARPROC proc, c3_t cfn)
-{
-    udf3_t udf = NULL;
-    double out = 0.0;
-    rm_outdoorsound_error_detail detail = {0};
-    int32_t status = cfn(VALID[0], VALID[1], VALID[2], &out, &detail);
-    memcpy((void *)&udf, (const void *)&proc, sizeof udf);
-    check_value(name, udf(VALID[0], VALID[1], VALID[2]), status, out);
-    status = cfn(-1.0, -1.0, -1.0, &out, &detail);
-    check_error(name, udf(-1.0, -1.0, -1.0), status);
+    for (i = 0; i < 8u; i++) {
+        bad[i] = -1.0;
+    }
+    status = row->cc(bad, sample->count, out, &detail);
+    if (check_result(row->uc(proc, bad, sample->count), status, out[0], 0u) != NULL) {
+        fail("invalid input is not mapped", row->name);
+    }
     return 1;
 }
 
@@ -196,6 +221,7 @@ int main(int argc, char **argv)
     int (*auto_open)(void) = NULL;
     FARPROC found;
     size_t checked = 0;
+    size_t row_no = 0;
 
     if (argc < 2) {
         (void)fprintf(stderr, "usage: harness xll [results.tsv fixtures-dir]\n");
@@ -222,17 +248,25 @@ int main(int argc, char **argv)
     if (g_reg_count != expected_rows()) {
         fail("registration count differs", "xlAutoOpen");
     }
+    check_exports();
 #define UDF_X(shape, fn, id, args, help) \
     check_registered("xll_" #fn, TYPE_##shape, "OUTDOORSOUND." #id); \
     found = GetProcAddress(lib, "xll_" #fn); \
     if (found == NULL) { \
         fail("export missing", "xll_" #fn); \
     } else { \
-        checked += (size_t)check_##shape(#fn, found, rm_outdoorsound_##fn); \
-    }
+        checked += check_row(row_no, found); \
+    } \
+    row_no++;
 #include "udf_list.h"
 #undef UDF_X
     (void)printf("harness: %lu rows registered, %lu UDFs checked, %d failures\n", (unsigned long)g_reg_count,
                  (unsigned long)checked, g_failures);
+    if (argc >= 3) {
+        int diffs = replay_run(lib, argv[2]);
+        if (diffs != 0) {
+            g_failures++;
+        }
+    }
     return g_failures == 0 ? 0 : 1;
 }
