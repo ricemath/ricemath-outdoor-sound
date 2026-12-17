@@ -685,4 +685,62 @@ tar -xzf "$perl_dist_build/Math-RiceMath-OutdoorSound-v0.1.1.tar.gz" -C "$perl_d
   env -u RICEMATH_OUTDOOR_SOUND_RESULTS make test
 )
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+excel_started=$SECONDS
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool node
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict \
+    --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax \
+    --noUncheckedIndexedAccess --skipLibCheck \
+    --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+else
+  fail "required package @types/node is not installed under $JS_TOOLS"
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required package typescript-eslint is not installed under $JS_TOOLS"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' --exclude-dir=node_modules \
+  | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- .+'; then
+  fail "eslint-disable needs a rule and ' -- <reason>' (lines above)"
+fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  require_tool node
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+test -f target/wasm/ricemath_outdoor_sound_wasm.wasm || fail "required target target/wasm/ricemath_outdoor_sound_wasm.wasm is missing"
+RICEMATH_OUTDOOR_SOUND_WASM="$PWD/target/wasm/ricemath_outdoor_sound_wasm.wasm" \
+  RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+echo "Excel steps: $((SECONDS - excel_started)) s"
+
 printf '\nGATE GREEN\n'
