@@ -3,3 +3,4 @@
 Clear 5 lint-standard v1 findings in examples/validation_report.rs (indexing_slicing, panic, print_stderr, dead_code) and benches/batch.rs (cast_precision_loss in row). Behaviour, arithmetic order, and public signatures stay the same. Matching #[expect] lines come out and tools/lint/baseline.txt shrinks by those sites only.
 
 Next: read both files, the baseline, and the lint tables, then fix the sites in place.
+- 2026-12-17T04:21:02Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-f1eee8ccd66b4c8bae219f5c4ae0eee8.md.
