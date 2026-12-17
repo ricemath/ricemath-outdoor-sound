@@ -13,6 +13,7 @@ A pure Go port of every function is in `go/` (package `outdoorsound`, standard l
 A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_outdoor_sound`); see [docs/ada.md](docs/ada.md).
 - The MATLAB and Octave functions are described in [docs/matlab.md](docs/matlab.md).
 The Perl binding is available on CPAN. Install it with `cpanm Math::RiceMath::OutdoorSound`; see [docs/perl.md](docs/perl.md) for the C library requirement.
+- [Excel XLL](docs/excel-xll.md)
 The [Excel add-in](docs/excel.md) is in `excel/`; it is not published.
 The crate works with `f32` and `f64`. It allocates no memory, uses no `unsafe` code and has one dependency, `libm`.
 

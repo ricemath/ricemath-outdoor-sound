@@ -77,6 +77,8 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
 
 // NOLINTNEXTLINE(bugprone-suspicious-include)
 #include "replay.c"
+// NOLINTNEXTLINE(bugprone-suspicious-include)
+#include "docs.c"
 
 /* The C exports in scope of the header (no callback): each needs a row. */
 static const char *const EXPORTS[] = {
@@ -159,5 +161,6 @@ int main(int argc, char **argv)
         int diffs = replay_run(lib, argv[2]);
         if (diffs != 0) { g_failures++; }
     }
+    if (docs_run(lib, "docs/excel-xll.md") != 0) { g_failures++; }
     return g_failures == 0 ? 0 : 1;
 }
