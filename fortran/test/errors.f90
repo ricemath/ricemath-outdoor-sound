@@ -18,15 +18,15 @@ program errors
     call check(status%reason /= '', 'reason')
     call check(error_kind(status%code) == status%kind, 'error_kind')
     call check(len(error_kind_name(status%code)) > 0, 'error_kind_name')
-    call check(value == -7, 'the result is unchanged')
+    call check(abs(value + 7) <= 0, 'the result is unchanged')
 
     single = -7
     call ray_radius_of_curvature(340.0_real32, 0.0_real32, 0.0_real32, single, status)
-    call check(.not. status%ok() .and. single == -7, 'zero gradient, real32')
+    call check(.not. status%ok() .and. abs(single + 7) <= 0, 'zero gradient, real32')
 
     z = (-7, -7)
     call delany_bazley_impedance(0.0_real64, 1000.0_real64, z, status)
-    call check(.not. status%ok() .and. z == (-7, -7), 'zero frequency')
+    call check(.not. status%ok() .and. abs(z - (-7, -7)) <= 0, 'zero frequency')
 
     one = 0
     call a_weighted_level(none, none, value, status)
@@ -35,7 +35,7 @@ program errors
     call check(.not. status%ok() .and. status%reason /= '', 'lists of different length')
 
     call point_source_level(100.0_real64, 1.0_real64, 50.0_real64, value, status)
-    call check(status%ok() .and. status%field == '' .and. value /= -7, 'success clears status')
+    call check(status%ok() .and. status%field == '' .and. abs(value + 7) > 0, 'success clears status')
     call check(version() == '0.1.1', 'version')
     print '(a)', 'fortran errors: passed'
 
