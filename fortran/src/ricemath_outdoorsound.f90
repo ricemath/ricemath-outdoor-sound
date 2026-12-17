@@ -3,7 +3,7 @@
 !> A call never stops the program: read `status`. The result changes only on success.
 module ricemath_outdoorsound
     use, intrinsic :: iso_c_binding, only: c_char, c_double, c_double_complex, c_float, &
-        c_float_complex, c_int32_t, c_int64_t, c_uint32_t, c_size_t, c_ptr, c_null_char, &
+        c_float_complex, c_int32_t, c_int64_t, c_size_t, c_ptr, c_null_char, &
         c_f_pointer
     implicit none
     private
@@ -67,7 +67,7 @@ module ricemath_outdoorsound
     ! The layout of rm_outdoorsound_error_detail.
     type, bind(c) :: c_detail
         integer(c_int32_t) :: code = 0
-        integer(c_uint32_t) :: set = 0
+        integer(c_int32_t) :: set = 0
         integer(c_int64_t) :: expected = 0, found = 0, index = 0
         real(c_double) :: expected_value = 0, found_value = 0
         character(kind=c_char) :: field(32) = c_null_char
@@ -721,11 +721,11 @@ contains
         status%position = status%code / 256
         call copy_text(detail%field, status%field)
         call copy_text(detail%reason, status%reason)
-        status%has_expected = iand(detail%set, 1_c_uint32_t) /= 0
-        status%has_found = iand(detail%set, 2_c_uint32_t) /= 0
-        status%has_index = iand(detail%set, 4_c_uint32_t) /= 0
-        status%has_expected_value = iand(detail%set, 8_c_uint32_t) /= 0
-        status%has_found_value = iand(detail%set, 16_c_uint32_t) /= 0
+        status%has_expected = iand(detail%set, 1_c_int32_t) /= 0
+        status%has_found = iand(detail%set, 2_c_int32_t) /= 0
+        status%has_index = iand(detail%set, 4_c_int32_t) /= 0
+        status%has_expected_value = iand(detail%set, 8_c_int32_t) /= 0
+        status%has_found_value = iand(detail%set, 16_c_int32_t) /= 0
         status%expected = detail%expected
         status%found = detail%found
         status%index = detail%index
