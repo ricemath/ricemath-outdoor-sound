@@ -7,7 +7,7 @@ use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::OutdoorSound::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 
 # Discovery is lazy: importing the API needs no installed native library.
@@ -208,7 +208,7 @@ Math::RiceMath::OutdoorSound - Calculate outdoor sound propagation, absorption a
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

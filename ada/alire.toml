@@ -1,5 +1,5 @@
 name = "ricemath_outdoor_sound"
-version = "0.1.1"
+version = "0.1.2"
 description = "Outdoor sound: air loss, ground, barriers and spreading in Ada"
 long-description = """
 This library helps you estimate how much sound reaches a place outdoors.

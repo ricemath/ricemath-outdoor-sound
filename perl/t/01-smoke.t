@@ -14,7 +14,7 @@ use Math::RiceMath::OutdoorSound qw(fresnel_number divergence_between ray_height
 
 # Given the release version, when checked, then it uses strict CPAN syntax.
 ok version::is_strict($Math::RiceMath::OutdoorSound::VERSION), 'strict version';
-is $Math::RiceMath::OutdoorSound::VERSION, 'v0.1.1', 'release version';
+is $Math::RiceMath::OutdoorSound::VERSION, 'v0.1.2', 'release version';
 
 # Given each platform, when names are requested, then native suffixes are used.
 is [ Math::RiceMath::OutdoorSound::library_names('MSWin32') ],
