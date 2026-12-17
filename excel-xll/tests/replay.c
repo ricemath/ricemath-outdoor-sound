@@ -31,6 +31,7 @@ typedef struct {
 } row_t;
 
 typedef struct {
+    unsigned long skipped_empty;
     unsigned long replayed;
     unsigned long skipped_f32;
     unsigned long unregistered;
@@ -268,6 +269,9 @@ static size_t parse_bits(const char *text, double *out, size_t cap)
     return n;
 }
 
+/* Excel cannot pass an empty range, so a row with an empty slice is counted and not replayed. */
+static const char EMPTY_SLICE[] = "empty slice";
+
 /* Run one R line of an f64 row: col are the 8 columns. Returns NULL or the reason of a difference. */
 static const char *replay_row(HMODULE lib, const row_t *row, size_t index, char **col)
 {
@@ -288,6 +292,9 @@ static const char *replay_row(HMODULE lib, const row_t *row, size_t index, char 
     }
     if ((row->variable && n < row->need) || (!row->variable && n != row->need)) {
         return "wrong argument count";
+    }
+    if (row->variable && n == row->need) {
+        return EMPTY_SLICE;
     }
     if (proc == NULL) {
         return "export missing";
@@ -311,7 +318,10 @@ static void replay_line(HMODULE lib, char **col, counts_t *counts)
     }
     counts->replayed++;
     why = replay_row(lib, &ROWS[index], index, col);
-    if (why != NULL) {
+    if (why == EMPTY_SLICE) {
+        counts->replayed--;
+        counts->skipped_empty++;
+    } else if (why != NULL) {
         counts->differences++;
         if (counts->differences <= REPLAY_SHOW) {
             (void)fprintf(stderr, "DIFF: %s %s: %s\n", ROWS[index].name, col[3], why);
@@ -324,7 +334,7 @@ static int replay_run(HMODULE lib, const char *path)
 {
     static char line[LINE_CAP];
     FILE *file = fopen(path, "r");
-    counts_t counts = {0, 0, 0, 0, 0};
+    counts_t counts = {0, 0, 0, 0, 0, 0};
     unsigned long declared = 0;
     int ended = 0;
     char *col[9];
@@ -345,8 +355,8 @@ static int replay_run(HMODULE lib, const char *path)
         }
     }
     (void)fclose(file);
-    (void)printf("replay: %lu lines replayed, %lu f32 lines skipped, %lu lines of unregistered functions, %lu differences\n",
-                 counts.replayed, counts.skipped_f32, counts.unregistered, counts.differences);
+    (void)printf("replay: %lu lines replayed, %lu f32 lines skipped, %lu lines of unregistered functions, %lu empty-slice lines skipped, %lu differences\n",
+                 counts.replayed, counts.skipped_f32, counts.unregistered, counts.skipped_empty, counts.differences);
     if (!ended || declared != counts.records) {
         (void)fprintf(stderr, "FAIL: the END line is missing or its count differs\n");
         return -1;
