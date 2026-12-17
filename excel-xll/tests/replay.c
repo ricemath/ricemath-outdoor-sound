@@ -120,12 +120,10 @@ static const char *check_result(const XLOPER12 *got, int32_t status, double expe
 static size_t split_tabs(char *line, char **col, size_t cap)
 {
     size_t n = 0;
-    for (char *p = line; n < cap && p != NULL;) {
+    for (char *p = line; n < cap && p != NULL; p = (p != NULL) ? p + 1 : NULL) {
         col[n++] = p;
         p = strchr(p, '\t');
-        if (p != NULL) {
-            *p++ = '\0';
-        }
+        if (p != NULL) { *p = '\0'; }
     }
     return n;
 }
@@ -137,9 +135,7 @@ static size_t parse_bits(const char *text, double *out, size_t cap)
     while (*p != '\0') {
         char *end = NULL;
         uint64_t v = strtoull(p, &end, 16);
-        if (n >= cap || end == p || (end - p) != 16 || (*end != ';' && *end != '\0')) {
-            return SIZE_MAX;
-        }
+        if (n >= cap || end == p || (end - p) != 16 || (*end != ';' && *end != '\0')) { return SIZE_MAX; }
         memcpy(&out[n++], &v, sizeof v);
         p = (*end == ';') ? end + 1 : end;
     }
@@ -172,24 +168,16 @@ static void replay_line(HMODULE lib, char **col, counts_t *counts)
     size_t index;
     const char *why;
     counts->records++;
-    if (strcmp(col[1], "f64") != 0) {
-        counts->skipped_f32++;
-        return;
-    }
+    if (strcmp(col[1], "f64") != 0) { counts->skipped_f32++; return; }
     index = (size_t)strtoul(col[2], NULL, 10);
-    if (index >= ROW_COUNT) {
-        counts->unregistered++;
-        return;
-    }
+    if (index >= ROW_COUNT) { counts->unregistered++; return; }
     why = replay_row(lib, &ROWS[index], index, col);
     counts->replayed += (why != EMPTY_SLICE);
     g_hits[index] += (why == NULL && strcmp(col[6], "0") == 0);
     counts->skipped_empty += (why == EMPTY_SLICE);
     if (why != NULL && why != EMPTY_SLICE) {
         counts->differences++;
-        if (counts->differences <= REPLAY_SHOW) {
-            (void)fprintf(stderr, "DIFF: %s %s: %s\n", ROWS[index].name, col[3], why);
-        }
+        if (counts->differences <= REPLAY_SHOW) { (void)fprintf(stderr, "DIFF: %s %s: %s\n", ROWS[index].name, col[3], why); }
     }
 }
 static int replay_run(HMODULE lib, const char *path)
