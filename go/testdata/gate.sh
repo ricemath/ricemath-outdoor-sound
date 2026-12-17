@@ -320,7 +320,7 @@ mkdir -p target/wheel-run
 wheels=$(find target/wheels -name '*.whl' | sort)
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "wheel: want exactly one wheel, got: $wheels"
 case "$(basename "$wheels")" in
-  pyrmathoutdoorsound-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathoutdoorsound-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel: $wheels is not a pyrmathoutdoorsound cp311-abi3 wheel" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
@@ -424,7 +424,7 @@ function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
   const bin = join(root, 'bin');
   mkdirSync(bin);
   mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
-  writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "0.1.1"\n');
+  writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "0.1.2"\n');
   writeFileSync(join(root, 'target/ada/bin/ada_tests'), `#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\nexit ${testFailure ? 9 : 0}\n`, { mode: 0o755 });
   for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
   for (const tool of [...tools, 'gprls']) {
@@ -678,9 +678,9 @@ cp -R perl/. "$perl_dist_build/"
   make distcheck
   make dist
 )
-tar -xzf "$perl_dist_build/Math-RiceMath-OutdoorSound-v0.1.1.tar.gz" -C "$perl_dist_unpack"
+tar -xzf "$perl_dist_build/Math-RiceMath-OutdoorSound-v0.1.2.tar.gz" -C "$perl_dist_unpack"
 (
-  cd "$perl_dist_unpack/Math-RiceMath-OutdoorSound-v0.1.1"
+  cd "$perl_dist_unpack/Math-RiceMath-OutdoorSound-v0.1.2"
   perl Makefile.PL
   env -u RICEMATH_OUTDOOR_SOUND_RESULTS make test
 )

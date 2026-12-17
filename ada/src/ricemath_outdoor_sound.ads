@@ -1,7 +1,7 @@
 package Ricemath_Outdoor_Sound
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    type Status_Kind is (Success, Invalid_Input, No_Value);
    --  Length discriminants keep error text in the value without allocation.

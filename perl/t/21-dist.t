@@ -70,7 +70,7 @@ for my $step ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ 'make', 'distmeta' ],
 }
 
 # Given generated metadata, when validated, then meta-spec 2 and release resources exist.
-my $meta      = CPAN::Meta->load_file("$copy/Math-RiceMath-OutdoorSound-v0.1.1/META.json");
+my $meta      = CPAN::Meta->load_file("$copy/Math-RiceMath-OutdoorSound-v0.1.2/META.json");
 my $validator = CPAN::Meta::Validator->new( $meta->as_struct, { version => 2 } );
 ok $validator->is_valid, 'metadata validates against meta-spec 2';
 is $meta->meta_spec_version, 2,                                     'meta-spec version 2';
@@ -86,7 +86,7 @@ my $dist = run_in( $copy, 'make', 'dist' );
 is $dist->[0], 0, 'make dist works' or diag $dist->[1];
 chdir $start or croak "Cannot return: $OS_ERROR";
 my @tarballs = glob "$copy/*.tar.gz";
-is \@tarballs, ["$copy/Math-RiceMath-OutdoorSound-v0.1.1.tar.gz"], 'release tarball name';
+is \@tarballs, ["$copy/Math-RiceMath-OutdoorSound-v0.1.2.tar.gz"], 'release tarball name';
 
 done_testing;
 
