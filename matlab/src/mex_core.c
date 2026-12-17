@@ -1,0 +1,213 @@
+/* MEX gateway over the C library: one translation unit, dispatch by function name.
+ * Copyright (c) 2026 Kevin J. Rice. Licence: MIT. */
+#include <stdio.h>
+#include <string.h>
+
+#include "mex.h"
+#include "ricemath_outdoorsound.h"
+#include "ricemath_outdoorsound_mex_table.h"
+
+#define RM_ID_PREFIX "ricemath:outdoorsound:"
+
+/* Raise an error whose identifier ends in the C kind name of the status. */
+static void raise_kind(int32_t status, const char *field, const char *reason)
+{
+    char id[96];
+    (void)snprintf(id, sizeof id, RM_ID_PREFIX "%s", rm_outdoorsound_error_kind_name(status));
+    if (field[0] != '\0') {
+        mexErrMsgIdAndTxt(id, "%s (argument %s)", reason, field);
+    }
+    mexErrMsgIdAndTxt(id, "%s", reason);
+}
+
+static void raise_input(const char *reason)
+{
+    raise_kind(RM_OUTDOORSOUND_INVALID_INPUT, "", reason);
+}
+
+static void raise_detail(int32_t status, const rm_outdoorsound_error_detail *detail)
+{
+    char field[sizeof detail->field + 1U] = {0};
+    char reason[sizeof detail->reason + 1U] = {0};
+    (void)memcpy(field, detail->field, sizeof detail->field);
+    (void)memcpy(reason, detail->reason, sizeof detail->reason);
+    raise_kind(status, field, reason[0] != '\0' ? reason : "the C library rejected the input");
+}
+
+static int is_real_array(const mxArray *a)
+{
+    if (mxIsComplex(a) || mxIsSparse(a)) {
+        return 0;
+    }
+    return mxIsDouble(a) || mxIsSingle(a) || mxIsLogical(a);
+}
+
+/* Element k of a real array as double. */
+static double value_at(const mxArray *a, mwSize k)
+{
+    if (mxIsSingle(a)) {
+        return (double)((const float *)mxGetData(a))[k];
+    }
+    if (mxIsLogical(a)) {
+        return ((const mxLogical *)mxGetData(a))[k] ? 1.0 : 0.0;
+    }
+    return ((const double *)mxGetData(a))[k];
+}
+
+static void store(mxArray *a, mwSize k, double v)
+{
+    if (mxIsSingle(a)) {
+        ((float *)mxGetData(a))[k] = (float)v;
+    } else {
+        ((double *)mxGetData(a))[k] = v;
+    }
+}
+
+static int same_dims(const mxArray *a, const mxArray *b)
+{
+    mwSize n = mxGetNumberOfDimensions(a);
+    if (n != mxGetNumberOfDimensions(b)) {
+        return 0;
+    }
+    return memcmp(mxGetDimensions(a), mxGetDimensions(b), (size_t)n * sizeof(mwSize)) == 0;
+}
+
+/* Check the arguments; return the array that gives the result shape, or NULL for a scalar. */
+static const mxArray *check_args(const rm_entry *e, const mxArray *const *args, int count)
+{
+    const mxArray *shape = NULL;
+    if (count != (int)strlen(e->kinds)) {
+        raise_input("wrong number of input arguments");
+    }
+    for (int i = 0; i < count; i++) {
+        if (!is_real_array(args[i])) {
+            raise_input("inputs must be real double, single or logical arrays");
+        }
+        if (e->kinds[i] == 'p') {
+            if (mxGetNumberOfElements(args[i]) != 2U) {
+                raise_input("a point or pair argument needs exactly two elements");
+            }
+        } else if (mxGetNumberOfElements(args[i]) != 1U) {
+            if (shape != NULL && !same_dims(shape, args[i])) {
+                raise_input("array inputs must have the same size");
+            }
+            shape = args[i];
+        }
+    }
+    return shape;
+}
+
+static int any_single(const mxArray *const *args, int count)
+{
+    for (int i = 0; i < count; i++) {
+        if (mxIsSingle(args[i])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static mxArray *make_array(const mxArray *shape, mxClassID cls)
+{
+    if (shape == NULL) {
+        return mxCreateNumericMatrix(1, 1, cls, mxREAL);
+    }
+    return mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), cls,
+                                mxREAL);
+}
+
+/* Fill the shim input slots for element k. */
+static void gather(const rm_entry *e, const mxArray *const *args, mwSize k, double *slots)
+{
+    int slot = 0;
+    for (int i = 0; e->kinds[i] != '\0'; i++) {
+        if (e->kinds[i] == 'p') {
+            slots[slot] = value_at(args[i], 0);
+            slots[slot + 1] = value_at(args[i], 1);
+            slot += 2;
+        } else {
+            slots[slot] = value_at(args[i], mxGetNumberOfElements(args[i]) == 1U ? 0U : k);
+            slot += 1;
+        }
+    }
+}
+
+static mxArray *finish(const rm_entry *e, mxArray *re, mxArray *im)
+{
+    const char *fields[] = {"re", "im"};
+    mxArray *s;
+    if (e->outputs == 1) {
+        return re;
+    }
+    s = mxCreateStructMatrix(1, 1, 2, fields);
+    mxSetField(s, 0, "re", re);
+    mxSetField(s, 0, "im", im);
+    return s;
+}
+
+static mxArray *call_entry(const rm_entry *e, const mxArray *const *args, int count)
+{
+    const mxArray *shape = check_args(e, args, count);
+    int single = any_single(args, count);
+    mxClassID cls = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    mxArray *re = make_array(shape, cls);
+    mxArray *im = e->outputs == 2 ? make_array(shape, cls) : NULL;
+    mwSize n = mxGetNumberOfElements(re);
+    double in[RM_MAX_SLOTS];
+    double out[2] = {0.0, 0.0};
+    for (mwSize k = 0; k < n; k++) {
+        rm_outdoorsound_error_detail detail;
+        int32_t status;
+        gather(e, args, k, in);
+        status = e->call(single, in, out, &detail);
+        if (status != RM_OUTDOORSOUND_OK) {
+            raise_detail(status, &detail);
+        }
+        store(re, k, out[0]);
+        if (im != NULL) {
+            store(im, k, out[1]);
+        }
+    }
+    return finish(e, re, im);
+}
+
+static mxArray *list_functions(void)
+{
+    mxArray *cells = mxCreateCellMatrix((mwSize)RM_TABLE_COUNT, 1);
+    for (size_t i = 0; i < RM_TABLE_COUNT; i++) {
+        mxSetCell(cells, (mwIndex)i, mxCreateString(rm_table[i].name));
+    }
+    return cells;
+}
+
+static mxArray *dispatch(const char *name, const mxArray *const *args, int count)
+{
+    if (strcmp(name, "version") == 0) {
+        return mxCreateString(rm_outdoorsound_version());
+    }
+    if (strcmp(name, "functions") == 0) {
+        return list_functions();
+    }
+    for (size_t i = 0; i < RM_TABLE_COUNT; i++) {
+        if (strcmp(name, rm_table[i].name) == 0) {
+            return call_entry(&rm_table[i], args, count);
+        }
+    }
+    raise_input("unknown function name");
+    return NULL;
+}
+
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+    char name[64];
+    if (nrhs < 1 || !mxIsChar(prhs[0])) {
+        raise_input("the first argument must be a function name");
+    }
+    if (nlhs > 1) {
+        raise_input("too many output arguments");
+    }
+    if (mxGetString(prhs[0], name, sizeof name) != 0) {
+        raise_input("function name too long");
+    }
+    plhs[0] = dispatch(name, &prhs[1], nrhs - 1);
+}
