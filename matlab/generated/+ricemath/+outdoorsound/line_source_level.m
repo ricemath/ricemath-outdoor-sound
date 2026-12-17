@@ -1,6 +1,9 @@
-function result = line_source_level(sound_power_level, distance)
+function [result, err] = line_source_level(sound_power_level, distance)
 %LINE_SOURCE_LEVEL  Infinite line source level in decibels.
 %   RESULT = ricemath.outdoorsound.line_source_level(sound_power_level, distance)
+%   [RESULT, ERR] = ricemath.outdoorsound.line_source_level(sound_power_level, distance)
+%   The two-output form does not throw for a C status: RESULT is [] and ERR a struct
+%   with status, kind_name, message and the set detail fields; ERR is [] on success.
 %
 %   Inputs (real arrays, broadcast; the shape of the first array is kept;
 %   single input calls the single precision export and gives single):
@@ -11,5 +14,9 @@ function result = line_source_level(sound_power_level, distance)
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_outdoorsound_call('line_source_level', sound_power_level, distance);
+    if nargout > 1
+        [result, err] = ricemath_outdoorsound_call('line_source_level', sound_power_level, distance);
+    else
+        result = ricemath_outdoorsound_call('line_source_level', sound_power_level, distance);
+    end
 end

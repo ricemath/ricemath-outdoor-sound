@@ -35,6 +35,7 @@ export class OutdoorSoundError extends Error {
 // Argument markers: a name is one value; 'name...' is a list of the rest;
 // 'name[]' is a list written with its length before it (for two lists).
 // Each row is [member, function name, argument names].
+/** @type {[string, string, string[]][]} */
 const TABLE = [
   ['saturationPressureRatio', 'saturation_pressure_ratio', ['temperature']],
   ['molarConcentrationWaterVapour', 'molar_concentration_water_vapour', ['relativeHumidity', 'temperature', 'pressure']],
@@ -99,6 +100,7 @@ export async function load(source) {
   };
 
   const count = fn('function_count')();
+  /** @type {string[]} */
   const functionNames = [];
   for (let i = 0; i < count; i += 1) functionNames.push(text(fn('function_name')(i)));
   Object.freeze(functionNames);
@@ -133,11 +135,13 @@ export async function load(source) {
       if (COMPLEX.has(name)) return Object.freeze({ re: values[0], im: values[1] });
       return values[0];
     };
+    /** @type {Record<string, (...args: unknown[]) => unknown>} */
     const api = { call };
     for (const [member, name, argNames] of TABLE) {
       api[member] = (/** @type {unknown[]} */ ...args) => {
+        /** @type {number[]} */
         const flat = [];
-        argNames.forEach((a, i) => {
+        argNames.forEach((/** @type {string} */ a, /** @type {number} */ i) => {
           const v = flatten(args[i]);
           if (a.endsWith('[]')) flat.push(v.length);
           flat.push(...v);

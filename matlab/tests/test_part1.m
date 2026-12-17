@@ -52,7 +52,8 @@ end
 %! end
 
 %!test
-%! text = fileread(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'Cargo.toml'));
+%! % which(), not mfilename: Octave test() runs the block as __test__.
+%! text = fileread(fullfile(fileparts(which('test_part1')), '..', '..', 'Cargo.toml'));
 %! tok = regexp(text, 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.outdoorsound.version(), tok{1});
 

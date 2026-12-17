@@ -1,6 +1,9 @@
-function result = specular_cos_angle(source_height, receiver_height, distance)
+function [result, err] = specular_cos_angle(source_height, receiver_height, distance)
 %SPECULAR_COS_ANGLE  Cosine of the specular grazing angle.
 %   RESULT = ricemath.outdoorsound.specular_cos_angle(source_height, receiver_height, distance)
+%   [RESULT, ERR] = ricemath.outdoorsound.specular_cos_angle(source_height, receiver_height, distance)
+%   The two-output form does not throw for a C status: RESULT is [] and ERR a struct
+%   with status, kind_name, message and the set detail fields; ERR is [] on success.
 %
 %   Inputs (real arrays, broadcast; the shape of the first array is kept;
 %   single input calls the single precision export and gives single):
@@ -12,5 +15,9 @@ function result = specular_cos_angle(source_height, receiver_height, distance)
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_outdoorsound_call('specular_cos_angle', source_height, receiver_height, distance);
+    if nargout > 1
+        [result, err] = ricemath_outdoorsound_call('specular_cos_angle', source_height, receiver_height, distance);
+    else
+        result = ricemath_outdoorsound_call('specular_cos_angle', source_height, receiver_height, distance);
+    end
 end

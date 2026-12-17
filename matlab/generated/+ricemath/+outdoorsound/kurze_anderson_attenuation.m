@@ -1,6 +1,9 @@
-function result = kurze_anderson_attenuation(fresnel_number)
+function [result, err] = kurze_anderson_attenuation(fresnel_number)
 %KURZE_ANDERSON_ATTENUATION  Kurze-Anderson attenuation in decibels.
 %   RESULT = ricemath.outdoorsound.kurze_anderson_attenuation(fresnel_number)
+%   [RESULT, ERR] = ricemath.outdoorsound.kurze_anderson_attenuation(fresnel_number)
+%   The two-output form does not throw for a C status: RESULT is [] and ERR a struct
+%   with status, kind_name, message and the set detail fields; ERR is [] on success.
 %
 %   Inputs (real arrays, broadcast; the shape of the first array is kept;
 %   single input calls the single precision export and gives single):
@@ -10,5 +13,9 @@ function result = kurze_anderson_attenuation(fresnel_number)
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_outdoorsound_call('kurze_anderson_attenuation', fresnel_number);
+    if nargout > 1
+        [result, err] = ricemath_outdoorsound_call('kurze_anderson_attenuation', fresnel_number);
+    else
+        result = ricemath_outdoorsound_call('kurze_anderson_attenuation', fresnel_number);
+    end
 end

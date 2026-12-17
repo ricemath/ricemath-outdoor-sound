@@ -4,7 +4,7 @@ package outdoorsound
 // (time convention exp(+i omega t)); frequency in Hz, flow resistivity in Pa s/m^2; the result is dimensionless.
 // InvalidInputError names the first non-positive or non-finite of frequency and flow_resistivity.
 // NoValueError means a non-finite part.
-func DelanyBazleyImpedance[T Float](frequency T, flowResistivity T) (Complex[T], error) {
+func DelanyBazleyImpedance[T Float](frequency, flowResistivity T) (Complex[T], error) {
 	if err := firstErr(checkPositive("frequency", frequency), checkPositive("flow_resistivity", flowResistivity)); err != nil {
 		return Complex[T]{}, err
 	}

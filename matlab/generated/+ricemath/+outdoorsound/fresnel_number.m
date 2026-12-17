@@ -1,6 +1,9 @@
-function result = fresnel_number(path_difference, wavelength)
+function [result, err] = fresnel_number(path_difference, wavelength)
 %FRESNEL_NUMBER  Dimensionless Fresnel number.
 %   RESULT = ricemath.outdoorsound.fresnel_number(path_difference, wavelength)
+%   [RESULT, ERR] = ricemath.outdoorsound.fresnel_number(path_difference, wavelength)
+%   The two-output form does not throw for a C status: RESULT is [] and ERR a struct
+%   with status, kind_name, message and the set detail fields; ERR is [] on success.
 %
 %   Inputs (real arrays, broadcast; the shape of the first array is kept;
 %   single input calls the single precision export and gives single):
@@ -11,5 +14,9 @@ function result = fresnel_number(path_difference, wavelength)
 %
 %   Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_outdoorsound_call('fresnel_number', path_difference, wavelength);
+    if nargout > 1
+        [result, err] = ricemath_outdoorsound_call('fresnel_number', path_difference, wavelength);
+    else
+        result = ricemath_outdoorsound_call('fresnel_number', path_difference, wavelength);
+    end
 end
