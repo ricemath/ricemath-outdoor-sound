@@ -11,3 +11,4 @@ Next: read both files, the baseline, and the lint tables, then fix the sites in 
 - 2026-12-17T04:25:13Z launcher: no commit for 60 s; 343 s elapsed. Files changed so far: docs/worker-notes/demand-f1eee8ccd66b4c8bae219f5c4ae0eee8.md.
 - 2026-12-17T04:26:16Z launcher: no commit for 60 s; 405 s elapsed. Files changed so far: docs/worker-notes/demand-f1eee8ccd66b4c8bae219f5c4ae0eee8.md.
 - 2026-12-17T04:27:19Z launcher: no commit for 61 s; 469 s elapsed. Files changed so far: docs/worker-notes/demand-f1eee8ccd66b4c8bae219f5c4ae0eee8.md.
+- 2026-12-17T04:28:58Z launcher: no commit for 61 s; 567 s elapsed. Files changed so far: benches/batch.rs, docs/worker-notes/demand-f1eee8ccd66b4c8bae219f5c4ae0eee8.md, tools/lint/baseline.txt.
