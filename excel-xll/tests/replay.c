@@ -21,10 +21,10 @@ typedef XLOPER12 *(*uc_t)(FARPROC, const double *, size_t);
 typedef struct {
     const char *name;
     const char *proc;
-    const char *type;
     const char *excel;
     cc_t cc;
     uc_t uc;
+    const char *type;
     size_t need;
     int variable;
     int parts;
@@ -131,51 +131,19 @@ typedef XLOPER12 *(*sig_QB)(XLOPER12 *, double);
 #define RD_C2(fn) RD_CPLX(fn, sig_C2, CA_C2, a[0], a[1])
 #define RD_QB(fn) RD_CPLX(fn, sig_QB, CA_QB, mk(0, &a[0], 2u), a[2])
 
-#define TYPE_B1 "QB$"
-#define TYPE_B2 "QBB$"
-#define TYPE_B3 "QBBB$"
-#define TYPE_B4 "QBBBB$"
-#define TYPE_B5 "QBBBBB$"
-#define TYPE_P3 "QQQQ$"
-#define TYPE_BBS "QBBQ$"
-#define TYPE_W2 "QQQ$"
-#define TYPE_B4P "QBBBBQ$"
-#define TYPE_C2 "QBB$"
-#define TYPE_QB "QQB$"
 
-#define NEED_B1 1u
-#define NEED_B2 2u
-#define NEED_B3 3u
-#define NEED_B4 4u
-#define NEED_B5 5u
-#define NEED_P3 6u
-#define NEED_BBS 2u
-#define NEED_W2 0u
-#define NEED_B4P 6u
-#define NEED_C2 2u
-#define NEED_QB 3u
-#define VAR_B1 0
-#define VAR_B2 0
-#define VAR_B3 0
-#define VAR_B4 0
-#define VAR_B5 0
-#define VAR_P3 0
-#define VAR_BBS 1
-#define VAR_W2 1
-#define VAR_B4P 0
-#define VAR_C2 0
-#define VAR_QB 0
-#define PARTS_B1 1
-#define PARTS_B2 1
-#define PARTS_B3 1
-#define PARTS_B4 1
-#define PARTS_B5 1
-#define PARTS_P3 1
-#define PARTS_BBS 1
-#define PARTS_W2 1
-#define PARTS_B4P 1
-#define PARTS_C2 2
-#define PARTS_QB 2
+
+#define META_B1 "QB$", 1u, 0, 1
+#define META_B2 "QBB$", 2u, 0, 1
+#define META_B3 "QBBB$", 3u, 0, 1
+#define META_B4 "QBBBB$", 4u, 0, 1
+#define META_B5 "QBBBBB$", 5u, 0, 1
+#define META_P3 "QQQQ$", 6u, 0, 1
+#define META_BBS "QBBQ$", 2u, 1, 1
+#define META_W2 "QQQ$", 0u, 1, 1
+#define META_B4P "QBBBBQ$", 6u, 0, 1
+#define META_C2 "QBB$", 2u, 0, 2
+#define META_QB "QQB$", 3u, 0, 2
 
 #define UDF_X(shape, fn, id, args, help) RD_##shape(fn)
 #include "udf_list.h"
@@ -183,7 +151,7 @@ typedef XLOPER12 *(*sig_QB)(XLOPER12 *, double);
 
 static const row_t ROWS[] = {
 #define UDF_X(shape, fn, id, args, help) \
-    {#fn, "xll_" #fn, TYPE_##shape, "OUTDOORSOUND." #id, cc_##fn, uc_##fn, NEED_##shape, VAR_##shape, PARTS_##shape},
+    {#fn, "xll_" #fn, "OUTDOORSOUND." #id, cc_##fn, uc_##fn, META_##shape},
 #include "udf_list.h"
 #undef UDF_X
 };
