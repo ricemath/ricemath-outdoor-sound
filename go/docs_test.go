@@ -6,39 +6,51 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 )
 
-// docCandidates lists module files first. docs/go.md is read from the repository when
-// this module still sits inside it, then from the byte copy in testdata.
-func docCandidates(path string) []string {
-	if rel, ok := strings.CutPrefix(path, "go/"); ok && !strings.Contains(rel, "..") {
-		return []string{rel}
-	}
-	if path == "docs/go.md" {
-		return []string{
-			filepath.Join("..", "docs", "go.md"),
-			filepath.Join("testdata", "docs", "go.md"),
-		}
-	}
-	return []string{filepath.Join("..", path)}
-}
-
+// readDocFile reads a module file by its repository path. docs/go.md is the developer
+// notes beside this module, or the byte copy in testdata when this directory stands alone.
 func readDocFile(t *testing.T, path string) string {
 	t.Helper()
-	var last error
-	for _, name := range docCandidates(path) {
-		data, err := os.ReadFile(name)
-		if err == nil {
-			return string(data)
+	var (
+		data []byte
+		err  error
+	)
+	switch path {
+	case "docs/go.md":
+		data, err = os.ReadFile("../docs/go.md")
+		if err != nil {
+			data, err = os.ReadFile("testdata/docs/go.md")
 		}
-		last = err
+	case "go/README.md":
+		data, err = os.ReadFile("README.md")
+	case "go/example_test.go":
+		data, err = os.ReadFile("example_test.go")
+	case "go/absorption.go":
+		data, err = os.ReadFile("absorption.go")
+	case "go/spreading.go":
+		data, err = os.ReadFile("spreading.go")
+	case "go/reflection.go":
+		data, err = os.ReadFile("reflection.go")
+	case "go/ground.go":
+		data, err = os.ReadFile("ground.go")
+	case "go/barrier.go":
+		data, err = os.ReadFile("barrier.go")
+	case "go/refraction.go":
+		data, err = os.ReadFile("refraction.go")
+	case "go/budget.go":
+		data, err = os.ReadFile("budget.go")
+	default:
+		t.Fatalf("unknown document %s", path)
+		return ""
 	}
-	t.Fatal(last)
-	return ""
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
 }
 
 func unindentExample(text string) string {
