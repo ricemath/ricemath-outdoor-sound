@@ -8,11 +8,7 @@ import { countFixtureRows, readResults, toBits, type ResultRow } from "./lib/fix
 
 type Custom = (...args: unknown[]) => unknown;
 
-const bound = new Map<string, Custom>(
-  Object.entries(functions).filter((entry): entry is [string, Custom] => {
-    return typeof entry[1] === "function";
-  }),
-);
+const bound = new Map<string, unknown>(Object.entries(functions));
 
 function env(name: string): string {
   const value = process.env[name];
@@ -86,7 +82,7 @@ await test("every R line of a bound function replays with equal bits", async ():
     let actual: number[] = [];
     let error = "";
     try {
-      const result = custom(...build(name, row.args));
+      const result = (custom as Custom)(...build(name, row.args));
       actual = typeof result === "number" ? [result] : (result as number[][]).flat();
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught);
