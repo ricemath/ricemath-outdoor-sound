@@ -59,7 +59,7 @@ sub check_distribution_pod {
         ],
         '13 CPAN sections in order';
     like $pod, qr{https://justanyone[.]com}xms, 'author homepage';
-    like $pod, qr/ v0[.]1[.]1 /xms,             'documented version';
+    like $pod, qr/ v0[.]1[.]2 /xms,             'documented version';
 
     for my $name (@Math::RiceMath::OutdoorSound::EXPORT_OK) {
         my ($body) = $pod =~ /^=head2[ ]\Q$name\E\n(.*?)(?=^=head[12]|^=cut|\z)/xms;
