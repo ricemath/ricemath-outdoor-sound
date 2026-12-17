@@ -36,7 +36,7 @@ program errors
 
     call point_source_level(100.0_real64, 1.0_real64, 50.0_real64, value, status)
     call check(status%ok() .and. status%field == '' .and. abs(value + 7) > 0, 'success clears status')
-    call check(version() == '0.1.1', 'version')
+    call check(version() == '0.1.2', 'version')
     print '(a)', 'fortran errors: passed'
 
 contains

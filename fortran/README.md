@@ -523,7 +523,7 @@ The line above lists helper functions of the Rust number type. Fortran has its o
 
 ## Release notes
 
-**Fortran 0.1.1, 2026-12-17**
+**Fortran 0.1.2, 2026-12-17**
 
 - The first Fortran package gives all 25 outdoor sound functions, in double and single precision.
 - It reports each error in a status value and does not stop the program.
