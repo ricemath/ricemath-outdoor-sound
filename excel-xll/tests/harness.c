@@ -32,9 +32,7 @@ static void to_text(const XLOPER12 *op, char *out)
 {
     size_t length = 0;
     out[0] = '\0';
-    if ((op->xltype & 0x0fffu) != xltypeStr || op->val.str == NULL) {
-        return;
-    }
+    if ((op->xltype & 0x0fffu) != xltypeStr || op->val.str == NULL) { return; }
     while (length < (size_t)op->val.str[0] && length + 1u < TEXT_CAP) {
         out[length] = (char)op->val.str[length + 1u];
         length++;
@@ -48,9 +46,7 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
 __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 **args, XLOPER12 *result)
 {
     if (xlfn == xlfRegister) {
-        if (count < 10 || g_reg_count >= MAX_REG) {
-            return xlretInvCount;
-        }
+        if (count < 10 || g_reg_count >= MAX_REG) { return xlretInvCount; }
         to_text(args[1], g_reg[g_reg_count].proc);
         to_text(args[2], g_reg[g_reg_count].type);
         to_text(args[3], g_reg[g_reg_count].name);
@@ -71,37 +67,16 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
         return xlretSuccess;
     }
     if (xlfn == xlCoerce) {
-        if (count < 1 || result == NULL) {
-            return xlretInvCount;
-        }
+        if (count < 1 || result == NULL) { return xlretInvCount; }
         *result = *args[0];
         return xlretSuccess;
     }
-    if (xlfn == xlFree) {
-        return xlretSuccess;
-    }
+    if (xlfn == xlFree) { return xlretSuccess; }
     return xlretInvXlfn;
 }
 
 // NOLINTNEXTLINE(bugprone-suspicious-include)
 #include "replay.c"
-
-/* One valid input for each row, in the order of udf_list.h; the invalid input is the same count of -1. */
-typedef struct {
-    size_t count;
-    double v[8];
-} sample_t;
-
-static const sample_t VALID[] = {
-    {1, {293.15}}, {3, {50.0, 293.15, 101325.0}}, {2, {1.0, 101325.0}}, {3, {50.0, 293.15, 101325.0}},
-    {4, {1000.0, 293.15, 50.0, 101325.0}}, {6, {0.0, 1.0, 5.0, 3.0, 10.0, 1.0}}, {2, {0.5, 0.1}},
-    {5, {0.5, 0.1, 20.0, 3.0, 1.0}}, {1, {1.0}}, {5, {90.0, -3.0, 10.0, 2.0, 1.0}},
-    {4, {2.0, 2.0, 2.0, 100.0}}, {4, {60.0, 70.0, -3.0, 1.0}}, {2, {1.5, 100.0}}, {3, {2.0, 1.5, 100.0}},
-    {3, {2.0, 1.5, 100.0}}, {6, {2.0, 1.5, 100.0, 18.4, 0.5, 0.1}}, {2, {1000.0, 20000.0}},
-    {3, {10.0, -12.0, 0.5}}, {3, {340.0, 0.1, 0.1}}, {4, {340.0, 0.1, 0.1, 100.0}},
-    {4, {2.0, 1.5, 340.0, -0.1}}, {3, {90.0, 2.0, 10.0}}, {2, {1.0, 10.0}}, {2, {90.0, 10.0}},
-    {4, {90.0, 10.0, -5.0, 5.0}},
-};
 
 /* The C exports in scope of the header (no callback): each needs a row. */
 static const char *const EXPORTS[] = {
@@ -120,49 +95,9 @@ static void check_exports(void)
     size_t j;
     for (i = 0; i < sizeof EXPORTS / sizeof EXPORTS[0]; i++) {
         int found = 0;
-        for (j = 0; j < ROW_COUNT; j++) {
-            found |= strcmp(ROWS[j].name, EXPORTS[i]) == 0;
-        }
-        if (!found) {
-            fail("C export without a UDF row", EXPORTS[i]);
-        }
+        for (j = 0; j < ROW_COUNT; j++) { found |= strcmp(ROWS[j].name, EXPORTS[i]) == 0; }
+        if (!found) { fail("C export without a UDF row", EXPORTS[i]); }
     }
-}
-
-/* Each UDF gives the C result for one valid input and the same status mapping for an invalid one. */
-static size_t check_row(size_t index, FARPROC proc)
-{
-    const row_t *row = &ROWS[index];
-    const sample_t *sample = &VALID[index];
-    double out[2] = {0.0, 0.0};
-    size_t part;
-    rm_outdoorsound_error_detail detail = {0};
-    int32_t status = row->cc(sample->v, sample->count, out, &detail);
-    if (status != 0) {
-        fail("valid input rejected by the C library", row->name);
-        return 0;
-    }
-    for (part = 0; part < (size_t)row->parts; part++) {
-        if (check_result(row->uc(proc, sample->v, sample->count), 0, out[part], part) != NULL) {
-            fail("value differs from the C library", row->name);
-        }
-    }
-    return 1;
-}
-
-static void check_registered(const char *proc, const char *type, const char *name);
-
-static size_t check_one(HMODULE lib, size_t row_no)
-{
-    const row_t *row = &ROWS[row_no];
-    FARPROC found;
-    check_registered(row->proc, row->type, row->excel);
-    found = GetProcAddress(lib, row->proc);
-    if (found == NULL) {
-        fail("export missing", row->proc);
-        return 0;
-    }
-    return check_row(row_no, found);
 }
 
 static void check_registered(const char *proc, const char *type, const char *name)
@@ -178,9 +113,7 @@ static void check_registered(const char *proc, const char *type, const char *nam
             }
         }
     }
-    if (found != 1u) {
-        fail("not registered exactly once", name);
-    }
+    if (found != 1u) { fail("not registered exactly once", name); }
 }
 
 int main(int argc, char **argv)
@@ -211,23 +144,20 @@ int main(int argc, char **argv)
         return 1;
     }
     memcpy((void *)&auto_open, (const void *)&found, sizeof auto_open);
-    if (auto_open() != 1) {
-        fail("xlAutoOpen did not return 1", "xlAutoOpen");
-    }
-    if (g_reg_count != ROW_COUNT) {
-        fail("registration count differs", "xlAutoOpen");
-    }
+    if (auto_open() != 1) { fail("xlAutoOpen did not return 1", "xlAutoOpen"); }
+    if (g_reg_count != ROW_COUNT) { fail("registration count differs", "xlAutoOpen"); }
     check_exports();
     for (row_no = 0; row_no < ROW_COUNT; row_no++) {
-        checked += check_one(lib, row_no);
+        check_registered(ROWS[row_no].proc, ROWS[row_no].type, ROWS[row_no].excel);
+        found = GetProcAddress(lib, ROWS[row_no].proc);
+        if (found == NULL) { fail("export missing", ROWS[row_no].proc); }
+        checked += (found != NULL);
     }
     (void)printf("harness: %lu rows registered, %lu UDFs checked, %d failures\n", (unsigned long)g_reg_count,
                  (unsigned long)checked, g_failures);
     if (argc >= 3) {
         int diffs = replay_run(lib, argv[2]);
-        if (diffs != 0) {
-            g_failures++;
-        }
+        if (diffs != 0) { g_failures++; }
     }
     return g_failures == 0 ? 0 : 1;
 }

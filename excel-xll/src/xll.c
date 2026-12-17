@@ -23,9 +23,7 @@ static int excel12v(int xlfn, XLOPER12 *result, int count, XLOPER12 **args)
     static callback12_t callback;
     if (callback == NULL) {
         FARPROC found = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-        if (found == NULL) {
-            return xlretFailed;
-        }
+        if (found == NULL) { return xlretFailed; }
         memcpy((void *)&callback, (const void *)&found, sizeof callback);
     }
     return callback(xlfn, count, args, result);
@@ -101,9 +99,7 @@ static int read_slice(XLOPER12 *in, double *buf, size_t exact, size_t *len)
     int owned = 0;
     int ok = 0;
     size_t count = 0;
-    if (in == NULL) {
-        return 0;
-    }
+    if (in == NULL) { return 0; }
     if ((in->xltype & 0x0fffu) != xltypeMulti) {
         XLOPER12 *list[2];
         set_kind(&coerced, xltypeNil);
@@ -111,9 +107,7 @@ static int read_slice(XLOPER12 *in, double *buf, size_t exact, size_t *len)
         target.val.w = (int)xltypeMulti;
         list[0] = in;
         list[1] = &target;
-        if (excel12v(xlCoerce, &coerced, 2, list) != xlretSuccess) {
-            return 0;
-        }
+        if (excel12v(xlCoerce, &coerced, 2, list) != xlretSuccess) { return 0; }
         owned = 1;
         multi = &coerced;
     }
@@ -125,14 +119,10 @@ static int read_slice(XLOPER12 *in, double *buf, size_t exact, size_t *len)
             const XLOPER12 *cell = &multi->val.array.values[i];
             if ((cell->xltype & 0x0fffu) == xltypeNum) {
                 buf[i] = cell->val.num;
-            } else {
-                ok = 0;
-            }
+            } else { ok = 0; }
         }
     }
-    if (owned) {
-        release(&coerced);
-    }
+    if (owned) { release(&coerced); }
     *len = count;
     return ok;
 }
@@ -244,9 +234,7 @@ static int register_one(const XLOPER12 *module, const char *proc, const char *ty
     set_kind(&op[7], xltypeMissing);
     set_kind(&op[8], xltypeMissing);
     set_text(&op[9], buf[5], help);
-    for (i = 0; i < REG_ARGS; i++) {
-        list[i] = &op[i];
-    }
+    for (i = 0; i < REG_ARGS; i++) { list[i] = &op[i]; }
     set_kind(&reply, xltypeNil);
     rc = excel12v(xlfRegister, &reply, (int)REG_ARGS, list);
     release(&reply);
@@ -258,9 +246,7 @@ XLL_EXPORT int __stdcall xlAutoOpen(void)
     XLOPER12 module;
     int ok = 1;
     set_kind(&module, xltypeNil);
-    if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) {
-        return 0;
-    }
+    if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
 #define UDF_X(shape, fn, id, args, help) \
     ok &= register_one(&module, "xll_" #fn, TYPE_##shape, "OUTDOORSOUND." #id, args, help);
 #include "udf_list.h"
@@ -286,9 +272,7 @@ XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action)
     int wanted = 0;
     if (action != NULL && (action->xltype & 0x0fffu) == xltypeNum) {
         wanted = action->val.num == 1.0;
-    } else if (action != NULL && (action->xltype & 0x0fffu) == xltypeInt) {
-        wanted = action->val.w == 1;
-    }
+    } else if (action != NULL && (action->xltype & 0x0fffu) == xltypeInt) { wanted = action->val.w == 1; }
     if (wanted) {
         static XCHAR title[STR_CAP];
         set_text(&reply, title, "ricemath outdoorsound");

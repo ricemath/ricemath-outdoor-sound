@@ -1,13 +1,7 @@
 /* Replay of the fixture results through the UDFs. Included by harness.c, so it is one unit with it.
  * A row of ROWS has the same position as the function number of the results file. */
 #include <limits.h>
-#include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <windows.h>
-#include "ricemath_outdoorsound.h"
-#include "xll_abi.h"
 #define CELL_CAP 64u
 #define LINE_CAP 4096u
 #define REPLAY_SHOW 10u
@@ -107,18 +101,11 @@ static const row_t ROWS[] = {
 #undef UDF_X
 };
 #define ROW_COUNT (sizeof ROWS / sizeof ROWS[0])
-static uint64_t replay_bits(double v)
-{
-    uint64_t b = 0;
-    memcpy(&b, &v, sizeof b);
-    return b;
-}
-#define bits_match(cell, expected) ((cell)->xltype == xltypeNum && replay_bits((cell)->val.num) == replay_bits(expected))
+static unsigned long g_hits[ROW_COUNT];
+#define bits_match(cell, expected) ((cell)->xltype == xltypeNum && memcmp(&(cell)->val.num, &(expected), sizeof(double)) == 0)
 static const char *check_result(const XLOPER12 *got, int32_t status, double expected, size_t part)
 {
-    if (got == NULL) {
-        return "no result";
-    }
+    if (got == NULL) { return "no result"; }
     if (status != 0) {
         int kind = status & STATUS_KIND_MASK;
         int want = (kind == 1 || kind == 2) ? xlerrNum : xlerrValue;
@@ -127,9 +114,7 @@ static const char *check_result(const XLOPER12 *got, int32_t status, double expe
     if (got->xltype == xltypeMulti && got->val.array.columns == 2 && got->val.array.rows == 1 &&
         got->val.array.values != NULL && part < 2u) {
         got = &got->val.array.values[part];
-    } else if (part != 0u) {
-        return "expected a number";
-    }
+    } else if (part != 0u) { return "expected a number"; }
     return bits_match(got, expected) ? NULL : "bits differ";
 }
 static size_t split_tabs(char *line, char **col, size_t cap)
@@ -148,9 +133,7 @@ static size_t parse_bits(const char *text, double *out, size_t cap)
 {
     size_t n = 0;
     const char *p = text;
-    if (strcmp(text, "-") == 0) {
-        return 0;
-    }
+    if (strcmp(text, "-") == 0) { return 0; }
     while (*p != '\0') {
         char *end = NULL;
         uint64_t v = strtoull(p, &end, 16);
@@ -172,9 +155,7 @@ static const char *replay_row(HMODULE lib, const row_t *row, size_t index, char 
     size_t part = strstr(col[3], ":im") != NULL ? 1u : 0u;
     int32_t status = (int32_t)strtol(col[6], NULL, 10);
     FARPROC proc = GetProcAddress(lib, row->proc);
-    if (n == SIZE_MAX || m == SIZE_MAX) {
-        return "unreadable numbers";
-    }
+    if (n == SIZE_MAX || m == SIZE_MAX) { return "unreadable numbers"; }
     if (index == A_WEIGHTED_NUMBER && n > 0u) {
         /* a_weighted_level: the first number is the band count, the UDF takes the slices only. */
         memmove(a, &a[1], (n - 1u) * sizeof a[0]);
@@ -183,9 +164,7 @@ static const char *replay_row(HMODULE lib, const row_t *row, size_t index, char 
     if ((row->variable && n < row->need) || (!row->variable && n != row->need)) {
         return "wrong argument count";
     }
-    if (row->variable && n == row->need) {
-        return EMPTY_SLICE;
-    }
+    if (row->variable && n == row->need) { return EMPTY_SLICE; }
     return proc == NULL ? "export missing" : check_result(row->uc(proc, a, n), status, (status == 0 && m > part) ? r[part] : 0.0, part);
 }
 static void replay_line(HMODULE lib, char **col, counts_t *counts)
@@ -204,6 +183,7 @@ static void replay_line(HMODULE lib, char **col, counts_t *counts)
     }
     why = replay_row(lib, &ROWS[index], index, col);
     counts->replayed += (why != EMPTY_SLICE);
+    g_hits[index] += (why == NULL && strcmp(col[6], "0") == 0);
     counts->skipped_empty += (why == EMPTY_SLICE);
     if (why != NULL && why != EMPTY_SLICE) {
         counts->differences++;
