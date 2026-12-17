@@ -1,0 +1,9 @@
+Name: ricemath-outdoorsound
+Version: 0.1.1
+Date: 2026-12-16
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Outdoor sound propagation
+Description: Functions that estimate how much sound reaches a place outdoors.
+License: MIT
+Depends: octave (>= 8.0.0)
