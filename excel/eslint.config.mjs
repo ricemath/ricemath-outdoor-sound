@@ -22,7 +22,8 @@ const options = existsSync(join(typeRoot, 'node'))
 const files = [...parsed.fileNames, ...ts.sys.readDirectory(join(root, 'tests'), ['.ts'])];
 const program = ts.createProgram(files, options);
 
-const typed = ['src/**/*.ts', 'tests/**/*.ts'];
+// The gate runs eslint from the repository root, so the patterns must not depend on the base path.
+const typed = ['**/src/**/*.ts', '**/tests/**/*.ts'];
 const scoped = (configs) => configs.map((c) => ({ ...c, files: typed }));
 
 export default tseslint.config(
