@@ -135,7 +135,7 @@ export async function load(source) {
       if (COMPLEX.has(name)) return Object.freeze({ re: values[0], im: values[1] });
       return values[0];
     };
-    /** @type {Record<string, (...args: unknown[]) => unknown>} */
+    /** @type {Record<string, (...args: never[]) => unknown>} */
     const api = { call };
     for (const [member, name, argNames] of TABLE) {
       api[member] = (/** @type {unknown[]} */ ...args) => {
