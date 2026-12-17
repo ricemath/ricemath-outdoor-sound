@@ -31,18 +31,28 @@ fn time(n: usize, mut f: impl FnMut()) -> f64 {
         for _ in 0..reps {
             f();
         }
-        #[expect(clippy::cast_precision_loss, reason = "counts are far below 2^52")]
-        let ns = start.elapsed().as_secs_f64() * 1e9 / (reps * n) as f64;
+        let ns = start.elapsed().as_secs_f64() * 1e9 / product_f64(reps, n);
         best = best.min(ns);
     }
     best
 }
 
-fn row(out: &mut impl Write, name: &str, n: usize, t: [f64; 3]) {
+/// `(reps * n)` as `f64`. Every product this bench forms is at most 2_000_000, which is exact.
+fn product_f64(reps: usize, n: usize) -> f64 {
+    let Some(product) = reps.checked_mul(n) else {
+        return f64::from(u32::MAX);
+    };
+    match u32::try_from(product) {
+        Ok(exact) => f64::from(exact),
+        Err(_) => f64::from(u32::MAX),
+    }
+}
+
+fn row(out: &mut impl Write, name: &str, n: usize, times: [f64; 3]) {
+    let [scalar_loop, batch_scalar, batch_simd] = times;
     let _ = writeln!(
         out,
-        "| {name} | {n} | {:.2} | {:.2} | {:.2} |",
-        t[0], t[1], t[2]
+        "| {name} | {n} | {scalar_loop:.2} | {batch_scalar:.2} | {batch_simd:.2} |"
     );
 }
 
