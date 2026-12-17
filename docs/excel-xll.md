@@ -64,8 +64,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.SATURATION_PRESSURE_RATIO`
 
-**In plain words:** Saturation vapour pressure divided by the reference pressure
-.
+**In plain words:** Saturation vapour pressure divided by the reference pressure.
+
 **Call:** `=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(temperature)`
 
 **Inputs:** Temperature in K. Ratio of pressures, dimensionless.
@@ -84,8 +84,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR`
 
-**In plain words:** Molar concentration of water vapour in percent
-.
+**In plain words:** Molar concentration of water vapour in percent.
+
 **Call:** `=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(relativeHumidity, temperature, pressure)`
 
 **Inputs:** Relative humidity in percent, temperature in K, pressure in Pa.
@@ -106,8 +106,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN`
 
-**In plain words:** Relaxation frequency of oxygen in Hz
-.
+**In plain words:** Relaxation frequency of oxygen in Hz.
+
 **Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN(molarConcentration, pressure)`
 
 **Inputs:** Molar concentration of water vapour in percent, pressure in Pa.
@@ -127,8 +127,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN`
 
-**In plain words:** Relaxation frequency of nitrogen in Hz
-.
+**In plain words:** Relaxation frequency of nitrogen in Hz.
+
 **Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN(molarConcentration, temperature, pressure)`
 
 **Inputs:** Molar concentration of water vapour in percent, temperature in K, pressure in Pa.
@@ -149,8 +149,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.ATTENUATION_COEFFICIENT`
 
-**In plain words:** Atmospheric attenuation coefficient in dB per m
-.
+**In plain words:** Atmospheric attenuation coefficient in dB per m.
+
 **Call:** `=OUTDOORSOUND.ATTENUATION_COEFFICIENT(frequency, temperature, relativeHumidity, pressure)`
 
 **Inputs:** Frequency in Hz, temperature in K, relative humidity in percent, pressure in Pa.
@@ -172,8 +172,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.BARRIER_PATH_DIFFERENCE`
 
-**In plain words:** Path difference over a barrier edge in m
-.
+**In plain words:** Path difference over a barrier edge in m.
+
 **Call:** `=OUTDOORSOUND.BARRIER_PATH_DIFFERENCE(source, edge, receiver)`
 
 **Inputs:** Source, edge and receiver are points x,y in m, each a row of 2 cells.
@@ -194,8 +194,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.FRESNEL_NUMBER`
 
-**In plain words:** Fresnel number, dimensionless
-.
+**In plain words:** Fresnel number, dimensionless.
+
 **Call:** `=OUTDOORSOUND.FRESNEL_NUMBER(pathDifference, wavelength)`
 
 **Inputs:** Path difference in m, wavelength in m.
@@ -215,8 +215,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.BARRIER_ATTENUATION`
 
-**In plain words:** Barrier attenuation in dB
-.
+**In plain words:** Barrier attenuation in dB.
+
 **Call:** `=OUTDOORSOUND.BARRIER_ATTENUATION(pathDifference, wavelength, c2, c3, meteorologicalFactor)`
 
 **Inputs:** Path difference in m, wavelength in m, c2 and c3 and the meteorological factor dimensionless.
@@ -239,8 +239,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION`
 
-**In plain words:** Kurze and Anderson barrier attenuation in dB
-.
+**In plain words:** Kurze and Anderson barrier attenuation in dB.
+
 **Call:** `=OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION(fresnelNumber)`
 
 **Inputs:** Fresnel number, dimensionless.
@@ -259,8 +259,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.RECEIVER_LEVEL`
 
-**In plain words:** Sound level at the receiver in dB
-.
+**In plain words:** Sound level at the receiver in dB.
+
 **Call:** `=OUTDOORSOUND.RECEIVER_LEVEL(soundPowerLevel, directivityCorrection, attenuations)`
 
 **Inputs:** Sound power level in dB, directivity correction in dB, attenuations in dB as one row.
@@ -281,8 +281,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.METEOROLOGICAL_CORRECTION`
 
-**In plain words:** Meteorological correction in dB
-.
+**In plain words:** Meteorological correction in dB.
+
 **Call:** `=OUTDOORSOUND.METEOROLOGICAL_CORRECTION(c0, sourceHeight, receiverHeight, distance)`
 
 **Inputs:** C0 in dB, heights in m, distance in m.
@@ -304,8 +304,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.A_WEIGHTED_LEVEL`
 
-**In plain words:** A-weighted level in dB
-.
+**In plain words:** A-weighted level in dB.
+
 **Call:** `=OUTDOORSOUND.A_WEIGHTED_LEVEL(bandLevels, aCorrections)`
 
 **Inputs:** Band levels in dB and A corrections in dB, each one row of equal length.
@@ -325,8 +325,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE`
 
-**In plain words:** Alternative ground attenuation in dB
-.
+**In plain words:** Alternative ground attenuation in dB.
+
 **Call:** `=OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE(meanHeight, distance)`
 
 **Inputs:** Mean height in m, distance in m.
@@ -346,8 +346,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.PATH_LENGTH_DIFFERENCE`
 
-**In plain words:** Path length difference of the reflected ray in m
-.
+**In plain words:** Path length difference of the reflected ray in m.
+
 **Call:** `=OUTDOORSOUND.PATH_LENGTH_DIFFERENCE(sourceHeight, receiverHeight, distance)`
 
 **Inputs:** Heights in m, distance in m.
@@ -368,8 +368,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.SPECULAR_COS_ANGLE`
 
-**In plain words:** Cosine of the specular reflection angle, dimensionless
-.
+**In plain words:** Cosine of the specular reflection angle, dimensionless.
+
 **Call:** `=OUTDOORSOUND.SPECULAR_COS_ANGLE(sourceHeight, receiverHeight, distance)`
 
 **Inputs:** Heights in m, distance in m.
@@ -390,8 +390,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION`
 
-**In plain words:** Two-ray excess attenuation in dB
-.
+**In plain words:** Two-ray excess attenuation in dB.
+
 **Call:** `=OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION(sourceHeight, receiverHeight, distance, wavenumber, reflection)`
 
 **Inputs:** Heights in m, distance in m, wavenumber in rad per m, reflection coefficient as one row re,im.
@@ -414,8 +414,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE`
 
-**In plain words:** Delany and Bazley surface impedance, dimensionless, as one row re,im
-.
+**In plain words:** Delany and Bazley surface impedance, dimensionless, as one row re,im.
+
 **Call:** `=OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE(frequency, flowResistivity)`
 
 **Inputs:** Frequency in Hz, flow resistivity in Pa s per m2.
@@ -435,8 +435,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT`
 
-**In plain words:** Plane wave reflection coefficient, dimensionless, as one row re,im
-.
+**In plain words:** Plane wave reflection coefficient, dimensionless, as one row re,im.
+
 **Call:** `=OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT(impedance, cosAngle)`
 
 **Inputs:** Impedance as one row re,im, cosine of the angle.
@@ -456,8 +456,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE`
 
-**In plain words:** Radius of curvature of a ray in m
-.
+**In plain words:** Radius of curvature of a ray in m.
+
 **Call:** `=OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE(soundSpeed, gradient, launchAngle)`
 
 **Inputs:** Sound speed in m per s, gradient in 1 per s, launch angle in rad.
@@ -478,8 +478,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.RAY_HEIGHT`
 
-**In plain words:** Ray height in m
-.
+**In plain words:** Ray height in m.
+
 **Call:** `=OUTDOORSOUND.RAY_HEIGHT(soundSpeed, gradient, launchAngle, distance)`
 
 **Inputs:** Sound speed in m per s, gradient in 1 per s, launch angle in rad, distance in m.
@@ -501,8 +501,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.SHADOW_ZONE_DISTANCE`
 
-**In plain words:** Distance to the shadow zone in m
-.
+**In plain words:** Distance to the shadow zone in m.
+
 **Call:** `=OUTDOORSOUND.SHADOW_ZONE_DISTANCE(sourceHeight, receiverHeight, soundSpeed, gradient)`
 
 **Inputs:** Heights in m, sound speed in m per s, gradient in 1 per s.
@@ -524,8 +524,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.POINT_SOURCE_LEVEL`
 
-**In plain words:** Sound level of a point source in dB
-.
+**In plain words:** Sound level of a point source in dB.
+
 **Call:** `=OUTDOORSOUND.POINT_SOURCE_LEVEL(soundPowerLevel, directivityFactor, distance)`
 
 **Inputs:** Sound power level in dB, directivity factor dimensionless, distance in m.
@@ -546,8 +546,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.DIVERGENCE_BETWEEN`
 
-**In plain words:** Geometric divergence between two distances in dB
-.
+**In plain words:** Geometric divergence between two distances in dB.
+
 **Call:** `=OUTDOORSOUND.DIVERGENCE_BETWEEN(referenceDistance, distance)`
 
 **Inputs:** Distances in m.
@@ -567,8 +567,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.LINE_SOURCE_LEVEL`
 
-**In plain words:** Sound level of an infinite line source in dB
-.
+**In plain words:** Sound level of an infinite line source in dB.
+
 **Call:** `=OUTDOORSOUND.LINE_SOURCE_LEVEL(soundPowerLevel, distance)`
 
 **Inputs:** Sound power level in dB per m, distance in m.
@@ -588,8 +588,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 ### `OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL`
 
-**In plain words:** Sound level of a finite line source in dB
-.
+**In plain words:** Sound level of a finite line source in dB.
+
 **Call:** `=OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL(soundPowerLevel, distance, start, end)`
 
 **Inputs:** Sound power level in dB per m, distance in m, start and end in m.
