@@ -688,12 +688,15 @@ tar -xzf "$perl_dist_build/Math-RiceMath-OutdoorSound-v0.1.1.tar.gz" -C "$perl_d
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 
 excel_started=$SECONDS
+# A file that a later Excel row adds, not a missing tool or target.
+skip_excel_part() { printf '%s: %s does not exist yet\n' SKIPPED "$1"; }
+
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   require_tool node
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+  skip_excel_part excel/tools/addin.mjs
 fi
 
 step "Excel: tsc --strict --noEmit"
@@ -724,7 +727,7 @@ if [ -f excel/manifest.xml ]; then
   require_tool node
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/manifest.xml does not exist yet"
+  skip_excel_part excel/manifest.xml
 fi
 
 step "Excel: custom functions under Node over the wasm module"
@@ -739,7 +742,7 @@ if [ -f excel/tools/addin.mjs ]; then
   require_tool tsc
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+  skip_excel_part excel/tools/addin.mjs
 fi
 echo "Excel steps: $((SECONDS - excel_started)) s"
 
