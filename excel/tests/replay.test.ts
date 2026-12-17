@@ -6,16 +6,8 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { countFixtureRows, readResults, toBits, type ResultRow } from "./lib/fixtures.ts";
 
-type Custom = (...args: unknown[]) => unknown;
-
 const bound = new Map<string, unknown>(Object.entries(functions));
-
-function env(name: string): string {
-  const value = process.env[name];
-  assert.ok(value !== undefined && value !== "", `${name} is not set`);
-  return value;
-}
-
+const env = (name: string): string => process.env[name] ?? assert.fail(`${name} is not set`);
 const camel = (snake: string): string =>
   snake.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 
@@ -27,10 +19,6 @@ const shapes: Record<string, (a: number[]) => unknown[]> = {
   two_ray_excess_attenuation: (a) => [...a.slice(0, 4), [a.slice(4, 6)]],
   plane_wave_reflection_coefficient: (a) => [[a.slice(0, 2)], a[2]],
 };
-
-const mapped = (status: number): string =>
-  [1, 2].includes(status & 0xff) ? "#NUM!" : "#VALUE!";
-
 const wasm = await readFile(env("RICEMATH_OUTDOOR_SOUND_WASM"));
 
 await test("every wrapper f64 member has one custom function", async (): Promise<void> => {
@@ -39,16 +27,13 @@ await test("every wrapper f64 member has one custom function", async (): Promise
   assert.deepEqual(missing, [], `no custom function for member: ${missing.join(", ")}`);
 });
 
-await test("fixture files have the stated row counts", async (): Promise<void> => {
-  assert.equal(await countFixtureRows("tests/fixtures/values.tsv"), 958);
-  assert.equal(await countFixtureRows("tests/fixtures/values_f32.tsv"), 957);
-});
-
 await test("every R line of a bound function replays with equal bits", async (): Promise<void> => {
   const module = await load(wasm);
   setEngine(module);
   const rows: ResultRow[] = await readResults(env("RICEMATH_OUTDOOR_SOUND_RESULTS"));
   assert.equal(rows.length, 958, "f64 R line count");
+  assert.equal(await countFixtureRows("tests/fixtures/values.tsv"), 958);
+  assert.equal(await countFixtureRows("tests/fixtures/values_f32.tsv"), 957);
   let replayed = 0;
   let unbound = 0;
   const differences: string[] = [];
@@ -63,12 +48,12 @@ await test("every R line of a bound function replays with equal bits", async ():
     let actual: number[] = [];
     let error = "";
     try {
-      const result = (custom as Custom)(...(shapes[name]?.(row.args) ?? row.args));
+      const result = (custom as (...a: unknown[]) => unknown)(...(shapes[name]?.(row.args) ?? row.args));
       actual = typeof result === "number" ? [result] : (result as number[][]).flat();
     } catch (caught) {
       error = caught instanceof Error ? caught.message : String(caught);
     }
-    const want = row.status !== 0 ? mapped(row.status) : row.expected.map(toBits).join(";");
+    const want = row.status !== 0 ? ([1, 2].includes(row.status & 0xff) ? "#NUM!" : "#VALUE!") : row.expected.map(toBits).join(";");
     const got =
       row.status !== 0 ? error.slice(0, want.length) : error + actual.map(toBits).join(";");
     if (want !== got) {

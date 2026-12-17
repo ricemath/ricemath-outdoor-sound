@@ -6,26 +6,19 @@ type R = number[][];
 const f64 = (): OutdoorSound["f64"] => engine().f64;
 
 /** Flattens a range (row by row) to a list of numbers. */
-function list(range: R): number[] {
-  return range.flat();
-}
+const list = (range: R): number[] => range.flat();
+
+/** One cell of a range, row by row; NaN when missing. */
+const cell = (range: R, i: number): N => range.flat()[i] ?? Number.NaN;
 
 /** Reads a point from a range of two cells. */
-function point(range: R): Point {
-  const [x, y] = range.flat();
-  return { x: x ?? Number.NaN, y: y ?? Number.NaN };
-}
+const point = (range: R): Point => ({ x: cell(range, 0), y: cell(range, 1) });
 
 /** Reads a complex number from a range of two cells. */
-function complex(range: R): Complex {
-  const [re, im] = range.flat();
-  return { re: re ?? Number.NaN, im: im ?? Number.NaN };
-}
+const complex = (range: R): Complex => ({ re: cell(range, 0), im: cell(range, 1) });
 
 /** A complex result as a one-row array. */
-function row(value: Complex): R {
-  return [[value.re, value.im]];
-}
+const row = (value: Complex): R => [[value.re, value.im]];
 
 
 /**

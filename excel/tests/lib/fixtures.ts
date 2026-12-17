@@ -12,9 +12,6 @@ const view = new DataView(new ArrayBuffer(8));
 
 /** Converts 16 hex digits of a binary64 value to a number. */
 export function fromBits(hex: string): number {
-  if (!/^[0-9a-f]{16}$/.test(hex)) {
-    throw new Error(`not a 16 digit hex field: ${hex}`);
-  }
   view.setBigUint64(0, BigInt(`0x${hex}`));
   return view.getFloat64(0);
 }
