@@ -57,4 +57,5 @@ int rm_outdoorsound_finite_line_source_level_f32(float, float, float, float, voi
 int rm_outdoorsound_error_kind(unsigned long long);
 void *rm_outdoorsound_error_kind_name(unsigned long long);
 void *rm_outdoorsound_version(void);
+void *getenv(void *);
 #endif
