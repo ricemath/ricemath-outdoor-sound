@@ -32,9 +32,7 @@ static void to_text(const XLOPER12 *op, char *out)
 {
     size_t length = 0;
     out[0] = '\0';
-    if ((op->xltype & 0x0fffu) != xltypeStr || op->val.str == NULL) {
-        return;
-    }
+    if ((op->xltype & 0x0fffu) != xltypeStr || op->val.str == NULL) { return; }
     while (length < (size_t)op->val.str[0] && length + 1u < TEXT_CAP) {
         out[length] = (char)op->val.str[length + 1u];
         length++;
@@ -48,9 +46,7 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
 __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 **args, XLOPER12 *result)
 {
     if (xlfn == xlfRegister) {
-        if (count < 10 || g_reg_count >= MAX_REG) {
-            return xlretInvCount;
-        }
+        if (count < 10 || g_reg_count >= MAX_REG) { return xlretInvCount; }
         to_text(args[1], g_reg[g_reg_count].proc);
         to_text(args[2], g_reg[g_reg_count].type);
         to_text(args[3], g_reg[g_reg_count].name);
@@ -71,104 +67,37 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
         return xlretSuccess;
     }
     if (xlfn == xlCoerce) {
-        if (count < 1 || result == NULL) {
-            return xlretInvCount;
-        }
+        if (count < 1 || result == NULL) { return xlretInvCount; }
         *result = *args[0];
         return xlretSuccess;
     }
-    if (xlfn == xlFree) {
-        return xlretSuccess;
-    }
+    if (xlfn == xlFree) { return xlretSuccess; }
     return xlretInvXlfn;
 }
 
-#define TYPE_B1 "QB$"
-#define TYPE_B2 "QBB$"
-#define TYPE_B3 "QBBB$"
+// NOLINTNEXTLINE(bugprone-suspicious-include)
+#include "replay.c"
 
-typedef XLOPER12 *(*udf1_t)(double);
-typedef XLOPER12 *(*udf2_t)(double, double);
-typedef XLOPER12 *(*udf3_t)(double, double, double);
-typedef int32_t (*c1_t)(double, double *, rm_outdoorsound_error_detail *);
-typedef int32_t (*c2_t)(double, double, double *, rm_outdoorsound_error_detail *);
-typedef int32_t (*c3_t)(double, double, double, double *, rm_outdoorsound_error_detail *);
+/* The C exports in scope of the header (no callback): each needs a row. */
+static const char *const EXPORTS[] = {
+    "saturation_pressure_ratio", "molar_concentration_water_vapour", "relaxation_frequency_oxygen",
+    "relaxation_frequency_nitrogen", "attenuation_coefficient", "barrier_path_difference", "fresnel_number",
+    "barrier_attenuation", "kurze_anderson_attenuation", "receiver_level", "meteorological_correction",
+    "a_weighted_level", "ground_attenuation_alternative", "path_length_difference", "specular_cos_angle",
+    "two_ray_excess_attenuation", "delany_bazley_impedance", "plane_wave_reflection_coefficient",
+    "ray_radius_of_curvature", "ray_height", "shadow_zone_distance", "point_source_level", "divergence_between",
+    "line_source_level", "finite_line_source_level",
+};
 
-static const double VALID[3] = {50.0, 293.15, 101325.0};
-static const double VALID2[2] = {1.0, 101325.0};
-static const double VALID1[1] = {293.15};
-
-static uint64_t bits_of(double v)
+static void check_exports(void)
 {
-    uint64_t b = 0;
-    memcpy(&b, &v, sizeof b);
-    return b;
-}
-
-static void check_value(const char *name, const XLOPER12 *got, int32_t status, double expected)
-{
-    if (status != 0) {
-        fail("valid input rejected by the C library", name);
-    } else if (got == NULL || got->xltype != xltypeNum || bits_of(got->val.num) != bits_of(expected)) {
-        fail("value differs from the C library", name);
+    size_t i;
+    size_t j;
+    for (i = 0; i < sizeof EXPORTS / sizeof EXPORTS[0]; i++) {
+        int found = 0;
+        for (j = 0; j < ROW_COUNT; j++) { found |= strcmp(ROWS[j].name, EXPORTS[i]) == 0; }
+        if (!found) { fail("C export without a UDF row", EXPORTS[i]); }
     }
-}
-
-static void check_error(const char *name, const XLOPER12 *got, int32_t status)
-{
-    if (status == 0) {
-        fail("invalid input accepted by the C library", name);
-    } else if (got == NULL || got->xltype != xltypeErr || got->val.err != xlerrNum) {
-        fail("expected #NUM!", name);
-    }
-}
-
-static int check_B1(const char *name, FARPROC proc, c1_t cfn)
-{
-    udf1_t udf = NULL;
-    double out = 0.0;
-    rm_outdoorsound_error_detail detail = {0};
-    int32_t status = cfn(VALID1[0], &out, &detail);
-    memcpy((void *)&udf, (const void *)&proc, sizeof udf);
-    check_value(name, udf(VALID1[0]), status, out);
-    status = cfn(-1.0, &out, &detail);
-    check_error(name, udf(-1.0), status);
-    return 1;
-}
-
-static int check_B2(const char *name, FARPROC proc, c2_t cfn)
-{
-    udf2_t udf = NULL;
-    double out = 0.0;
-    rm_outdoorsound_error_detail detail = {0};
-    int32_t status = cfn(VALID2[0], VALID2[1], &out, &detail);
-    memcpy((void *)&udf, (const void *)&proc, sizeof udf);
-    check_value(name, udf(VALID2[0], VALID2[1]), status, out);
-    status = cfn(-1.0, -1.0, &out, &detail);
-    check_error(name, udf(-1.0, -1.0), status);
-    return 1;
-}
-
-static int check_B3(const char *name, FARPROC proc, c3_t cfn)
-{
-    udf3_t udf = NULL;
-    double out = 0.0;
-    rm_outdoorsound_error_detail detail = {0};
-    int32_t status = cfn(VALID[0], VALID[1], VALID[2], &out, &detail);
-    memcpy((void *)&udf, (const void *)&proc, sizeof udf);
-    check_value(name, udf(VALID[0], VALID[1], VALID[2]), status, out);
-    status = cfn(-1.0, -1.0, -1.0, &out, &detail);
-    check_error(name, udf(-1.0, -1.0, -1.0), status);
-    return 1;
-}
-
-static size_t expected_rows(void)
-{
-    size_t n = 0;
-#define UDF_X(shape, fn, id, args, help) n++;
-#include "udf_list.h"
-#undef UDF_X
-    return n;
 }
 
 static void check_registered(const char *proc, const char *type, const char *name)
@@ -184,9 +113,7 @@ static void check_registered(const char *proc, const char *type, const char *nam
             }
         }
     }
-    if (found != 1u) {
-        fail("not registered exactly once", name);
-    }
+    if (found != 1u) { fail("not registered exactly once", name); }
 }
 
 int main(int argc, char **argv)
@@ -196,6 +123,7 @@ int main(int argc, char **argv)
     int (*auto_open)(void) = NULL;
     FARPROC found;
     size_t checked = 0;
+    size_t row_no = 0;
 
     if (argc < 2) {
         (void)fprintf(stderr, "usage: harness xll [results.tsv fixtures-dir]\n");
@@ -216,23 +144,20 @@ int main(int argc, char **argv)
         return 1;
     }
     memcpy((void *)&auto_open, (const void *)&found, sizeof auto_open);
-    if (auto_open() != 1) {
-        fail("xlAutoOpen did not return 1", "xlAutoOpen");
+    if (auto_open() != 1) { fail("xlAutoOpen did not return 1", "xlAutoOpen"); }
+    if (g_reg_count != ROW_COUNT) { fail("registration count differs", "xlAutoOpen"); }
+    check_exports();
+    for (row_no = 0; row_no < ROW_COUNT; row_no++) {
+        check_registered(ROWS[row_no].proc, ROWS[row_no].type, ROWS[row_no].excel);
+        found = GetProcAddress(lib, ROWS[row_no].proc);
+        if (found == NULL) { fail("export missing", ROWS[row_no].proc); }
+        checked += (found != NULL);
     }
-    if (g_reg_count != expected_rows()) {
-        fail("registration count differs", "xlAutoOpen");
-    }
-#define UDF_X(shape, fn, id, args, help) \
-    check_registered("xll_" #fn, TYPE_##shape, "OUTDOORSOUND." #id); \
-    found = GetProcAddress(lib, "xll_" #fn); \
-    if (found == NULL) { \
-        fail("export missing", "xll_" #fn); \
-    } else { \
-        checked += (size_t)check_##shape(#fn, found, rm_outdoorsound_##fn); \
-    }
-#include "udf_list.h"
-#undef UDF_X
     (void)printf("harness: %lu rows registered, %lu UDFs checked, %d failures\n", (unsigned long)g_reg_count,
                  (unsigned long)checked, g_failures);
+    if (argc >= 3) {
+        int diffs = replay_run(lib, argv[2]);
+        if (diffs != 0) { g_failures++; }
+    }
     return g_failures == 0 ? 0 : 1;
 }
