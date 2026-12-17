@@ -63,7 +63,8 @@ function write_index(path, root)
     end
     names = strsplit(strtrim(output), sprintf('\n'));
     fid = fopen(path, 'w');
-    fprintf(fid, 'outdoorsound >> Outdoor sound\nOutdoor sound\n');
+    fprintf(fid, 'ricemath-outdoorsound >> Outdoor sound propagation\n');
+    fprintf(fid, 'Outdoor sound\n');
     fprintf(fid, ' ricemath.outdoorsound.%s\n', names{:});
     fclose(fid);
 end
