@@ -37,8 +37,8 @@ fn time(n: usize, mut f: impl FnMut()) -> f64 {
     best
 }
 
-/// `(reps * n)` as `f64`. Every product this bench forms is at most 2_000_000, which is exact.
-const fn product_f64(reps: usize, n: usize) -> f64 {
+/// `(reps * n)` as `f64`. Every product this bench forms is at most `2_000_000`, which is exact.
+fn product_f64(reps: usize, n: usize) -> f64 {
     let Some(product) = reps.checked_mul(n) else {
         return f64::from(u32::MAX);
     };

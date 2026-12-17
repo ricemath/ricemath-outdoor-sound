@@ -235,7 +235,7 @@ fn within(err: f64, bound: f64) -> bool {
 /// Whether `got` is the error the column `error` names.
 fn error_matches<T>(error: &str, got: &Result<T, Error>) -> bool {
     match error.strip_prefix("InvalidInput:") {
-        Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+        Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if *name == want),
         None => matches!(got, Err(Error::NoValue { .. })),
     }
 }
