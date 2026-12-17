@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { load } from "../../wasm/js/outdoor-sound.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
+import { countFixtureRows, readResults, toBits, type ResultRow } from "./lib/fixtures.ts";
+
+const bound = new Map<string, unknown>(Object.entries(functions));
+const env = (name: string): string => process.env[name] ?? assert.fail(`${name} is not set`);
+const camel = (snake: string): string =>
+  snake.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+
+/** Builds the custom function arguments from the flat argument list of a row. */
+const shapes: Record<string, (a: number[]) => unknown[]> = {
+  barrier_path_difference: (a) => [[a.slice(0, 2)], [a.slice(2, 4)], [a.slice(4, 6)]],
+  receiver_level: (a) => [a[0], a[1], [a.slice(2)]],
+  a_weighted_level: (a) => [[a.slice(1, 1 + (a[0] ?? 0))], [a.slice(1 + (a[0] ?? 0))]],
+  two_ray_excess_attenuation: (a) => [...a.slice(0, 4), [a.slice(4, 6)]],
+  plane_wave_reflection_coefficient: (a) => [[a.slice(0, 2)], a[2]],
+};
+const wasm = await readFile(env("RICEMATH_OUTDOOR_SOUND_WASM"));
+
+await test("every wrapper f64 member has one custom function", async (): Promise<void> => {
+  const module = await load(wasm);
+  const missing = Object.keys(module.f64).filter((m) => m !== "call" && !bound.has(m));
+  assert.deepEqual(missing, [], `no custom function for member: ${missing.join(", ")}`);
+});
+
+await test("every R line of a bound function replays with equal bits", async (): Promise<void> => {
+  const module = await load(wasm);
+  setEngine(module);
+  const rows: ResultRow[] = await readResults(env("RICEMATH_OUTDOOR_SOUND_RESULTS"));
+  assert.equal(rows.length, 958, "f64 R line count");
+  assert.equal(await countFixtureRows("tests/fixtures/values.tsv"), 958);
+  assert.equal(await countFixtureRows("tests/fixtures/values_f32.tsv"), 957);
+  let replayed = 0;
+  let unbound = 0;
+  const differences: string[] = [];
+  for (const row of rows) {
+    const name = module.functionNames[row.fn] ?? "";
+    const custom = bound.get(camel(name));
+    if (custom === undefined) {
+      unbound += 1;
+      continue;
+    }
+    replayed += 1;
+    let actual: number[] = [];
+    let error = "";
+    try {
+      const result = (custom as (...a: unknown[]) => unknown)(
+        ...(shapes[name]?.(row.args) ?? row.args),
+      );
+      actual = typeof result === "number" ? [result] : (result as number[][]).flat();
+    } catch (caught) {
+      error = caught instanceof Error ? caught.message : String(caught);
+    }
+    const want =
+      row.status !== 0
+        ? [1, 2].includes(row.status & 0xff)
+          ? "#NUM!"
+          : "#VALUE!"
+        : row.expected.map(toBits).join(";");
+    const got =
+      row.status !== 0 ? error.slice(0, want.length) : error + actual.map(toBits).join(";");
+    if (want !== got) {
+      differences.push(`${name} ${row.args.map(toBits).join(";")}: expected ${want}, got ${got}`);
+    }
+  }
+  console.log(`replayed ${String(replayed)} lines; ${String(unbound)} lines of unbound functions`);
+  assert.deepEqual(differences.slice(0, 20), []);
+  assert.equal(unbound, 0, "part 2 binds every function");
+});
