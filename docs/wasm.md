@@ -148,7 +148,7 @@ console.log(f64.pointSourceLevel(100, 1, 50).toFixed(2));
 
 ## Build
 
-To build from source instead, do this step. An owner step, once per machine: `rustup target add wasm32-unknown-unknown`.
+To build from source instead, do these steps. Once per machine, run `rustup target add wasm32-unknown-unknown`.
 Then run `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm`.
 The output is `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm`.
 
