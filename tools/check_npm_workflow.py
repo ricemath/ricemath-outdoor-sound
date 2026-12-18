@@ -16,57 +16,32 @@ import sys
 PUBLISH = re.compile(r"\bnpm publish\b")
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s")
 PINNED = re.compile(r"^\s*(?:-\s+)?uses:\s+\S+@[0-9a-f]{40}(?:\s|$)")
+JOB = re.compile(r"^  ([A-Za-z0-9_-]+):$")
 TAG_RUN = "github.ref_type == 'tag'"
 TAG_PREFIX = "startsWith(github.ref_name, 'npm-v')"
 
 
-def job_blocks(lines):
-    """Return (name, line_index, body_indices) for each job under the top-level jobs: key."""
-    jobs = []
+def parse_jobs(lines):
+    """Return {job name: {"if", "env", "publish"}} for the jobs under the top-level jobs: key."""
+    jobs = {}
+    job = None
     in_jobs = False
-    current = None
-    for index, line in enumerate(lines):
-        if re.match(r"^jobs:\s*$", line):
-            in_jobs = True
-            continue
-        if in_jobs and re.match(r"^\S", line):
-            in_jobs = False
+    for number, line in enumerate(lines, 1):
+        in_jobs = line == "jobs:" or (in_jobs and not re.match(r"^\S", line))
         if not in_jobs:
             continue
-        match = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+        match = JOB.match(line)
         if match:
-            current = (match.group(1), index, [])
-            jobs.append(current)
-        elif current is not None:
-            current[2].append(index)
+            job = jobs[match.group(1)] = {"if": "", "env": "", "publish": []}
+        elif job is None:
+            continue
+        elif line.startswith("    if: "):
+            job["if"] = line[len("    if: "):]
+        elif line.startswith("    environment: "):
+            job["env"] = line[len("    environment: "):].strip()
+        elif PUBLISH.search(line) and "--dry-run" not in line and not line.strip().startswith("#"):
+            job["publish"].append(number)
     return jobs
-
-
-def key_value(lines, indices, key, indent):
-    """Return (line_index, value) of the first `key:` at the given indent in the body."""
-    pattern = re.compile(r"^" + " " * indent + re.escape(key) + r":\s*(.*)$")
-    for index in indices:
-        match = pattern.match(lines[index])
-        if match:
-            return index, match.group(1).strip()
-    return None, None
-
-
-def trigger_block(lines):
-    """Return the line indices under the top-level on: key."""
-    start = None
-    for index, line in enumerate(lines):
-        if re.match(r"^on:\s*$", line):
-            start = index + 1
-            break
-    if start is None:
-        return []
-    indices = []
-    for index in range(start, len(lines)):
-        if re.match(r"^\S", lines[index]):
-            break
-        indices.append(index)
-    return indices
 
 
 def check_text(text):
@@ -74,44 +49,37 @@ def check_text(text):
     lines = text.splitlines()
     problems = []
 
-    on = trigger_block(lines)
-    tags_line, tags = key_value(lines, on, "tags", 4)
-    tag_items = re.findall(r"[^\s'\",\[\]]+", tags or "")
+    tags = re.search(r"tags:\s*\[([^\]]*)\]", text)
+    tag_items = re.findall(r"[^\s'\",]+", tags.group(1)) if tags else []
     if tag_items != ["npm-v*"]:
-        where = (tags_line if tags_line is not None else 0) + 1
+        where = text.count("\n", 0, tags.start()) + 1 if tags else 1
         problems.append(f"{where}: tag pattern is not npm-v* (found {tag_items or 'no tags'})")
-    if not any(re.match(r"^  workflow_dispatch:\s*$", lines[i]) for i in on):
+    if not re.search(r"^  workflow_dispatch:\s*$", text, re.M):
         problems.append("1: workflow_dispatch trigger is missing")
 
-    publish_seen = False
-    for name, job_index, body in job_blocks(lines):
-        _, job_if = key_value(lines, body, "if", 4)
-        _, env = key_value(lines, body, "environment", 4)
-        for index in body:
-            line = lines[index]
-            if line.strip().startswith("#") or not PUBLISH.search(line) or "--dry-run" in line:
-                continue
-            publish_seen = True
-            if TAG_RUN not in (job_if or ""):
-                problems.append(f"{index + 1}: npm publish without --dry-run can run on "
-                                f"workflow_dispatch (job {name} lacks if: {TAG_RUN})")
-            elif TAG_PREFIX not in (job_if or ""):
-                problems.append(f"{index + 1}: tag check missing: job {name} must require "
-                                f"the npm-v prefix in its if:")
-            if env != "npm":
-                problems.append(f"{index + 1}: publish has no environment: npm (job {name})")
-    if not publish_seen:
+    jobs = parse_jobs(lines)
+    found = [(name, number) for name, job in jobs.items() for number in job["publish"]]
+    if not found:
         problems.append("1: no npm publish without --dry-run found")
+    for name, number in found:
+        job = jobs[name]
+        if TAG_RUN not in job["if"]:
+            problems.append(f"{number}: npm publish without --dry-run can run on "
+                            f"workflow_dispatch (job {name} lacks if: {TAG_RUN})")
+        elif TAG_PREFIX not in job["if"]:
+            problems.append(f"{number}: tag check missing: job {name} must require "
+                            f"the npm-v prefix in its if:")
+        if job["env"] != "npm":
+            problems.append(f"{number}: publish has no environment: npm (job {name})")
 
     if not any("npm-v" in line and "${" in line for line in lines) or not any(
             "package.json" in line for line in lines):
         problems.append("1: tag/version check missing: no step compares the tag with "
                         "npm-v + the wasm/js/package.json version")
 
-    for index, line in enumerate(lines):
-        if USES.match(line) and not PINNED.match(line):
-            problems.append(f"{index + 1}: action is not pinned by a 40-character sha: "
-                            f"{line.strip()}")
+    problems += [f"{number}: action is not pinned by a 40-character sha: {line.strip()}"
+                 for number, line in enumerate(lines, 1)
+                 if USES.match(line) and not PINNED.match(line)]
     return problems
 
 
@@ -169,6 +137,7 @@ CASES = [
 
 
 def self_test():
+    """Run the good file and each failure case. Return 0 when all pass, else 1."""
     failures = []
     if check_text(GOOD):
         failures.append(f"good file reported {check_text(GOOD)}")
@@ -184,22 +153,17 @@ def self_test():
     return 0
 
 
-def main(argv):
-    if argv == ["--self-test"]:
-        return self_test()
-    if len(argv) != 1:
-        print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
-        return 2
-    path = argv[0]
-    with open(path, encoding="utf-8") as handle:
-        problems = check_text(handle.read())
-    for problem in problems:
-        print(f"{path}:{problem}", file=sys.stderr)
-    if problems:
-        return 1
-    print(f"{path}: npm workflow checked")
-    return 0
-
-
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    if sys.argv[1:] == ["--self-test"]:
+        sys.exit(self_test())
+    if len(sys.argv) != 2:
+        print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
+        sys.exit(2)
+    PATH = sys.argv[1]
+    with open(PATH, encoding="utf-8") as handle:
+        PROBLEMS = check_text(handle.read())
+    for problem in PROBLEMS:
+        print(f"{PATH}:{problem}", file=sys.stderr)
+    if PROBLEMS:
+        sys.exit(1)
+    print(f"{PATH}: npm workflow checked")
