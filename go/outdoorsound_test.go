@@ -23,9 +23,9 @@ func TestModulePathAndReleaseFiles(t *testing.T) {
 		t.Fatalf("go.mod %q", mod)
 	}
 	for _, name := range []string{"LICENSE-MIT", "NOTICE", "CHANGELOG.md", "doc.go"} {
-		info, err := os.Stat(name)
-		if err != nil {
-			t.Fatal(err)
+		info, statErr := os.Stat(name)
+		if statErr != nil {
+			t.Fatal(statErr)
 		}
 		if info.IsDir() || info.Size() == 0 {
 			t.Fatalf("%s is empty", name)
