@@ -237,6 +237,9 @@ for line in text.splitlines():
 print("wheels.yml: publish job checked")
 PY_WHEELS
 
+step "npm: npm.yml publishes only on an npm-v tag from environment npm; a manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test && python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
