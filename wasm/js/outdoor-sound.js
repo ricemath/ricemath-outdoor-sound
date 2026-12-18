@@ -79,13 +79,29 @@ function flatten(v) {
 }
 
 /**
- * Load the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Load the module. With no argument, load the .wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module
-    ? source
-    : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  /** @type {WebAssembly.Module} */
+  let module;
+  if (source instanceof WebAssembly.Module) {
+    module = source;
+  } else if (source === undefined) {
+    // No argument: load the .wasm file packaged next to this file.
+    const url = new URL('./outdoor-sound.wasm', import.meta.url);
+    if (/** @type {any} */ (globalThis).process?.versions?.node) {
+      // @ts-ignore: Node modules have no type package here.
+      const { readFile } = await import('node:fs/promises');
+      // @ts-ignore: Node modules have no type package here.
+      const { fileURLToPath } = await import('node:url');
+      module = await WebAssembly.compile(await readFile(fileURLToPath(url)));
+    } else {
+      module = await WebAssembly.compile(await (await fetch(url)).arrayBuffer());
+    }
+  } else {
+    module = await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  }
   const instance = await WebAssembly.instantiate(module, {});
   const ex = /** @type {Record<string, any>} */ (instance.exports);
   const fn = (/** @type {string} */ n) => ex[PREFIX + n];

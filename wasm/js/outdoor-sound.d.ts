@@ -69,5 +69,5 @@ export interface OutdoorSound {
   readonly f32: Functions;
 }
 
-/** Load the module from bytes or a compiled module. */
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<OutdoorSound>;
+/** Load the module from bytes or a compiled module; with no argument, load the packaged .wasm file. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<OutdoorSound>;
