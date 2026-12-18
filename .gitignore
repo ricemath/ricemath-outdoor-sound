@@ -8,4 +8,9 @@ __pycache__/
 *.swp
 .codegraph/
 docs/logs/
+wasm/js/outdoor-sound.wasm
+wasm/js/LICENSE-MIT
+wasm/js/LICENSE-APACHE
+wasm/js/NOTICE
+wasm/js/*.tgz
 *.log
