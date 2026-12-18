@@ -70,7 +70,7 @@ func TestFiniteLineSourceLevelSegmentEndMustFollowStart(t *testing.T) {
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"saturation_pressure_ratio":         SaturationPressureRatio[float64],
-		"molar_concentration_water_vapour":  MolarConcentrationWaterVapour[float64],
+		molarConcentrationFixture:           MolarConcentrationWaterVapour[float64],
 		"relaxation_frequency_oxygen":       RelaxationFrequencyOxygen[float64],
 		"relaxation_frequency_nitrogen":     RelaxationFrequencyNitrogen[float64],
 		"attenuation_coefficient":           AttenuationCoefficient[float64],
