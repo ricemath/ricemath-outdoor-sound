@@ -68,9 +68,9 @@ func args[T Float](t testing.TB, field string) []T {
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
-func complexOf[T Float](parts []T) Complex[T] { return NewComplex(parts[0], parts[1]) }
-func point[T Float](xy []T) [2]T              { return [2]T{xy[0], xy[1]} }
-func halves[T Float](a []T) ([]T, []T)        { return a[:len(a)/2], a[len(a)/2:] }
+func complexOf[T Float](parts []T) Complex[T]   { return NewComplex(parts[0], parts[1]) }
+func point[T Float](xy []T) [2]T                { return [2]T{xy[0], xy[1]} }
+func halves[T Float](a []T) (first, second []T) { return a[:len(a)/2], a[len(a)/2:] }
 
 func part[T Float](t testing.TB, variant string, z Complex[T]) T {
 	ensure(t, variant == "re" || variant == "im", "not a part of a complex value: %s", variant)
@@ -108,7 +108,7 @@ func errorOK(want string, err error) bool {
 	return errors.Is(err, ErrNoValue)
 }
 
-func replayRows[T Float](t testing.TB, function string, f func(variant string, a []T) (T, error)) (report, []string) {
+func replayRows[T Float](t testing.TB, function string, f func(variant string, a []T) (T, error)) (rep report, lines []string) {
 	t.Helper()
 	tb := readTable[T](t)
 	c := func(name string) int { return tb.col(t, name) }
