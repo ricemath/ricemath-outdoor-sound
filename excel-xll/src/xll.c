@@ -38,13 +38,9 @@ int Excel12v(int xlfn, XLOPER12 *result, int count, XLOPER12 **args)
 static void set_text(XLOPER12 *op, XCHAR *buf, const char *text)
 {
     size_t length = 0;
-    while (length + 1u < STR_CAP) {
-        /* cppcheck-suppress arrayIndexOutOfBoundsCond ; text is a NUL terminated literal, the loop stops at its end */
-        char c = text[length];
-        if (c == '\0') {
-            break;
-        }
-        buf[length + 1u] = (XCHAR)(unsigned char)c;
+    while (*text != '\0' && length + 1u < STR_CAP) {
+        buf[length + 1u] = (XCHAR)(unsigned char)*text;
+        text++;
         length++;
     }
     buf[0] = (XCHAR)length;

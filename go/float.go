@@ -51,7 +51,7 @@ func isFinite[T Float](x T) bool {
 }
 
 // isNaN is true for NaN.
-func isNaN[T Float](x T) bool { return x != x } //nolint:gocritic // NaN test
+func isNaN[T Float](x T) bool { return math.IsNaN(float64(x)) }
 
 func abs[T Float](x T) T      { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T     { return T(math.Sqrt(float64(x))) }
