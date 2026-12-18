@@ -15,7 +15,33 @@ const env = { ...process.env, CARGO_NET_OFFLINE: 'true' };
 const run = (cmd, args, cwd, extra = {}) => execFileSync(cmd, args, { cwd, env: { ...env, ...extra }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 26 });
 
 const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
-const cargoVersion = (await readFile(join(root, 'Cargo.toml'), 'utf8')).match(/^version = "([^"]+)"/m)[1];
+const cargoToml = await readFile(join(root, 'Cargo.toml'), 'utf8');
+const cargoVersion = cargoToml.match(/^version = "([^"]+)"/m)[1];
+const cargoRepository = cargoToml.match(/^repository = "([^"]+)"/m)[1];
+const OLD_NAME = 'ricemath-outdoor-sound-rust';
+
+// Returns one message per failed check; each message names the package.json field or Cargo.toml key.
+export function packageProblems(p, repository, version) {
+  const problems = [];
+  const expectUrl = 'git+' + repository + '.git';
+  if (p.repository?.url !== expectUrl) problems.push(`repository.url must be "${expectUrl}", got "${p.repository?.url}"`);
+  if (p.repository?.directory !== 'wasm/js') problems.push(`repository.directory must be "wasm/js"`);
+  if (typeof p.homepage !== 'string' || !p.homepage.startsWith(repository)) problems.push(`homepage must start with "${repository}"`);
+  if (typeof p.bugs?.url !== 'string' || !p.bugs.url.startsWith(repository)) problems.push(`bugs.url must start with "${repository}"`);
+  if (!Array.isArray(p.keywords) || p.keywords.length === 0) problems.push('keywords must be a non-empty list');
+  if (p.version !== version) problems.push(`version must equal Cargo.toml version "${version}", got "${p.version}"`);
+  return problems;
+}
+
+test('package.json repository, homepage, bugs, keywords and version match the repository', () => {
+  assert.deepEqual(packageProblems(pkg, cargoRepository, cargoVersion), []);
+});
+
+test('package test names the repository.url field when it names the old repository', () => {
+  const bad = { ...pkg, repository: { ...pkg.repository, url: `git+https://github.com/ricemath/${OLD_NAME}.git` } };
+  const problems = packageProblems(bad, cargoRepository, cargoVersion);
+  assert.ok(problems.some((m) => m.startsWith('repository.url')), `expected a repository.url message, got ${JSON.stringify(problems)}`);
+});
 
 test('package.json is public, versioned like the crate, and lists its files', () => {
   assert.ok(!('private' in pkg), 'no private key');
@@ -39,6 +65,11 @@ test('npm tarball installs, loads with no argument, loads bytes, and holds only 
   const allowed = new Set([...pkg.files, 'package.json']);
   for (const path of listed) assert.ok(allowed.has(path), `unexpected file in tarball: ${path}`);
   for (const name of pkg.files) assert.ok(listed.includes(name), `tarball lacks ${name}`);
+  const tarPath = join(packDir, packed[0].filename);
+  for (const path of listed) {
+    const text = run('tar', ['-xzOf', tarPath, `package/${path}`], packDir);
+    assert.ok(!text.includes(OLD_NAME), `tarball file ${path} names the old repository ${OLD_NAME}`);
+  }
 
   const dir = await mkdtemp(join(tmpdir(), 'osp-install-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
