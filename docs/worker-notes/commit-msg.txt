@@ -1,7 +1,0 @@
-OUTSOUND-NPM-README-AND-DOCS: npm page README with a tested example, install from npm in docs
-
-- wasm/js/README.md: new title, intro, Install, Example (Node), Example (browser), Numbers and accuracy, Documentation and Licence. The old sections stay, because wasm/tests/check-readme.mjs needs them.
-- wasm/tests/readme.mjs: runs the first Node example, checks section order, https links and the old repository name. tools/gate.sh calls it once.
-- docs/wasm.md: section Install from npm. README.md: npm install line. No file needs a byte copy of README.md.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
