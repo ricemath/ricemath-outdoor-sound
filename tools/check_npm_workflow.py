@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check .github/workflows/npm.yml. Standard library only.
 
 Rules (each failure prints FILE:LINE: RULE):
@@ -86,8 +85,8 @@ def check_text(text):
 
     publish_seen = False
     for name, job_index, body in job_blocks(lines):
-        job_if_line, job_if = key_value(lines, body, "if", 4)
-        env_line, env = key_value(lines, body, "environment", 4)
+        _, job_if = key_value(lines, body, "if", 4)
+        _, env = key_value(lines, body, "environment", 4)
         for index in body:
             line = lines[index]
             if line.strip().startswith("#") or not PUBLISH.search(line) or "--dry-run" in line:
