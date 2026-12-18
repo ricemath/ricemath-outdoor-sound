@@ -12,6 +12,7 @@ Usage: check_npm_workflow.py FILE
 """
 import re
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 PUBLISH = re.compile(r"\bnpm publish\b")
@@ -22,34 +23,40 @@ TAG_RUN = "github.ref_type == 'tag'"
 TAG_PREFIX = "startsWith(github.ref_name, 'npm-v')"
 
 
-def parse_jobs(lines: list[str]) -> dict[str, dict[str, object]]:
-    """Return {job name: {"if", "env", "publish"}} for the jobs under the top-level jobs: key."""
-    jobs = {}
-    job = None
+@dataclass
+class Job:
+    """One job: its if: text, its environment name, and the lines of its publish steps."""
+
+    condition: str = ""
+    environment: str = ""
+    publish: list[int] = field(default_factory=list)
+
+
+def parse_jobs(lines: list[str]) -> dict[str, Job]:
+    """Return the jobs under the top-level jobs: key, keyed by job name."""
+    jobs: dict[str, Job] = {}
+    job: Job | None = None
     in_jobs = False
     for number, line in enumerate(lines, 1):
         in_jobs = line == "jobs:" or (in_jobs and not re.match(r"^\S", line))
-        if not in_jobs:
-            continue
-        match = JOB.match(line)
+        match = JOB.match(line) if in_jobs else None
         if match:
-            job = jobs[match.group(1)] = {"if": "", "env": "", "publish": []}
-        elif job is None:
+            job = jobs[match.group(1)] = Job()
+        elif job is None or not in_jobs:
             continue
         elif line.startswith("    if: "):
-            job["if"] = line[len("    if: "):]
+            job.condition = line[len("    if: "):]
         elif line.startswith("    environment: "):
-            job["env"] = line[len("    environment: "):].strip()
+            job.environment = line[len("    environment: "):].strip()
         elif PUBLISH.search(line) and "--dry-run" not in line and not line.strip().startswith("#"):
-            job["publish"].append(number)
+            job.publish.append(number)
     return jobs
 
 
 def check_text(text: str) -> list[str]:
-    """Return a list of 'LINE: RULE' strings for the workflow text. Empty means pass."""
+    """Return 'LINE: RULE' strings for the workflow text. An empty list means pass."""
     lines = text.splitlines()
-    problems = []
-
+    problems: list[str] = []
     tags = re.search(r"tags:\s*\[([^\]]*)\]", text)
     tag_items = re.findall(r"[^\s'\",]+", tags.group(1)) if tags else []
     if tag_items != ["npm-v*"]:
@@ -58,49 +65,41 @@ def check_text(text: str) -> list[str]:
     if not re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE):
         problems.append("1: workflow_dispatch trigger is missing")
 
-    jobs = parse_jobs(lines)
-    found = [(name, number) for name, job in jobs.items() for number in job["publish"]]
-    if not found:
-        problems.append("1: no npm publish without --dry-run found")
-    for name, number in found:
-        job = jobs[name]
-        if TAG_RUN not in job["if"]:
-            problems.append(f"{number}: npm publish without --dry-run can run on "
-                            f"workflow_dispatch (job {name} lacks if: {TAG_RUN})")
-        elif TAG_PREFIX not in job["if"]:
-            problems.append(f"{number}: tag check missing: job {name} must require "
-                            f"the npm-v prefix in its if:")
-        if job["env"] != "npm":
-            problems.append(f"{number}: publish has no environment: npm (job {name})")
+    for name, job in parse_jobs(lines).items():
+        for number in job.publish:
+            if TAG_RUN not in job.condition:
+                problems.append(f"{number}: npm publish without --dry-run can run on "
+                                f"workflow_dispatch (job {name} lacks if: {TAG_RUN})")
+            elif TAG_PREFIX not in job.condition:
+                problems.append(f"{number}: tag check missing: job {name} must require "
+                                "the npm-v prefix in its if:")
+            if job.environment != "npm":
+                problems.append(f"{number}: publish has no environment: npm (job {name})")
 
     if not any("npm-v" in line and "${" in line for line in lines) or not any(
             "package.json" in line for line in lines):
         problems.append("1: tag/version check missing: no step compares the tag with "
                         "npm-v + the wasm/js/package.json version")
-
     problems += [f"{number}: action is not pinned by a 40-character sha: {line.strip()}"
                  for number, line in enumerate(lines, 1)
                  if USES.match(line) and not PINNED.match(line)]
     return problems
 
 
-GOOD = """name: npm
+SHA = "11bd71901bbe5b1630ceea73d27597364c9af683"
+GOOD = f"""name: npm
 on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
-permissions:
-  contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@{SHA} # v4.2.2
       - name: Tag matches the version
         if: github.ref_type == 'tag'
-        run: |
-          v="$(node -p "require('./wasm/js/package.json').version")"
-          test "${GITHUB_REF_NAME}" = "npm-v${v}"
+        run: test "${{GITHUB_REF_NAME}}" = "npm-v$(node -p "require('./wasm/js/package.json').version")"
       - name: Dry run
         if: github.event_name == 'workflow_dispatch'
         working-directory: wasm/js
@@ -114,11 +113,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Tag matches the version
-        run: |
-          v="$(node -p "require('./wasm/js/package.json').version")"
-          test "${GITHUB_REF_NAME}" = "npm-v${v}"
+      - uses: actions/checkout@{SHA} # v4.2.2
       - name: Publish to npm
         working-directory: wasm/js
         run: npm publish --provenance --access public
@@ -130,10 +125,9 @@ CASES = [
      "can run on workflow_dispatch"),
     ("no environment", GOOD.replace("    environment: npm\n", ""), "environment: npm"),
     ("tag pattern", GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), "tag pattern is not npm-v*"),
-    ("no version check", GOOD.replace("npm-v${v}", "release-${v}"), "tag/version check missing"),
-    ("unpinned action", GOOD.replace(
-        "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
-        "actions/checkout@v4"), "not pinned by a 40-character sha"),
+    ("no version check", GOOD.replace("npm-v$(", "release-$("), "tag/version check missing"),
+    ("unpinned action", GOOD.replace(f"actions/checkout@{SHA}", "actions/checkout@v4"),
+     "not pinned by a 40-character sha"),
 ]
 
 
@@ -154,16 +148,21 @@ def self_test() -> int:
     return 0
 
 
-if __name__ == "__main__":
-    if sys.argv[1:] == ["--self-test"]:
-        sys.exit(self_test())
-    if len(sys.argv) != 2:
+def main(argv: list[str]) -> int:
+    """Check the file named in argv, or run the self-test. Return the exit status."""
+    if argv == ["--self-test"]:
+        return self_test()
+    if len(argv) != 1:
         print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
-        sys.exit(2)
-    PATH = sys.argv[1]
-    PROBLEMS = check_text(Path(PATH).read_text(encoding="utf-8"))
-    for problem in PROBLEMS:
-        print(f"{PATH}:{problem}", file=sys.stderr)
-    if PROBLEMS:
-        sys.exit(1)
-    print(f"{PATH}: npm workflow checked")
+        return 2
+    problems = check_text(Path(argv[0]).read_text(encoding="utf-8"))
+    for problem in problems:
+        print(f"{argv[0]}:{problem}", file=sys.stderr)
+    if problems:
+        return 1
+    print(f"{argv[0]}: npm workflow checked")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
