@@ -2,36 +2,66 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
 
-This library helps you estimate how much sound reaches a place outdoors.
-It calculates how sound changes as it crosses air, passes over ground, or meets a wall.
-Engineers and programmers can use it to build noise tools.
-For example, you can estimate how much a pump can be heard at a nearby house.
-You supply the sound from the pump, the distances, and the air conditions.
-You can then compare the result with a case that has a wall between the pump and the house.
-
-You write JavaScript or TypeScript. You need no knowledge of Rust. A WebAssembly module (a small compiled program that Node and browsers can run) does the calculation. The wrapper gives you plain functions with number arguments.
+This package estimates how much sound reaches a place outdoors. It calculates how sound changes as it crosses air, passes over ground, or meets a wall, with 25 functions in double and single precision. A WebAssembly module (a small compiled program that Node and browsers can run) does the calculation. Every number comes from the packaged `.wasm` file. You write JavaScript or TypeScript and need no knowledge of Rust.
 
 ## Install
 
-Install the package from npm. It holds the wrapper and the WebAssembly module:
+Run this command in your project:
 
 ```sh
 npm install @ricemath/outdoor-sound
 ```
 
-Then call `load()` with no argument. It loads the module file that comes with the package (Node 22 or later):
+- Use Node 22 or later.
+- The package is an ES module only (a file with `import` lines). Use the file type `.mjs`, or set `"type": "module"` in your `package.json`.
+- The package has no dependency.
+- TypeScript users get the types from the package. No other type package is needed.
+
+The npm page of the package is https://www.npmjs.com/package/@ricemath/outdoor-sound.
+
+## Example (Node)
+
+This program runs in Node. Call `load()` with no argument. It loads the `.wasm` file that comes with the package. Each `// prints:` comment gives the output of the line before it.
 
 ```js
 import { load } from '@ricemath/outdoor-sound';
 
 const { f64 } = await load();
-const level = f64.pointSourceLevel(100, 1, 10);
-console.log(level);
+console.log(f64.pointSourceLevel(100, 1, 50).toFixed(2)); // prints: 55.03
+console.log(f64.attenuationCoefficient(1000, 293.15, 50, 101325).toFixed(5)); // prints: 0.00466
+console.log(f64.kurzeAndersonAttenuation(1.5).toFixed(2)); // prints: 14.78
 ```
 
-See [docs/wasm.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/wasm.md) for the module layout. The licence is MIT OR Apache-2.0.
+## Example (browser)
 
-To build the module yourself from this repository, use the folder `wasm/js/`:
+`load()` with no argument finds the file `outdoor-sound.wasm` next to `outdoor-sound.js`. It uses the address of the wrapper module, and it fetches the file over `http` or `https`:
+
+```js
+import { load } from '@ricemath/outdoor-sound';
+
+const { f64 } = await load();
+document.body.textContent = `level: ${f64.pointSourceLevel(100, 1, 50).toFixed(2)} dB`;
+```
+
+A bundler can move the `.wasm` file. Then give `load` the bytes of the file (an `ArrayBuffer` or a typed array), or a `WebAssembly.Module`:
+
+```js
+import { load } from '@ricemath/outdoor-sound';
+
+const bytes = await (await fetch('/assets/outdoor-sound.wasm')).arrayBuffer();
+const { f64 } = await load(bytes);
+```
+
+```js
+import { load } from '@ricemath/outdoor-sound';
+
+const module = await WebAssembly.compileStreaming(fetch('/assets/outdoor-sound.wasm'));
+const { f64 } = await load(module);
+```
+
+## Quick start
+
+To build the module yourself from the source repository, use the folder `wasm/js/`:
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -40,22 +70,7 @@ cargo build --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-
 
 The build makes the file `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm`.
 
-- Node 18 or later runs the wrapper as an ES module (a file with `import` lines). Use the file type `.mjs`, or set `"type": "module"` in your `package.json`.
-- A modern browser (Chrome, Firefox, Safari or Edge) runs the same wrapper files.
-- The wrapper has no dependency.
-- TypeScript users get the types from `wasm/js/outdoor-sound.d.ts`. No other type package is needed.
-
-Use this import line:
-
-```js
-import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
-```
-
-Read [the WebAssembly notes](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/wasm.md) for the module layout.
-
-## Quick start
-
-This program runs in Node and gets three results. Run it from the root of this repository. Units are SI: hertz, kelvin, pascal, metre, metre per second and radian.
+This program runs in Node and gets three results. Run it from the root of the source repository. Units are SI: hertz, kelvin, pascal, metre, metre per second and radian.
 Relative humidity is in percent. Levels and attenuations are in decibels (dB).
 
 ```js
@@ -1162,6 +1177,14 @@ no_value 2
 true
 a straight ray has no finite radius
 ```
+
+## Numbers and accuracy
+
+- Every number argument is a JavaScript `number`. Units are SI: hertz, kelvin, pascal, metre, metre per second and radian. Relative humidity is in percent. Levels are in decibels (dB).
+- `f64` calculates in double precision. `f32` calculates in single precision.
+- The tests compare each result with a high precision calculation, and the WebAssembly module gets the same 64 bits as the Rust core.
+- These tests are not a guarantee for each input. The results do not replace the judgement of a qualified engineer.
+- The next two sections give the number types and the accuracy facts in full.
 
 ## Number types
 
