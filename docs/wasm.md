@@ -159,7 +159,7 @@ A failed call throws `OutdoorSoundError` with `status`, `code`, `input` and `rea
 - `f32` functions round each input and the result to single precision. Results differ from `f64` by that rounding.
 - Every value must be a finite number inside the limit of the function. Other values give status `invalid_input`.
 - A panic in the module is a `WebAssembly.RuntimeError`. Make a new instance after it.
-- The package in `wasm/js/` is private. It is not published.
+- The package in `wasm/js/` is `@ricemath/outdoor-sound`. `wasm/build-npm.sh` builds the module into it. The `npm.yml` workflow publishes it on a tag `npm-v*` with trusted publishing.
 
 ## Example
 
