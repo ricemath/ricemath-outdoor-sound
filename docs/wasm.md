@@ -132,9 +132,23 @@ It checks counts, row numbering and coverage of every function in both precision
 compares three named members with `call`. It prints at most 20 differences and fails on
 any mismatch. Run the scripts after producing the module and native results as the gate does.
 
+## Install from npm
+
+Run `npm install @ricemath/outdoor-sound` in your project. Use Node 22 or later.
+The package holds the wrapper, the types and the `.wasm` file. Call `load()` with no argument to load that file.
+The npm page is https://www.npmjs.com/package/@ricemath/outdoor-sound.
+The source is at https://github.com/ricemath/ricemath-outdoor-sound.
+
+```js
+import { load } from '@ricemath/outdoor-sound';
+
+const { f64 } = await load();
+console.log(f64.pointSourceLevel(100, 1, 50).toFixed(2));
+```
+
 ## Build
 
-An owner step, once per machine: `rustup target add wasm32-unknown-unknown`.
+To build from source instead, do this step. An owner step, once per machine: `rustup target add wasm32-unknown-unknown`.
 Then run `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm`.
 The output is `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm`.
 

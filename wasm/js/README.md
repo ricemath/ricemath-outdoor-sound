@@ -1233,6 +1233,14 @@ Report a problem or ask a question at [the issue tracker](https://github.com/ric
 - The members `version`, `exports` and `functionNames` of the loaded module describe the module.
 - Read [docs/wasm.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/wasm.md) for the layout of the detail record and the numbered operations.
 
+## Documentation
+
+Read the full guide at https://github.com/ricemath/ricemath-outdoor-sound/blob/HEAD/docs/wasm.md.
+
+## Licence
+
+The package is licensed under MIT OR Apache-2.0.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
