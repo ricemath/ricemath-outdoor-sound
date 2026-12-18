@@ -86,11 +86,11 @@ func docOutputDifference(doc, want string) string {
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := readDocFile(t, "docs/go.md")
 	source := readDocFile(t, "go/example_test.go")
-	marked := regexp.MustCompile(`(?s)(?m:^)\t// docs:start\n(.*?)(?m:^)\t// docs:end\n\n\t// Output:\n(.*?)(?m:^)}`).FindAllStringSubmatch(source, -1)
+	marked := regexp.MustCompile(`(?ms)^\t// docs:start\n(.*?)^\t// docs:end\n\n\t// Output:\n(.*?)^}`).FindAllStringSubmatch(source, -1)
 	if len(marked) != 2 {
 		t.Fatalf("example_test.go: got %d marked examples, want 2", len(marked))
 	}
-	blocks := regexp.MustCompile("(?s)(?m:^)```go\n(.*?)(?m:^)```").FindAllStringSubmatch(doc, -1)
+	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```").FindAllStringSubmatch(doc, -1)
 	outputs := make([]string, 0, len(marked))
 	for _, example := range marked {
 		code := unindentExample(example[1])
