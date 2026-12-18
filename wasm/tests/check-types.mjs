@@ -17,7 +17,7 @@ const members = [...body.matchAll(/^\s*(\w+)\s*\(/gm)].map((m) => m[1]).sort();
 const m = await api.load(await readFile(process.argv[2] ?? 'target/wasm/ricemath_outdoor_sound_wasm.wasm'));
 assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions members');
 assert.deepEqual(members, Object.keys(m.f32).sort(), 'f32 members');
-assert.equal(pkg.private, true);
+assert.ok(!('private' in pkg), 'the package is public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

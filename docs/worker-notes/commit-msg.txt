@@ -1,0 +1,17 @@
+OUTSOUND-NPM-PACKAGE-AND-TRUSTED-PUBLISH-JOB: npm package @ricemath/outdoor-sound
+
+load() with no argument loads the packaged outdoor-sound.wasm; wasm/build-npm.sh;
+.github/workflows/npm.yml (trusted publishing, pinned actions); wasm/tests/package.mjs.
+Nothing is published.
+
+npm pack file list:
+  LICENSE-APACHE
+  LICENSE-MIT
+  NOTICE
+  README.md
+  outdoor-sound.d.ts
+  outdoor-sound.js
+  outdoor-sound.wasm
+  package.json
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
