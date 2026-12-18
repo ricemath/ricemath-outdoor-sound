@@ -23,6 +23,7 @@ TAG_PREFIX = "startsWith(github.ref_name, 'npm-v')"
 @dataclass
 class Job:
     """A job: its if: text, environment name, and publish line numbers."""
+
     condition: str = ""
     environment: str = ""
     publish: list[int] = field(default_factory=list)
@@ -31,8 +32,7 @@ class Job:
 def parse_jobs(lines: list[str]) -> dict[str, Job]:
     """Return the jobs under the top-level jobs: key, keyed by job name."""
     jobs: dict[str, Job] = {}
-    job: Job | None = None
-    in_jobs = False
+    job, in_jobs = None, False
     for number, line in enumerate(lines, 1):
         in_jobs = line == "jobs:" or (in_jobs and not re.match(r"^\S", line))
         match = JOB.match(line) if in_jobs else None
@@ -51,8 +51,7 @@ def parse_jobs(lines: list[str]) -> dict[str, Job]:
 
 def check_text(text: str) -> list[str]:
     """Return 'LINE: RULE' strings for the workflow text. An empty list means pass."""
-    lines = text.splitlines()
-    problems: list[str] = []
+    lines, problems = text.splitlines(), []
     tags = re.search(r"tags:\s*\[([^\]]*)\]", text)
     tag_items = re.findall(r"[^\s'\",]+", tags.group(1)) if tags else []
     if tag_items != ["npm-v*"]:
