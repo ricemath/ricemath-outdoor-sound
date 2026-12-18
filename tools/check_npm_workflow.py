@@ -12,6 +12,7 @@ Usage: check_npm_workflow.py FILE
 """
 import re
 import sys
+from pathlib import Path
 
 PUBLISH = re.compile(r"\bnpm publish\b")
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s")
@@ -21,7 +22,7 @@ TAG_RUN = "github.ref_type == 'tag'"
 TAG_PREFIX = "startsWith(github.ref_name, 'npm-v')"
 
 
-def parse_jobs(lines):
+def parse_jobs(lines: list[str]) -> dict[str, dict[str, object]]:
     """Return {job name: {"if", "env", "publish"}} for the jobs under the top-level jobs: key."""
     jobs = {}
     job = None
@@ -44,7 +45,7 @@ def parse_jobs(lines):
     return jobs
 
 
-def check_text(text):
+def check_text(text: str) -> list[str]:
     """Return a list of 'LINE: RULE' strings for the workflow text. Empty means pass."""
     lines = text.splitlines()
     problems = []
@@ -54,7 +55,7 @@ def check_text(text):
     if tag_items != ["npm-v*"]:
         where = text.count("\n", 0, tags.start()) + 1 if tags else 1
         problems.append(f"{where}: tag pattern is not npm-v* (found {tag_items or 'no tags'})")
-    if not re.search(r"^  workflow_dispatch:\s*$", text, re.M):
+    if not re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE):
         problems.append("1: workflow_dispatch trigger is missing")
 
     jobs = parse_jobs(lines)
@@ -136,7 +137,7 @@ CASES = [
 ]
 
 
-def self_test():
+def self_test() -> int:
     """Run the good file and each failure case. Return 0 when all pass, else 1."""
     failures = []
     if check_text(GOOD):
@@ -160,8 +161,7 @@ if __name__ == "__main__":
         print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
         sys.exit(2)
     PATH = sys.argv[1]
-    with open(PATH, encoding="utf-8") as handle:
-        PROBLEMS = check_text(handle.read())
+    PROBLEMS = check_text(Path(PATH).read_text(encoding="utf-8"))
     for problem in PROBLEMS:
         print(f"{PATH}:{problem}", file=sys.stderr)
     if PROBLEMS:
