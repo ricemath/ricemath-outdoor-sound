@@ -13,7 +13,25 @@ You write JavaScript or TypeScript. You need no knowledge of Rust. A WebAssembly
 
 ## Install
 
-The package `@ricemath/outdoor-sound` is private. It is not on the npm registry. You build the module from this repository and use the wrapper files in the folder `wasm/js/`.
+Install the package from npm. It holds the wrapper and the WebAssembly module:
+
+```sh
+npm install @ricemath/outdoor-sound
+```
+
+Then call `load()` with no argument. It loads the module file that comes with the package (Node 22 or later):
+
+```js
+import { load } from '@ricemath/outdoor-sound';
+
+const { f64 } = await load();
+const level = f64.pointSourceLevel(100, 1, 10);
+console.log(level);
+```
+
+See [docs/wasm.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/wasm.md) for the module layout. The licence is MIT OR Apache-2.0.
+
+To build the module yourself from this repository, use the folder `wasm/js/`:
 
 ```sh
 rustup target add wasm32-unknown-unknown

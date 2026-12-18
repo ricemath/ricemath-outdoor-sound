@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -31,8 +31,9 @@ test('npm tarball installs, loads with no argument, loads bytes, and holds only 
   run('bash', [join(root, 'wasm/build-npm.sh')], root);
   for (const name of pkg.files) await readFile(join(pkgDir, name));
 
-  const packed = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', await mkdtemp(join(tmpdir(), 'osp-pack-')), '--ignore-scripts'], pkgDir));
-  const tarball = join(packed[0].filename.startsWith('/') ? '' : '', packed[0].filename);
+  const packDir = await mkdtemp(join(tmpdir(), 'osp-pack-'));
+  t.after(() => rm(packDir, { recursive: true, force: true }));
+  const packed = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', packDir, '--ignore-scripts'], pkgDir));
   const listed = packed[0].files.map((f) => f.path);
   assert.ok(listed.includes('outdoor-sound.wasm'), 'tarball lists the .wasm file');
   const allowed = new Set([...pkg.files, 'package.json']);
@@ -42,8 +43,7 @@ test('npm tarball installs, loads with no argument, loads bytes, and holds only 
   const dir = await mkdtemp(join(tmpdir(), 'osp-install-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   await writeFile(join(dir, 'package.json'), '{"name":"consumer","private":true,"type":"module"}\n');
-  const tgz = packed[0].filename.startsWith('/') ? packed[0].filename : join(pkgDir, packed[0].filename);
-  assert.ok(tarball.length > 0);
+  const tgz = join(packDir, packed[0].filename);
   run('npm', ['install', '--offline', '--no-audit', '--no-fund', tgz], dir);
   assert.ok((await readdir(join(dir, 'node_modules/@ricemath/outdoor-sound'))).includes('outdoor-sound.wasm'));
 
@@ -68,5 +68,4 @@ test('npm tarball installs, loads with no argument, loads bytes, and holds only 
   const result = JSON.parse(run('node', ['check.mjs', JSON.stringify([row[2], row[4], row[5]])], dir));
   assert.equal(result.out[0], result.expected, 'load() with no argument matches the fixture');
   assert.equal(result.out[1], result.expected, 'load(bytes) matches the fixture');
-  void pathToFileURL;
 });
