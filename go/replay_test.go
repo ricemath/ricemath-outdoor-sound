@@ -108,7 +108,7 @@ func errorOK(want string, err error) bool {
 	return errors.Is(err, ErrNoValue)
 }
 
-func replayRows[T Float](t testing.TB, function string, f func(variant string, a []T) (T, error)) (rep report, lines []string) {
+func replayRows[T Float](t testing.TB, function string, f func(variant string, a []T) (T, error)) (summary report, lines []string) {
 	t.Helper()
 	tb := readTable[T](t)
 	c := func(name string) int { return tb.col(t, name) }
