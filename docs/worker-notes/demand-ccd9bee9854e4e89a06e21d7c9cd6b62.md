@@ -18,3 +18,4 @@ The writable-cache gate passed Java, WebAssembly and Fortran, then failed at Per
 The checkout has the expected Perl files. PATH selects a launcher find shim before /usr/bin/find; that shim truncates output used by the gate. Retrying the gate with standard system commands first on PATH and the writable cache, without changing repository code.
 Monitoring the gate with system commands first on PATH and writable tool caches. The Java tests passed in both focused and full runs; waiting for final remaining binding checks.
 Monitoring the gate with system commands first on PATH and writable tool caches. The Java tests passed in both focused and full runs; waiting for final remaining binding checks.
+Monitoring the gate with system commands first on PATH and writable tool caches. The Java tests passed in both focused and full runs; waiting for final remaining binding checks.
