@@ -24,3 +24,4 @@ Monitoring the gate with system commands first on PATH and writable tool caches.
 Monitoring the gate with system commands first on PATH and writable tool caches. The Java tests passed in both focused and full runs; waiting for final remaining binding checks.
 Monitoring the gate with system commands first on PATH and writable tool caches. The Java tests passed in both focused and full runs; waiting for final remaining binding checks.
 The system-first PATH passed Perl but selected a Node build without TypeScript support, stopping Excel tests. Restoring the original tool PATH and overriding only find to use /usr/bin/find will preserve the installed TypeScript-capable Node.
+Monitoring the final gate retry with the original Node, standard find and writable caches. No source changes; remaining work is complete gate validation and final base-equality check.
