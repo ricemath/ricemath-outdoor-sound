@@ -597,6 +597,21 @@ target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+step "Java: Java 22 FFM binding, strict lint, header coverage, replay, errors and four threads"
+require_tool javac
+require_tool java
+require_tool javadoc
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/classes \
+  java/src/main/java/com/ricemath/outdoorsound/*.java java/src/test/java/com/ricemath/outdoorsound/*.java
+JAVA_LIB="$PWD/target/release/libricemath_outdoor_sound_capi.so"
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.BindingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.LoaderTest
+javadoc --release 22 -quiet -Werror -Xdoclint:all -d target/java/javadoc \
+  java/src/main/java/com/ricemath/outdoorsound/*.java
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 require_tool node
 require_target wasm32-unknown-unknown

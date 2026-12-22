@@ -67,7 +67,7 @@ public final class Example {
 Output:
 
 ```text
-Receiver: 55.028 dB
+Receiver: 55.029 dB
 INVALID_INPUT: relative_humidity
 ```
 

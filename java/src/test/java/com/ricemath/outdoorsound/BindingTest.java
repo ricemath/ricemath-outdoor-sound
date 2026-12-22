@@ -175,7 +175,7 @@ public final class BindingTest {
         }
         check(Double.isFinite(OutdoorSound.pointSourceLevel(100, 1, 50)), "process recovers");
         check(OutdoorSound.errorKind(769) == OutdoorSoundException.Kind.INVALID_INPUT, "kind query");
-        check(OutdoorSound.errorKindName(769).equals("INVALID_INPUT"), "kind name");
+        check(OutdoorSound.errorKindName(769).equals("invalid_input"), "kind name");
         check(OutdoorSound.errorKind(255) == OutdoorSoundException.Kind.UNKNOWN_ERROR, "unknown kind");
         System.out.println("errors: kind, fields, numeric presence and recovery passed");
     }
