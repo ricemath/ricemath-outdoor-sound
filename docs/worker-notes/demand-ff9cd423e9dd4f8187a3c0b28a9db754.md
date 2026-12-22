@@ -3,3 +3,4 @@ Read the repository plan and rules; preserve the existing binding and platform m
 Start with loader/package checks, add packaging and metadata, then run the offline project gate.
 No publication, remote changes, fixture edits, or dependency changes are planned.
 Added loader regression checks first; Java compiles, but native artifacts must be built before exercising the intended regression. Existing matrix has five platforms, including Windows x86_64 only; preserve it exactly.
+Implemented normalized jar resources, shutdown unloading/cleanup, Maven metadata and attached jars, five-runner native collection/replay, and tag-only Central publishing with secret and existing-version checks. Focused Java checks are running; next validate workflow structure and the full offline gate.

@@ -9,6 +9,28 @@ Use Java 22 or later. No JNI or extra Java package is needed.
 
 ## Install and run
 
+Add the bundled jar from Maven Central (after the owner publishes this version):
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-outdoor-sound</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+For Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-outdoor-sound:0.1.2'
+```
+
+Run with `--enable-native-access=ALL-UNNAMED`. The jar includes Linux x86_64 and aarch64,
+macOS x86_64 and aarch64, and Windows x86_64. No separate C installation is needed
+on these platforms. Windows aarch64 is not bundled.
+
+To compile from source instead:
+
 Get the Java source and C library for the same release from the
 [Java directory](https://github.com/ricemath/ricemath-outdoor-sound/tree/main/java).
 Compile the Java classes and use the C shared library for your operating system and processor.
@@ -33,12 +55,13 @@ The loader checks, in order:
 3. A resource at `/native/<os>-<arch>/<file>` in the jar or class path.
 4. `java.library.path`, then the operating system library search path.
 
-`<os>` is `linux`, `macos` or `windows`; `<arch>` is Java's `os.arch`, for example `amd64` or `aarch64`.
+`<os>` is `linux`, `macos` or `windows`; `<arch>` is `x86_64` or `aarch64` (Java aliases `amd64` and `arm64` are normalized).
 The file is `libricemath_outdoor_sound_capi.so` on Linux,
 `libricemath_outdoor_sound_capi.dylib` on macOS, or `ricemath_outdoor_sound_capi.dll` on Windows.
 A selected property or environment file that cannot load raises `UnsatisfiedLinkError`.
-The message names the property and expected file.
-A packed library is extracted to a temporary file and removed when the process exits.
+The message names the platform, property and expected file.
+A packed library is extracted into a private temporary directory. A shutdown hook unloads it
+and removes the file and directory when the process exits normally.
 
 ## Example
 

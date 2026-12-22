@@ -76,7 +76,8 @@ jobs:
         run: |
           mvn -B -f java/pom.xml verify
           mkdir -p target/java/tests
-          javac --release 22 -Xlint:all -Werror -cp java/target/ricemath-outdoor-sound-*.jar -d target/java/tests java/src/test/java/com/ricemath/outdoorsound/*.java
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          javac --release 22 -Xlint:all -Werror -cp "java/target/ricemath-outdoor-sound-${version}.jar" -d target/java/tests java/src/test/java/com/ricemath/outdoorsound/*.java
           java -cp target/java/tests com.ricemath.outdoorsound.PackageTest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
