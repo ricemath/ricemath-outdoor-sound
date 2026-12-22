@@ -7,3 +7,5 @@ The XLL page already has dedicated C harness validation in excel-xll/tests/docs.
 The first gate stopped after the ARM64 checks because editing the running shell script shifted its read position (ep: command not found). Restarting the unchanged saved gate; page-check self-tests and base equality already pass.
 The restarted gate passed prerequisites, shared-page checks, lint and the first Rust tests. Focused Java compilation, fixture replay, loader and Javadoc checks are running separately to verify the retained acceptance criteria promptly.
 Focused Java checks passed: 53 exports, 958 double and 957 float fixture rows, error details, four threads, loader precedence, README example/output and warning-free Javadoc. Waiting for the restarted full gate to finish.
+Gate monitoring continues; Java-focused checks remain green, and the full gate has passed Rust and Python checks. No source changes while the gate runs.
+The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in target/cache so validation tools can write their caches inside the checkout.
