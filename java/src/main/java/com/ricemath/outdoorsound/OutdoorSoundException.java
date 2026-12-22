@@ -25,15 +25,25 @@ public final class OutdoorSoundException extends RuntimeException {
         }
     }
 
+    /** Copied C detail: kind. */
     private final Kind kind;
+    /** Copied C detail: set. */
     private final int set;
+    /** Copied C detail: parameterPosition. */
     private final int parameterPosition;
+    /** Copied C detail: expected. */
     private final long expected;
+    /** Copied C detail: found. */
     private final long found;
+    /** Copied C detail: index. */
     private final long index;
+    /** Copied C detail: expectedValue. */
     private final double expectedValue;
+    /** Copied C detail: foundValue. */
     private final double foundValue;
+    /** Copied C detail: field. */
     private final String field;
+    /** Copied C detail: reason. */
     private final String reason;
 
     OutdoorSoundException(MemorySegment detail) {
@@ -52,34 +62,49 @@ public final class OutdoorSoundException extends RuntimeException {
         reason = detail.asSlice(80, 128).getString(0);
     }
 
-    /** Returns the C failure kind. @return the kind */
+    /** Returns the C failure kind.
+     * @return the kind */
     public Kind kind() { return kind; }
-    /** Returns the C numeric presence bits. @return the bit mask */
+    /** Returns the C numeric presence bits.
+     * @return the bit mask */
     public int set() { return set; }
-    /** Returns the one-based C parameter position, or zero if unknown. @return the position */
+    /** Returns the one-based C parameter position, or zero if unknown.
+     * @return the position */
     public int parameterPosition() { return parameterPosition; }
-    /** Returns the expected count, meaningful when present. @return the count bits */
+    /** Returns the expected count, meaningful when present.
+     * @return the count bits */
     public long expected() { return expected; }
-    /** Returns the found count, meaningful when present. @return the count bits */
+    /** Returns the found count, meaningful when present.
+     * @return the count bits */
     public long found() { return found; }
-    /** Returns the failing index, meaningful when present. @return the index bits */
+    /** Returns the failing index, meaningful when present.
+     * @return the index bits */
     public long index() { return index; }
-    /** Returns the expected numeric value, meaningful when present. @return the value */
+    /** Returns the expected numeric value, meaningful when present.
+     * @return the value */
     public double expectedValue() { return expectedValue; }
-    /** Returns the found numeric value, meaningful when present. @return the value */
+    /** Returns the found numeric value, meaningful when present.
+     * @return the value */
     public double foundValue() { return foundValue; }
-    /** Returns the failing C argument name. @return the field */
+    /** Returns the failing C argument name.
+     * @return the field */
     public String field() { return field; }
-    /** Returns the C explanation. @return the reason */
+    /** Returns the C explanation.
+     * @return the reason */
     public String reason() { return reason; }
-    /** Tests presence of the expected count. @return whether present */
+    /** Tests presence of the expected count.
+     * @return whether present */
     public boolean hasExpected() { return (set & 1) != 0; }
-    /** Tests presence of the found count. @return whether present */
+    /** Tests presence of the found count.
+     * @return whether present */
     public boolean hasFound() { return (set & 2) != 0; }
-    /** Tests presence of the index. @return whether present */
+    /** Tests presence of the index.
+     * @return whether present */
     public boolean hasIndex() { return (set & 4) != 0; }
-    /** Tests presence of the expected value. @return whether present */
+    /** Tests presence of the expected value.
+     * @return whether present */
     public boolean hasExpectedValue() { return (set & 8) != 0; }
-    /** Tests presence of the found value. @return whether present */
+    /** Tests presence of the found value.
+     * @return whether present */
     public boolean hasFoundValue() { return (set & 16) != 0; }
 }

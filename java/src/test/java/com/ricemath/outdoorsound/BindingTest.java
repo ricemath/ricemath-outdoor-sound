@@ -168,8 +168,9 @@ public final class BindingTest {
             OutdoorSound.aWeightedLevel(new double[] {60, 70}, new double[] {0});
             throw new AssertionError("missing length error");
         } catch (OutdoorSoundException error) {
-            check(error.hasExpected() && error.hasFound(), "presence bits");
-            check(error.expected() == 2 && error.found() == 1, "length detail");
+            check(!error.hasExpected() && !error.hasFound() && error.set() == 0, "absent counts");
+            check(error.expected() == 0 && error.found() == 0, "cleared numeric detail");
+            check(error.parameterPosition() == 3 && error.field().equals("a_corrections"), "C position");
             check(!error.hasIndex() && !error.hasExpectedValue() && !error.hasFoundValue(), "absent fields");
         }
         check(Double.isFinite(OutdoorSound.pointSourceLevel(100, 1, 50)), "process recovers");
