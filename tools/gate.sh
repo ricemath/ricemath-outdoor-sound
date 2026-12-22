@@ -622,10 +622,13 @@ mkdir -p "target/java/resources/native/linux-$JAVA_ARCH" target/java/library-cla
 cp "$JAVA_LIB" "target/java/resources/native/linux-$JAVA_ARCH/"
 javac --release 22 -Xlint:all -Werror -d target/java/library-classes java/src/main/java/com/ricemath/outdoorsound/*.java
 jar --create --file target/java/ricemath-outdoor-sound.jar -C target/java/library-classes . -C target/java/resources .
+mkdir -p target/java/jar-tests
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-outdoor-sound.jar \
+  -d target/java/jar-tests java/src/test/java/com/ricemath/outdoorsound/*.java
 env -u RICEMATH_OUTDOOR_SOUND_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
   -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
   java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
-  -cp target/java/ricemath-outdoor-sound.jar:target/java/classes com.ricemath.outdoorsound.BindingTest
+  -cp target/java/ricemath-outdoor-sound.jar:target/java/jar-tests com.ricemath.outdoorsound.BindingTest
 
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
