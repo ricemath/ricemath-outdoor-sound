@@ -56,7 +56,8 @@ def public_names(root: Path) -> set[str]:
 
 def normalize(name: str, *, go: bool = False) -> str:
     """Match Rust, Go and camel-case spellings of a callable name."""
-    name = name.rsplit(".", 1)[-1].rsplit("::", 1)[-1].replace("_", "").lower().removeprefix("rmoutdoorsound")
+    name = name.rsplit(".", 1)[-1].rsplit("::", 1)[-1]
+    name = name.replace("_", "").lower().removeprefix("rmoutdoorsound")
     return name.removeprefix("new") if go and name != "new" else name
 
 
