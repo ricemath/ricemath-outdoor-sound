@@ -3,3 +3,5 @@ I will inspect the inherited change to docs/excel-xll.md and restore its authori
 I will preserve the Java implementation and run the declared project gate for evidence.
 Restored docs/excel-xll.md byte for byte from the declared base; page-check self-tests pass without further changes. Next I will run the complete gate, including the Java checks.
 Correction: the page-check self-test failed on the restored legacy XLL format; the initial note incorrectly said it passed. The gate continued because its page checks use an AND list. I am checking the existing XLL validation before choosing a scoped correction.
+The XLL page already has dedicated C harness validation in excel-xll/tests/docs.h. Kept that legacy page out of the shared-format checker and made either shared page-check failure stop the gate. Both page checks now pass; the full gate is still running.
+The first gate stopped after the ARM64 checks because editing the running shell script shifted its read position (ep: command not found). Restarting the unchanged saved gate; page-check self-tests and base equality already pass.

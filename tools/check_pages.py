@@ -136,7 +136,10 @@ def check(root: Path) -> list[str]:
     paths = {root / name for name in ("README.md", "python/README.md", "wasm/js/README.md",
                                      "go/README.md", "fortran/README.md", "java/README.md",
                                      "r/README.md")}
-    paths.update((root / "docs").glob("*.md"))
+    # The legacy XLL page has its own format; excel-xll/tests/docs.h checks
+    # its function coverage and executable examples in the gate's C harness.
+    paths.update(path for path in (root / "docs").glob("*.md")
+                 if path.name != "excel-xll.md")
     paths.update((root / "docs/pages").glob("*.md"))
     for path in sorted(paths):
         if path.is_file():
