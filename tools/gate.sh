@@ -31,7 +31,7 @@ cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is 
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs java/maven-workflow.test.mjs
 
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JS'
@@ -612,6 +612,24 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB"
   -cp target/java/classes com.ricemath.outdoorsound.LoaderTest
 javadoc --release 22 -quiet -Werror -Xdoclint:all -d target/java/javadoc \
   java/src/main/java/com/ricemath/outdoorsound/*.java
+
+step "Java: Maven metadata and replay from the jar without library overrides"
+require_tool jar
+java -cp target/java/classes com.ricemath.outdoorsound.LoaderTest metadata
+JAVA_ARCH=$(uname -m)
+case "$JAVA_ARCH" in amd64) JAVA_ARCH=x86_64 ;; arm64) JAVA_ARCH=aarch64 ;; esac
+mkdir -p "target/java/resources/native/linux-$JAVA_ARCH" target/java/library-classes
+cp "$JAVA_LIB" "target/java/resources/native/linux-$JAVA_ARCH/"
+javac --release 22 -Xlint:all -Werror -d target/java/library-classes java/src/main/java/com/ricemath/outdoorsound/*.java
+jar --create --file target/java/ricemath-outdoor-sound.jar -C target/java/library-classes . -C target/java/resources .
+mkdir -p target/java/jar-tests
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-outdoor-sound.jar \
+  -d target/java/jar-tests java/src/test/java/com/ricemath/outdoorsound/*.java
+env -u RICEMATH_OUTDOOR_SOUND_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/java/ricemath-outdoor-sound.jar:target/java/jar-tests com.ricemath.outdoorsound.BindingTest
+
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 require_tool node
