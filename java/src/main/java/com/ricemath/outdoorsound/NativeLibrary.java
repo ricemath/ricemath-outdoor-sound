@@ -6,6 +6,7 @@ import java.lang.foreign.SymbolLookup;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Locale;
 
 final class NativeLibrary {
@@ -27,6 +28,18 @@ final class NativeLibrary {
         return SymbolLookup.libraryLookup(path.toAbsolutePath(), Arena.global());
     }
 
+    static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : os;
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
     // Only the selected C library is loaded; its symbols live for the process lifetime.
     @SuppressWarnings("restricted")
     private static SymbolLookup load() {
@@ -34,12 +47,16 @@ final class NativeLibrary {
         if (path == null || path.isBlank()) path = System.getenv(ENVIRONMENT);
         try {
             if (path != null && !path.isBlank()) return open(Path.of(path));
-            String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
-            os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : os;
-            String resource = "/native/" + os + "-" + System.getProperty("os.arch") + "/" + FILE;
+            String resource = "/native/" + platform() + "/" + FILE;
             try (var stream = NativeLibrary.class.getResourceAsStream(resource)) {
                 if (stream != null) {
-                    Path extracted = Files.createTempFile("ricemath-outdoor-sound-", "-" + FILE);
+                    Path folder = System.getProperty("os.name").startsWith("Windows")
+                            ? Files.createTempDirectory("ricemath-outdoor-sound-")
+                            : Files.createTempDirectory("ricemath-outdoor-sound-",
+                                    PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+                    // Reverse registration order removes the library before its directory.
+                    folder.toFile().deleteOnExit();
+                    Path extracted = folder.resolve(FILE);
                     extracted.toFile().deleteOnExit();
                     Files.copy(stream, extracted, StandardCopyOption.REPLACE_EXISTING);
                     return open(extracted);
@@ -52,7 +69,7 @@ final class NativeLibrary {
             }
             return SymbolLookup.libraryLookup(FILE, Arena.global());
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError failure) {
-            var error = new UnsatisfiedLinkError("Cannot load " + FILE + ". Set -D" + PROPERTY
+            var error = new UnsatisfiedLinkError("Cannot load " + FILE + " for " + platform() + ". Set -D" + PROPERTY
                     + "=/absolute/path/" + FILE + " or " + ENVIRONMENT
                     + "; otherwise provide the packed native library or use java.library.path. "
                     + failure.getMessage());
