@@ -186,7 +186,7 @@ python3 -I - <<'PY_WHEELS'
 import re
 from pathlib import Path
 
-PIN = re.compile(r"^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-f]{40} # v\S+$")
+PIN = re.compile(r"^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-f]{40} # (?:v\S+|stable)$")
 
 
 def fail(message):
