@@ -56,13 +56,13 @@ def public_names(root: Path) -> set[str]:
 
 def normalize(name: str, *, go: bool = False) -> str:
     """Match Rust, Go and camel-case spellings of a callable name."""
-    name = name.rsplit("::", 1)[-1].replace("_", "").lower().removeprefix("rmoutdoorsound")
+    name = name.rsplit(".", 1)[-1].rsplit("::", 1)[-1].replace("_", "").lower().removeprefix("rmoutdoorsound")
     return name.removeprefix("new") if go and name != "new" else name
 
 
 def sections(text: str) -> list[tuple[str, str]]:
     """Read callable headings and their following text."""
-    parts = re.split(r"^### +`?([\w:]+)`?[^\n]*\n", text, flags=re.MULTILINE)
+    parts = re.split(r"^### +`?([\w:.]+)`?[^\n]*\n", text, flags=re.MULTILINE)
     return list(zip(parts[1::2], parts[2::2], strict=True))
 
 
@@ -161,7 +161,7 @@ def self_test() -> None:
     for changed, fault in cases:
         errors = check_page("sample.md", changed, reference)
         assert any("sample.md:" in error and fault in error for error in errors), errors
-    for spelling in ("sound_level", "SoundLevel", "soundLevel"):
+    for spelling in ("sound_level", "SoundLevel", "soundLevel", "OUTDOORSOUND.SOUND_LEVEL"):
         assert not check_page("sample.md", page.replace("SoundLevel", spelling), reference)
     assert not check_page("go/README.md", page.replace("SoundLevel", "NewSoundLevel"), reference)
     missing = page.replace("### SoundLevel", "Not in this language: sound_level\n### Other")
