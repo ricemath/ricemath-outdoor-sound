@@ -29,7 +29,7 @@ public final class LoaderTest {
         builder.environment().remove("RICEMATH_OUTDOOR_SOUND_LIB");
         builder.environment().remove("LD_LIBRARY_PATH");
         builder.environment().remove("DYLD_LIBRARY_PATH");
-        if (environment != null) builder.environment().put("RICEMATH_OUTDOOR_SOUND_LIB", environment);
+        if (environment != null && !environment.equals("unsupported")) builder.environment().put("RICEMATH_OUTDOOR_SOUND_LIB", environment);
         Process process = builder.start();
         if (!process.waitFor(10, TimeUnit.SECONDS)) {
             process.destroyForcibly();

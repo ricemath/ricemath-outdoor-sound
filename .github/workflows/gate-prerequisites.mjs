@@ -339,3 +339,43 @@ test('given Maven workflow, when its matrix is checked, then native and replay r
   assert.match(workflow, /unset RICEMATH_OUTDOOR_SOUND_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH/);
   assert.match(workflow, /java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp .* com.ricemath.outdoorsound.BindingTest/);
 });
+
+test('given Central responses, when checking the version, then only 404 permits publishing', () => {
+  const root = fileURLToPath(new URL('../..', import.meta.url));
+  const script = `
+import contextlib, io, os, runpy, tempfile, urllib.error
+from unittest.mock import patch
+module = runpy.run_path('java/ci.py')
+version = __import__('xml.etree.ElementTree', fromlist=['parse']).parse('java/pom.xml').getroot().findtext('{*}version')
+with tempfile.TemporaryDirectory() as folder:
+    output = os.path.join(folder, 'output')
+    with patch.dict(os.environ, {'GITHUB_REF_NAME': 'v' + version, 'GITHUB_OUTPUT': output}):
+        for code, expected in [(200, 'true'), (404, 'false'), (401, None), (429, None), (500, None)]:
+            def response(*args, **kwargs):
+                if code != 200:
+                    raise urllib.error.HTTPError('test', code, 'test response', {}, None)
+                return contextlib.nullcontext()
+            try:
+                with patch('urllib.request.urlopen', response):
+                    module['central']()
+            except urllib.error.HTTPError as error:
+                assert expected is None and error.code == code
+            else:
+                assert expected is not None
+                with open(output) as stream:
+                    assert stream.read().splitlines()[-1] == 'exists=' + expected
+        with patch.dict(os.environ, {'GITHUB_REF_NAME': 'vWRONG'}), patch('urllib.request.urlopen') as request:
+            try:
+                module['central']()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('mismatched tag accepted')
+            request.assert_not_called()
+print('CENTRAL CHECK GREEN: existing version, 404, auth/rate/server errors, mismatched tag')
+`;
+  const result = spawnSync('python3', ['-I', '-c', script], { cwd: root, encoding: 'utf8', timeout: 5000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /CENTRAL CHECK GREEN/);
+});
