@@ -45,4 +45,3 @@ The citations of the equations. The Read column says whether the authors read th
 | Delany and Bazley (1970) | porous ground impedance | none |
 | Kurze and Anderson (1971) | barrier attenuation approximation | none |
 | Maekawa (1968) | barrier attenuation curve | none |
-| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
