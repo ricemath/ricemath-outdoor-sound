@@ -12,3 +12,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Rerun
 Monitoring the full gate with a writable cache; no further source changes are needed for the retained scope finding. Waiting for the gate result.
 Monitoring the full gate with a writable cache; no further source changes are needed for the retained scope finding. Waiting for the gate result.
 Monitoring the full gate with a writable cache; no further source changes are needed for the retained scope finding. Waiting for the gate result.
+Monitoring the full gate with a writable cache; no further source changes are needed for the retained scope finding. Waiting for the gate result.
