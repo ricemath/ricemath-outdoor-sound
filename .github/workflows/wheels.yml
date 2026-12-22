@@ -125,26 +125,28 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
-      - name: Check the version against the tag
+      - name: Check that the version of python/pyproject.toml is the tag
         shell: bash
         run: |
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
           tag="${GITHUB_REF_NAME#py-v}"
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')"
           if [ "$version" != "$tag" ]; then
-            echo "ERROR: python/pyproject.toml version $version does not match tag py-v$tag" >&2
+            echo "version $version in python/pyproject.toml is not the tag $tag" >&2
             exit 1
           fi
-      - name: Check the file names
+      - name: Check that every file in dist is a pyrmathoutdoorsound package
         shell: bash
         run: |
-          count=0
-          for f in dist/*; do
+          shopt -s nullglob
+          files=(dist/*)
+          if [ "${#files[@]}" -eq 0 ]; then echo "dist is empty" >&2; exit 1; fi
+          for f in "${files[@]}"; do
             case "$(basename "$f")" in
-              pyrmathoutdoorsound-*) count=$((count + 1)) ;;
-              *) echo "ERROR: unexpected file in dist: $f" >&2; exit 1 ;;
+              pyrmathoutdoorsound-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
             esac
           done
-          [ "$count" -gt 0 ] || { echo "ERROR: no wheels in dist" >&2; exit 1; }
-      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+      - name: Publish to PyPI with trusted publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
