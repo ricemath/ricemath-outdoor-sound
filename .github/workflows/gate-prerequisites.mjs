@@ -303,3 +303,39 @@ test('given the token at job level or in a second step, when the release workflo
   }
   assertTokenOnlyInPublishStep(workflow.slice(workflow.indexOf('\n  publish-crate:\n')), workflow);
 });
+
+test('given Maven workflow, when inspected, then only v tags publish with pinned actions', (t) => {
+  const workflow = readFileSync(new URL('./maven.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:/m);
+  const publish = workflow.slice(workflow.indexOf('\n  publish:\n'));
+  assert.match(publish, /needs: replay/);
+  assert.match(publish, /if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith\(github.ref_name, 'v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /python java\/ci.py central/);
+  assert.match(publish, /maven-central secret \$name is required/);
+  assert.match(publish, /if: steps.central.outputs.exists == 'false'/);
+  assert.match(publish, /-Pcentral deploy/);
+  assert.doesNotMatch(workflow, /uses:.*ricemath\/|uses:.*\.github\/workflows\//);
+  const result = checkWorkflow(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('given Maven workflow, when its matrix is checked, then native and replay runners match C release', () => {
+  const workflow = readFileSync(new URL('./maven.yml', import.meta.url), 'utf8');
+  const release = readFileSync(new URL('./c-release.yml', import.meta.url), 'utf8');
+  const matrix = (text) => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(matrix(workflow), matrix(release));
+  for (const [, os] of matrix(release)) {
+    assert.ok(workflow.includes(`os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]`));
+    assert.ok(workflow.includes(os));
+  }
+  for (const name of ['linux-x86_64', 'linux-aarch64', 'macos-x86_64', 'macos-aarch64', 'windows-x86_64']) {
+    assert.ok(workflow.includes(`platform: ${name}`));
+  }
+  assert.match(workflow, /pattern: native-\*\n\s+merge-multiple: true\n\s+path: java\/src\/main\/resources\/native/);
+  assert.match(workflow, /needs: package/);
+  assert.match(workflow, /name: java-jars/);
+  assert.match(workflow, /unset RICEMATH_OUTDOOR_SOUND_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH/);
+  assert.match(workflow, /java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp .* com.ricemath.outdoorsound.BindingTest/);
+});
