@@ -1,0 +1,799 @@
+package com.ricemath.outdoorsound;
+
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
+import java.lang.foreign.MemorySegment;
+import java.lang.invoke.MethodHandle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
+import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_DOUBLE;
+import static java.lang.foreign.ValueLayout.JAVA_FLOAT;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
+
+/** Outdoor propagation equations over the C library. All quantities use SI units.
+ * Numeric calls own a confined arena and retain no input or output memory.
+ * Shared method handles and the loaded library may be used concurrently.
+ */
+public final class OutdoorSound {
+    private static final Linker LINKER = Linker.nativeLinker();
+    private static final MemoryLayout SIZE_T = LINKER.canonicalLayouts().get("size_t");
+    private static final ConcurrentMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+
+    /** A double precision complex result.
+     * @param re real component
+     * @param im imaginary component
+     */
+    public record Complex(double re, double im) { }
+
+    /** A single precision complex result.
+     * @param re real component
+     * @param im imaginary component
+     */
+    public record ComplexF32(float re, float im) { }
+
+    private OutdoorSound() { }
+
+    private static Object size(int length) {
+        if (SIZE_T.byteSize() == Long.BYTES) return Long.valueOf(length);
+        return Integer.valueOf(length);
+    }
+
+    private static void pair(int length, String name) {
+        if (length != 2) throw new IllegalArgumentException(name + " must have exactly two components");
+    }
+
+    // The C header fixes this native signature or static zero-terminated text lifetime.
+    @SuppressWarnings("restricted")
+    private static MethodHandle handle(String name, FunctionDescriptor descriptor) {
+        return HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
+                NativeLibrary.lookup().find(key).orElseThrow(
+                        () -> new UnsatisfiedLinkError("Missing C symbol: " + key)), descriptor));
+    }
+
+    private static Object invoke(MethodHandle handle, List<Object> args) {
+        try { return handle.invokeWithArguments(args); }
+        catch (RuntimeException | Error failure) { throw failure; }
+        catch (Throwable failure) { throw new IllegalStateException("Native invocation failed", failure); }
+    }
+
+    private static double[] calculate(String symbol, boolean single, boolean complex,
+                                      MemoryLayout[] inputLayouts, Object... inputs) {
+        var layouts = new ArrayList<MemoryLayout>(List.of(inputLayouts));
+        layouts.add(ADDRESS);
+        layouts.add(ADDRESS);
+        MethodHandle method = handle(symbol, FunctionDescriptor.of(JAVA_INT, layouts.toArray(MemoryLayout[]::new)));
+        try (Arena arena = Arena.ofConfined()) {
+            var args = new ArrayList<Object>();
+            for (Object input : inputs) {
+                if (input instanceof double[] a) {
+                    MemorySegment segment = arena.allocate(Math.max(1, a.length) * (long) Double.BYTES, Double.BYTES);
+                    MemorySegment.copy(a, 0, segment, JAVA_DOUBLE, 0, a.length);
+                    args.add(segment);
+                } else if (input instanceof float[] a) {
+                    MemorySegment segment = arena.allocate(Math.max(1, a.length) * (long) Float.BYTES, Float.BYTES);
+                    MemorySegment.copy(a, 0, segment, JAVA_FLOAT, 0, a.length);
+                    args.add(segment);
+                } else args.add(input);
+            }
+            MemorySegment out = arena.allocate((single ? Float.BYTES : Double.BYTES) * (complex ? 2L : 1L),
+                    single ? Float.BYTES : Double.BYTES);
+            MemorySegment detail = arena.allocate(208, 8);
+            args.add(out);
+            args.add(detail);
+            int status = (int) invoke(method, args);
+            if (status != 0) throw new OutdoorSoundException(detail);
+            return single ? new double[] {out.get(JAVA_FLOAT, 0), complex ? out.get(JAVA_FLOAT, 4) : 0}
+                    : new double[] {out.get(JAVA_DOUBLE, 0), complex ? out.get(JAVA_DOUBLE, 8) : 0};
+        }
+    }
+
+    /** Returns the error kind for an encoded C status.
+     * @param code encoded C status
+     * @return the kind, never a numeric status
+     */
+    public static OutdoorSoundException.Kind errorKind(int code) {
+        int kind = (int) invoke(handle("rm_outdoorsound_error_kind", FunctionDescriptor.of(JAVA_INT, JAVA_INT)),
+                List.of(code));
+        return OutdoorSoundException.Kind.fromCode(kind);
+    }
+
+    /** Returns the C error kind name.
+     * @param code encoded C status
+     * @return a Java copy of the static C name
+     */
+    // The C header fixes this native signature or static zero-terminated text lifetime.
+    @SuppressWarnings("restricted")
+    public static String errorKindName(int code) {
+        MemorySegment text = (MemorySegment) invoke(handle("rm_outdoorsound_error_kind_name",
+                FunctionDescriptor.of(ADDRESS, JAVA_INT)), List.of(code));
+        return text.reinterpret(4096).getString(0);
+    }
+
+    /** Returns the version of the loaded C library.
+     * @return the version string
+     */
+    // The C header fixes this native signature or static zero-terminated text lifetime.
+    @SuppressWarnings("restricted")
+    public static String version() {
+        MemorySegment text = (MemorySegment) invoke(handle("rm_outdoorsound_version",
+                FunctionDescriptor.of(ADDRESS)), List.of());
+        return text.reinterpret(4096).getString(0);
+    }
+
+    /** Saturation pressure ratio at temperature in kelvin.
+     * @param temperature temperature
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double saturationPressureRatio(double temperature) {
+        double[] result = calculate("rm_outdoorsound_saturation_pressure_ratio", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE}, temperature);
+        return result[0];
+    }
+
+    /** Saturation pressure ratio at temperature in kelvin.
+     * @param temperature temperature
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float saturationPressureRatio(float temperature) {
+        double[] result = calculate("rm_outdoorsound_saturation_pressure_ratio_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT}, temperature);
+        return (float) result[0];
+    }
+
+    /** Water vapour molar concentration in percent.
+     * @param relativeHumidity relative humidity
+     * @param temperature temperature
+     * @param pressure pressure
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double molarConcentrationWaterVapour(double relativeHumidity, double temperature, double pressure) {
+        double[] result = calculate("rm_outdoorsound_molar_concentration_water_vapour", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, relativeHumidity, temperature, pressure);
+        return result[0];
+    }
+
+    /** Water vapour molar concentration in percent.
+     * @param relativeHumidity relative humidity
+     * @param temperature temperature
+     * @param pressure pressure
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float molarConcentrationWaterVapour(float relativeHumidity, float temperature, float pressure) {
+        double[] result = calculate("rm_outdoorsound_molar_concentration_water_vapour_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, relativeHumidity, temperature, pressure);
+        return (float) result[0];
+    }
+
+    /** Oxygen relaxation frequency in hertz.
+     * @param molarConcentration molar concentration
+     * @param pressure pressure
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double relaxationFrequencyOxygen(double molarConcentration, double pressure) {
+        double[] result = calculate("rm_outdoorsound_relaxation_frequency_oxygen", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE}, molarConcentration, pressure);
+        return result[0];
+    }
+
+    /** Oxygen relaxation frequency in hertz.
+     * @param molarConcentration molar concentration
+     * @param pressure pressure
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float relaxationFrequencyOxygen(float molarConcentration, float pressure) {
+        double[] result = calculate("rm_outdoorsound_relaxation_frequency_oxygen_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT}, molarConcentration, pressure);
+        return (float) result[0];
+    }
+
+    /** Nitrogen relaxation frequency in hertz.
+     * @param molarConcentration molar concentration
+     * @param temperature temperature
+     * @param pressure pressure
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double relaxationFrequencyNitrogen(double molarConcentration, double temperature, double pressure) {
+        double[] result = calculate("rm_outdoorsound_relaxation_frequency_nitrogen", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, molarConcentration, temperature, pressure);
+        return result[0];
+    }
+
+    /** Nitrogen relaxation frequency in hertz.
+     * @param molarConcentration molar concentration
+     * @param temperature temperature
+     * @param pressure pressure
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float relaxationFrequencyNitrogen(float molarConcentration, float temperature, float pressure) {
+        double[] result = calculate("rm_outdoorsound_relaxation_frequency_nitrogen_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, molarConcentration, temperature, pressure);
+        return (float) result[0];
+    }
+
+    /** Atmospheric attenuation coefficient in dB/m.
+     * @param frequency frequency
+     * @param temperature temperature
+     * @param relativeHumidity relative humidity
+     * @param pressure pressure
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double attenuationCoefficient(double frequency, double temperature, double relativeHumidity, double pressure) {
+        double[] result = calculate("rm_outdoorsound_attenuation_coefficient", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, frequency, temperature, relativeHumidity, pressure);
+        return result[0];
+    }
+
+    /** Atmospheric attenuation coefficient in dB/m.
+     * @param frequency frequency
+     * @param temperature temperature
+     * @param relativeHumidity relative humidity
+     * @param pressure pressure
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float attenuationCoefficient(float frequency, float temperature, float relativeHumidity, float pressure) {
+        double[] result = calculate("rm_outdoorsound_attenuation_coefficient_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, frequency, temperature, relativeHumidity, pressure);
+        return (float) result[0];
+    }
+
+    /** Signed path difference over a thin barrier edge.
+     * @param source source; two components
+     * @param edge edge; two components
+     * @param receiver receiver; two components
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double barrierPathDifference(double[] source, double[] edge, double[] receiver) {
+        Objects.requireNonNull(source, "source");
+        pair(source.length, "source");
+        Objects.requireNonNull(edge, "edge");
+        pair(edge.length, "edge");
+        Objects.requireNonNull(receiver, "receiver");
+        pair(receiver.length, "receiver");
+        double[] result = calculate("rm_outdoorsound_barrier_path_difference", false, false,
+                new MemoryLayout[] {ADDRESS, ADDRESS, ADDRESS}, source, edge, receiver);
+        return result[0];
+    }
+
+    /** Signed path difference over a thin barrier edge.
+     * @param source source; two components
+     * @param edge edge; two components
+     * @param receiver receiver; two components
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float barrierPathDifference(float[] source, float[] edge, float[] receiver) {
+        Objects.requireNonNull(source, "source");
+        pair(source.length, "source");
+        Objects.requireNonNull(edge, "edge");
+        pair(edge.length, "edge");
+        Objects.requireNonNull(receiver, "receiver");
+        pair(receiver.length, "receiver");
+        double[] result = calculate("rm_outdoorsound_barrier_path_difference_f32", true, false,
+                new MemoryLayout[] {ADDRESS, ADDRESS, ADDRESS}, source, edge, receiver);
+        return (float) result[0];
+    }
+
+    /** Dimensionless Fresnel number.
+     * @param pathDifference path difference
+     * @param wavelength wavelength
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double fresnelNumber(double pathDifference, double wavelength) {
+        double[] result = calculate("rm_outdoorsound_fresnel_number", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE}, pathDifference, wavelength);
+        return result[0];
+    }
+
+    /** Dimensionless Fresnel number.
+     * @param pathDifference path difference
+     * @param wavelength wavelength
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float fresnelNumber(float pathDifference, float wavelength) {
+        double[] result = calculate("rm_outdoorsound_fresnel_number_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT}, pathDifference, wavelength);
+        return (float) result[0];
+    }
+
+    /** Barrier attenuation with caller coefficients in decibels.
+     * @param pathDifference path difference
+     * @param wavelength wavelength
+     * @param c2 c2
+     * @param c3 c3
+     * @param meteorologicalFactor meteorological factor
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double barrierAttenuation(double pathDifference, double wavelength, double c2, double c3, double meteorologicalFactor) {
+        double[] result = calculate("rm_outdoorsound_barrier_attenuation", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, pathDifference, wavelength, c2, c3, meteorologicalFactor);
+        return result[0];
+    }
+
+    /** Barrier attenuation with caller coefficients in decibels.
+     * @param pathDifference path difference
+     * @param wavelength wavelength
+     * @param c2 c2
+     * @param c3 c3
+     * @param meteorologicalFactor meteorological factor
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float barrierAttenuation(float pathDifference, float wavelength, float c2, float c3, float meteorologicalFactor) {
+        double[] result = calculate("rm_outdoorsound_barrier_attenuation_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, pathDifference, wavelength, c2, c3, meteorologicalFactor);
+        return (float) result[0];
+    }
+
+    /** Kurze-Anderson attenuation in decibels.
+     * @param fresnelNumber fresnel number
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double kurzeAndersonAttenuation(double fresnelNumber) {
+        double[] result = calculate("rm_outdoorsound_kurze_anderson_attenuation", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE}, fresnelNumber);
+        return result[0];
+    }
+
+    /** Kurze-Anderson attenuation in decibels.
+     * @param fresnelNumber fresnel number
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float kurzeAndersonAttenuation(float fresnelNumber) {
+        double[] result = calculate("rm_outdoorsound_kurze_anderson_attenuation_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT}, fresnelNumber);
+        return (float) result[0];
+    }
+
+    /** Receiver level in decibels.
+     * @param soundPowerLevel sound power level
+     * @param directivityCorrection directivity correction
+     * @param attenuations attenuations
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double receiverLevel(double soundPowerLevel, double directivityCorrection, double[] attenuations) {
+        Objects.requireNonNull(attenuations, "attenuations");
+        double[] result = calculate("rm_outdoorsound_receiver_level", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, SIZE_T}, soundPowerLevel, directivityCorrection, attenuations, size(attenuations.length));
+        return result[0];
+    }
+
+    /** Receiver level in decibels.
+     * @param soundPowerLevel sound power level
+     * @param directivityCorrection directivity correction
+     * @param attenuations attenuations
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float receiverLevel(float soundPowerLevel, float directivityCorrection, float[] attenuations) {
+        Objects.requireNonNull(attenuations, "attenuations");
+        double[] result = calculate("rm_outdoorsound_receiver_level_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, ADDRESS, SIZE_T}, soundPowerLevel, directivityCorrection, attenuations, size(attenuations.length));
+        return (float) result[0];
+    }
+
+    /** Meteorological correction in decibels.
+     * @param c0 c0
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double meteorologicalCorrection(double c0, double sourceHeight, double receiverHeight, double distance) {
+        double[] result = calculate("rm_outdoorsound_meteorological_correction", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, c0, sourceHeight, receiverHeight, distance);
+        return result[0];
+    }
+
+    /** Meteorological correction in decibels.
+     * @param c0 c0
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float meteorologicalCorrection(float c0, float sourceHeight, float receiverHeight, float distance) {
+        double[] result = calculate("rm_outdoorsound_meteorological_correction_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, c0, sourceHeight, receiverHeight, distance);
+        return (float) result[0];
+    }
+
+    /** A-weighted band energy sum in decibels.
+     * @param bandLevels band levels
+     * @param aCorrections a corrections
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double aWeightedLevel(double[] bandLevels, double[] aCorrections) {
+        Objects.requireNonNull(bandLevels, "bandLevels");
+        Objects.requireNonNull(aCorrections, "aCorrections");
+        double[] result = calculate("rm_outdoorsound_a_weighted_level", false, false,
+                new MemoryLayout[] {ADDRESS, SIZE_T, ADDRESS, SIZE_T}, bandLevels, size(bandLevels.length), aCorrections, size(aCorrections.length));
+        return result[0];
+    }
+
+    /** A-weighted band energy sum in decibels.
+     * @param bandLevels band levels
+     * @param aCorrections a corrections
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float aWeightedLevel(float[] bandLevels, float[] aCorrections) {
+        Objects.requireNonNull(bandLevels, "bandLevels");
+        Objects.requireNonNull(aCorrections, "aCorrections");
+        double[] result = calculate("rm_outdoorsound_a_weighted_level_f32", true, false,
+                new MemoryLayout[] {ADDRESS, SIZE_T, ADDRESS, SIZE_T}, bandLevels, size(bandLevels.length), aCorrections, size(aCorrections.length));
+        return (float) result[0];
+    }
+
+    /** Alternative ground attenuation in decibels.
+     * @param meanHeight mean height
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double groundAttenuationAlternative(double meanHeight, double distance) {
+        double[] result = calculate("rm_outdoorsound_ground_attenuation_alternative", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE}, meanHeight, distance);
+        return result[0];
+    }
+
+    /** Alternative ground attenuation in decibels.
+     * @param meanHeight mean height
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float groundAttenuationAlternative(float meanHeight, float distance) {
+        double[] result = calculate("rm_outdoorsound_ground_attenuation_alternative_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT}, meanHeight, distance);
+        return (float) result[0];
+    }
+
+    /** Path length difference of the reflected ray in metres.
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double pathLengthDifference(double sourceHeight, double receiverHeight, double distance) {
+        double[] result = calculate("rm_outdoorsound_path_length_difference", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, sourceHeight, receiverHeight, distance);
+        return result[0];
+    }
+
+    /** Path length difference of the reflected ray in metres.
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float pathLengthDifference(float sourceHeight, float receiverHeight, float distance) {
+        double[] result = calculate("rm_outdoorsound_path_length_difference_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, sourceHeight, receiverHeight, distance);
+        return (float) result[0];
+    }
+
+    /** Cosine of the specular grazing angle.
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double specularCosAngle(double sourceHeight, double receiverHeight, double distance) {
+        double[] result = calculate("rm_outdoorsound_specular_cos_angle", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, sourceHeight, receiverHeight, distance);
+        return result[0];
+    }
+
+    /** Cosine of the specular grazing angle.
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float specularCosAngle(float sourceHeight, float receiverHeight, float distance) {
+        double[] result = calculate("rm_outdoorsound_specular_cos_angle_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, sourceHeight, receiverHeight, distance);
+        return (float) result[0];
+    }
+
+    /** Two-ray excess attenuation in decibels; reflection is real part then imaginary part.
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param distance distance
+     * @param wavenumber wavenumber
+     * @param reflection reflection; two components
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double twoRayExcessAttenuation(double sourceHeight, double receiverHeight, double distance, double wavenumber, double[] reflection) {
+        Objects.requireNonNull(reflection, "reflection");
+        pair(reflection.length, "reflection");
+        double[] result = calculate("rm_outdoorsound_two_ray_excess_attenuation", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS}, sourceHeight, receiverHeight, distance, wavenumber, reflection);
+        return result[0];
+    }
+
+    /** Two-ray excess attenuation in decibels; reflection is real part then imaginary part.
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param distance distance
+     * @param wavenumber wavenumber
+     * @param reflection reflection; two components
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float twoRayExcessAttenuation(float sourceHeight, float receiverHeight, float distance, float wavenumber, float[] reflection) {
+        Objects.requireNonNull(reflection, "reflection");
+        pair(reflection.length, "reflection");
+        double[] result = calculate("rm_outdoorsound_two_ray_excess_attenuation_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS}, sourceHeight, receiverHeight, distance, wavenumber, reflection);
+        return (float) result[0];
+    }
+
+    /** Delany-Bazley normalised impedance.
+     * @param frequency frequency
+     * @param flowResistivity flow resistivity
+     * @return real and imaginary components
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static Complex delanyBazleyImpedance(double frequency, double flowResistivity) {
+        double[] result = calculate("rm_outdoorsound_delany_bazley_impedance", false, true,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE}, frequency, flowResistivity);
+        return new Complex(result[0], result[1]);
+    }
+
+    /** Delany-Bazley normalised impedance.
+     * @param frequency frequency
+     * @param flowResistivity flow resistivity
+     * @return real and imaginary components
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static ComplexF32 delanyBazleyImpedance(float frequency, float flowResistivity) {
+        double[] result = calculate("rm_outdoorsound_delany_bazley_impedance_f32", true, true,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT}, frequency, flowResistivity);
+        return new ComplexF32((float) result[0], (float) result[1]);
+    }
+
+    /** Plane-wave reflection coefficient; impedance is real part then imaginary part.
+     * @param impedance impedance; two components
+     * @param cosAngle cos angle
+     * @return real and imaginary components
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static Complex planeWaveReflectionCoefficient(double[] impedance, double cosAngle) {
+        Objects.requireNonNull(impedance, "impedance");
+        pair(impedance.length, "impedance");
+        double[] result = calculate("rm_outdoorsound_plane_wave_reflection_coefficient", false, true,
+                new MemoryLayout[] {ADDRESS, JAVA_DOUBLE}, impedance, cosAngle);
+        return new Complex(result[0], result[1]);
+    }
+
+    /** Plane-wave reflection coefficient; impedance is real part then imaginary part.
+     * @param impedance impedance; two components
+     * @param cosAngle cos angle
+     * @return real and imaginary components
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static ComplexF32 planeWaveReflectionCoefficient(float[] impedance, float cosAngle) {
+        Objects.requireNonNull(impedance, "impedance");
+        pair(impedance.length, "impedance");
+        double[] result = calculate("rm_outdoorsound_plane_wave_reflection_coefficient_f32", true, true,
+                new MemoryLayout[] {ADDRESS, JAVA_FLOAT}, impedance, cosAngle);
+        return new ComplexF32((float) result[0], (float) result[1]);
+    }
+
+    /** Ray radius of curvature in metres.
+     * @param soundSpeed sound speed
+     * @param gradient gradient
+     * @param launchAngle launch angle
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double rayRadiusOfCurvature(double soundSpeed, double gradient, double launchAngle) {
+        double[] result = calculate("rm_outdoorsound_ray_radius_of_curvature", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, soundSpeed, gradient, launchAngle);
+        return result[0];
+    }
+
+    /** Ray radius of curvature in metres.
+     * @param soundSpeed sound speed
+     * @param gradient gradient
+     * @param launchAngle launch angle
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float rayRadiusOfCurvature(float soundSpeed, float gradient, float launchAngle) {
+        double[] result = calculate("rm_outdoorsound_ray_radius_of_curvature_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, soundSpeed, gradient, launchAngle);
+        return (float) result[0];
+    }
+
+    /** Ray height in metres.
+     * @param soundSpeed sound speed
+     * @param gradient gradient
+     * @param launchAngle launch angle
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double rayHeight(double soundSpeed, double gradient, double launchAngle, double distance) {
+        double[] result = calculate("rm_outdoorsound_ray_height", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, soundSpeed, gradient, launchAngle, distance);
+        return result[0];
+    }
+
+    /** Ray height in metres.
+     * @param soundSpeed sound speed
+     * @param gradient gradient
+     * @param launchAngle launch angle
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float rayHeight(float soundSpeed, float gradient, float launchAngle, float distance) {
+        double[] result = calculate("rm_outdoorsound_ray_height_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, soundSpeed, gradient, launchAngle, distance);
+        return (float) result[0];
+    }
+
+    /** Shadow zone distance in metres.
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param soundSpeed sound speed
+     * @param gradient gradient
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double shadowZoneDistance(double sourceHeight, double receiverHeight, double soundSpeed, double gradient) {
+        double[] result = calculate("rm_outdoorsound_shadow_zone_distance", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, sourceHeight, receiverHeight, soundSpeed, gradient);
+        return result[0];
+    }
+
+    /** Shadow zone distance in metres.
+     * @param sourceHeight source height
+     * @param receiverHeight receiver height
+     * @param soundSpeed sound speed
+     * @param gradient gradient
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float shadowZoneDistance(float sourceHeight, float receiverHeight, float soundSpeed, float gradient) {
+        double[] result = calculate("rm_outdoorsound_shadow_zone_distance_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, sourceHeight, receiverHeight, soundSpeed, gradient);
+        return (float) result[0];
+    }
+
+    /** Point source sound level in decibels.
+     * @param soundPowerLevel sound power level
+     * @param directivityFactor directivity factor
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double pointSourceLevel(double soundPowerLevel, double directivityFactor, double distance) {
+        double[] result = calculate("rm_outdoorsound_point_source_level", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, soundPowerLevel, directivityFactor, distance);
+        return result[0];
+    }
+
+    /** Point source sound level in decibels.
+     * @param soundPowerLevel sound power level
+     * @param directivityFactor directivity factor
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float pointSourceLevel(float soundPowerLevel, float directivityFactor, float distance) {
+        double[] result = calculate("rm_outdoorsound_point_source_level_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, soundPowerLevel, directivityFactor, distance);
+        return (float) result[0];
+    }
+
+    /** Geometric divergence between two distances in decibels.
+     * @param referenceDistance reference distance
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double divergenceBetween(double referenceDistance, double distance) {
+        double[] result = calculate("rm_outdoorsound_divergence_between", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE}, referenceDistance, distance);
+        return result[0];
+    }
+
+    /** Geometric divergence between two distances in decibels.
+     * @param referenceDistance reference distance
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float divergenceBetween(float referenceDistance, float distance) {
+        double[] result = calculate("rm_outdoorsound_divergence_between_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT}, referenceDistance, distance);
+        return (float) result[0];
+    }
+
+    /** Infinite line source level in decibels.
+     * @param soundPowerLevel sound power level
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double lineSourceLevel(double soundPowerLevel, double distance) {
+        double[] result = calculate("rm_outdoorsound_line_source_level", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE}, soundPowerLevel, distance);
+        return result[0];
+    }
+
+    /** Infinite line source level in decibels.
+     * @param soundPowerLevel sound power level
+     * @param distance distance
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float lineSourceLevel(float soundPowerLevel, float distance) {
+        double[] result = calculate("rm_outdoorsound_line_source_level_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT}, soundPowerLevel, distance);
+        return (float) result[0];
+    }
+
+    /** Finite line source level in decibels.
+     * @param soundPowerLevel sound power level
+     * @param distance distance
+     * @param start start
+     * @param end end
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static double finiteLineSourceLevel(double soundPowerLevel, double distance, double start, double end) {
+        double[] result = calculate("rm_outdoorsound_finite_line_source_level", false, false,
+                new MemoryLayout[] {JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE}, soundPowerLevel, distance, start, end);
+        return result[0];
+    }
+
+    /** Finite line source level in decibels.
+     * @param soundPowerLevel sound power level
+     * @param distance distance
+     * @param start start
+     * @param end end
+     * @return the calculated value
+     * @throws OutdoorSoundException when the C library rejects the calculation
+     */
+    public static float finiteLineSourceLevel(float soundPowerLevel, float distance, float start, float end) {
+        double[] result = calculate("rm_outdoorsound_finite_line_source_level_f32", true, false,
+                new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, soundPowerLevel, distance, start, end);
+        return (float) result[0];
+    }
+}
