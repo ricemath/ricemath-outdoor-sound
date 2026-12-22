@@ -28,6 +28,26 @@ final class NativeLibrary {
         return SymbolLookup.libraryLookup(path.toAbsolutePath(), Arena.global());
     }
 
+    // The arena is closed before deleting the DLL, including on Windows.
+    @SuppressWarnings("restricted")
+    private static SymbolLookup openExtracted(Path file, Path folder) {
+        Arena arena = Arena.ofShared();
+        try {
+            SymbolLookup symbols = SymbolLookup.libraryLookup(file, arena);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                arena.close();
+                file.toFile().delete();
+                folder.toFile().delete();
+            }, "outdoorsound-native-cleanup"));
+            return symbols;
+        } catch (RuntimeException | Error failure) {
+            arena.close();
+            file.toFile().delete();
+            folder.toFile().delete();
+            throw failure;
+        }
+    }
+
     static String platform() {
         String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
         os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : os;
@@ -54,12 +74,9 @@ final class NativeLibrary {
                             ? Files.createTempDirectory("ricemath-outdoor-sound-")
                             : Files.createTempDirectory("ricemath-outdoor-sound-",
                                     PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
-                    // Reverse registration order removes the library before its directory.
-                    folder.toFile().deleteOnExit();
                     Path extracted = folder.resolve(FILE);
-                    extracted.toFile().deleteOnExit();
                     Files.copy(stream, extracted, StandardCopyOption.REPLACE_EXISTING);
-                    return open(extracted);
+                    return openExtracted(extracted, folder);
                 }
             }
             for (String directory : System.getProperty("java.library.path", "").split(
