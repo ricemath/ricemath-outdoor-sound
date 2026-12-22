@@ -22,8 +22,9 @@ public final class LoaderTest {
         var command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=" + libraryPath));
         if ("unsupported".equals(environment)) command.add("-Dos.arch=unsupported-cpu");
+        if (classPath.endsWith(".jar")) command.add("-Djava.io.tmpdir=" + libraryPath);
         if (property != null) command.add("-Dricemath.outdoor-sound.lib=" + property);
-        command.addAll(List.of("-cp", classPath, LoaderTest.class.getName(), "probe"));
+        command.addAll(List.of("-cp", classPath, LoaderTest.class.getName(), "unsupported".equals(environment) ? "platform-probe" : "probe"));
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
         builder.environment().remove("RICEMATH_OUTDOOR_SOUND_LIB");
         builder.environment().remove("LD_LIBRARY_PATH");
@@ -61,6 +62,9 @@ public final class LoaderTest {
             out.closeEntry();
         }
         run(library, null, null, root.toString(), jar.toString(), true);
+        try (var files = Files.list(root)) {
+            check(files.noneMatch(Files::isDirectory), "extracted native directory was not removed");
+        }
         run(library, root.resolve("missing").toString(), null, root.toString(), jar.toString(), false);
     }
 
@@ -90,6 +94,10 @@ public final class LoaderTest {
      * @throws Exception on a failed check
      */
     public static void main(String[] args) throws Exception {
+        if (args.length != 0 && args[0].equals("platform-probe")) {
+            NativeLibrary.lookup();
+            throw new AssertionError("unsupported platform loaded");
+        }
         if (args.length != 0) {
             System.out.println("LOADED " + OutdoorSound.version());
             check(Double.isFinite(OutdoorSound.pointSourceLevel(100, 1, 50)), "native result");

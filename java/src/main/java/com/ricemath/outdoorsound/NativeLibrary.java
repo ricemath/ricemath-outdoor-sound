@@ -79,6 +79,9 @@ final class NativeLibrary {
                     return openExtracted(extracted, folder);
                 }
             }
+            if (!platform().matches("(linux|macos|windows)-(x86_64|aarch64)")) {
+                throw new UnsatisfiedLinkError("No bundled resource " + resource);
+            }
             for (String directory : System.getProperty("java.library.path", "").split(
                     java.io.File.pathSeparator)) {
                 Path candidate = Path.of(directory, FILE);

@@ -17,9 +17,12 @@ public final class PackageTest {
     }
 
     private static String text(Element root, String tag) {
-        var nodes = root.getElementsByTagName(tag);
-        check(nodes.getLength() != 0, "missing Maven field: " + tag);
-        String value = nodes.item(0).getTextContent().strip();
+        Element found = null;
+        for (var node = root.getFirstChild(); node != null; node = node.getNextSibling()) {
+            if (node instanceof Element child && child.getTagName().equals(tag)) found = child;
+        }
+        check(found != null, "missing Maven field: " + tag);
+        String value = found.getTextContent().strip();
         check(!value.isEmpty(), "empty Maven field: " + tag);
         return value;
     }
@@ -29,9 +32,16 @@ public final class PackageTest {
         check(text(root, "artifactId").equals("ricemath-outdoor-sound"), "artifactId");
         check(text(root, "version").equals(version), "Cargo/POM version mismatch");
         check(text(root, "url").equals("https://ricemath.com"), "project URL");
-        for (String field : List.of("name", "description", "developers", "scm", "connection", "developerConnection")) {
+        for (String field : List.of("name", "description", "developers", "scm")) {
             text(root, field);
         }
+        Element scm = (Element) root.getElementsByTagName("scm").item(0);
+        text(scm, "connection");
+        text(scm, "developerConnection");
+        text(scm, "url");
+        Element developer = (Element) root.getElementsByTagName("developer").item(0);
+        check(developer != null, "developer required");
+        text(developer, "name");
         var licenses = root.getElementsByTagName("license");
         var names = new java.util.HashSet<String>();
         for (int i = 0; i < licenses.getLength(); i++) {
