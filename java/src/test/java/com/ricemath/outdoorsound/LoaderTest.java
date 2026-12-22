@@ -29,7 +29,10 @@ public final class LoaderTest {
         builder.environment().remove("DYLD_LIBRARY_PATH");
         if (environment != null) builder.environment().put("RICEMATH_OUTDOOR_SOUND_LIB", environment);
         Process process = builder.start();
-        check(process.waitFor(10, TimeUnit.SECONDS), "loader timeout");
+        if (!process.waitFor(10, TimeUnit.SECONDS)) {
+            process.destroyForcibly();
+            throw new AssertionError("loader timeout");
+        }
         String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         check((process.exitValue() == 0) == success, "loader exit: " + output);
         if (success) check(output.contains("LOADED " + OutdoorSound.version()), output);

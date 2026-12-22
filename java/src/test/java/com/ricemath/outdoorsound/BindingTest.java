@@ -180,6 +180,45 @@ public final class BindingTest {
         System.out.println("errors: kind, fields, numeric presence and recovery passed");
     }
 
+    private static void detailCopyAndArrays() {
+        // The current core has no numeric error fields; exercise the complete documented C detail ABI.
+        OutdoorSoundException copied;
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var detail = arena.allocate(208, 8);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_INT, 0, 769);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_INT, 4, 31);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_LONG, 8, 12);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_LONG, 16, 8);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_LONG, 24, 3);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 32, 4.5);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 40, -2.5);
+            detail.setString(48, "sample");
+            detail.setString(80, "numeric detail");
+            copied = new OutdoorSoundException(detail);
+        }
+        check(copied.hasExpected() && copied.hasFound() && copied.hasIndex()
+                && copied.hasExpectedValue() && copied.hasFoundValue(), "complete presence mask");
+        check(copied.expected() == 12 && copied.found() == 8 && copied.index() == 3, "copied counts");
+        check(Math.abs(copied.expectedValue() - 4.5) < 1e-15
+                && Math.abs(copied.foundValue() + 2.5) < 1e-15, "copied values");
+        check(copied.reason().equals("numeric detail") && copied.field().equals("sample"), "owned text");
+        for (int length : new int[] {0, 1, 3}) {
+            try {
+                OutdoorSound.barrierPathDifference(new double[length], new double[2], new double[2]);
+                throw new AssertionError("unsafe point accepted");
+            } catch (IllegalArgumentException expected) { check(expected.getMessage().contains("source"), "point name"); }
+            try {
+                OutdoorSound.planeWaveReflectionCoefficient(new float[length], 1f);
+                throw new AssertionError("unsafe complex accepted");
+            } catch (IllegalArgumentException expected) { check(expected.getMessage().contains("impedance"), "complex name"); }
+        }
+        try {
+            OutdoorSound.receiverLevel(100.0, 0.0, (double[]) null);
+            throw new AssertionError("null array accepted");
+        } catch (NullPointerException expected) { check(expected.getMessage().contains("attenuations"), "null name"); }
+        System.out.println("memory: copied error details survive arena close; array guards passed");
+    }
+
     private static void threads(List<Declaration> declarations) throws Exception {
         var executor = Executors.newFixedThreadPool(4);
         try {
@@ -205,6 +244,7 @@ public final class BindingTest {
         replay(declarations, false);
         replay(declarations, true);
         errors();
+        detailCopyAndArrays();
         threads(declarations);
         System.out.println("JAVA TESTS GREEN");
     }
