@@ -615,7 +615,7 @@ javadoc --release 22 -quiet -Werror -Xdoclint:all -d target/java/javadoc \
 
 step "Java: Maven metadata and replay from the jar without library overrides"
 require_tool jar
-java -cp target/java/classes com.ricemath.outdoorsound.PackageTest
+java -cp target/java/classes com.ricemath.outdoorsound.LoaderTest metadata
 JAVA_ARCH=$(uname -m)
 case "$JAVA_ARCH" in amd64) JAVA_ARCH=x86_64 ;; arm64) JAVA_ARCH=aarch64 ;; esac
 mkdir -p "target/java/resources/native/linux-$JAVA_ARCH" target/java/library-classes
