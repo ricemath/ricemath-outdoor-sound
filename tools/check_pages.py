@@ -12,7 +12,7 @@ LANGUAGES = (
     " | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md)"
     " | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md)"
     " | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl)"
-    " | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java)"
+    " | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md)"
     " | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada)"
     " | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin)"
     " | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md)"
@@ -133,7 +133,7 @@ def check(root: Path) -> list[str]:
                           for label in ("Inputs", "Result", "It fails when", "Method")
                           if f"**{label}:**" not in matches[0])
     paths = {root / name for name in ("README.md", "python/README.md", "wasm/js/README.md",
-                                     "go/README.md", "fortran/README.md",
+                                     "go/README.md", "fortran/README.md", "java/README.md",
                                      "r/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
