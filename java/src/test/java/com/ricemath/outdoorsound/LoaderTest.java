@@ -21,6 +21,7 @@ public final class LoaderTest {
                               String classPath, boolean success) throws Exception {
         var command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=" + libraryPath));
+        if ("unsupported".equals(environment)) command.add("-Dos.arch=unsupported-cpu");
         if (property != null) command.add("-Dricemath.outdoor-sound.lib=" + property);
         command.addAll(List.of("-cp", classPath, LoaderTest.class.getName(), "probe"));
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
@@ -38,6 +39,7 @@ public final class LoaderTest {
         if (success) check(output.contains("LOADED " + OutdoorSound.version()), output);
         else check(output.contains("ricemath.outdoor-sound.lib")
                 && output.contains(library.getFileName().toString()), output);
+        if ("unsupported".equals(environment)) check(output.contains("unsupported-cpu"), output);
         return output;
     }
 
@@ -52,7 +54,8 @@ public final class LoaderTest {
                 Files.copy(file, out);
                 out.closeEntry();
             }
-            out.putNextEntry(new JarEntry("native/" + os + "-" + System.getProperty("os.arch")
+            out.putNextEntry(new JarEntry("native/" + os + "-" + (System.getProperty("os.arch").equals("amd64") ? "x86_64"
+                    : System.getProperty("os.arch").equals("arm64") ? "aarch64" : System.getProperty("os.arch"))
                     + "/" + library.getFileName()));
             Files.copy(library, out);
             out.closeEntry();
@@ -103,6 +106,7 @@ public final class LoaderTest {
             run(library, missing, library.toString(), library.getParent().toString(), classPath, false);
             run(library, null, missing, library.getParent().toString(), classPath, false);
             run(library, null, null, missing, classPath, false);
+            run(library, null, "unsupported", missing, classPath, false);
             packedJar(library, root, classPath);
         } finally {
             try (var files = Files.walk(root)) {
