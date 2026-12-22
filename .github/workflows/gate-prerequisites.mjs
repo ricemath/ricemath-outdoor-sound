@@ -326,10 +326,9 @@ test('given Maven workflow, when its matrix is checked, then native and replay r
   const release = readFileSync(new URL('./c-release.yml', import.meta.url), 'utf8');
   const matrix = (text) => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(matrix(workflow), matrix(release));
-  for (const [, os] of matrix(release)) {
-    assert.ok(workflow.includes(`os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]`));
-    assert.ok(workflow.includes(os));
-  }
+  const replay = workflow.slice(workflow.indexOf('\n  replay:\n'), workflow.indexOf('\n  publish:\n'));
+  const runners = replay.match(/os: \[(.*)\]/)[1].split(', ');
+  assert.deepEqual(runners, matrix(release).map((entry) => entry[1]));
   for (const name of ['linux-x86_64', 'linux-aarch64', 'macos-x86_64', 'macos-aarch64', 'windows-x86_64']) {
     assert.ok(workflow.includes(`platform: ${name}`));
   }
@@ -343,7 +342,7 @@ test('given Maven workflow, when its matrix is checked, then native and replay r
 test('given Central responses, when checking the version, then only 404 permits publishing', () => {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   const script = `
-import contextlib, io, os, runpy, tempfile, urllib.error
+import contextlib, os, runpy, tempfile, urllib.error
 from unittest.mock import patch
 module = runpy.run_path('java/ci.py')
 version = __import__('xml.etree.ElementTree', fromlist=['parse']).parse('java/pom.xml').getroot().findtext('{*}version')

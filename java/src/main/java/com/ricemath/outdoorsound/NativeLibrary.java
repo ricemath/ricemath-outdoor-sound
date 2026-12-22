@@ -75,8 +75,14 @@ final class NativeLibrary {
                             : Files.createTempDirectory("ricemath-outdoor-sound-",
                                     PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
                     Path extracted = folder.resolve(FILE);
-                    Files.copy(stream, extracted, StandardCopyOption.REPLACE_EXISTING);
-                    return openExtracted(extracted, folder);
+                    try {
+                        Files.copy(stream, extracted, StandardCopyOption.REPLACE_EXISTING);
+                        return openExtracted(extracted, folder);
+                    } catch (IOException | RuntimeException | Error failure) {
+                        extracted.toFile().delete();
+                        folder.toFile().delete();
+                        throw failure;
+                    }
                 }
             }
             if (!platform().matches("(linux|macos|windows)-(x86_64|aarch64)")) {
