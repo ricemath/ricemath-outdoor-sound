@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" width="480" height="220" role="img" aria-labelledby="t d">
+<title id="t">Direct and ground-reflected sound paths</title>
+<desc id="d">A source on the left and a receiver on the right. One straight line joins them. A second line goes down to the ground and up again. The angle at the bounce is the same on both sides.</desc>
+<rect width="480" height="220" fill="#ffffff"/>
+<rect x="0" y="180" width="480" height="40" fill="#d9cfa8"/>
+<line x1="0" y1="180" x2="480" y2="180" stroke="#222222" stroke-width="2"/>
+<line x1="60" y1="80" x2="420" y2="60" stroke="#1b5e9b" stroke-width="3"/>
+<line x1="60" y1="80" x2="240" y2="180" stroke="#b03a2e" stroke-width="3" stroke-dasharray="8 4"/>
+<line x1="240" y1="180" x2="420" y2="60" stroke="#b03a2e" stroke-width="3" stroke-dasharray="8 4"/>
+<line x1="240" y1="180" x2="240" y2="110" stroke="#222222" stroke-width="1.5"/>
+<circle cx="60" cy="80" r="7" fill="#222222"/>
+<circle cx="420" cy="60" r="7" fill="#222222"/>
+<text x="40" y="64" font-family="sans-serif" font-size="14" fill="#222222">Source</text>
+<text x="380" y="44" font-family="sans-serif" font-size="14" fill="#222222">Receiver</text>
+<text x="190" y="62" font-family="sans-serif" font-size="14" fill="#1b5e9b">Direct path</text>
+<text x="250" y="140" font-family="sans-serif" font-size="14" fill="#b03a2e">Reflected path</text>
+<text x="248" y="106" font-family="sans-serif" font-size="14" fill="#222222">Normal</text>
+<text x="10" y="210" font-family="sans-serif" font-size="14" fill="#222222">Ground. Illustration, not to scale.</text>
+</svg>
