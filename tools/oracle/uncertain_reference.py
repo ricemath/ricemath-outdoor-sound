@@ -116,8 +116,9 @@ def finite_line(lw: Num, d: Num, a: Num, b: Num) -> Num:
     return lw + 10 * log(angle / FOUR_PI, 10) - 10 * log(d, 10)
 
 
-def path_diff(sx: Num, sy: Num, ex: Num, ey: Num, rx: Num, ry: Num) -> Num:
+def path_diff(*coords: Num) -> Num:
     """Return the signed excess path over the edge; the sign is + when cr < 0."""
+    sx, sy, ex, ey, rx, ry = coords
     ux, uy, vx, vy = ex - sx, ey - sy, rx - ex, ry - ey
     cr = ux * vy - uy * vx
     z = hypot(ux, uy) + hypot(vx, vy) - hypot(rx - sx, ry - sy)
