@@ -368,7 +368,7 @@ func run[T Float](names []string, limits []limit, values, stdDevs []T, correlati
 	if name != "" {
 		out.Warning = &Warning{Kind: NearLimit, Input: name}
 	}
-	gradient := make([]T, n)
+	gradient := make([]T, len(grad))
 	for i, g := range grad {
 		gradient[i] = T(g)
 	}

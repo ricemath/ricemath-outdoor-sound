@@ -48,8 +48,9 @@ var smooth = map[string]propFn{
 
 func nums(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, f := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	out := make([]float64, 0, len(parts))
+	for _, f := range parts {
 		x, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			t.Fatal(err)
@@ -169,6 +170,14 @@ func TestUValuesHaveThePlainBits(t *testing.T) {
 		p, perr := SpecularCosAngle(2.0, 1, 50)
 		check("cos", u, err, p, perr)
 	}
+}
+
+func TestUValuesHaveThePlainBitsReflectionAndRay(t *testing.T) {
+	m := mm
+	check := func(name string, u Uncertain[float64], err error, plain float64, perr error) {
+		t.Helper()
+		checkU(t, name, u, err, plain, perr)
+	}
 	{
 		u, err := TwoRayExcessAttenuationU(m(2, 0.1), m(1, 0.1), m(50, 0.5), Exact(3.0),
 			MeasuredComplex[float64]{Re: m(0.5, 0.05), Im: m(-0.2, 0.05)})
@@ -249,15 +258,15 @@ func TestLinkedInputs(t *testing.T) {
 		t.Fatal(err)
 	}
 	g := ind.Gradient
-	want := math.Sqrt(math.Pow(g[0]*s[0], 2) + math.Pow(g[1]*s[1], 2) + math.Pow(g[2]*s[2], 2) +
-		2*rho*g[0]*g[2]*s[0]*s[2])
+	a, b, c := g[0]*s[0], g[1]*s[1], g[2]*s[2]
+	want := math.Sqrt(a*a + b*b + c*c + 2*rho*a*c)
 	if !closeTo(lin.Output.StdDev, want, 1e-12) || closeTo(lin.Output.StdDev, ind.Output.StdDev, 1e-6) {
 		t.Fatalf("linked %v independent %v want %v", lin.Output.StdDev, ind.Output.StdDev, want)
 	}
 }
 
 func TestValidationParity(t *testing.T) {
-	v, s := []float64{100, 50}, []float64{1, 0.5}
+	v := []float64{100, 50}
 	for _, bad := range []float64{-1, math.NaN(), math.Inf(1)} {
 		_, err := LineSourceLevelPropagate(v, []float64{1, bad}, nil)
 		var e *BadStdDevError
@@ -275,6 +284,10 @@ func TestValidationParity(t *testing.T) {
 	if m, err := NewMeasured(1.0, 0.0); err != nil || m.StdDev != 0 {
 		t.Errorf("NewMeasured ok: %v", err)
 	}
+}
+
+func TestCorrelationValidationParity(t *testing.T) {
+	v, s := []float64{100, 50}, []float64{1, 0.5}
 	cases := map[string][][]float64{
 		"not finite":     {{1, math.NaN()}, {math.NaN(), 1}},
 		"out of [-1, 1]": {{1, 2}, {2, 1}},
@@ -298,6 +311,10 @@ func TestValidationParity(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
+}
+
+func TestPlainAndUnavailableErrors(t *testing.T) {
+	s := []float64{1, 0.5}
 	// The plain error is kept and readable.
 	_, err := LineSourceLevelPropagate([]float64{100, -1}, s, nil)
 	var in *InvalidInputError
