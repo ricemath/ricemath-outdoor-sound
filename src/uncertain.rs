@@ -417,7 +417,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::{Measured, Unavailable, Uncertain, UncertainError, Warning, WarningKind};
+    use super::{Measured, UncertainError};
 
     #[test]
     fn measured_checks_the_std_dev() {
@@ -429,32 +429,5 @@ mod tests {
             );
         }
         assert_eq!(Measured::exact(2.0_f32).std_dev(), 0.0);
-    }
-
-    #[test]
-    fn display_forms() {
-        let u = Uncertain {
-            value: 1.5_f64,
-            std_dev: 0.25,
-            warning: Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: "distance",
-            }),
-        };
-        assert_eq!(
-            format!("{u}"),
-            "1.5 +/- 0.25 (warning: near_limit: distance)"
-        );
-        assert_eq!(
-            format!(
-                "{}",
-                UncertainError::Unavailable(Unavailable { reason: "x" })
-            ),
-            "unavailable: x"
-        );
-        assert_eq!(
-            format!("{}", UncertainError::BadStdDev { input: "t" }),
-            "std_dev of input `t` is negative, infinite or NaN"
-        );
     }
 }

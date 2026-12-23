@@ -1,12 +1,17 @@
 //! Tests of the `_u` and `_propagate` calls of part 1: the reference replay, the bits of the
-//! value, exact inputs, near_limit warnings, corners with a fixed-seed Monte Carlo run, and the
+//! value, exact inputs, `near_limit` warnings, corners with a fixed-seed Monte Carlo run, and the
 //! errors. The reference file is made by `tools/oracle/uncertain_reference.py` (mpmath).
+
+#[cfg(test)]
+mod common;
 
 use ricemath_outdoor_sound::absorption::*;
 use ricemath_outdoor_sound::barrier::*;
 use ricemath_outdoor_sound::budget::*;
 use ricemath_outdoor_sound::ground::path_length_difference_u;
-use ricemath_outdoor_sound::uncertain::{Measured, UncertainError, WarningKind};
+use ricemath_outdoor_sound::uncertain::{
+    Measured, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+};
 use ricemath_outdoor_sound::{Error, ground};
 
 macro_rules! rep {
@@ -105,15 +110,18 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        let bits = self.0 >> 11;
+        let high = u32::try_from(bits >> 32).unwrap();
+        let low = u32::try_from(bits & 0xffff_ffff).unwrap();
+        (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
-fn mc_std(n: usize, mut f: impl FnMut(&mut Rng) -> f64) -> f64 {
+fn mc_std(n: u32, mut f: impl FnMut(&mut Rng) -> f64) -> f64 {
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
     let (mut s, mut s2) = (0.0, 0.0);
     for _ in 0..n {
@@ -121,8 +129,8 @@ fn mc_std(n: usize, mut f: impl FnMut(&mut Rng) -> f64) -> f64 {
         s += y;
         s2 += y * y;
     }
-    let mean = s / n as f64;
-    (s2 / n as f64 - mean * mean).sqrt()
+    let mean = s / f64::from(n);
+    (s2 / f64::from(n) - mean * mean).sqrt()
 }
 
 #[test]
@@ -227,7 +235,7 @@ use ricemath_outdoor_sound::path_length_difference;
 
 #[test]
 fn near_limit_names_the_input() {
-    let w = |r: Result<ricemath_outdoor_sound::uncertain::Uncertain<f64>, UncertainError>| {
+    let w = |r: Result<Uncertain<f64>, UncertainError>| {
         r.unwrap().warning.map(|w| w.input)
     };
     assert_eq!(
@@ -296,4 +304,31 @@ fn errors() {
 fn path_length_difference_propagate_three(c: &[[f64; 3]; 3]) -> Result<(), UncertainError> {
     ground::path_length_difference_propagate(&[2.0, 2.0, 50.0], &[0.1, 0.1, 0.5], Some(c))
         .map(|_| ())
+}
+
+#[test]
+fn display_forms() {
+    let u = Uncertain {
+        value: 1.5_f64,
+        std_dev: 0.25,
+        warning: Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "distance",
+        }),
+    };
+    assert_eq!(
+        format!("{u}"),
+        "1.5 +/- 0.25 (warning: near_limit: distance)"
+    );
+    assert_eq!(
+        format!(
+            "{}",
+            UncertainError::Unavailable(Unavailable { reason: "x" })
+        ),
+        "unavailable: x"
+    );
+    assert_eq!(
+        format!("{}", UncertainError::BadStdDev { input: "t" }),
+        "std_dev of input `t` is negative, infinite or NaN"
+    );
 }
