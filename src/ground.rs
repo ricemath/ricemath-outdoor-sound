@@ -186,3 +186,94 @@ pub fn two_ray_excess_attenuation<T: Float>(
         -T::TEN * m.log10()
     })
 }
+
+use crate::uncertain::{
+    Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, run,
+};
+
+/// Finds the path length difference of the reflected ray and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`path_length_difference`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`path_length_difference_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::ground::path_length_difference_propagate;
+/// let p = path_length_difference_propagate(&[2.0, 2.0, 50.0], &[0.1, 0.1, 0.5], None).unwrap();
+/// assert_eq!(p.gradient.len(), 3);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn path_length_difference_propagate<T: Float>(
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    run(
+        ["source_height", "receiver_height", "distance"],
+        [NON_NEGATIVE, NON_NEGATIVE, POSITIVE],
+        values,
+        std_devs,
+        correlation,
+        || path_length_difference(values[0], values[1], values[2]),
+        |v, _| {
+            let [hs, hr, d] = *v;
+            let (a, b) = (hs - hr, hs + hr);
+            let (r1, r2) = (libm::hypot(d, a), libm::hypot(d, b));
+            let s = r1 + r2;
+            let k = 4.0 * hs * hr / (s * s);
+            Ok((
+                [
+                    4.0 * hr / s - k * (a / r1 + b / r2),
+                    4.0 * hs / s - k * (-a / r1 + b / r2),
+                    -k * d * (1.0 / r1 + 1.0 / r2),
+                ],
+                None,
+            ))
+        },
+    )
+}
+
+/// Finds the path length difference of the reflected ray for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`path_length_difference`].
+///
+/// # How it fits
+/// [`path_length_difference`] is the plain call. [`path_length_difference_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`path_length_difference_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{ground::{path_length_difference, path_length_difference_u}, uncertain::Measured};
+/// let r = path_length_difference_u(Measured::new(2.0, 0.1).unwrap(), Measured::new(2.0, 0.1).unwrap(), Measured::new(50.0, 0.5).unwrap()).unwrap();
+/// let plain = path_length_difference(2.0_f64, 2.0, 50.0).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn path_length_difference_u<T: Float>(
+    source_height: Measured<T>,
+    receiver_height: Measured<T>,
+    distance: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    path_length_difference_propagate(
+        &[
+            source_height.value(),
+            receiver_height.value(),
+            distance.value(),
+        ],
+        &[
+            source_height.std_dev(),
+            receiver_height.std_dev(),
+            distance.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
+}

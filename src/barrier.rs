@@ -225,3 +225,257 @@ pub fn kurze_anderson_attenuation<T: Float>(fresnel_number: T) -> Result<T, Erro
     let s = ((T::TWO * T::PI) * fresnel_number).sqrt();
     value(T::from_f64(5.0) + T::from_f64(20.0) * (s / s.tanh()).log10())
 }
+
+use crate::uncertain::{
+    FREE, Measured, NON_NEGATIVE, POSITIVE, Propagated, UNIT_HALF_OPEN, Uncertain, UncertainError,
+    run,
+};
+
+/// The slope of the Kurze-Anderson attenuation for the Fresnel number `n >= 0` (the limit at 0).
+fn kurze_slope(n: f64) -> f64 {
+    use core::f64::consts::{LN_10, PI};
+    let w = 2.0 * PI * n;
+    let k = 20.0 / LN_10;
+    if w < 0.01 {
+        let g = 1.0 + w / 3.0 - w * w / 45.0 + 2.0 * w * w * w / 945.0 - w * w * w * w / 4725.0;
+        let dg = 1.0 / 3.0 - 2.0 * w / 45.0 + 6.0 * w * w / 945.0 - 4.0 * w * w * w / 4725.0;
+        k * dg / g * 2.0 * PI
+    } else {
+        let x = libm::sqrt(w);
+        let c = 1.0 / libm::tanh(x);
+        let sh = libm::sinh(x);
+        k * (c - x / (sh * sh)) / (x * c) * PI / x
+    }
+}
+
+/// Finds the Fresnel number and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`fresnel_number`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`fresnel_number_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::barrier::fresnel_number_propagate;
+/// let p = fresnel_number_propagate(&[1.0, 0.5], &[0.05, 0.0], None).unwrap();
+/// assert_eq!(p.gradient.len(), 2);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn fresnel_number_propagate<T: Float>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    run(
+        ["path_difference", "wavelength"],
+        [FREE, POSITIVE],
+        values,
+        std_devs,
+        correlation,
+        || fresnel_number(values[0], values[1]),
+        |v, _| {
+            let [pd, wl] = *v;
+            Ok(([2.0 / wl, -2.0 * pd / (wl * wl)], None))
+        },
+    )
+}
+
+/// Finds the Fresnel number for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`fresnel_number`].
+///
+/// # How it fits
+/// [`fresnel_number`] is the plain call. [`fresnel_number_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`fresnel_number_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{barrier::{fresnel_number, fresnel_number_u}, uncertain::Measured};
+/// let r = fresnel_number_u(Measured::new(1.0, 0.05).unwrap(), Measured::new(0.5, 0.0).unwrap()).unwrap();
+/// let plain = fresnel_number(1.0_f64, 0.5).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn fresnel_number_u<T: Float>(
+    path_difference: Measured<T>,
+    wavelength: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    fresnel_number_propagate(
+        &[path_difference.value(), wavelength.value()],
+        &[path_difference.std_dev(), wavelength.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// Finds the barrier attenuation and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`barrier_attenuation`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`barrier_attenuation_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::barrier::barrier_attenuation_propagate;
+/// let p = barrier_attenuation_propagate(&[1.0, 0.5, 20.0, 1.0, 0.9], &[0.05, 0.0, 0.0, 0.0, 0.0], None).unwrap();
+/// assert_eq!(p.gradient.len(), 5);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn barrier_attenuation_propagate<T: Float>(
+    values: &[T; 5],
+    std_devs: &[T; 5],
+    correlation: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    run(
+        [
+            "path_difference",
+            "wavelength",
+            "c2",
+            "c3",
+            "meteorological_factor",
+        ],
+        [FREE, POSITIVE, POSITIVE, POSITIVE, UNIT_HALF_OPEN],
+        values,
+        std_devs,
+        correlation,
+        || barrier_attenuation(values[0], values[1], values[2], values[3], values[4]),
+        |v, _| {
+            let [pd, wl, c2, c3, mf] = *v;
+            let g = (((c2 / wl) * c3) * pd) * mf;
+            let k = 10.0 / (core::f64::consts::LN_10 * (3.0 + g));
+            Ok((
+                [
+                    k * c2 * c3 * mf / wl,
+                    -k * g / wl,
+                    k * c3 * pd * mf / wl,
+                    k * c2 * pd * mf / wl,
+                    k * c2 * c3 * pd / wl,
+                ],
+                None,
+            ))
+        },
+    )
+}
+
+/// Finds the barrier attenuation for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`barrier_attenuation`].
+///
+/// # How it fits
+/// [`barrier_attenuation`] is the plain call. [`barrier_attenuation_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`barrier_attenuation_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{barrier::{barrier_attenuation, barrier_attenuation_u}, uncertain::Measured};
+/// let r = barrier_attenuation_u(Measured::new(1.0, 0.05).unwrap(), Measured::new(0.5, 0.0).unwrap(), Measured::new(20.0, 0.0).unwrap(), Measured::new(1.0, 0.0).unwrap(), Measured::new(0.9, 0.0).unwrap()).unwrap();
+/// let plain = barrier_attenuation(1.0_f64, 0.5, 20.0, 1.0, 0.9).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn barrier_attenuation_u<T: Float>(
+    path_difference: Measured<T>,
+    wavelength: Measured<T>,
+    c2: Measured<T>,
+    c3: Measured<T>,
+    meteorological_factor: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    barrier_attenuation_propagate(
+        &[
+            path_difference.value(),
+            wavelength.value(),
+            c2.value(),
+            c3.value(),
+            meteorological_factor.value(),
+        ],
+        &[
+            path_difference.std_dev(),
+            wavelength.std_dev(),
+            c2.std_dev(),
+            c3.std_dev(),
+            meteorological_factor.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// Finds the Kurze-Anderson attenuation and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`kurze_anderson_attenuation`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`kurze_anderson_attenuation_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::barrier::kurze_anderson_attenuation_propagate;
+/// let p = kurze_anderson_attenuation_propagate(&[2.0], &[0.1], None).unwrap();
+/// assert_eq!(p.gradient.len(), 1);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn kurze_anderson_attenuation_propagate<T: Float>(
+    values: &[T; 1],
+    std_devs: &[T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    run(
+        ["fresnel_number"],
+        [NON_NEGATIVE],
+        values,
+        std_devs,
+        correlation,
+        || kurze_anderson_attenuation(values[0]),
+        |v, ctx| {
+            let seam = (ctx.u[0] > 0.0 && v[0] <= 2.0 * ctx.u[0]).then_some(0);
+            Ok(([kurze_slope(v[0])], seam))
+        },
+    )
+}
+
+/// Finds the Kurze-Anderson attenuation for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`kurze_anderson_attenuation`].
+///
+/// # How it fits
+/// [`kurze_anderson_attenuation`] is the plain call. [`kurze_anderson_attenuation_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`kurze_anderson_attenuation_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{barrier::{kurze_anderson_attenuation, kurze_anderson_attenuation_u}, uncertain::Measured};
+/// let r = kurze_anderson_attenuation_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+/// let plain = kurze_anderson_attenuation(2.0_f64).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn kurze_anderson_attenuation_u<T: Float>(
+    fresnel_number: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    kurze_anderson_attenuation_propagate(
+        &[fresnel_number.value()],
+        &[fresnel_number.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
