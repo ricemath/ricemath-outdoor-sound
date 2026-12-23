@@ -193,6 +193,12 @@ pub(crate) const POSITIVE: Limit = Limit {
     hi: f64::INFINITY,
     hi_closed: false,
 };
+pub(crate) const FREE: Limit = Limit {
+    lo: f64::NEG_INFINITY,
+    lo_closed: false,
+    hi: f64::INFINITY,
+    hi_closed: false,
+};
 pub(crate) const NON_NEGATIVE: Limit = Limit {
     lo: 0.0,
     lo_closed: true,
@@ -216,8 +222,15 @@ impl Limit {
     fn left_by(&self, v: f64, sd: f64) -> bool {
         let a = v - 2.0 * sd;
         let b = v + 2.0 * sd;
-        (if self.lo_closed { a < self.lo } else { a <= self.lo })
-            || (if self.hi_closed { b > self.hi } else { b >= self.hi })
+        (if self.lo_closed {
+            a < self.lo
+        } else {
+            a <= self.lo
+        }) || (if self.hi_closed {
+            b > self.hi
+        } else {
+            b >= self.hi
+        })
     }
 }
 
@@ -406,7 +419,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::{Measured, Uncertain, UncertainError, Unavailable, Warning, WarningKind};
+    use super::{Measured, Unavailable, Uncertain, UncertainError, Warning, WarningKind};
 
     #[test]
     fn measured_checks_the_std_dev() {
@@ -435,7 +448,10 @@ mod tests {
             "1.5 +/- 0.25 (warning: near_limit: distance)"
         );
         assert_eq!(
-            format!("{}", UncertainError::Unavailable(Unavailable { reason: "x" })),
+            format!(
+                "{}",
+                UncertainError::Unavailable(Unavailable { reason: "x" })
+            ),
             "unavailable: x"
         );
         assert_eq!(
