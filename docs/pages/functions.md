@@ -134,7 +134,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
-**More detail:** The result is the [saturation vapour pressure](https://en.wikipedia.org/wiki/Vapour_pressure_of_water) of water at the given temperature, divided by the reference pressure of 101325 Pa. Water holds more vapour in warm air, so the ratio rises quickly as the temperature rises. The ISO 9613-1 equation gives a pure ratio with no unit. The input must be a finite temperature above 0 K.
+**More detail:** The result is the [saturation vapour pressure](https://en.wikipedia.org/wiki/Vapour_pressure_of_water) of water at the given temperature, divided by the reference pressure of 101325 Pa. The saturation vapour pressure rises quickly as the temperature rises. The ISO 9613-1 equation gives a pure ratio with no unit. The input must be a finite temperature above 0 K.
 
 **How it fits:** [`molar_concentration_water_vapour`](#molar_concentration_water_vapour) uses this ratio to turn a humidity reading into a water share. You rarely call this function alone.
 
@@ -273,7 +273,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you the sound level beside a very long line of sources. Use it when the separate sources add sound energy without a fixed timing relation.
 
-**More detail:** A long straight line of independent point sources, such as steady traffic, adds the energy of all its parts. For an infinite line the energy falls with distance, not with its square, so the level drops about 3 dB for each doubling of distance. The model treats the sources as independent, so it adds energy, not pressure. It is a good model near a long line and a poor one far away, where the line looks finite.
+**More detail:** A long straight line of independent point sources, such as steady traffic, adds the [sound energy](https://en.wikipedia.org/wiki/Sound_energy) of all its parts. For an infinite line the energy falls with distance, not with its square, so the level drops about 3 dB for each doubling of distance. The model treats the sources as independent, so it adds energy, not pressure. It is a good model near a long line and a poor one far away, where the line looks finite.
 
 **How it fits:** For a line with ends, use [`finite_line_source_level`](#finite_line_source_level). For one small source, use [`point_source_level`](#point_source_level).
 
@@ -292,7 +292,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you the sound level beside a line of sources with two ends. Use it when the length of the line matters.
 
-**More detail:** A line segment is the sum of many small sources between two end angles. The result depends on the angle that the segment fills as seen from the receiver. The code takes the difference of the two angles in a stable form, so a distant or short segment keeps its precision. A very long segment gives the level of [`line_source_level`](#line_source_level).
+**More detail:** A line segment is the sum of many small sources between two end angles. The result depends on the angle that the segment fills as seen from the receiver. The code takes the difference of the two angles with [atan2](https://en.wikipedia.org/wiki/Atan2), so a distant or short segment keeps its precision. A very long segment gives the level of [`line_source_level`](#line_source_level).
 
 **How it fits:** Use this function when the segment length matters. For a short segment far away, it follows the trend of [`point_source_level`](#point_source_level).
 
@@ -508,7 +508,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you how tightly a sound path bends when sound speed changes steadily with height. Use it to describe the size of the circular path.
 
-**More detail:** When sound speed changes with height, sound rays bend. For a linear change of speed, a ray follows a circle. The radius of that circle depends on the speed at the launch point, the launch angle and the speed gradient. A larger gradient gives a smaller radius, which means a stronger bend.
+**More detail:** When sound speed changes with height, sound rays bend by [refraction](https://en.wikipedia.org/wiki/Refraction). For a linear change of speed, a ray follows a circle. The radius of that circle depends on the speed at the launch point, the launch angle and the speed gradient. A larger gradient gives a smaller radius, which means a stronger bend.
 
 **How it fits:** [`ray_height`](#ray_height) uses the same circle to find the ray height. [`shadow_zone_distance`](#shadow_zone_distance) uses the same model.
 
@@ -528,7 +528,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you how far a sound path rises or falls at a chosen distance. Use it when sound speed changes steadily with height.
 
-**More detail:** The result is how high a ray lies above its launch point after a horizontal distance. The ray follows a circle, as in [`ray_radius_of_curvature`](#ray_radius_of_curvature). The code uses a stable form, so a very small gradient gives the straight-ray result. The height can be negative when the ray bends down.
+**More detail:** The result is how high a ray lies above its launch point after a horizontal distance. The ray follows a circle under [refraction](https://en.wikipedia.org/wiki/Refraction), as in [`ray_radius_of_curvature`](#ray_radius_of_curvature). The code uses a stable form, so a very small gradient gives the straight-ray result. The height can be negative when the ray bends down.
 
 **How it fits:** Use it with [`ray_radius_of_curvature`](#ray_radius_of_curvature) to follow a ray. [`shadow_zone_distance`](#shadow_zone_distance) finds where rays no longer reach the ground.
 
@@ -549,7 +549,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you where direct sound stops reaching the ground-level region in the upward-bending model. Use it when sound speed decreases with height.
 
-**More detail:** In air where sound speed falls with height, rays bend up and leave a shadow zone near the ground. The edge of the zone is where the limiting ray, which just touches the ground, returns. The code finds it with circular rays for a linear speed profile. Real weather is less regular, so use the result as an estimate.
+**More detail:** In air where sound speed falls with height, [refraction](https://en.wikipedia.org/wiki/Refraction) bends rays up and leaves a shadow zone near the ground. The edge of the zone is where the limiting ray, which just touches the ground, returns. The code finds it with circular rays for a linear speed profile. Real weather is less regular, so use the result as an estimate.
 
 **How it fits:** This function uses the same ray model as [`ray_radius_of_curvature`](#ray_radius_of_curvature) and [`ray_height`](#ray_height). [`meteorological_correction`](#meteorological_correction) treats weather in a different way.
 
@@ -592,7 +592,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
-**More detail:** Weather lowers the average loss over long distances. The ISO 9613-2 relation reduces the correction as the source and receiver heights grow relative to the distance. You give the constant C0, which states how often the weather helps. The result is in dB.
+**More detail:** The weather correction converts a favourable-weather [sound pressure level](https://en.wikipedia.org/wiki/Sound_pressure) into a long-term average when you subtract it. The ISO 9613-2 relation reduces the correction as the source and receiver heights grow relative to the distance. You give the constant C0, which states how often the weather helps. The result is in dB.
 
 **How it fits:** Combine it with the other terms in [`receiver_level`](#receiver_level). [`shadow_zone_distance`](#shadow_zone_distance) shows the opposite case of strong bending.
 
@@ -632,7 +632,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Estimates the sound reduction due to ground with a simple height-and-distance model. Use it when the alternative ground method suits your case.
 
-**More detail:** This is a simple way to estimate how much grass or soil lowers the level. The ISO 9613-2 alternative equation uses the average height above ground and the distance. The result is never below 0 dB. It is less detailed than the wave model in [`two_ray_excess_attenuation`](#two_ray_excess_attenuation).
+**More detail:** This is a simple way to estimate the [attenuation](https://en.wikipedia.org/wiki/Acoustic_attenuation) from grass or soil. The ISO 9613-2 alternative equation uses the average height above ground and the distance. The result is never below 0 dB. It is less detailed than the wave model in [`two_ray_excess_attenuation`](#two_ray_excess_attenuation).
 
 **How it fits:** Use it as a loss term in [`receiver_level`](#receiver_level). Use [`two_ray_excess_attenuation`](#two_ray_excess_attenuation) for a detailed ground model.
 
@@ -731,7 +731,7 @@ A numerical domain described below explains the result; it is not a checked inpu
 
 **In plain words:** Chooses the smaller of two numbers. Use it to apply an upper bound.
 
-**More detail:** This function returns the smaller of two numbers. It uses an ordered comparison. When `self` is NaN, it returns `other`, so a NaN does not spread.
+**More detail:** This function returns the smaller of two numbers. It uses an ordered comparison of [floating-point numbers](https://en.wikipedia.org/wiki/Floating-point_arithmetic). When `self` is NaN, it returns `other`, so a NaN does not spread.
 
 **How it fits:** [`max`](#max) gives the larger value. The two together can limit a value to a range.
 
@@ -747,7 +747,7 @@ A numerical domain described below explains the result; it is not a checked inpu
 
 **In plain words:** Chooses the larger of two numbers. Use it to apply a lower bound.
 
-**More detail:** This function returns the larger of two numbers. It uses an ordered comparison. When `self` is NaN, it returns `other`, so a NaN does not spread.
+**More detail:** This function returns the larger of two numbers. It uses an ordered comparison of [floating-point numbers](https://en.wikipedia.org/wiki/Floating-point_arithmetic). When `self` is NaN, it returns `other`, so a NaN does not spread.
 
 **How it fits:** [`min`](#min) gives the smaller value. The two together can limit a value to a range.
 
@@ -795,7 +795,7 @@ A numerical domain described below explains the result; it is not a checked inpu
 
 **In plain words:** Gives the change from one in a natural exponential. Use it to keep small changes accurate.
 
-**More detail:** This function computes e to the input power, minus one. For a small input, the plain form loses digits in the subtraction, so this form keeps them. The code calls the libm routine.
+**More detail:** This function computes the natural [exponential](https://en.wikipedia.org/wiki/Exponential_function) of the input, minus one. For a small input, the plain form loses digits in the subtraction, so this form keeps them. The code calls the libm routine.
 
 **How it fits:** Use it in place of [`exp`](#exp) when the input is near 0. [`ln_1p`](#ln_1p) is the inverse.
 
@@ -859,7 +859,7 @@ A numerical domain described below explains the result; it is not a checked inpu
 
 **In plain words:** Raises ten to the input power. Use it to convert a logarithmic value back to a ratio.
 
-**More detail:** This function raises 10 to the input power. It undoes [`log10`](#log10) and turns a level in dB back into a ratio. The code calls the libm routine.
+**More detail:** This function raises 10 to the input power. It undoes the base-ten [logarithm](https://en.wikipedia.org/wiki/Common_logarithm) in [`log10`](#log10). The code calls the libm routine.
 
 **How it fits:** [`log10`](#log10) is the inverse. [`exp`](#exp) uses base e.
 
@@ -971,7 +971,7 @@ A numerical domain described below explains the result; it is not a checked inpu
 
 **In plain words:** Tells you whether a number is marked as not a number. Use it to detect an invalid numerical result.
 
-**More detail:** NaN means a result that is not a number, such as zero divided by zero. A NaN is never equal to any value, including itself, so this test is the safe check. The code tests the floating-point property.
+**More detail:** [NaN](https://en.wikipedia.org/wiki/NaN) means a result that is not a number, such as zero divided by zero. A NaN is never equal to any value, including itself, so this test is the safe check. The code tests the floating-point property.
 
 **How it fits:** [`is_finite`](#is_finite) also catches infinities.
 
@@ -987,7 +987,7 @@ A numerical domain described below explains the result; it is not a checked inpu
 
 **In plain words:** Tells you whether a number is finite. Use it before accepting a calculated value.
 
-**More detail:** A finite number is neither NaN nor an infinity. The library uses this test to check inputs and results. The code tests the floating-point property.
+**More detail:** A finite number is neither [NaN](https://en.wikipedia.org/wiki/NaN) nor an infinity. The library uses this test to check inputs and results. The code tests the floating-point property.
 
 **How it fits:** [`is_nan`](#is_nan) tests for NaN only.
 

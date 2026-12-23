@@ -67,20 +67,37 @@ fn detail_blocks_have_reading_links_and_sentence_bounds() {
             .next()
             .unwrap_or("");
         let sentences = detail.split(". ").count();
-        assert!((2..=6).contains(&sentences), "{name}: {sentences} detail sentences");
-        assert!(detail.contains("https://en.wikipedia.org/wiki/"), "{name}: no reading link");
+        assert!(
+            (2..=6).contains(&sentences),
+            "{name}: {sentences} detail sentences"
+        );
+        assert!(
+            detail.contains("https://en.wikipedia.org/wiki/"),
+            "{name}: no reading link"
+        );
     }
 }
 
 #[test]
 fn fit_blocks_link_to_existing_other_functions() {
-    let names: Vec<_> = PAGE.split("\n### ")
-        .skip(1).filter_map(|section| section.lines().next()).collect();
+    let names: Vec<_> = PAGE
+        .split("\n### ")
+        .skip(1)
+        .filter_map(|section| section.lines().next())
+        .collect();
     for section in PAGE.split("\n### ").skip(1) {
         let name = section.lines().next().unwrap_or("");
-        let fit = section.split("**How it fits:** ").nth(1).unwrap_or("")
-            .split("\n\n").next().unwrap_or("");
-        assert!((1..=3).contains(&fit.split(". ").count()), "{name}: fit sentences");
+        let fit = section
+            .split("**How it fits:** ")
+            .nth(1)
+            .unwrap_or("")
+            .split("\n\n")
+            .next()
+            .unwrap_or("");
+        assert!(
+            (1..=3).contains(&fit.split(". ").count()),
+            "{name}: fit sentences"
+        );
         let mut links = 0;
         for link in fit.split("](#").skip(1) {
             let target = link.split(')').next().unwrap_or("");
