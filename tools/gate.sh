@@ -918,6 +918,19 @@ assert "<dependency " not in spec, "package must have no dependency"
 assert "runtimes/%s/native/libricemath_outdoor_sound_capi.so" % rid in names, "package native library"
 assert "lib/net10.0/RiceMath.OutdoorSound.xml" in names, "package XML documentation"
 PYTHON
+python3 -I <<'PYTHON'
+import re
+
+text = open(".github/workflows/nuget.yml", encoding="utf-8").read()
+assert "tags: ['v*']" in text and text.count("tags:") == 1, "nuget.yml: only a v* tag starts a publish"
+assert "if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')" in text, "nuget.yml: publish job needs a v tag"
+assert "environment: nuget" in text, "nuget.yml: publish uses the environment nuget"
+assert not re.search(r"uses:\s*ricemath/", text), "nuget.yml: no uses: line names a ricemath workflow"
+assert not re.search(r"uses:\s*\S+\.ya?ml", text), "nuget.yml: no reusable workflow"
+for line in text.splitlines():
+    if re.match(r"\s*(?:-\s+)?uses:", line):
+        assert re.search(r"@[0-9a-f]{40} # \S", line), "nuget.yml: action not pinned: " + line
+PYTHON
 env -u RICEMATH_OUTDOOR_SOUND_LIB NUGET_PACKAGES="$PWD/target/csharp/pkgs" \
   dotnet build csharp/package-tests/RiceMath.OutdoorSound.PackageTests.csproj -c Release --nologo \
     -p:PackageUnderTestVersion="$cargo_version" -p:RestoreSources="$PWD/target/csharp/pack" -o target/csharp/package-out
