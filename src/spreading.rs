@@ -194,3 +194,353 @@ pub fn finite_line_source_level<T: Float>(
     let angle = (end - start).atan2(distance + start * (end / distance));
     value((sound_power_level + T::TEN * (angle / four_pi).log10()) - T::TEN * distance.log10())
 }
+
+use crate::uncertain::{
+    FREE, Measured, POSITIVE, Propagated, Uncertain, UncertainError, near_edge, run,
+};
+
+/// Finds the result of [`point_source_level`] and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`point_source_level`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`point_source_level_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::spreading::point_source_level_propagate;
+/// let p = point_source_level_propagate(&[100.0, 2.0, 50.0], &[1.0, 0.1, 0.5], None).unwrap();
+/// assert_eq!(p.gradient.len(), 3);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn point_source_level_propagate<T: Float + Copy>(
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    point_source_level_core(values, std_devs, correlation, true)
+}
+
+fn point_source_level_core<T: Float + Copy>(
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+    strict: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    run(
+        ["sound_power_level", "directivity_factor", "distance"],
+        [FREE, POSITIVE, POSITIVE],
+        values,
+        std_devs,
+        correlation,
+        || point_source_level(values[0], values[1], values[2]),
+        |v, ctx| {
+            let _ = (strict, ctx);
+            let [_, q, d] = *v;
+            let k = 10.0 / core::f64::consts::LN_10;
+            Ok(([1.0, k / q, -2.0 * k / d], None))
+        },
+    )
+}
+
+/// Finds the result of [`point_source_level`] for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`point_source_level`]. An exact input (standard deviation 0) never makes the result unavailable.
+///
+/// # How it fits
+/// [`point_source_level`] is the plain call. [`point_source_level_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`point_source_level_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{spreading::{point_source_level, point_source_level_u}, uncertain::Measured};
+/// let r = point_source_level_u(Measured::new(100.0_f64, 1.0).unwrap(), Measured::new(2.0, 0.1).unwrap(), Measured::new(50.0, 0.5).unwrap()).unwrap();
+/// let plain = point_source_level(100.0_f64, 2.0, 50.0).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn point_source_level_u<T: Float + Copy>(
+    sound_power_level: Measured<T>,
+    directivity_factor: Measured<T>,
+    distance: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    point_source_level_core(
+        &[
+            sound_power_level.value(),
+            directivity_factor.value(),
+            distance.value(),
+        ],
+        &[
+            sound_power_level.std_dev(),
+            directivity_factor.std_dev(),
+            distance.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// Finds the result of [`divergence_between`] and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`divergence_between`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`divergence_between_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::spreading::divergence_between_propagate;
+/// let p = divergence_between_propagate(&[10.0, 100.0], &[0.1, 1.0], None).unwrap();
+/// assert_eq!(p.gradient.len(), 2);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn divergence_between_propagate<T: Float + Copy>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    divergence_between_core(values, std_devs, correlation, true)
+}
+
+fn divergence_between_core<T: Float + Copy>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+    strict: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    run(
+        ["reference_distance", "distance"],
+        [POSITIVE, POSITIVE],
+        values,
+        std_devs,
+        correlation,
+        || divergence_between(values[0], values[1]),
+        |v, ctx| {
+            let _ = (strict, ctx);
+            let [r, d] = *v;
+            let k = 20.0 / core::f64::consts::LN_10;
+            Ok(([-k / r, k / d], None))
+        },
+    )
+}
+
+/// Finds the result of [`divergence_between`] for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`divergence_between`]. An exact input (standard deviation 0) never makes the result unavailable.
+///
+/// # How it fits
+/// [`divergence_between`] is the plain call. [`divergence_between_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`divergence_between_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{spreading::{divergence_between, divergence_between_u}, uncertain::Measured};
+/// let r = divergence_between_u(Measured::new(10.0_f64, 0.1).unwrap(), Measured::new(100.0, 1.0).unwrap()).unwrap();
+/// let plain = divergence_between(10.0_f64, 100.0).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn divergence_between_u<T: Float + Copy>(
+    reference_distance: Measured<T>,
+    distance: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    divergence_between_core(
+        &[reference_distance.value(), distance.value()],
+        &[reference_distance.std_dev(), distance.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// Finds the result of [`line_source_level`] and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`line_source_level`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`line_source_level_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::spreading::line_source_level_propagate;
+/// let p = line_source_level_propagate(&[100.0, 50.0], &[1.0, 0.5], None).unwrap();
+/// assert_eq!(p.gradient.len(), 2);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn line_source_level_propagate<T: Float + Copy>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    line_source_level_core(values, std_devs, correlation, true)
+}
+
+fn line_source_level_core<T: Float + Copy>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+    strict: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    run(
+        ["sound_power_level", "distance"],
+        [FREE, POSITIVE],
+        values,
+        std_devs,
+        correlation,
+        || line_source_level(values[0], values[1]),
+        |v, ctx| {
+            let _ = (strict, ctx);
+            let d = v[1];
+            Ok(([1.0, -10.0 / (core::f64::consts::LN_10 * d)], None))
+        },
+    )
+}
+
+/// Finds the result of [`line_source_level`] for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`line_source_level`]. An exact input (standard deviation 0) never makes the result unavailable.
+///
+/// # How it fits
+/// [`line_source_level`] is the plain call. [`line_source_level_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`line_source_level_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{spreading::{line_source_level, line_source_level_u}, uncertain::Measured};
+/// let r = line_source_level_u(Measured::new(100.0_f64, 1.0).unwrap(), Measured::new(50.0, 0.5).unwrap()).unwrap();
+/// let plain = line_source_level(100.0_f64, 50.0).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn line_source_level_u<T: Float + Copy>(
+    sound_power_level: Measured<T>,
+    distance: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    line_source_level_core(
+        &[sound_power_level.value(), distance.value()],
+        &[sound_power_level.std_dev(), distance.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// Finds the result of [`finite_line_source_level`] and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`finite_line_source_level`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`finite_line_source_level_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::spreading::finite_line_source_level_propagate;
+/// let p = finite_line_source_level_propagate(&[100.0, 50.0, -20.0, 30.0], &[1.0, 0.5, 0.1, 0.1], None).unwrap();
+/// assert_eq!(p.gradient.len(), 4);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn finite_line_source_level_propagate<T: Float + Copy>(
+    values: &[T; 4],
+    std_devs: &[T; 4],
+    correlation: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    finite_line_source_level_core(values, std_devs, correlation, true)
+}
+
+fn finite_line_source_level_core<T: Float + Copy>(
+    values: &[T; 4],
+    std_devs: &[T; 4],
+    correlation: Option<&[[T; 4]; 4]>,
+    strict: bool,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    run(
+        ["sound_power_level", "distance", "start", "end"],
+        [FREE, POSITIVE, FREE, FREE],
+        values,
+        std_devs,
+        correlation,
+        || finite_line_source_level(values[0], values[1], values[2], values[3]),
+        |v, ctx| {
+            let _ = strict;
+            let [_, d, a, b] = *v;
+            let k = 10.0 / core::f64::consts::LN_10;
+            let y = b - a;
+            let x = d + a * (b / d);
+            let angle = libm::atan2(y, x);
+            let n2 = x * x + y * y;
+            // dangle = (x dy - y dx) / (x^2 + y^2) with y = end - start, x = d + start end / d.
+            let dangle = |dy: f64, dx: f64| (x * dy - y * dx) / n2;
+            let g_d = dangle(0.0, 1.0 - a * b / (d * d)) * k / angle - k / d;
+            let g_a = dangle(-1.0, b / d) * k / angle;
+            let g_b = dangle(1.0, a / d) * k / angle;
+            let seam = near_edge(ctx, y, &[0.0, 0.0, -1.0, 1.0]);
+            Ok(([1.0, g_d, g_a, g_b], seam))
+        },
+    )
+}
+
+/// Finds the result of [`finite_line_source_level`] for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`finite_line_source_level`]. An exact input (standard deviation 0) never makes the result unavailable.
+///
+/// # How it fits
+/// [`finite_line_source_level`] is the plain call. [`finite_line_source_level_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`finite_line_source_level_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{spreading::{finite_line_source_level, finite_line_source_level_u}, uncertain::Measured};
+/// let r = finite_line_source_level_u(Measured::new(100.0_f64, 1.0).unwrap(), Measured::new(50.0, 0.5).unwrap(), Measured::new(-20.0, 0.1).unwrap(), Measured::new(30.0, 0.1).unwrap()).unwrap();
+/// let plain = finite_line_source_level(100.0_f64, 50.0, -20.0, 30.0).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn finite_line_source_level_u<T: Float + Copy>(
+    sound_power_level: Measured<T>,
+    distance: Measured<T>,
+    start: Measured<T>,
+    end: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    finite_line_source_level_core(
+        &[
+            sound_power_level.value(),
+            distance.value(),
+            start.value(),
+            end.value(),
+        ],
+        &[
+            sound_power_level.std_dev(),
+            distance.std_dev(),
+            start.std_dev(),
+            end.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}

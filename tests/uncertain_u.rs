@@ -25,6 +25,22 @@ macro_rules! rep {
     }};
 }
 
+const PART2: [&str; 13] = [
+    "specular_cos_angle",
+    "two_ray_excess_attenuation",
+    "delany_bazley_impedance",
+    "plane_wave_reflection_coefficient",
+    "ray_radius_of_curvature",
+    "ray_height",
+    "shadow_zone_distance",
+    "point_source_level",
+    "divergence_between",
+    "line_source_level",
+    "finite_line_source_level",
+    "",
+    "",
+];
+
 fn nums(s: &str) -> Vec<f64> {
     s.split(',').map(|x| x.parse().unwrap()).collect()
 }
@@ -63,6 +79,8 @@ fn reference_replay_agrees_with_mpmath() {
                 rep!(ground_attenuation_alternative_propagate, 2, &v, &s)
             }
             "path_length_difference" => rep!(ground::path_length_difference_propagate, 3, &v, &s),
+            // The rows of part 2 are replayed by tests/uncertain.rs.
+            other if PART2.contains(&other.split('.').next().unwrap_or(other)) => continue,
             other => panic!("unknown function {other}"),
         };
         for (a, b) in got.iter().zip(&g) {

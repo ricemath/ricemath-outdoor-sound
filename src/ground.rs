@@ -188,7 +188,7 @@ pub fn two_ray_excess_attenuation<T: Float>(
 }
 
 use crate::uncertain::{
-    Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, run,
+    FREE, Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, run, unit,
 };
 
 /// Finds the path length difference of the reflected ray and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
@@ -272,6 +272,212 @@ pub fn path_length_difference_u<T: Float + Copy>(
             source_height.std_dev(),
             receiver_height.std_dev(),
             distance.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// Finds the cosine of the specular angle and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`specular_cos_angle`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`specular_cos_angle_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::ground::specular_cos_angle_propagate;
+/// let p = specular_cos_angle_propagate(&[2.0, 1.0, 50.0], &[0.1, 0.1, 0.5], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn specular_cos_angle_propagate<T: Float + Copy>(
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    run(
+        ["source_height", "receiver_height", "distance"],
+        [NON_NEGATIVE, NON_NEGATIVE, POSITIVE],
+        values,
+        std_devs,
+        correlation,
+        || specular_cos_angle(values[0], values[1], values[2]),
+        |v, _| {
+            let [hs, hr, d] = *v;
+            let sum = hs + hr;
+            let r = libm::hypot(d, sum);
+            let r3 = r * r * r;
+            Ok(([d * d / r3, d * d / r3, -sum * d / r3], None))
+        },
+    )
+}
+
+/// Finds the cosine of the specular angle for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`specular_cos_angle`].
+///
+/// # How it fits
+/// [`specular_cos_angle`] is the plain call. [`specular_cos_angle_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`specular_cos_angle_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{ground::{specular_cos_angle, specular_cos_angle_u}, uncertain::Measured};
+/// let r = specular_cos_angle_u(Measured::new(1.0_f64, 0.1).unwrap(), Measured::new(2.0, 0.1).unwrap(), Measured::new(4.0, 0.5).unwrap()).unwrap();
+/// let plain = specular_cos_angle(1.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn specular_cos_angle_u<T: Float + Copy>(
+    source_height: Measured<T>,
+    receiver_height: Measured<T>,
+    distance: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    specular_cos_angle_propagate(
+        &[
+            source_height.value(),
+            receiver_height.value(),
+            distance.value(),
+        ],
+        &[
+            source_height.std_dev(),
+            receiver_height.std_dev(),
+            distance.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The value of the excess attenuation and its derivative along the tangent `t` (all in `f64`).
+fn two_ray_dual(v: &[f64; 6], t: &[f64; 6]) -> f64 {
+    let [hs, hr, d, k, qr, qi] = *v;
+    let [dhs, dhr, dd, dk, dqr, dqi] = *t;
+    let (a, b) = (hs - hr, hs + hr);
+    let (r1, r2) = (libm::hypot(d, a), libm::hypot(d, b));
+    let dr1 = (a * (dhs - dhr) + d * dd) / r1;
+    let dr2 = (b * (dhs + dhr) + d * dd) / r2;
+    let rho = r1 / r2;
+    let drho = (dr1 - rho * dr2) / r2;
+    let delta = 4.0 * hs * (hr / (r1 + r2));
+    let phi = k * delta;
+    let slope_phi = delta * dk + k * (dr2 - dr1);
+    let (c, s) = (libm::cos(phi), libm::sin(phi));
+    let aa = qr * c + qi * s;
+    let bb = qi * c - qr * s;
+    let daa = c * dqr + s * dqi + bb * slope_phi;
+    let dbb = c * dqi - s * dqr - aa * slope_phi;
+    let (wr, wi) = (rho * aa, rho * bb);
+    let dwr = drho * aa + rho * daa;
+    let dwi = drho * bb + rho * dbb;
+    let m = (1.0 + wr) * (1.0 + wr) + wi * wi;
+    -(10.0 / core::f64::consts::LN_10) * (2.0 * (1.0 + wr) * dwr + 2.0 * wi * dwi) / m
+}
+
+/// Finds the two-ray excess attenuation and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`two_ray_excess_attenuation`], with the reflection coefficient as its two parts (real, then imaginary). `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`two_ray_excess_attenuation_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::ground::two_ray_excess_attenuation_propagate;
+/// let p = two_ray_excess_attenuation_propagate(&[2.0, 1.0, 50.0, 3.0, 0.5, -0.2], &[0.1, 0.1, 0.5, 0.0, 0.05, 0.05], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn two_ray_excess_attenuation_propagate<T: Float + Copy>(
+    values: &[T; 6],
+    std_devs: &[T; 6],
+    correlation: Option<&[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    run(
+        [
+            "source_height",
+            "receiver_height",
+            "distance",
+            "wavenumber",
+            "reflection_re",
+            "reflection_im",
+        ],
+        [NON_NEGATIVE, NON_NEGATIVE, POSITIVE, POSITIVE, FREE, FREE],
+        values,
+        std_devs,
+        correlation,
+        || {
+            two_ray_excess_attenuation(
+                values[0],
+                values[1],
+                values[2],
+                values[3],
+                Complex::new(values[4], values[5]),
+            )
+        },
+        |v, _| {
+            let mut g = [0.0_f64; 6];
+            for (i, gi) in g.iter_mut().enumerate() {
+                *gi = two_ray_dual(v, &unit::<6>(i));
+            }
+            Ok((g, None))
+        },
+    )
+}
+
+/// Finds the two-ray excess attenuation for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each real input, in the order of [`two_ray_excess_attenuation`]; the reflection coefficient is a [`Complex`] of two `Measured` parts.
+///
+/// # How it fits
+/// [`two_ray_excess_attenuation`] is the plain call. [`two_ray_excess_attenuation_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`two_ray_excess_attenuation_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{Complex, ground::{two_ray_excess_attenuation, two_ray_excess_attenuation_u}, uncertain::Measured};
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let q = Complex::new(m(0.5, 0.05), m(-0.2, 0.05));
+/// let r = two_ray_excess_attenuation_u(m(2.0, 0.1), m(1.0, 0.1), m(50.0, 0.5), m(3.0, 0.0), q).unwrap();
+/// let plain = two_ray_excess_attenuation(2.0_f64, 1.0, 50.0, 3.0, Complex::new(0.5, -0.2)).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn two_ray_excess_attenuation_u<T: Float + Copy>(
+    source_height: Measured<T>,
+    receiver_height: Measured<T>,
+    distance: Measured<T>,
+    wavenumber: Measured<T>,
+    reflection: Complex<Measured<T>>,
+) -> Result<Uncertain<T>, UncertainError> {
+    two_ray_excess_attenuation_propagate(
+        &[
+            source_height.value(),
+            receiver_height.value(),
+            distance.value(),
+            wavenumber.value(),
+            reflection.re.value(),
+            reflection.im.value(),
+        ],
+        &[
+            source_height.std_dev(),
+            receiver_height.std_dev(),
+            distance.std_dev(),
+            wavenumber.std_dev(),
+            reflection.re.std_dev(),
+            reflection.im.std_dev(),
         ],
         None,
     )

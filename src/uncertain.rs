@@ -219,6 +219,16 @@ pub(crate) const UNIT_HALF_OPEN: Limit = Limit {
 };
 
 impl Limit {
+    /// A range with open or closed ends.
+    pub(crate) const fn new(lo: f64, lo_closed: bool, hi: f64, hi_closed: bool) -> Self {
+        Self {
+            lo,
+            lo_closed,
+            hi,
+            hi_closed,
+        }
+    }
+
     fn left_by(&self, v: f64, sd: f64) -> bool {
         let a = v - 2.0 * sd;
         let b = v + 2.0 * sd;
@@ -355,6 +365,30 @@ pub(crate) fn corner<const N: usize>(
         }
     }
     Ok((g, Some(idx)))
+}
+
+/// The unit tangent of input `i`: 1 at `i`, else 0.
+pub(crate) fn unit<const N: usize>(i: usize) -> [f64; N] {
+    core::array::from_fn(|j| f64::from(j == i))
+}
+
+/// The input that moves the quantity `q` most, when `q` (which must stay above 0) is within 2
+/// standard deviations of 0. Used for an edge of the range that depends on several inputs.
+pub(crate) fn near_edge<const N: usize>(ctx: &Ctx<N>, q: f64, gq: &[f64; N]) -> Option<usize> {
+    let sd = ctx.std(gq);
+    if !(sd > 0.0 && q <= 2.0 * sd) {
+        return None;
+    }
+    let mut idx = 0;
+    let mut best = -1.0;
+    for (i, (slope, s)) in gq.iter().zip(&ctx.u).enumerate() {
+        let m = (slope * s).abs();
+        if m > best {
+            best = m;
+            idx = i;
+        }
+    }
+    Some(idx)
 }
 
 /// The common part of every `_propagate` function.
