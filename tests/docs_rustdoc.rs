@@ -47,5 +47,5 @@ fn public_calls_explain_use_and_link_related_calls() {
             }
         }
     }
-    assert_eq!(count, 95);
+    assert_eq!(count, 97);
 }
