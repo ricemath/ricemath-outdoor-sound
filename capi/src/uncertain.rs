@@ -48,12 +48,10 @@ fn note_of<T>(output: &Uncertain<T>, names: &[&str]) -> u32 {
 
 /// A result with one or more outputs.
 trait Outputs<T, const N: usize> {
-    /// Number of outputs.
-    const K: usize;
     /// Write the outputs and, when not null, the gradient rows.
     ///
     /// # Safety
-    /// `out` must be valid for `K` writes and `grad` null or valid for `K * N` writes.
+    /// `out` must be valid for one output per row and `grad` null or valid for `N` floats per row.
     unsafe fn write(
         self,
         names: &[&str; N],
@@ -86,7 +84,6 @@ unsafe fn write_row<T: Copy, const N: usize>(
 }
 
 impl<T: Copy, const N: usize> Outputs<T, N> for Propagated<T, N> {
-    const K: usize = 1;
     unsafe fn write(self, names: &[&str; N], out: *mut RmOutdoorsoundUncertain<T>, grad: *mut T) {
         // SAFETY: forwarded from the caller.
         unsafe { write_row(&self, 0, names, out, grad) }
@@ -94,7 +91,6 @@ impl<T: Copy, const N: usize> Outputs<T, N> for Propagated<T, N> {
 }
 
 impl<T: Copy, const N: usize> Outputs<T, N> for Complex<Propagated<T, N>> {
-    const K: usize = 2;
     unsafe fn write(self, names: &[&str; N], out: *mut RmOutdoorsoundUncertain<T>, grad: *mut T) {
         // SAFETY: forwarded from the caller.
         unsafe {
