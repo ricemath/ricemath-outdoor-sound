@@ -41,7 +41,10 @@ fn corner_from_both_sides_with_linked_edge_y() {
         let p = barrier_path_difference_propagate(&v, &s, None).unwrap();
         assert!(p.output.std_dev.is_finite() && p.output.std_dev > 0.0);
         for g in p.gradient {
-            assert!(g.is_finite() && g.abs() < 1e-2, "gradient {g} at edge y {ey}");
+            assert!(
+                g.is_finite() && g.abs() < 1e-2,
+                "gradient {g} at edge y {ey}"
+            );
         }
     }
 }
@@ -88,7 +91,15 @@ fn near_limit_when_receiver_x_comes_near_source_x() {
     let p = barrier_path_difference_propagate(&v, &s, None).unwrap();
     let w = p.output.warning.expect("a near_limit warning");
     assert!(matches!(w.kind, WarningKind::NearLimit));
-    assert!(!w.input.is_empty());
+    let names = [
+        "source_x",
+        "source_y",
+        "edge_x",
+        "edge_y",
+        "receiver_x",
+        "receiver_y",
+    ];
+    assert!(names.contains(&w.input));
 }
 
 #[test]

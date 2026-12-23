@@ -246,7 +246,10 @@ fn combo(terms: &[(f64, [f64; 6])]) -> [f64; 6] {
 ///
 /// Each side of the sign of `cr` has the gradient `+-(da + db - dd)`; the seam is `cr = 0`.
 /// `|SE| + |ER| - |SR|` equals the closed form of the plain call, so its derivative is exact.
-fn path_difference_model(v: &[f64; 6], ctx: &Ctx<6>) -> Result<([f64; 6], Option<usize>), Unavailable> {
+fn path_difference_model(
+    v: &[f64; 6],
+    ctx: &Ctx<6>,
+) -> Result<([f64; 6], Option<usize>), Unavailable> {
     let [sx, sy, ex, ey, rx, ry] = *v;
     let (ux, uy) = (ex - sx, ey - sy);
     let (vx, vy) = (rx - ex, ry - ey);
@@ -277,7 +280,14 @@ fn path_difference_model(v: &[f64; 6], ctx: &Ctx<6>) -> Result<([f64; 6], Option
     // twice the excess path there; when the edge lies between them the excess path is 0 on the seam.
     let dt = ux * vx + uy * vy;
     let step = if dt > 0.0 { 0.0 } else { 2.0 * delta.abs() };
-    let (g, seam) = corner(ctx, [negative, gdelta], usize::from(cr < 0.0), cr, &gcr, step)?;
+    let (g, seam) = corner(
+        ctx,
+        [negative, gdelta],
+        usize::from(cr < 0.0),
+        cr,
+        &gcr,
+        step,
+    )?;
     Ok((g, seam.or(near_edge(ctx, wx, &dwx))))
 }
 
@@ -309,7 +319,14 @@ pub fn barrier_path_difference_propagate<T: Float + Copy>(
 ) -> Result<Propagated<T, 6>, UncertainError> {
     let [sx, sy, ex, ey, rx, ry] = *values;
     run(
-        ["source_x", "source_y", "edge_x", "edge_y", "receiver_x", "receiver_y"],
+        [
+            "source_x",
+            "source_y",
+            "edge_x",
+            "edge_y",
+            "receiver_x",
+            "receiver_y",
+        ],
         [FREE; 6],
         values,
         std_devs,
@@ -346,12 +363,8 @@ pub fn barrier_path_difference_u<T: Float + Copy>(
     receiver_y: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let all = [source_x, source_y, edge_x, edge_y, receiver_x, receiver_y];
-    barrier_path_difference_propagate(
-        &all.map(|m| m.value()),
-        &all.map(|m| m.std_dev()),
-        None,
-    )
-    .map(|p| p.output)
+    barrier_path_difference_propagate(&all.map(|m| m.value()), &all.map(|m| m.std_dev()), None)
+        .map(|p| p.output)
 }
 
 /// The slope of the Kurze-Anderson attenuation for the Fresnel number `n >= 0` (the limit at 0).
