@@ -1,4 +1,4 @@
-"""Reference partial derivatives and standard deviations for the `_u` functions (part 1).
+"""Reference partial derivatives and standard deviations for the `_u` functions (parts 1 and 2).
 
 mpmath at 50 digits. The formulas are written from the equations in spec/ and the module
 documents, not from the Rust derivatives. Output: tests/data/uncertain_reference.tsv, one row per
@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import mpmath
-from mpmath import diff, exp, hypot, log, mp, mpf, sqrt, tanh
+from mpmath import atan2, cos, diff, exp, hypot, log, mp, mpc, mpf, sin, sqrt, tanh
 
 Num = Any
 
@@ -69,6 +69,53 @@ def pld(hs: Num, hr: Num, d: Num) -> Num:
     return hypot(d, hs + hr) - hypot(d, hs - hr)
 
 
+def two_ray(*args: Num) -> Num:
+    """Return the two-ray excess attenuation in decibels."""
+    hs, hr, d, k, qr, qi = args
+    r1, r2 = hypot(d, hs - hr), hypot(d, hs + hr)
+    w = (r1 / r2) * mpc(qr, qi) * exp(-1j * k * (r2 - r1))
+    return -10 * log(abs(1 + w) ** 2, 10)
+
+
+def delany_re(f: Num, sigma: Num) -> Num:
+    """Return the real part of the Delany-Bazley impedance."""
+    return 1 + mpf("9.08") * (1000 * f / sigma) ** mpf("-0.75")
+
+
+def delany_im(f: Num, sigma: Num) -> Num:
+    """Return the imaginary part of the Delany-Bazley impedance."""
+    return -mpf("11.9") * (1000 * f / sigma) ** mpf("-0.73")
+
+
+def plane(zr: Num, zi: Num, a: Num) -> Num:
+    """Return the plane wave reflection coefficient."""
+    z = mpc(zr, zi) * a
+    return (z - 1) / (z + 1)
+
+
+def ray_h(c0: Num, g: Num, th: Num, x: Num) -> Num:
+    """Return the height of a circular ray."""
+    s, c = sin(th), cos(th)
+    a = g * c / c0
+    t = a * x - s
+    return x * (2 * s - a * x) / (c + sqrt((1 - t) * (1 + t)))
+
+
+def shadow(hs: Num, hr: Num, c0: Num, g: Num) -> Num:
+    """Return the shadow zone distance."""
+    hh = c0 / -g
+    return sqrt(hs) * sqrt(2 * hh - hs) + sqrt(hr) * sqrt(2 * hh - hr)
+
+
+FOUR_PI = 4 * mp.pi
+
+
+def finite_line(lw: Num, d: Num, a: Num, b: Num) -> Num:
+    """Return the level of a finite line source."""
+    angle = atan2(b - a, d + a * b / d)
+    return lw + 10 * log(angle / FOUR_PI, 10) - 10 * log(d, 10)
+
+
 FUNCS = {
     "saturation_pressure_ratio": (psat, [[293.15], [263.15], [313.15]], [[0.5], [1.0], [2.0]]),
     "molar_concentration_water_vapour": (
@@ -120,6 +167,71 @@ FUNCS = {
         pld,
         [[2, 2, 50], [0.5, 1.5, 10], [10, 4, 200]],
         [[0.1, 0.1, 0.5]] * 3,
+    ),
+    "specular_cos_angle": (
+        lambda hs, hr, d: (hs + hr) / hypot(d, hs + hr),
+        [[2, 1, 50], [0.5, 1.5, 10], [0, 4, 200]],
+        [[0.1, 0.1, 0.5]] * 3,
+    ),
+    "two_ray_excess_attenuation": (
+        two_ray,
+        [[2, 1, 50, 3, 0.5, -0.2], [0.5, 1.5, 10, 8, -0.3, 0.4], [0, 4, 200, 1, 0.9, 0.0]],
+        [[0.1, 0.1, 0.5, 0.0, 0.05, 0.05]] * 3,
+    ),
+    "delany_bazley_impedance.re": (
+        delany_re,
+        [[1000, 1e6], [250, 3e4], [4000, 2e5]],
+        [[10, 1e4]] * 3,
+    ),
+    "delany_bazley_impedance.im": (
+        delany_im,
+        [[1000, 1e6], [250, 3e4], [4000, 2e5]],
+        [[10, 1e4]] * 3,
+    ),
+    "plane_wave_reflection_coefficient.re": (
+        lambda zr, zi, a: plane(zr, zi, a).real,
+        [[10, -12, 0.6], [2, -1, 0.9], [0.5, 3, 0.2]],
+        [[0.5, 0.5, 0.01]] * 3,
+    ),
+    "plane_wave_reflection_coefficient.im": (
+        lambda zr, zi, a: plane(zr, zi, a).imag,
+        [[10, -12, 0.6], [2, -1, 0.9], [0.5, 3, 0.2]],
+        [[0.5, 0.5, 0.01]] * 3,
+    ),
+    "ray_radius_of_curvature": (
+        lambda c0, g, th: c0 / (abs(g) * cos(th)),
+        [[340, 0.1, 0.2], [343, -0.05, -0.5], [331, 0.3, 1.2]],
+        [[2, 0.01, 0.01]] * 3,
+    ),
+    "ray_height": (
+        ray_h,
+        [[340, -0.05, 0.1, 500], [343, 0.02, -0.2, 200], [340, 0.0, 0.3, 100]],
+        [[2, 0.005, 0.01, 1]] * 3,
+    ),
+    "shadow_zone_distance": (
+        shadow,
+        [[2, 1.5, 340, -0.1], [0.5, 4, 343, -0.05], [10, 3, 340, -0.2]],
+        [[0.1, 0.1, 2, 0.01]] * 3,
+    ),
+    "point_source_level": (
+        lambda lw, q, d: lw + 10 * log(q / FOUR_PI, 10) - 20 * log(d, 10),
+        [[100, 2, 50], [90, 1, 10], [110, 4, 200]],
+        [[1, 0.1, 0.5]] * 3,
+    ),
+    "divergence_between": (
+        lambda r, d: 20 * log(d / r, 10),
+        [[10, 100], [1, 7], [50, 20]],
+        [[0.1, 1]] * 3,
+    ),
+    "line_source_level": (
+        lambda lw, d: lw - 10 * log(4 * d, 10),
+        [[100, 50], [90, 10], [110, 200]],
+        [[1, 0.5]] * 3,
+    ),
+    "finite_line_source_level": (
+        finite_line,
+        [[100, 50, -20, 30], [90, 10, 1, 5], [110, 200, -100, -40]],
+        [[1, 0.5, 0.1, 0.1]] * 3,
     ),
 }
 

@@ -141,3 +141,185 @@ pub fn plane_wave_reflection_coefficient<T: Float>(
     };
     Ok(Complex::new(value(re)?, value(im)?))
 }
+
+use crate::uncertain::{
+    FREE, Limit, Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, run,
+};
+
+/// The range `[0, 1]` of a cosine.
+const CLOSED_UNIT: Limit = Limit::new(0.0, true, 1.0, true);
+
+/// Finds the Delany-Bazley impedance and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`delany_bazley_impedance`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The result holds the real and the imaginary part, each with its output and its full gradient.
+///
+/// # How it fits
+/// [`delany_bazley_impedance_u`] takes one `Measured` for each input. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when an output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::reflection::delany_bazley_impedance_propagate;
+/// let p = delany_bazley_impedance_propagate(&[1000.0, 1.0e6], &[10.0, 1.0e4], None).unwrap();
+/// assert!(p.re.output.std_dev > 0.0 && p.im.gradient.len() == 2);
+/// ```
+pub fn delany_bazley_impedance_propagate<T: Float + Copy>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Complex<Propagated<T, 2>>, UncertainError> {
+    let part = |imag: bool| {
+        run(
+            ["frequency", "flow_resistivity"],
+            [POSITIVE, POSITIVE],
+            values,
+            std_devs,
+            correlation,
+            || {
+                let z = delany_bazley_impedance(values[0], values[1])?;
+                Ok(if imag { z.im } else { z.re })
+            },
+            |v, _| {
+                let [f, sigma] = *v;
+                let x = 1000.0 * (f / sigma);
+                let (p, e) = if imag {
+                    (-11.9 * libm::pow(x, -0.73), 0.73)
+                } else {
+                    (9.08 * libm::pow(x, -0.75), 0.75)
+                };
+                // value = c + p, p = a x^(-e): d/df = -e p / f, d/dsigma = e p / sigma.
+                Ok(([-e * p / f, e * p / sigma], None))
+            },
+        )
+    };
+    Ok(Complex::new(part(false)?, part(true)?))
+}
+
+/// Finds the Delany-Bazley impedance for measured inputs. Use it when each input has a standard deviation; the values have the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`delany_bazley_impedance`]. The result has a real and an imaginary part, each with its own standard deviation.
+///
+/// # How it fits
+/// [`delany_bazley_impedance`] is the plain call. [`delany_bazley_impedance_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`delany_bazley_impedance_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{reflection::{delany_bazley_impedance, delany_bazley_impedance_u}, uncertain::Measured};
+/// let z = delany_bazley_impedance_u(Measured::new(1000.0_f64, 10.0).unwrap(), Measured::new(1.0e6, 0.0).unwrap()).unwrap();
+/// let plain = delany_bazley_impedance(1000.0_f64, 1.0e6).unwrap();
+/// assert_eq!(z.re.value.to_bits(), plain.re.to_bits());
+/// ```
+pub fn delany_bazley_impedance_u<T: Float + Copy>(
+    frequency: Measured<T>,
+    flow_resistivity: Measured<T>,
+) -> Result<Complex<Uncertain<T>>, UncertainError> {
+    delany_bazley_impedance_propagate(
+        &[frequency.value(), flow_resistivity.value()],
+        &[frequency.std_dev(), flow_resistivity.std_dev()],
+        None,
+    )
+    .map(|p| Complex::new(p.re.output, p.im.output))
+}
+
+/// Finds the reflection coefficient and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays hold the real part of the impedance, its imaginary part and `cos_angle`, in this order.
+/// `correlation` is `None` for independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The result holds the real and the imaginary part, each with its output and its full gradient.
+///
+/// # How it fits
+/// [`plane_wave_reflection_coefficient_u`] takes one `Measured` for each input. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when an output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::reflection::plane_wave_reflection_coefficient_propagate;
+/// let p = plane_wave_reflection_coefficient_propagate(&[10.0, -12.0, 0.6], &[0.5, 0.5, 0.01], None).unwrap();
+/// assert!(p.re.output.std_dev > 0.0 && p.im.gradient.len() == 3);
+/// ```
+pub fn plane_wave_reflection_coefficient_propagate<T: Float + Copy>(
+    values: &[T; 3],
+    std_devs: &[T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Complex<Propagated<T, 3>>, UncertainError> {
+    let part = |imag: bool| {
+        run(
+            ["impedance_re", "impedance_im", "cos_angle"],
+            [NON_NEGATIVE, FREE, CLOSED_UNIT],
+            values,
+            std_devs,
+            correlation,
+            || {
+                let r = plane_wave_reflection_coefficient(
+                    Complex::new(values[0], values[1]),
+                    values[2],
+                )?;
+                Ok(if imag { r.im } else { r.re })
+            },
+            |v, _| {
+                let [zr, zi, a] = *v;
+                // R = N / D with N = Z a - 1, D = Z a + 1; dN = dD, so dR = 2 dN / D^2.
+                let (dr, di) = (zr * a + 1.0, zi * a);
+                let d2 = (dr * dr - di * di, 2.0 * dr * di);
+                let n2 = d2.0 * d2.0 + d2.1 * d2.1;
+                let inv = (2.0 * d2.0 / n2, -2.0 * d2.1 / n2);
+                let mut g = [0.0_f64; 3];
+                let tangents = [(a, 0.0), (0.0, a), (zr, zi)];
+                for (gi, (tr, ti)) in g.iter_mut().zip(tangents) {
+                    let re = tr * inv.0 - ti * inv.1;
+                    let im = tr * inv.1 + ti * inv.0;
+                    *gi = if imag { im } else { re };
+                }
+                Ok((g, None))
+            },
+        )
+    };
+    Ok(Complex::new(part(false)?, part(true)?))
+}
+
+/// Finds the reflection coefficient for measured inputs. Use it when each input has a standard deviation; the values have the same bits as the plain call.
+///
+/// The impedance is a [`Complex`] of two `Measured` parts, then `cos_angle`, in the order of [`plane_wave_reflection_coefficient`]. The result has a real and an imaginary part, each with its own standard deviation.
+///
+/// # How it fits
+/// [`plane_wave_reflection_coefficient`] is the plain call. [`plane_wave_reflection_coefficient_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`plane_wave_reflection_coefficient_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{Complex, reflection::{plane_wave_reflection_coefficient, plane_wave_reflection_coefficient_u}, uncertain::Measured};
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = plane_wave_reflection_coefficient_u(Complex::new(m(10.0, 0.5), m(-12.0, 0.5)), m(0.6, 0.01)).unwrap();
+/// let plain = plane_wave_reflection_coefficient(Complex::new(10.0_f64, -12.0), 0.6).unwrap();
+/// assert_eq!(r.im.value.to_bits(), plain.im.to_bits());
+/// ```
+pub fn plane_wave_reflection_coefficient_u<T: Float + Copy>(
+    impedance: Complex<Measured<T>>,
+    cos_angle: Measured<T>,
+) -> Result<Complex<Uncertain<T>>, UncertainError> {
+    plane_wave_reflection_coefficient_propagate(
+        &[
+            impedance.re.value(),
+            impedance.im.value(),
+            cos_angle.value(),
+        ],
+        &[
+            impedance.re.std_dev(),
+            impedance.im.std_dev(),
+            cos_angle.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| Complex::new(p.re.output, p.im.output))
+}

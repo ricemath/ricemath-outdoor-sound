@@ -1025,7 +1025,17 @@ Each function below has a form `_u` for measured inputs. It takes one `Measured`
 - `ground_attenuation_alternative_u`: corner at the clamp of the result at 0: warning near_limit.
 - `path_length_difference_u`: warning near_limit near 0 of an input.
 
-No function of this part has a jump: the value is continuous at each corner, so no output is unavailable. A negative, infinite or NaN standard deviation is an error.
+- `specular_cos_angle_u`: warning near_limit near 0 of a height and of `distance`.
+- `two_ray_excess_attenuation_u`: warning near_limit near 0 of a height, `distance` or `wavenumber`. The reflection coefficient is two `Measured` parts.
+- `delany_bazley_impedance_u`: warning near_limit near 0 of `frequency` or `flow_resistivity`. The result has a real and an imaginary part, each with its own standard deviation.
+- `plane_wave_reflection_coefficient_u`: warning near_limit near 0 of the real part of the impedance and near 0 or 1 of `cos_angle`. The result has a real and an imaginary part, each with its own standard deviation.
+- `ray_radius_of_curvature_u`: warning near_limit near a `gradient` of 0 and near a `launch_angle` of plus or minus pi/2.
+- `ray_height_u`: warning near_limit where the ray turns vertical within 2 standard deviations. At the turning point the slope is infinite: the output is unavailable when an input with a standard deviation above 0 has no finite slope there.
+- `shadow_zone_distance_u`: warning near_limit near a height of 0, near the zero sound speed height and near a `gradient` of 0. A height of exactly 0 with a standard deviation above 0 is unavailable, with the reason that names the input (the slope of a square root at 0 is infinite); an exact height of 0 is allowed.
+- `point_source_level_u`, `divergence_between_u`, `line_source_level_u`: warning near_limit near 0 of `directivity_factor` or of a distance.
+- `finite_line_source_level_u`: warning near_limit near 0 of `distance` and where `end` is within 2 standard deviations of `start`.
+
+No function of this part has a jump of the value, so no output is unavailable except at a point with an infinite slope (see `ray_height_u` and `shadow_zone_distance_u`). A negative, infinite or NaN standard deviation is an error.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
