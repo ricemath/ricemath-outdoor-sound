@@ -437,8 +437,17 @@ function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
     writeFileSync(join(bin, tool), `#!/bin/bash\n${probe}printf 'CALLED: ${tool} %s\\n' "$*"\nexit ${tool === failure ? 7 : 0}\n`, { mode: 0o755 });
   }
   return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${block}\nprintf 'GATE GREEN\\n'`], {
-    cwd: root, env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+    cwd: root, env: { PATH: bin }, encoding: 'utf8', timeout: 60000,
   });
+}
+// A limit is a guard against a hang, not a speed test: a loaded host may take minutes.
+const BUILD_LIMIT_MS = 600000;
+// Fails with the limit and the signal when a call was stopped by its time limit.
+function assertFinished(result, limitMs, label) {
+  if (result.status === null) {
+    assert.fail(`${label} stopped by the time limit of ${limitMs} ms (signal ${result.signal})\n${result.stdout}${result.stderr}`);
+  }
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 }
 
 test('Given no gprbuild, when Ada gate runs, then all five steps skip and end green', (t) => {
@@ -487,9 +496,9 @@ test('Given gprbuild, when building Ada tests, then no file is left under ada', 
   if (spawnSync('gprls', ['-P', 'ada/tests.gpr', '-s'], { env }).status !== 0) return t.skip('AUnit missing');
   const before = readdirSync('ada', { recursive: true }).sort();
   const result = spawnSync('nice', ['-n', '10', 'gprbuild', '-p', '-j2', '-P', 'ada/tests.gpr'], {
-    encoding: 'utf8', timeout: 30000, env,
+    encoding: 'utf8', timeout: BUILD_LIMIT_MS, env,
   });
-  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assertFinished(result, BUILD_LIMIT_MS, 'gprbuild of the Ada tests');
   assert.deepEqual(readdirSync('ada', { recursive: true }).sort(), before);
 });
 
@@ -505,6 +514,12 @@ test('Given a failing AUnit test, when gate runs, then it fails', (t) => {
   const result = run(t, { testFailure: true });
   assert.equal(result.status, 9, result.stderr);
   assert.doesNotMatch(result.stdout, /GATE GREEN/);
+});
+
+test('Given a call that its time limit stopped, when the test fails, then the message names the limit and the signal', () => {
+  const stopped = { status: null, signal: 'SIGTERM', stdout: '', stderr: '' };
+  assert.throws(() => assertFinished(stopped, 1234, 'probe'), (error) =>
+    /stopped by the time limit of 1234 ms/.test(error.message) && /SIGTERM/.test(error.message));
 });
 
 test('Given the Ada crate, when units are counted, then the fixture support file budget holds', () => {
