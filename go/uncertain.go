@@ -276,21 +276,19 @@ func unit(n, i int) []float64 {
 // when the output is unavailable.
 type model func(v []float64, c *ctx) (grad []float64, seam int, err error)
 
-// run is the common part of every Propagate function.
-func run[T Float](names []string, limits []limit, values, stdDevs []T, correlation [][]T,
-	plain func() (T, error), mdl model,
-) (Propagated[T], error) {
+// newCtx checks the lengths, the standard deviations and the correlation matrix, in this order.
+func newCtx[T Float](names []string, values, stdDevs []T, correlation [][]T) (*ctx, error) {
 	n := len(names)
 	if len(values) != n {
-		return Propagated[T]{}, &BadLengthError{Name: "values", Want: n, Got: len(values)}
+		return nil, &BadLengthError{Name: "values", Want: n, Got: len(values)}
 	}
 	if len(stdDevs) != n {
-		return Propagated[T]{}, &BadLengthError{Name: "std_devs", Want: n, Got: len(stdDevs)}
+		return nil, &BadLengthError{Name: "std_devs", Want: n, Got: len(stdDevs)}
 	}
 	u := make([]float64, n)
 	for i, s := range stdDevs {
-		if !(isFinite(s) && s >= 0) {
-			return Propagated[T]{}, &BadStdDevError{Input: names[i]}
+		if !isFinite(s) || s < 0 {
+			return nil, &BadStdDevError{Input: names[i]}
 		}
 		u[i] = float64(s)
 	}
@@ -301,51 +299,71 @@ func run[T Float](names []string, limits []limit, values, stdDevs []T, correlati
 	}
 	if correlation != nil {
 		if len(correlation) != n {
-			return Propagated[T]{}, &BadCorrelationError{Reason: "has the wrong size"}
+			return nil, &BadCorrelationError{Reason: "has the wrong size"}
 		}
 		for i, row := range correlation {
 			if len(row) != n {
-				return Propagated[T]{}, &BadCorrelationError{Reason: "has the wrong size"}
+				return nil, &BadCorrelationError{Reason: "has the wrong size"}
 			}
 			for j, e := range row {
 				r[i][j] = float64(e)
 			}
 		}
 		if err := checkCorrelation(r); err != nil {
-			return Propagated[T]{}, err
+			return nil, err
 		}
+	}
+	return &ctx{u: u, r: r}, nil
+}
+
+// notFinite is true when the standard deviation or a gradient entry is not finite.
+func notFinite(sd float64, grad []float64) bool {
+	bad := math.IsNaN(sd) || math.IsInf(sd, 0)
+	for _, g := range grad {
+		bad = bad || math.IsNaN(g) || math.IsInf(g, 0)
+	}
+	return bad
+}
+
+// warningInput names the first input that leaves its range by 2 standard deviations, else the input
+// of the seam (-1 for none), else "".
+func warningInput(names []string, limits []limit, v []float64, c *ctx, seam int) string {
+	for i, l := range limits {
+		if l.leftBy(v[i], c.u[i]) {
+			return names[i]
+		}
+	}
+	if seam >= 0 && seam < len(names) {
+		return names[seam]
+	}
+	return ""
+}
+
+// run is the common part of every Propagate function.
+func run[T Float](names []string, limits []limit, values, stdDevs []T, correlation [][]T,
+	plain func() (T, error), mdl model,
+) (Propagated[T], error) {
+	c, err := newCtx(names, values, stdDevs, correlation)
+	if err != nil {
+		return Propagated[T]{}, err
 	}
 	val, err := plain()
 	if err != nil {
 		return Propagated[T]{}, &PlainError{Err: err}
 	}
-	v := make([]float64, n)
+	v := make([]float64, len(values))
 	for i, x := range values {
 		v[i] = float64(x)
 	}
-	c := &ctx{u: u, r: r}
 	grad, seam, err := mdl(v, c)
 	if err != nil {
 		return Propagated[T]{}, err
 	}
 	sd := c.std(grad)
-	bad := math.IsNaN(sd) || math.IsInf(sd, 0)
-	for _, g := range grad {
-		bad = bad || math.IsNaN(g) || math.IsInf(g, 0)
-	}
-	if bad {
+	if notFinite(sd, grad) {
 		return Propagated[T]{}, &UnavailableError{Reason: "the std_dev or the gradient is not finite"}
 	}
-	name := ""
-	for i, l := range limits {
-		if l.leftBy(v[i], u[i]) {
-			name = names[i]
-			break
-		}
-	}
-	if name == "" && seam >= 0 && seam < n {
-		name = names[seam]
-	}
+	name := warningInput(names, limits, v, c, seam)
 	out := Uncertain[T]{Value: val, StdDev: T(sd)}
 	if name != "" {
 		out.Warning = &Warning{Kind: NearLimit, Input: name}

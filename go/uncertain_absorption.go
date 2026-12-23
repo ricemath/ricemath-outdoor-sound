@@ -274,12 +274,12 @@ func TwoRayExcessAttenuationU[T Float](sourceHeight, receiverHeight, distance, w
 
 // DelanyBazleyImpedancePropagate is the Propagate form of DelanyBazleyImpedance; each part has a gradient.
 func DelanyBazleyImpedancePropagate[T Float](values, stdDevs []T, correlation [][]T) (PropagatedComplex[T], error) {
-	part := func(imag bool) (Propagated[T], error) {
+	part := func(isIm bool) (Propagated[T], error) {
 		return run([]string{"frequency", "flow_resistivity"}, []limit{limPositive, limPositive}, values, stdDevs,
 			correlation,
 			func() (T, error) {
 				z, err := DelanyBazleyImpedance(values[0], values[1])
-				if imag {
+				if isIm {
 					return z.Im, err
 				}
 				return z.Re, err
@@ -288,7 +288,7 @@ func DelanyBazleyImpedancePropagate[T Float](values, stdDevs []T, correlation []
 				f, sigma := v[0], v[1]
 				x := 1000.0 * (f / sigma)
 				p, e := 9.08*math.Pow(x, -0.75), 0.75
-				if imag {
+				if isIm {
 					p, e = -11.9*math.Pow(x, -0.73), 0.73
 				}
 				return []float64{-e * p / f, e * p / sigma}
@@ -314,12 +314,12 @@ func DelanyBazleyImpedanceU[T Float](frequency, flowResistivity Measured[T]) (Un
 // PlaneWaveReflectionCoefficientPropagate is the Propagate form of PlaneWaveReflectionCoefficient. The
 // inputs are impedance_re, impedance_im and cos_angle.
 func PlaneWaveReflectionCoefficientPropagate[T Float](values, stdDevs []T, correlation [][]T) (PropagatedComplex[T], error) {
-	part := func(imag bool) (Propagated[T], error) {
+	part := func(isIm bool) (Propagated[T], error) {
 		return run([]string{"impedance_re", "impedance_im", "cos_angle"},
 			[]limit{limNonNeg, limFree, limClosedUnit}, values, stdDevs, correlation,
 			func() (T, error) {
 				r, err := PlaneWaveReflectionCoefficient(NewComplex(values[0], values[1]), values[2])
-				if imag {
+				if isIm {
 					return r.Im, err
 				}
 				return r.Re, err
@@ -336,7 +336,7 @@ func PlaneWaveReflectionCoefficientPropagate[T Float](values, stdDevs []T, corre
 				for i, t := range tangents {
 					re := t[0]*invR - t[1]*invI
 					im := t[0]*invI + t[1]*invR
-					if imag {
+					if isIm {
 						g[i] = im
 					} else {
 						g[i] = re

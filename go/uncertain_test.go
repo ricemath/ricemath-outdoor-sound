@@ -12,10 +12,10 @@ import (
 type propFn = func(v, s []float64, r [][]float64) (Propagated[float64], error)
 
 // rows maps a function name of tests/data/uncertain_reference.tsv to its Propagate call and its plain call.
-func complexPart(imag bool, f func(v, s []float64, r [][]float64) (PropagatedComplex[float64], error)) propFn {
+func complexPart(isIm bool, f func(v, s []float64, r [][]float64) (PropagatedComplex[float64], error)) propFn {
 	return func(v, s []float64, r [][]float64) (Propagated[float64], error) {
 		p, err := f(v, s, r)
-		if imag {
+		if isIm {
 			return p.Im, err
 		}
 		return p.Re, err
@@ -103,19 +103,26 @@ func TestSmoothReferenceParity(t *testing.T) {
 }
 
 // bits checks that the U value has the bits of the plain value, and that Propagate agrees with U.
+func mm(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
+
+func checkU(t *testing.T, name string, u Uncertain[float64], err error, plain float64, perr error) {
+	t.Helper()
+	if err != nil || perr != nil {
+		t.Fatalf("%s: %v %v", name, err, perr)
+	}
+	if math.Float64bits(u.Value) != math.Float64bits(plain) {
+		t.Errorf("%s: bits differ", name)
+	}
+	if u.StdDev <= 0 {
+		t.Errorf("%s: std_dev %v", name, u.StdDev)
+	}
+}
+
 func TestUValuesHaveThePlainBits(t *testing.T) {
-	m := func(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
+	m := mm
 	check := func(name string, u Uncertain[float64], err error, plain float64, perr error) {
 		t.Helper()
-		if err != nil || perr != nil {
-			t.Fatalf("%s: %v %v", name, err, perr)
-		}
-		if math.Float64bits(u.Value) != math.Float64bits(plain) {
-			t.Errorf("%s: bits differ", name)
-		}
-		if !(u.StdDev > 0) {
-			t.Errorf("%s: std_dev %v", name, u.StdDev)
-		}
+		checkU(t, name, u, err, plain, perr)
 	}
 	{
 		u, err := SaturationPressureRatioU(m(293.15, 0.5))
