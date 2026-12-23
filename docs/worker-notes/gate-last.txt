@@ -1079,3 +1079,522 @@ test replay_rejects_the_textbook_barrier_path - should panic ... ok
 test replay_rejects_the_textbook_ray_height - should panic ... ok
 test replay_rejects_the_textbook_path_length_difference - should panic ... ok
 test replay_rejects_the_textbook_finite_line - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/spreading.rs (target/debug/build/ricemath-outdoor-sound/bc380792068c8d53/out/spreading-bc380792068c8d53)
+
+running 8 tests
+test divergence_is_antisymmetric ... ok
+test doubling_distance_and_directivity ... ok
+test ordinary_inputs_agree_across_types ... ok
+test segment_end_must_follow_start ... ok
+test symmetric_segment_approaches_infinite_line ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-outdoor-sound/609f75bdaefa908c/out/uncertain-609f75bdaefa908c)
+
+running 8 tests
+test exact_inputs_give_std_dev_zero ... ok
+test errors ... ok
+test infinite_slope_at_height_zero_is_unavailable_only_for_an_uncertain_input ... ok
+test near_limit_names_the_input ... ok
+test value_has_the_bits_of_the_plain_result ... ok
+test reference_replay_agrees_with_mpmath ... ok
+test common::common_helpers_are_used ... ok
+test monte_carlo_agrees_for_five_functions_one_with_linked_inputs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/uncertain_u.rs (target/debug/build/ricemath-outdoor-sound/4ccd5f89f1d8b613/out/uncertain_u-4ccd5f89f1d8b613)
+
+running 10 tests
+test display_forms ... ok
+test errors ... ok
+test near_limit_names_the_input ... ok
+test value_has_the_bits_of_the_plain_result_and_exact_gives_zero ... ok
+test reference_replay_agrees_with_mpmath ... ok
+test common::common_helpers_are_used ... ok
+test corner_kurze_anderson_at_zero ... ok
+test corner_ground_attenuation_alternative ... ok
+test corner_meteorological_correction_with_linked_heights ... ok
+test monte_carlo_without_a_corner ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/uncertainty_scope_doc.rs (target/debug/build/ricemath-outdoor-sound/80befe5ae956deb4/out/uncertainty_scope_doc-80befe5ae956deb4)
+
+running 1 test
+test each_public_function_is_a_row_with_scope_or_reason ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_outdoor_sound
+
+running 76 tests
+test src/absorption.rs - absorption::molar_concentration_water_vapour_u (line 445) ... ok
+test src/absorption.rs - absorption::attenuation_coefficient_propagate (line 628) ... ok
+test src/absorption.rs - absorption::molar_concentration_water_vapour_propagate (line 409) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_nitrogen_propagate (line 552) ... ok
+test src/absorption.rs - absorption::attenuation_coefficient_u (line 661) ... ok
+test src/absorption.rs - absorption::attenuation_coefficient (line 220) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_nitrogen (line 186) ... ok
+test src/absorption.rs - absorption::molar_concentration_water_vapour (line 118) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_oxygen_propagate (line 485) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_nitrogen_u (line 588) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_oxygen_u (line 521) ... ok
+test src/absorption.rs - absorption::saturation_pressure_ratio_propagate (line 347) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_oxygen (line 155) ... ok
+test src/absorption.rs - absorption::saturation_pressure_ratio (line 92) ... ok
+test src/barrier.rs - barrier::barrier_attenuation (line 169) ... ok
+test src/absorption.rs - absorption::saturation_pressure_ratio_u (line 383) ... ok
+test src/barrier.rs - barrier::barrier_attenuation_propagate (line 467) ... ok
+test src/barrier.rs - barrier::barrier_attenuation_u (line 520) ... ok
+test src/barrier.rs - barrier::barrier_path_difference_propagate (line 307) ... ok
+test src/barrier.rs - barrier::barrier_path_difference (line 80) ... ok
+test src/barrier.rs - barrier::barrier_path_difference_u (line 350) ... ok
+test src/barrier.rs - barrier::fresnel_number (line 139) ... ok
+test src/barrier.rs - barrier::kurze_anderson_attenuation (line 216) ... ok
+test src/batch.rs - batch::fresnel_number_batch (line 158) ... ok
+test src/barrier.rs - barrier::kurze_anderson_attenuation_u (line 602) ... ok
+test src/barrier.rs - barrier::fresnel_number_propagate (line 400) ... ok
+test src/barrier.rs - barrier::fresnel_number_u (line 436) ... ok
+test src/batch.rs - batch::path_length_difference_batch (line 90) ... ok
+test src/budget.rs - budget::a_weighted_level (line 151) ... ok
+test src/batch.rs - batch::specular_cos_angle_batch (line 124) ... ok
+test src/budget.rs - budget::ground_attenuation_alternative (line 199) ... ok
+test src/budget.rs - budget::ground_attenuation_alternative_propagate (line 323) ... ok
+test src/budget.rs - budget::ground_attenuation_alternative_u (line 364) ... ok
+test src/budget.rs - budget::meteorological_correction (line 110) ... ok
+test src/barrier.rs - barrier::kurze_anderson_attenuation_propagate (line 566) ... ok
+test src/budget.rs - budget::meteorological_correction_u (line 280) ... ok
+test src/budget.rs - budget::meteorological_correction_propagate (line 229) ... ok
+test src/ground.rs - ground::path_length_difference_propagate (line 207) ... ok
+test src/budget.rs - budget::receiver_level (line 72) ... ok
+test src/ground.rs - ground::path_length_difference (line 76) ... ok
+test src/ground.rs - ground::path_length_difference_u (line 254) ... ok
+test src/ground.rs - ground::specular_cos_angle_u (line 332) ... ok
+test src/ground.rs - ground::specular_cos_angle (line 113) ... ok
+test src/ground.rs - ground::two_ray_excess_attenuation_u (line 450) ... ok
+test src/ground.rs - ground::two_ray_excess_attenuation_propagate (line 397) ... ok
+test src/lib.rs - (line 27) ... ok
+test src/ground.rs - ground::two_ray_excess_attenuation (line 153) ... ok
+test src/ground.rs - ground::specular_cos_angle_propagate (line 294) ... ok
+test src/lib.rs - (line 37) ... ok
+test src/reflection.rs - reflection::delany_bazley_impedance (line 76) ... ok
+test src/reflection.rs - reflection::delany_bazley_impedance_u (line 213) ... ok
+test src/reflection.rs - reflection::delany_bazley_impedance_propagate (line 165) ... ok
+test src/reflection.rs - reflection::plane_wave_reflection_coefficient_u (line 300) ... ok
+test src/reflection.rs - reflection::plane_wave_reflection_coefficient_propagate (line 244) ... ok
+test src/refraction.rs - refraction::ray_height (line 119) ... ok
+test src/refraction.rs - refraction::ray_height_propagate (line 416) ... ok
+test src/refraction.rs - refraction::ray_height_u (line 476) ... ok
+test src/refraction.rs - refraction::ray_radius_of_curvature (line 78) ... ok
+test src/refraction.rs - refraction::shadow_zone_distance (line 222) ... ok
+test src/refraction.rs - refraction::ray_radius_of_curvature_propagate (line 330) ... ok
+test src/refraction.rs - refraction::ray_radius_of_curvature_u (line 379) ... ok
+test src/reflection.rs - reflection::plane_wave_reflection_coefficient (line 114) ... ok
+test src/refraction.rs - refraction::shadow_zone_distance_propagate (line 520) ... ok
+test src/refraction.rs - refraction::shadow_zone_distance_u (line 600) ... ok
+test src/spreading.rs - spreading::divergence_between (line 107) ... ok
+test src/spreading.rs - spreading::divergence_between_propagate (line 303) ... ok
+test src/spreading.rs - spreading::divergence_between_u (line 350) ... ok
+test src/spreading.rs - spreading::line_source_level (line 141) ... ok
+test src/spreading.rs - spreading::line_source_level_propagate (line 382) ... ok
+test src/spreading.rs - spreading::finite_line_source_level_u (line 517) ... ok
+test src/spreading.rs - spreading::line_source_level_u (line 428) ... ok
+test src/spreading.rs - spreading::finite_line_source_level_propagate (line 460) ... ok
+test src/spreading.rs - spreading::finite_line_source_level (line 174) ... ok
+test src/spreading.rs - spreading::point_source_level (line 71) ... ok
+test src/spreading.rs - spreading::point_source_level_propagate (line 215) ... ok
+test src/spreading.rs - spreading::point_source_level_u (line 262) ... ok
+
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 1.25s; merged doctests compilation took 1.20s
+
+== cargo clippy and cargo test with --features simd
+    Checking ricemath-outdoor-sound v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.10s
+   Compiling ricemath-outdoor-sound v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.24s
+     Running unittests src/lib.rs (target/debug/build/ricemath-outdoor-sound/431dc603373199fe/out/ricemath_outdoor_sound-431dc603373199fe)
+
+running 13 tests
+test absorption::tests::both_debye_branches_agree_at_the_switch ... ok
+test absorption::tests::debye_does_not_overflow_far_above_the_relaxation_frequency ... ok
+test absorption::tests::errors ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test error::tests::range_and_value_checks ... ok
+test float::tests::constants ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::libm_functions_are_used_more ... ok
+test tests::version_is_set ... ok
+test types::tests::parts ... ok
+test uncertain::tests::measured_checks_the_std_dev ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/absorption.rs (target/debug/build/ricemath-outdoor-sound/a0fb413f75776687/out/absorption-a0fb413f75776687)
+
+running 6 tests
+test attenuation_rises_and_tends_to_the_classical_term ... ok
+test molar_concentration_is_linear_and_f32_agrees ... ok
+test relaxation_frequencies_scale_with_pressure ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/barrier.rs (target/debug/build/ricemath-outdoor-sound/27c8519331df1159/out/barrier-27c8519331df1159)
+
+running 7 tests
+test attenuation_limits ... ok
+test f32_agrees_at_ordinary_geometry ... ok
+test invalid_inputs_and_check_order ... ok
+test path_sign_and_vertical_mirror ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/barrier_path_difference_u.rs (target/debug/build/ricemath-outdoor-sound/52e9921cdc29302c/out/barrier_path_difference_u-52e9921cdc29302c)
+
+running 7 tests
+test coincident_points_are_unavailable_with_a_reason ... ok
+test corner_with_the_edge_between_points_has_zero_slope ... ok
+test corner_from_both_sides_with_linked_edge_y ... ok
+test corner_with_the_edge_outside_the_points_is_unavailable ... ok
+test errors ... ok
+test near_limit_when_receiver_x_comes_near_source_x ... ok
+test value_has_the_bits_of_the_plain_call ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-outdoor-sound/ecdb3a96ac01da22/out/batch-ecdb3a96ac01da22)
+
+running 7 tests
+test bad_lanes_stay_in_their_lane ... ok
+test fresnel_edge_lanes_equal_scalar ... ok
+test wrong_length_writes_nothing ... ok
+test common::common_helpers_are_used ... ok
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+test kernel_name_and_forced_scalar ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-outdoor-sound/0de56956b7d92d3a/out/benchmarks_doc-0de56956b7d92d3a)
+
+running 3 tests
+test doc_names_the_command ... ok
+test readme_shows_feature_and_same_bits ... ok
+test table_has_three_sizes_for_each_function ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/budget.rs (target/debug/build/ricemath-outdoor-sound/5a55b92f39390e44/out/budget-5a55b92f39390e44)
+
+running 10 tests
+test equal_bands_add_energy_at_extreme_levels ... ok
+test f32_agrees_with_f64 ... ok
+test meteorological_correction_is_continuous_and_tends_to_c0 ... ok
+test ground_attenuation_has_zero_height_limit_and_short_range_floor ... ok
+test non_finite_results_are_errors ... ok
+test receiver_level_is_independent_of_attenuation_order ... ok
+test slice_checks_name_the_first_invalid_argument ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-outdoor-sound/c12ce35d29161e7e/out/doc_examples-c12ce35d29161e7e)
+
+running 3 tests
+test print_examples ... ignored, prints the output of each example
+test every_readme_example_with_output_has_a_tested_copy ... ok
+test each_readme_example_gives_the_printed_result ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/docs_functions_page.rs (target/debug/build/ricemath-outdoor-sound/6b4230b4d950ca17/out/docs_functions_page-6b4230b4d950ca17)
+
+running 5 tests
+test drawings_are_small_and_self_contained ... ok
+test every_function_section_has_detail_then_fit ... ok
+test detail_blocks_have_reading_links_and_sentence_bounds ... ok
+test fit_blocks_link_to_existing_other_functions ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/docs_rustdoc.rs (target/debug/build/ricemath-outdoor-sound/5b9da3eb5133f33b/out/docs_rustdoc-5b9da3eb5133f33b)
+
+running 2 tests
+test public_calls_explain_use_and_link_related_calls ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-outdoor-sound/75722ca96203dce9/out/fixtures-75722ca96203dce9)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test common::common_helpers_are_used ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/ground.rs (target/debug/build/ricemath-outdoor-sound/de28827b34b0ac3b/out/ground-de28827b34b0ac3b)
+
+running 9 tests
+test constructive_phase_matches_spherical_wave_sum ... ok
+test far_field_geometry ... ok
+test invalid_inputs_follow_argument_order ... ok
+test destructive_reflection_has_deep_minimum_and_exact_null_has_no_value ... ok
+test precision_agrees_at_fifty_metres ... ok
+test zero_reflection_is_free_field ... ok
+test replay_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-outdoor-sound/2d5dfc70d6565328/out/plain_api_unchanged-2d5dfc70d6565328)
+
+running 3 tests
+test print_data ... ignored, writes the data to stdout for tests/data/plain_api.txt
+test every_pinned_function_has_three_points_and_a_value ... ok
+test plain_api_is_unchanged ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-outdoor-sound/aba79e36ec87f737/out/readme_for_users-aba79e36ec87f737)
+
+running 9 tests
+test first_line_is_the_crate_name ... ok
+test install_section_has_cargo_add ... ok
+test introduction_comes_before_install ... ok
+test languages_line_and_description_come_before_install ... ok
+test footer_has_home_page_copyright_and_licence ... ok
+test release_notes_have_dates ... ok
+test each_function_has_a_section_with_all_parts ... ok
+test no_text_about_the_work_on_the_repository ... ok
+test main_headings_are_in_order ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/refactory_6_lib_lint.rs (target/debug/build/ricemath-outdoor-sound/19543125faeafaf3/out/refactory_6_lib_lint-19543125faeafaf3)
+
+running 2 tests
+test unsafe_code_expect_outside_mod_simd_fails_check_lints ... ok
+test kept_simd_expect_is_the_only_one_and_is_recorded ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+     Running tests/reflection.rs (target/debug/build/ricemath-outdoor-sound/9f21dfb711cd4032/out/reflection-9f21dfb711cd4032)
+
+running 8 tests
+test f32_agrees_with_f64 ... ok
+test grazing_and_matched_normal_incidence_are_exact ... ok
+test impedance_parts_approach_air_with_frequency ... ok
+test invalid_inputs_are_named_in_argument_order ... ok
+test passive_reflection_has_magnitude_at_most_one ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/refraction.rs (target/debug/build/ricemath-outdoor-sound/361fad2e45a72938/out/refraction-361fad2e45a72938)
+
+running 15 tests
+test horizontal_ray_reaches_shadow_height ... ok
+test horizontal_endpoint_respects_input_precision ... ok
+test input_errors_precede_model_errors ... ok
+test no_radius_and_invalid_angle ... ok
+test ray_points_lie_on_the_circle ... ok
+test single_precision_agrees ... ok
+test straight_ray_and_gradient_direction ... ok
+test vertical_endpoint_and_shadow_symmetry ... ok
+test replay_shadow_f32 ... ok
+test replay_radius_f32 ... ok
+test replay_height_f64 ... ok
+test replay_height_f32 ... ok
+test replay_radius_f64 ... ok
+test replay_shadow_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-outdoor-sound/be9d0c659cc301c3/out/replay_guard-be9d0c659cc301c3)
+
+running 13 tests
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_the_textbook_attenuation_in_f32 - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_the_textbook_barrier_path - should panic ... ok
+test common::common_helpers_are_used ... ok
+test replay_rejects_the_textbook_finite_line - should panic ... ok
+test variants_parse ... ok
+test replay_rejects_the_textbook_path_length_difference - should panic ... ok
+test replay_rejects_the_textbook_ray_height - should panic ... ok
+test helpers_accept_the_f32_oracle ... ok
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/spreading.rs (target/debug/build/ricemath-outdoor-sound/476737ed6a74ddaa/out/spreading-476737ed6a74ddaa)
+
+running 8 tests
+test doubling_distance_and_directivity ... ok
+test ordinary_inputs_agree_across_types ... ok
+test symmetric_segment_approaches_infinite_line ... ok
+test segment_end_must_follow_start ... ok
+test divergence_is_antisymmetric ... ok
+test common::common_helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-outdoor-sound/c07e67c139bffef4/out/uncertain-c07e67c139bffef4)
+
+running 8 tests
+test errors ... ok
+test infinite_slope_at_height_zero_is_unavailable_only_for_an_uncertain_input ... ok
+test exact_inputs_give_std_dev_zero ... ok
+test near_limit_names_the_input ... ok
+test value_has_the_bits_of_the_plain_result ... ok
+test reference_replay_agrees_with_mpmath ... ok
+test common::common_helpers_are_used ... ok
+test monte_carlo_agrees_for_five_functions_one_with_linked_inputs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/uncertain_u.rs (target/debug/build/ricemath-outdoor-sound/9a656c11a3ae3a1d/out/uncertain_u-9a656c11a3ae3a1d)
+
+running 10 tests
+test display_forms ... ok
+test errors ... ok
+test value_has_the_bits_of_the_plain_result_and_exact_gives_zero ... ok
+test near_limit_names_the_input ... ok
+test reference_replay_agrees_with_mpmath ... ok
+test common::common_helpers_are_used ... ok
+test corner_ground_attenuation_alternative ... ok
+test corner_meteorological_correction_with_linked_heights ... ok
+test corner_kurze_anderson_at_zero ... ok
+test monte_carlo_without_a_corner ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/uncertainty_scope_doc.rs (target/debug/build/ricemath-outdoor-sound/e3e4eec2168323d1/out/uncertainty_scope_doc-e3e4eec2168323d1)
+
+running 1 test
+test each_public_function_is_a_row_with_scope_or_reason ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_outdoor_sound
+
+running 76 tests
+test src/absorption.rs - absorption::attenuation_coefficient_u (line 661) ... ok
+test src/absorption.rs - absorption::attenuation_coefficient (line 220) ... ok
+test src/absorption.rs - absorption::molar_concentration_water_vapour_propagate (line 409) ... ok
+test src/absorption.rs - absorption::molar_concentration_water_vapour_u (line 445) ... ok
+test src/absorption.rs - absorption::molar_concentration_water_vapour (line 118) ... ok
+test src/absorption.rs - absorption::attenuation_coefficient_propagate (line 628) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_nitrogen (line 186) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_nitrogen_propagate (line 552) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_nitrogen_u (line 588) ... ok
+test src/absorption.rs - absorption::saturation_pressure_ratio_propagate (line 347) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_oxygen_propagate (line 485) ... ok
+test src/absorption.rs - absorption::saturation_pressure_ratio (line 92) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_oxygen (line 155) ... ok
+test src/absorption.rs - absorption::relaxation_frequency_oxygen_u (line 521) ... ok
+test src/absorption.rs - absorption::saturation_pressure_ratio_u (line 383) ... ok
+test src/barrier.rs - barrier::barrier_attenuation (line 169) ... ok
+test src/barrier.rs - barrier::barrier_attenuation_propagate (line 467) ... ok
+test src/barrier.rs - barrier::barrier_path_difference (line 80) ... ok
+test src/barrier.rs - barrier::fresnel_number_u (line 436) ... ok
+test src/barrier.rs - barrier::barrier_path_difference_u (line 350) ... ok
+test src/barrier.rs - barrier::barrier_path_difference_propagate (line 307) ... ok
+test src/barrier.rs - barrier::fresnel_number_propagate (line 400) ... ok
+test src/barrier.rs - barrier::barrier_attenuation_u (line 520) ... ok
+test src/barrier.rs - barrier::fresnel_number (line 139) ... ok
+test src/barrier.rs - barrier::kurze_anderson_attenuation (line 216) ... ok
+test src/barrier.rs - barrier::kurze_anderson_attenuation_propagate (line 566) ... ok
+test src/barrier.rs - barrier::kurze_anderson_attenuation_u (line 602) ... ok
+test src/batch.rs - batch::path_length_difference_batch (line 90) ... ok
+test src/batch.rs - batch::specular_cos_angle_batch (line 124) ... ok
+test src/batch.rs - batch::fresnel_number_batch (line 158) ... ok
+test src/budget.rs - budget::a_weighted_level (line 151) ... ok
+test src/budget.rs - budget::ground_attenuation_alternative_u (line 364) ... ok
+test src/budget.rs - budget::meteorological_correction (line 110) ... ok
+test src/budget.rs - budget::ground_attenuation_alternative (line 199) ... ok
+test src/budget.rs - budget::ground_attenuation_alternative_propagate (line 323) ... ok
+test src/budget.rs - budget::meteorological_correction_propagate (line 229) ... ok
+test src/ground.rs - ground::path_length_difference (line 76) ... ok
+test src/budget.rs - budget::receiver_level (line 72) ... ok
+test src/budget.rs - budget::meteorological_correction_u (line 280) ... ok
+test src/ground.rs - ground::specular_cos_angle_propagate (line 294) ... ok
+test src/ground.rs - ground::path_length_difference_u (line 254) ... ok
+test src/ground.rs - ground::specular_cos_angle (line 113) ... ok
+test src/ground.rs - ground::path_length_difference_propagate (line 207) ... ok
+test src/ground.rs - ground::two_ray_excess_attenuation (line 153) ... ok
+test src/ground.rs - ground::two_ray_excess_attenuation_propagate (line 397) ... ok
+test src/ground.rs - ground::specular_cos_angle_u (line 332) ... ok
+test src/ground.rs - ground::two_ray_excess_attenuation_u (line 450) ... ok
+test src/lib.rs - (line 27) ... ok
+test src/reflection.rs - reflection::delany_bazley_impedance (line 76) ... ok
+test src/lib.rs - (line 37) ... ok
+test src/reflection.rs - reflection::plane_wave_reflection_coefficient (line 114) ... ok
+test src/reflection.rs - reflection::delany_bazley_impedance_propagate (line 165) ... ok
+test src/reflection.rs - reflection::delany_bazley_impedance_u (line 213) ... ok
+test src/reflection.rs - reflection::plane_wave_reflection_coefficient_u (line 300) ... ok
+test src/reflection.rs - reflection::plane_wave_reflection_coefficient_propagate (line 244) ... ok
+test src/refraction.rs - refraction::ray_height_propagate (line 416) ... ok
+test src/refraction.rs - refraction::ray_height_u (line 476) ... ok
+test src/refraction.rs - refraction::ray_radius_of_curvature_u (line 379) ... ok
+test src/refraction.rs - refraction::shadow_zone_distance (line 222) ... ok
+test src/refraction.rs - refraction::ray_radius_of_curvature (line 78) ... ok
+test src/refraction.rs - refraction::ray_radius_of_curvature_propagate (line 330) ... ok
+test src/refraction.rs - refraction::ray_height (line 119) ... ok
+test src/refraction.rs - refraction::shadow_zone_distance_propagate (line 520) ... ok
+test src/refraction.rs - refraction::shadow_zone_distance_u (line 600) ... ok
+test src/spreading.rs - spreading::divergence_between (line 107) ... ok
+test src/spreading.rs - spreading::divergence_between_propagate (line 303) ... ok
+test src/spreading.rs - spreading::finite_line_source_level (line 174) ... ok
+test src/spreading.rs - spreading::divergence_between_u (line 350) ... ok
+test src/spreading.rs - spreading::line_source_level (line 141) ... ok
+test src/spreading.rs - spreading::finite_line_source_level_propagate (line 460) ... ok
+test src/spreading.rs - spreading::line_source_level_u (line 428) ... ok
+test src/spreading.rs - spreading::line_source_level_propagate (line 382) ... ok
+test src/spreading.rs - spreading::point_source_level (line 71) ... ok
+test src/spreading.rs - spreading::finite_line_source_level_u (line 517) ... ok
+test src/spreading.rs - spreading::point_source_level_propagate (line 215) ... ok
+test src/spreading.rs - spreading::point_source_level_u (line 262) ... ok
+
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 1.28s; merged doctests compilation took 1.25s
+
+== ARM64 (NEON): clippy with --features simd, batch tests under qemu-aarch64
+   Compiling libm v0.2.16
+    Checking ricemath-outdoor-sound v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.68s
+   Compiling libm v0.2.16
