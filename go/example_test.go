@@ -85,5 +85,7 @@ func ExampleSaturationPressureRatioU() {
 	// uncertain-docs:end
 
 	// Output:
-	// x
+	// Plain: 0.0230607496
+	// Value: 0.0230607496
+	// Standard deviation: 0.000714034
 }
