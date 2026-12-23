@@ -358,8 +358,6 @@ pub fn barrier_path_difference_u<T: Float + Copy>(
     .map(|p| p.output)
 }
 
-/// Finds the Kurze-Anderson attenuation and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
-
 /// The slope of the Kurze-Anderson attenuation for the Fresnel number `n >= 0` (the limit at 0).
 fn kurze_slope(n: f64) -> f64 {
     use core::f64::consts::{LN_10, PI};
