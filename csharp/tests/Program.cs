@@ -102,6 +102,14 @@ internal static class Program
         Console.WriteLine($"coverage: {count} C exports accounted for");
     }
 
+    private static double Num(string s) => s.Trim().ToLowerInvariant() switch
+    {
+        "inf" or "+inf" or "infinity" => double.PositiveInfinity,
+        "-inf" or "-infinity" => double.NegativeInfinity,
+        "nan" or "+nan" or "-nan" => double.NaN,
+        _ => double.Parse(s, CultureInfo.InvariantCulture),
+    };
+
     private static void Replay(string root, string file, Dictionary<string, Func<string, double[], double>>? t64,
         Dictionary<string, Func<string, float[], double>>? t32, double eps)
     {
@@ -117,7 +125,7 @@ internal static class Program
             string function = r[Col("function")];
             string variant = r[Col("variant")];
             string at = $"{file} {function} {variant} {r[Col("args")]}";
-            double[] a = r[Col("args")] == "-" ? [] : r[Col("args")].Split(';').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+            double[] a = r[Col("args")] == "-" ? [] : r[Col("args")].Split(';').Select(s => Num(s)).ToArray();
             seen.Add(function);
             rows++;
             double y = double.NaN;
@@ -148,14 +156,14 @@ internal static class Program
                 continue;
             }
 
-            double o = double.Parse(r[Col("o")], CultureInfo.InvariantCulture);
-            double unit = eps * double.Parse(r[Col("scale")], CultureInfo.InvariantCulture);
-            double bound = double.Parse(r[Col("k")], CultureInfo.InvariantCulture) * unit;
+            double o = Num(r[Col("o")]);
+            double unit = eps * Num(r[Col("scale")]);
+            double bound = Num(r[Col("k")]) * unit;
             Check(Math.Abs(y - o) <= bound, $"{at}: route O: got {y:R}, oracle {o:R}, bound {bound:R}");
             string x = r[Col("x")];
             if (x != "-")
             {
-                double xv = double.Parse(x, CultureInfo.InvariantCulture);
+                double xv = Num(x);
                 Check(Math.Abs(y - xv) <= bound + Math.Abs(xv - o), $"{at}: route X: got {y:R}, x {xv:R}");
             }
         }
