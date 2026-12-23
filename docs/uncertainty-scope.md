@@ -93,3 +93,25 @@ symmetric input spread is skewed (see the slopes).
 | `ground_attenuation_alternative_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
 | `path_length_difference_u` | in scope | One `Measured` for each input; the value has the bits of `path_length_difference`; warning near_limit: heights `>= 0`; `distance > 0`. No jump. |
 | `path_length_difference_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `specular_cos_angle_u` | in scope | One `Measured` for each real input; the value has the bits of `specular_cos_angle`; warning near_limit: heights `>= 0`; `distance > 0`. No jump. |
+| `specular_cos_angle_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `two_ray_excess_attenuation_u` | in scope | One `Measured` for each real input; the value has the bits of `two_ray_excess_attenuation`; warning near_limit: heights `>= 0`; `distance > 0`; `wavenumber > 0`; reflection parts finite. No jump. |
+| `two_ray_excess_attenuation_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `delany_bazley_impedance_u` | in scope | One `Measured` for each real input; the value has the bits of `delany_bazley_impedance`; warning near_limit: `frequency > 0`; `flow_resistivity > 0`. No jump. Real and imaginary part each have a `std_dev`. |
+| `delany_bazley_impedance_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `plane_wave_reflection_coefficient_u` | in scope | One `Measured` for each real input; the value has the bits of `plane_wave_reflection_coefficient`; warning near_limit: `impedance` real part `>= 0`; `cos_angle` in [0, 1]. No jump. Real and imaginary part each have a `std_dev`. |
+| `plane_wave_reflection_coefficient_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `ray_radius_of_curvature_u` | in scope | One `Measured` for each real input; the value has the bits of `ray_radius_of_curvature`; warning near_limit: `sound_speed > 0`; `gradient` not 0 (`gradient` within 2 `std_dev` of 0 gives near_limit); `abs(launch_angle) < pi/2`. No jump. |
+| `ray_radius_of_curvature_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `ray_height_u` | in scope | One `Measured` for each real input; the value has the bits of `ray_height`; warning near_limit: `sound_speed > 0`; `abs(launch_angle) < pi/2`; `distance >= 0`; near_limit when the ray turns vertical within 2 `std_dev` of the discriminant. At the turn the slope is infinite: unavailable for an input with `std_dev > 0`. |
+| `ray_height_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `shadow_zone_distance_u` | in scope | One `Measured` for each real input; the value has the bits of `shadow_zone_distance`; warning near_limit: heights `>= 0` and below `sound_speed / -gradient`; `gradient < 0`. A height 0 with `std_dev > 0` is unavailable (infinite slope of the square root); a height near 0 gives near_limit. No jump. |
+| `shadow_zone_distance_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `point_source_level_u` | in scope | One `Measured` for each real input; the value has the bits of `point_source_level`; warning near_limit: `directivity_factor > 0`; `distance > 0`. No jump. |
+| `point_source_level_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `divergence_between_u` | in scope | One `Measured` for each real input; the value has the bits of `divergence_between`; warning near_limit: both distances `> 0`. No jump. |
+| `divergence_between_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `line_source_level_u` | in scope | One `Measured` for each real input; the value has the bits of `line_source_level`; warning near_limit: `distance > 0`. No jump. |
+| `line_source_level_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `finite_line_source_level_u` | in scope | One `Measured` for each real input; the value has the bits of `finite_line_source_level`; warning near_limit: `distance > 0`; `end > start` (near_limit within 2 `std_dev` of `end = start`). No jump. |
+| `finite_line_source_level_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
