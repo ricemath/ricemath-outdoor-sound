@@ -169,8 +169,10 @@ func BarrierAttenuationPropagate[T Float](values, stdDevs []T, correlation [][]T
 			pd, wl, c2, c3, mf := v[0], v[1], v[2], v[3], v[4]
 			g := (((c2 / wl) * c3) * pd) * mf
 			k := 10.0 / (ln10f * (3.0 + g))
-			return []float64{k * c2 * c3 * mf / wl, -k * g / wl, k * c3 * pd * mf / wl,
-				k * c2 * pd * mf / wl, k * c2 * c3 * pd / wl}
+			return []float64{
+				k * c2 * c3 * mf / wl, -k * g / wl, k * c3 * pd * mf / wl,
+				k * c2 * pd * mf / wl, k * c2 * c3 * pd / wl,
+			}
 		}))
 }
 
@@ -264,7 +266,8 @@ func TwoRayExcessAttenuationPropagate[T Float](values, stdDevs []T, correlation 
 
 // TwoRayExcessAttenuationU is TwoRayExcessAttenuation for measured inputs.
 func TwoRayExcessAttenuationU[T Float](sourceHeight, receiverHeight, distance, wavenumber Measured[T],
-	reflection MeasuredComplex[T]) (Uncertain[T], error) {
+	reflection MeasuredComplex[T],
+) (Uncertain[T], error) {
 	v, s := measuredSlices(sourceHeight, receiverHeight, distance, wavenumber, reflection.Re, reflection.Im)
 	return output(TwoRayExcessAttenuationPropagate(v, s, nil))
 }

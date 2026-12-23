@@ -278,7 +278,8 @@ type model func(v []float64, c *ctx) (grad []float64, seam int, err error)
 
 // run is the common part of every Propagate function.
 func run[T Float](names []string, limits []limit, values, stdDevs []T, correlation [][]T,
-	plain func() (T, error), mdl model) (Propagated[T], error) {
+	plain func() (T, error), mdl model,
+) (Propagated[T], error) {
 	n := len(names)
 	if len(values) != n {
 		return Propagated[T]{}, &BadLengthError{Name: "values", Want: n, Got: len(values)}
