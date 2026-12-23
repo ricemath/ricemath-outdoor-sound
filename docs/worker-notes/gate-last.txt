@@ -1598,3 +1598,60 @@ all doctests ran in 1.28s; merged doctests compilation took 1.25s
     Checking ricemath-outdoor-sound v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.68s
    Compiling libm v0.2.16
+   Compiling ricemath-outdoor-sound v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.63s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-outdoor-sound/61f3c5ab2a8f0947/out/batch-61f3c5ab2a8f0947)
+
+running 7 tests
+test wrong_length_writes_nothing ... ok
+test bad_lanes_stay_in_their_lane ... ok
+test fresnel_edge_lanes_equal_scalar ... ok
+test common::common_helpers_are_used ... ok
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+test kernel_name_and_forced_scalar ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.22s
+
+
+== cargo doc, warnings are errors
+    Checking ricemath-outdoor-sound v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work)
+ Documenting ricemath-outdoor-sound v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work)
+    Checking ricemath-outdoor-sound-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work/capi)
+ Documenting ricemath-outdoor-sound-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work/capi)
+ Documenting ricemath-outdoor-sound-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.20s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work/target/doc/ricemath_outdoor_sound/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-outdoor-sound v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.33s
+
+== Python lint v1 (python/)
+All checks passed!
+
+== Python: pyo3 module, fmt and clippy (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-outdoor-sound v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathoutdoorsound-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154251-72505743c4be41b4bb9e0686bfc2ab61/demand-24789313942b4f10abd145f8603d9bc7-20261223-162624/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.83s
+
+== Python: wheel (maturin, pyo3 abi3) build, install in a new venv, tests with the fixture replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
