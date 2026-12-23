@@ -54,8 +54,13 @@
 use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
 use crate::float::Float;
 
+/// Combines source power, directivity and sound losses into the level at a listener. Use it after calculating each loss for the path.
 /// Receiver level `Lw + Dc - sum(A)` in dB, from sound power level, directivity correction,
 /// and attenuation terms in dB. All inputs must be finite; the attenuation slice may be empty.
+///
+/// # How it fits
+/// Accepts losses such as those from [`crate::barrier_attenuation`] and [`crate::ground_attenuation_alternative`].
+/// Read about [Sound pressure](https://en.wikipedia.org/wiki/Sound_pressure).
 ///
 /// # Errors
 ///
@@ -86,9 +91,14 @@ pub fn receiver_level<T: Float>(
     value((sound_power_level + directivity_correction) - sum)
 }
 
+/// Finds the weather correction from path geometry and a caller-supplied coefficient. Use it to adjust a favourable-weather level toward a long-term estimate.
 /// Meteorological correction in dB: zero for `d <= 10 (hs + hr)`, otherwise
 /// `c0 (1 - 10 (hs + hr) / d)`. The caller supplies `c0` in dB; heights and distance
 /// are in metres. `c0` and heights must be finite and non-negative; distance finite and positive.
+///
+/// # How it fits
+/// Apply this correction to the favourable-weather level from [`crate::receiver_level`].
+/// Read about [Sound propagation](https://en.wikipedia.org/wiki/Sound_propagation).
 ///
 /// # Errors
 ///
@@ -120,10 +130,15 @@ pub fn meteorological_correction<T: Float>(
     })
 }
 
+/// Combines frequency-band levels into one level weighted for human hearing. Use it when the band levels and their A corrections are known.
 /// A-weighted level `10 log10(sum(10^((L_j + A_j) / 10)))` in dB.
 /// Band levels and caller-supplied A corrections are finite dB values. Bands must be
 /// nonempty and the slices must have equal lengths. The largest corrected level is
 /// removed before summing energies to avoid overflow at high levels.
+///
+/// # How it fits
+/// Can combine band levels computed with [`crate::receiver_level`].
+/// Read about [A-weighting](https://en.wikipedia.org/wiki/A-weighting).
 ///
 /// # Errors
 ///
@@ -165,9 +180,14 @@ pub fn a_weighted_level<T: Float>(band_levels: &[T], a_corrections: &[T]) -> Res
     value(m + T::TEN * sum.log10())
 }
 
+/// Estimates the ground loss from mean path height and distance. Use it when the alternative ground model applies.
 /// Alternative ground attenuation `max(0, 4.8 - (2 hm / d) (17 + 300 / d))` in dB.
 /// Mean height and distance are in metres. Mean height must be finite and non-negative;
 /// distance must be finite and positive.
+///
+/// # How it fits
+/// Supplies a ground loss for [`crate::receiver_level`]; [`crate::two_ray_excess_attenuation`] models reflection explicitly.
+/// Read about [Acoustic attenuation](https://en.wikipedia.org/wiki/Acoustic_attenuation).
 ///
 /// # Errors
 ///

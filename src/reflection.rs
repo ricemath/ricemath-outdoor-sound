@@ -54,12 +54,17 @@
 use crate::error::{check_closed, check_finite, check_non_negative, check_positive, value};
 use crate::{Complex, Error, Float};
 
+/// Estimates how porous ground responds to sound. Use it to turn a flow resistivity into a surface impedance.
 /// Returns the normalized Delany-Bazley surface impedance of porous ground.
 ///
 /// For `x = 1000 * (frequency / flow_resistivity)`, the impedance is
 /// `1 + 9.08 x^(-0.75) - i 11.9 x^(-0.73)`, with time convention `exp(+i omega t)`.
 /// Frequency is in hertz and flow resistivity in Pa s/m². Both must be finite and
 /// positive. The impedance is dimensionless; the model's validity range is not enforced.
+///
+/// # How it fits
+/// Pass its result to [`crate::plane_wave_reflection_coefficient`].
+/// Read about [Acoustic impedance](https://en.wikipedia.org/wiki/Acoustic_impedance).
 ///
 /// # Errors
 ///
@@ -87,12 +92,17 @@ pub fn delany_bazley_impedance<T: Float>(
     Ok(Complex::new(value(re)?, value(im)?))
 }
 
+/// Finds how much of a plane sound wave a surface reflects. Use it with a known surface impedance and angle of incidence.
 /// Returns the plane-wave reflection coefficient of a locally reacting surface.
 ///
 /// Computes `R = (Z cos_angle - 1) / (Z cos_angle + 1)` using Smith's complex
 /// division. `impedance` is the dimensionless normalized surface impedance: its
 /// real part must be finite and nonnegative and its imaginary part finite.
 /// `cos_angle` is dimensionless, finite, and in `[0, 1]`, for incidence from the normal.
+///
+/// # How it fits
+/// Combine [`crate::delany_bazley_impedance`] with [`crate::specular_cos_angle`], then pass the result to [`crate::two_ray_excess_attenuation`].
+/// Read about [Reflection coefficient](https://en.wikipedia.org/wiki/Reflection_coefficient).
 ///
 /// # Errors
 ///

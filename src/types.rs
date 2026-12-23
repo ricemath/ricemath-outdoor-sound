@@ -20,7 +20,12 @@ pub struct Complex<T> {
 }
 
 impl<T> Complex<T> {
+    /// Builds a complex number from its real and imaginary parts. Use it to supply a known impedance or reflection coefficient.
     /// The complex number `re + i im`.
+    /// # How it fits
+    /// Builds inputs for [`crate::plane_wave_reflection_coefficient`] and [`crate::two_ray_excess_attenuation`].
+    /// Read about [Complex number](https://en.wikipedia.org/wiki/Complex_number).
+    ///
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }

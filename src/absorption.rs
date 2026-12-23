@@ -74,8 +74,13 @@ fn debye<T: Float>(x: T, fr: T, f: T) -> T {
     }
 }
 
+/// Finds how much water vapour air can hold relative to the reference pressure. Use it to inspect the temperature part of the humidity model.
 /// The saturation vapour pressure of water over the reference pressure, `psat / pr`, at the
 /// temperature `temperature` in kelvin.
+///
+/// # How it fits
+/// Feeds the humidity calculation in [`crate::molar_concentration_water_vapour`].
+/// Read about [Vapor pressure](https://en.wikipedia.org/wiki/Vapor_pressure).
 ///
 /// # Errors
 ///
@@ -94,8 +99,13 @@ pub fn saturation_pressure_ratio<T: Float>(temperature: T) -> Result<T, Error> {
     value(saturation(temperature))
 }
 
+/// Finds the share of water vapour in air. Use it to prepare humidity for the gas relaxation calculations.
 /// The molar concentration of water vapour `h` in percent from the relative humidity
 /// `relative_humidity` in percent, the temperature in kelvin and the pressure in pascal.
+///
+/// # How it fits
+/// Its result is an input to [`crate::relaxation_frequency_oxygen`] and [`crate::relaxation_frequency_nitrogen`].
+/// Read about [Molar concentration](https://en.wikipedia.org/wiki/Molar_concentration).
 ///
 /// # Errors
 ///
@@ -126,8 +136,13 @@ pub fn molar_concentration_water_vapour<T: Float>(
     value(molar(relative_humidity, temperature, pressure))
 }
 
+/// Finds the frequency at which oxygen takes up and releases sound energy. Use it to inspect the oxygen part of air absorption.
 /// The relaxation frequency of oxygen `frO` in hertz from the molar concentration of water
 /// vapour `molar_concentration` in percent and the pressure in pascal.
+///
+/// # How it fits
+/// Uses humidity from [`crate::molar_concentration_water_vapour`]; [`crate::attenuation_coefficient`] includes this contribution.
+/// Read about [Relaxation (physics)](https://en.wikipedia.org/wiki/Relaxation_(physics)).
 ///
 /// # Errors
 ///
@@ -151,9 +166,14 @@ pub fn relaxation_frequency_oxygen<T: Float>(
     value(oxygen(molar_concentration, pressure))
 }
 
+/// Finds the frequency at which nitrogen takes up and releases sound energy. Use it to inspect the nitrogen part of air absorption.
 /// The relaxation frequency of nitrogen `frN` in hertz from the molar concentration of water
 /// vapour `molar_concentration` in percent, the temperature in kelvin and the pressure in
 /// pascal.
+///
+/// # How it fits
+/// Uses humidity from [`crate::molar_concentration_water_vapour`]; [`crate::attenuation_coefficient`] includes this contribution.
+/// Read about [Relaxation (physics)](https://en.wikipedia.org/wiki/Relaxation_(physics)).
 ///
 /// # Errors
 ///
@@ -179,10 +199,15 @@ pub fn relaxation_frequency_nitrogen<T: Float>(
     value(nitrogen(molar_concentration, temperature, pressure))
 }
 
+/// Finds how much sound the air removes per metre. Use it to estimate the air loss at one frequency.
 /// The pure-tone attenuation coefficient `alpha` of atmospheric absorption in decibels per
 /// metre at the frequency in hertz, the temperature in kelvin, the relative humidity in
 /// percent and the pressure in pascal. The attenuation over a path of length `d` metres is
 /// `alpha d`.
+///
+/// # How it fits
+/// Multiply by path length for the atmospheric loss passed to [`crate::receiver_level`].
+/// Read about [Acoustic attenuation](https://en.wikipedia.org/wiki/Acoustic_attenuation).
 ///
 /// # Errors
 ///

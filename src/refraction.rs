@@ -58,10 +58,15 @@ use crate::error::{
 };
 use crate::float::Float;
 
+/// Finds how tightly a sound path curves when sound speed changes steadily with height. Use it to inspect the circular-ray model.
 /// Returns the circular ray radius `c0 / (|g| cos(theta))`, in metres.
 ///
 /// `sound_speed` is finite and positive, in m/s; `gradient` is finite, in 1/s;
 /// `launch_angle` is finite, in radians, with absolute value less than pi/2.
+///
+/// # How it fits
+/// Use [`crate::ray_height`] to find a point on the corresponding path.
+/// Read about [Refraction](https://en.wikipedia.org/wiki/Refraction).
 ///
 /// # Errors
 ///
@@ -89,6 +94,7 @@ pub fn ray_radius_of_curvature<T: Float>(
     value(sound_speed / (gradient.abs() * launch_angle.cos()))
 }
 
+/// Finds the height of a sound path at a horizontal distance from its start. Use it to trace sound through a linear sound-speed profile.
 /// Returns the ray height relative to its launch point, in metres.
 ///
 /// With `s = sin(theta)`, `c = cos(theta)`, `a = g c / c0`, and `t = a x - s`,
@@ -97,6 +103,10 @@ pub fn ray_radius_of_curvature<T: Float>(
 /// `sound_speed` is finite and positive, in m/s; `gradient` is finite, in 1/s;
 /// `launch_angle` is finite, in radians, with absolute value less than pi/2;
 /// `distance` is finite and nonnegative, in metres.
+///
+/// # How it fits
+/// Shares the profile of [`crate::ray_radius_of_curvature`]; [`crate::shadow_zone_distance`] checks the reach of upward-bending rays.
+/// Read about [Refraction](https://en.wikipedia.org/wiki/Refraction).
 ///
 /// # Errors
 ///
@@ -189,12 +199,17 @@ fn normalized<T: Float>(mut value: T) -> (T, i32) {
     (value, exponent)
 }
 
+/// Finds where direct rays stop reaching the receiver in an upward-bending model. Use it to locate the start of the shadow zone.
 /// Returns the start distance of the shadow zone for upward refraction, in metres.
 ///
 /// For `H = c0 / (-g)`, the distance is
 /// `sqrt(hs) sqrt(2 H - hs) + sqrt(hr) sqrt(2 H - hr)`.
 /// `source_height` and `receiver_height` are finite and nonnegative, in metres;
 /// `sound_speed` is finite and positive, in m/s; `gradient` is finite, in 1/s.
+///
+/// # How it fits
+/// Complements the individual paths computed by [`crate::ray_height`].
+/// Read about [Refraction](https://en.wikipedia.org/wiki/Refraction).
 ///
 /// # Errors
 ///

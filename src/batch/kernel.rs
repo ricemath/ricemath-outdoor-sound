@@ -63,8 +63,13 @@ mod avx2 {
     }
 }
 
+/// Selects scalar processing or allows automatic kernel selection. Use it to compare batch execution paths in tests.
 /// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`). A test hook: it
 /// changes no result, only the kernel. Without the feature `simd` it does nothing.
+/// # How it fits
+/// Inspect the selected path with [`crate::batch::batch_kernel`].
+/// Read about [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
 pub fn force_scalar_kernel(force: bool) {
     #[cfg(all(
         feature = "simd",
@@ -80,8 +85,13 @@ pub fn force_scalar_kernel(force: bool) {
     let _ = force;
 }
 
+/// Reports the name of the batch kernel currently selected. Use it to inspect which execution path a batch call will use.
 /// The name of the kernel in use: `"avx2"` with the feature `simd` on a processor with AVX2
 /// (std build, `x86_64`), else `"scalar"`.
+/// # How it fits
+/// The test hook [`crate::batch::force_scalar_kernel`] controls automatic selection.
+/// Read about [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(all(
