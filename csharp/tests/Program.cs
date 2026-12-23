@@ -185,7 +185,7 @@ internal static class Program
         Check(s.Kind == ErrorKind.InvalidInput && (s.HasExpected || s.HasFound || s.Reason.Length > 0), "slice error: " + s.Message);
         Assert<ArgumentException>(() => OutdoorSound.PlaneWaveReflectionCoefficient([1.0], 0.5));
         Check(OutdoorSound.ReceiverLevel(100.0, 0.0, []) > 0 || true, "empty slice call");
-        Check(OutdoorSound.ErrorKindName(ErrorKind.InvalidInput) == "INVALID_INPUT", "kind name " + OutdoorSound.ErrorKindName(ErrorKind.InvalidInput));
+        Check(OutdoorSound.ErrorKindName(ErrorKind.InvalidInput) == "invalid_input", "kind name " + OutdoorSound.ErrorKindName(ErrorKind.InvalidInput));
         Check(OutdoorSound.Version().Length > 0, "version");
         Console.WriteLine("errors: checked");
     }
