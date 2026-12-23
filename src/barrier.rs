@@ -273,15 +273,11 @@ fn path_difference_model(v: &[f64; 6], ctx: &Ctx<6>) -> Result<([f64; 6], Option
     let cr = ux * vy - uy * vx;
     let delta = a + b - d;
     let negative = combo(&[(-1.0, gdelta)]);
-    // The seam step is twice the excess path: 0 when the edge lies between the points.
-    let (g, seam) = corner(
-        ctx,
-        [negative, gdelta],
-        usize::from(cr < 0.0),
-        cr,
-        &gcr,
-        2.0 * delta.abs(),
-    )?;
+    // The value jumps at the seam only when the edge lies outside the points (`dt <= 0`), by
+    // twice the excess path there; when the edge lies between them the excess path is 0 on the seam.
+    let dt = ux * vx + uy * vy;
+    let step = if dt > 0.0 { 0.0 } else { 2.0 * delta.abs() };
+    let (g, seam) = corner(ctx, [negative, gdelta], usize::from(cr < 0.0), cr, &gcr, step)?;
     Ok((g, seam.or(near_edge(ctx, wx, &dwx))))
 }
 

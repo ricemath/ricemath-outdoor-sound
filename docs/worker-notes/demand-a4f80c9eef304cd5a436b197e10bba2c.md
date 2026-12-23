@@ -3,3 +3,4 @@
 - Design: delta=a+b-d; grad=+-(da+db-dd); corner(cr) with step=2|delta|; near_edge on q=rx-sx; a/b/d==0 -> Unavailable.
 - src/barrier.rs functions inserted; next: tests, oracle rows, capi via tools/gen_capi.py, docs, gate.
 - tests/barrier_path_difference_u.rs written; oracle rows + tsv regenerated; capi propagate! added; gen_capi run.
+- committed; gate running in background to target/gate.log. Next: docs (uncertainty-scope, functions, c-api, CHANGELOG), capi C test.
