@@ -551,6 +551,10 @@ Output:
 
 **Method:** Uses the ISO 9613-1 absorption equation with stable forms for its frequency terms.
 
+### `rm_outdoorsound_barrier_path_difference_propagate`
+
+**In plain words:** Propagates uncertainty through `barrier_path_difference`: 6 inputs (source x and y, edge x and y, receiver x and y), 1 output. The `_f32` form takes `float` values. The value has the bits of `rm_outdoorsound_barrier_path_difference`; two of the three points the same gives an unavailable output.
+
 ### `rm_outdoorsound_barrier_path_difference`
 
 **In plain words:** Tells you how much farther sound must travel over a wall edge. Use it to describe the wall position before you calculate its effect.

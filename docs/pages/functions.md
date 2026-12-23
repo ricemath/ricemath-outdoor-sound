@@ -454,6 +454,8 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **Method:** Uses cross products to avoid loss of precision near the direct line.
 
+**Uncertainty:** [`barrier_path_difference_u`](#barrier_path_difference) takes one `Measured` for each of the six coordinates (source x and y, edge x and y, receiver x and y). [`barrier_path_difference_propagate`](#barrier_path_difference) takes arrays and gives the gradient. Two of the three points the same give no single slope, so the output is unavailable.
+
 ### fresnel_number
 
 **In plain words:** Tells you how large the detour over an edge is compared with a sound wave. Use it to prepare an input for a barrier estimate.
