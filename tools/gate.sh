@@ -914,7 +914,7 @@ assert field("license") == "MIT OR Apache-2.0", "package licence expression"
 assert field("readme") == "README.md" and "README.md" in names, "package readme"
 assert (field("projectUrl") or "").rstrip("/") == "https://ricemath.com", "package project url"
 assert re.search(r'<repository [^>]*url="https://github.com/ricemath/', spec), "package repository url"
-assert "<dependency " not in spec, "package must have no dependency"
+assert "<dependency " not in spec, "package must list no dependency"
 assert "runtimes/%s/native/libricemath_outdoor_sound_capi.so" % rid in names, "package native library"
 assert "lib/net10.0/RiceMath.OutdoorSound.xml" in names, "package XML documentation"
 PYTHON
