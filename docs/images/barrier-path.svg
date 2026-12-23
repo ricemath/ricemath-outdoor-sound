@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" width="480" height="220" role="img" aria-labelledby="t d">
+<title id="t">Sound path over a barrier</title>
+<desc id="d">A source on the left and a receiver on the right with a wall between them. The straight line is blocked by the wall. The sound path goes over the top of the wall and is longer.</desc>
+<rect width="480" height="220" fill="#ffffff"/>
+<rect x="0" y="180" width="480" height="40" fill="#d9cfa8"/>
+<rect x="225" y="80" width="30" height="100" fill="#7a7a7a" stroke="#222222" stroke-width="2"/>
+<line x1="50" y1="150" x2="430" y2="150" stroke="#1b5e9b" stroke-width="3" stroke-dasharray="3 5"/>
+<line x1="50" y1="150" x2="240" y2="80" stroke="#b03a2e" stroke-width="3"/>
+<line x1="240" y1="80" x2="430" y2="150" stroke="#b03a2e" stroke-width="3"/>
+<circle cx="50" cy="150" r="7" fill="#222222"/>
+<circle cx="430" cy="150" r="7" fill="#222222"/>
+<text x="20" y="135" font-family="sans-serif" font-size="14" fill="#222222">Source</text>
+<text x="385" y="135" font-family="sans-serif" font-size="14" fill="#222222">Receiver</text>
+<text x="215" y="66" font-family="sans-serif" font-size="14" fill="#222222">Top of wall</text>
+<text x="90" y="110" font-family="sans-serif" font-size="14" fill="#b03a2e">Path over the wall</text>
+<text x="150" y="170" font-family="sans-serif" font-size="14" fill="#1b5e9b">Blocked straight line</text>
+<text x="10" y="210" font-family="sans-serif" font-size="14" fill="#222222">Illustration, not to scale.</text>
+</svg>

@@ -399,6 +399,10 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **How it fits:** It builds on [`path_length_difference`](#path_length_difference), [`specular_cos_angle`](#specular_cos_angle) and [`plane_wave_reflection_coefficient`](#plane_wave_reflection_coefficient). [`ground_attenuation_alternative`](#ground_attenuation_alternative) is a simpler way to estimate ground effect.
 
+![A source and a receiver above the ground, joined by a direct path and by a path that bounces off the ground](../images/ground-reflection.svg)
+
+*The direct and reflected paths. Illustration, not to scale.*
+
 **Inputs:**
 
 - `source_height` (m): source height above ground; finite and at least 0.
@@ -422,6 +426,10 @@ A passive ground impedance therefore has a negative imaginary part.
 **More detail:** A wall forces sound to bend over its top, so the path is longer than the straight line. The result is the length of the path over the top minus the length of the direct line. The code uses [cross products](https://en.wikipedia.org/wiki/Cross_product) of vectors, which keep precision near the direct line. The sign tells you if the top is above or below the direct line.
 
 **How it fits:** Pass the result to [`fresnel_number`](#fresnel_number). The Fresnel number then feeds [`barrier_attenuation`](#barrier_attenuation) and [`kurze_anderson_attenuation`](#kurze_anderson_attenuation).
+
+![A source and a receiver with a wall between them; the sound path over the top of the wall is longer than the blocked straight line](../images/barrier-path.svg)
+
+*The path over a barrier. Illustration, not to scale.*
 
 **Inputs:**
 
