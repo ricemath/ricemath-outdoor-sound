@@ -1670,3 +1670,9 @@ All checks passed!
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+--- FAIL: TestReferenceCopyIsByteIdentical (0.00s)
+    uncertain_test.go:79: go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv
+FAIL
+FAIL	ricemath.com/outdoor-sound	0.605s
+?   	ricemath.com/outdoor-sound/internal/fixture	[no test files]
+FAIL
