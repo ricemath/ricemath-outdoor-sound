@@ -1,2 +1,3 @@
 Plan: add More detail/How it fits to each ### in functions.md, 1-2 svgs, rust doc test. Start Tue Dec 22 10:25:09 PM CST 2026
 - 2026-12-23T04:26:31Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-deebd31ca476405bb195f77be1a2e760.md.
+inserted More detail/How it fits for all sections
