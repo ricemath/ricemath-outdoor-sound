@@ -580,8 +580,8 @@ mkdir -p target/capi
 step "C library: header names equal the exported symbols"
 require_tool nm
 nm -D --defined-only target/release/libricemath_outdoor_sound_capi.so > target/capi/symbols.txt
-awk '$3 ~ /^rm_outdoorsound_/ { print $3 }' target/capi/symbols.txt | LC_ALL=C sort > target/capi/exported.txt
-sed -n 's/^[^#]* \(rm_outdoorsound_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_outdoorsound.h | LC_ALL=C sort > target/capi/declared.txt
+awk '$3 ~ /^rm_outdoor_?sound_/ { print $3 }' target/capi/symbols.txt | LC_ALL=C sort > target/capi/exported.txt
+sed -n 's/^[^#]* \(rm_outdoor_\{0,1\}sound_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_outdoorsound.h capi/include/ricemath_outdoor_sound_uncertain.h | LC_ALL=C sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 
 step "C library: header is valid C99 and C++11"
@@ -590,10 +590,20 @@ require_tool c++
 printf '#include "ricemath_outdoorsound.h"\n' > target/capi/header.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-c.o
 c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-cpp.o
+printf '#include "ricemath_outdoor_sound_uncertain.h"\n' > target/capi/header_uncertain.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header_uncertain.c -o target/capi/header-uncertain-c.o
+c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header_uncertain.c -o target/capi/header-uncertain-cpp.o
 
 step "C library: C99 smoke test"
 require_tool cc
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+
+step "C library: C99 tests of the _propagate exports and the shared measured types"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_propagate.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/uncertain_propagate && target/capi/uncertain_propagate
+for order in -DORDER_FIRST_PLAIN -DORDER_SECOND_FIRST; do
+  cc -std=c99 -Wall -Wextra -Werror -pedantic "$order" -I capi/include capi/tests/uncertain_layout.c -o target/capi/uncertain_layout
+  c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic "$order" -I capi/include capi/tests/uncertain_layout.c -o target/capi/uncertain_layout
+done
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 require_tool cc
