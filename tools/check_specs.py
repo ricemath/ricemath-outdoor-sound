@@ -128,6 +128,11 @@ def main() -> int:
     specs = sorted((ROOT / "spec").glob("*.yaml"))
     for spec in specs:
         fixture_functions |= check_spec(spec, fns, owner, errors)
+    # `<name>_u` and `<name>_propagate` belong to the spec of `<name>` (uncertain numbers).
+    for n in fns:
+        base = re.sub(r"_(u|propagate)$", "", n)
+        if n not in owner and base != n and base in owner:
+            owner[n] = owner[base]
     errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items()
                if n not in owner]
     errors += [f"tests/fixtures: function {n} is in no spec"

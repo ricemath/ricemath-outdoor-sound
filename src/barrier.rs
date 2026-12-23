@@ -299,7 +299,7 @@ pub fn fresnel_number_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{barrier::{fresnel_number, fresnel_number_u}, uncertain::Measured};
-/// let r = fresnel_number_u(Measured::new(1.0, 0.05).unwrap(), Measured::new(0.5, 0.0).unwrap()).unwrap();
+/// let r = fresnel_number_u(Measured::new(1.0_f64, 0.05).unwrap(), Measured::new(0.5, 0.0).unwrap()).unwrap();
 /// let plain = fresnel_number(1.0_f64, 0.5).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
@@ -383,7 +383,7 @@ pub fn barrier_attenuation_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{barrier::{barrier_attenuation, barrier_attenuation_u}, uncertain::Measured};
-/// let r = barrier_attenuation_u(Measured::new(1.0, 0.05).unwrap(), Measured::new(0.5, 0.0).unwrap(), Measured::new(20.0, 0.0).unwrap(), Measured::new(1.0, 0.0).unwrap(), Measured::new(0.9, 0.0).unwrap()).unwrap();
+/// let r = barrier_attenuation_u(Measured::new(1.0_f64, 0.05).unwrap(), Measured::new(0.5, 0.0).unwrap(), Measured::new(20.0, 0.0).unwrap(), Measured::new(1.0, 0.0).unwrap(), Measured::new(0.9, 0.0).unwrap()).unwrap();
 /// let plain = barrier_attenuation(1.0_f64, 0.5, 20.0, 1.0, 0.9).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
@@ -465,7 +465,7 @@ pub fn kurze_anderson_attenuation_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{barrier::{kurze_anderson_attenuation, kurze_anderson_attenuation_u}, uncertain::Measured};
-/// let r = kurze_anderson_attenuation_u(Measured::new(2.0, 0.1).unwrap()).unwrap();
+/// let r = kurze_anderson_attenuation_u(Measured::new(2.0_f64, 0.1).unwrap()).unwrap();
 /// let plain = kurze_anderson_attenuation(2.0_f64).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```

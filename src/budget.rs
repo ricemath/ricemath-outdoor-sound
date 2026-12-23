@@ -279,7 +279,7 @@ pub fn meteorological_correction_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{budget::{meteorological_correction, meteorological_correction_u}, uncertain::Measured};
-/// let r = meteorological_correction_u(Measured::new(2.0, 0.0).unwrap(), Measured::new(2.0, 0.0).unwrap(), Measured::new(1.5, 0.0).unwrap(), Measured::new(100.0, 1.0).unwrap()).unwrap();
+/// let r = meteorological_correction_u(Measured::new(2.0_f64, 0.0).unwrap(), Measured::new(2.0, 0.0).unwrap(), Measured::new(1.5, 0.0).unwrap(), Measured::new(100.0, 1.0).unwrap()).unwrap();
 /// let plain = meteorological_correction(2.0_f64, 2.0, 1.5, 100.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
@@ -363,7 +363,7 @@ pub fn ground_attenuation_alternative_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{budget::{ground_attenuation_alternative, ground_attenuation_alternative_u}, uncertain::Measured};
-/// let r = ground_attenuation_alternative_u(Measured::new(1.5, 0.1).unwrap(), Measured::new(100.0, 1.0).unwrap()).unwrap();
+/// let r = ground_attenuation_alternative_u(Measured::new(1.5_f64, 0.1).unwrap(), Measured::new(100.0, 1.0).unwrap()).unwrap();
 /// let plain = ground_attenuation_alternative(1.5_f64, 100.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```

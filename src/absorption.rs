@@ -381,7 +381,7 @@ pub fn saturation_pressure_ratio_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{absorption::{saturation_pressure_ratio, saturation_pressure_ratio_u}, uncertain::Measured};
-/// let r = saturation_pressure_ratio_u(Measured::new(293.15, 0.5).unwrap()).unwrap();
+/// let r = saturation_pressure_ratio_u(Measured::new(293.15_f64, 0.5).unwrap()).unwrap();
 /// let plain = saturation_pressure_ratio(293.15_f64).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
@@ -443,7 +443,7 @@ pub fn molar_concentration_water_vapour_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{absorption::{molar_concentration_water_vapour, molar_concentration_water_vapour_u}, uncertain::Measured};
-/// let r = molar_concentration_water_vapour_u(Measured::new(50.0, 2.0).unwrap(), Measured::new(293.15, 0.5).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
+/// let r = molar_concentration_water_vapour_u(Measured::new(50.0_f64, 2.0).unwrap(), Measured::new(293.15, 0.5).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
 /// let plain = molar_concentration_water_vapour(50.0_f64, 293.15, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
@@ -519,7 +519,7 @@ pub fn relaxation_frequency_oxygen_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{absorption::{relaxation_frequency_oxygen, relaxation_frequency_oxygen_u}, uncertain::Measured};
-/// let r = relaxation_frequency_oxygen_u(Measured::new(1.0, 0.1).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
+/// let r = relaxation_frequency_oxygen_u(Measured::new(1.0_f64, 0.1).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
 /// let plain = relaxation_frequency_oxygen(1.0_f64, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
@@ -586,7 +586,7 @@ pub fn relaxation_frequency_nitrogen_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{absorption::{relaxation_frequency_nitrogen, relaxation_frequency_nitrogen_u}, uncertain::Measured};
-/// let r = relaxation_frequency_nitrogen_u(Measured::new(1.0, 0.1).unwrap(), Measured::new(293.15, 0.5).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
+/// let r = relaxation_frequency_nitrogen_u(Measured::new(1.0_f64, 0.1).unwrap(), Measured::new(293.15, 0.5).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
 /// let plain = relaxation_frequency_nitrogen(1.0_f64, 293.15, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
@@ -659,7 +659,7 @@ pub fn attenuation_coefficient_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{absorption::{attenuation_coefficient, attenuation_coefficient_u}, uncertain::Measured};
-/// let r = attenuation_coefficient_u(Measured::new(4000.0, 0.0).unwrap(), Measured::new(283.15, 0.5).unwrap(), Measured::new(70.0, 2.0).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
+/// let r = attenuation_coefficient_u(Measured::new(4000.0_f64, 0.0).unwrap(), Measured::new(283.15, 0.5).unwrap(), Measured::new(70.0, 2.0).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
 /// let plain = attenuation_coefficient(4000.0_f64, 283.15, 70.0, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```

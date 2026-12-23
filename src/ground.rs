@@ -253,7 +253,7 @@ pub fn path_length_difference_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_outdoor_sound::{ground::{path_length_difference, path_length_difference_u}, uncertain::Measured};
-/// let r = path_length_difference_u(Measured::new(2.0, 0.1).unwrap(), Measured::new(2.0, 0.1).unwrap(), Measured::new(50.0, 0.5).unwrap()).unwrap();
+/// let r = path_length_difference_u(Measured::new(2.0_f64, 0.1).unwrap(), Measured::new(2.0, 0.1).unwrap(), Measured::new(50.0, 0.5).unwrap()).unwrap();
 /// let plain = path_length_difference(2.0_f64, 2.0, 50.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
