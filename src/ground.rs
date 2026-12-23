@@ -54,12 +54,17 @@
 use crate::error::{check_finite, check_non_negative, check_positive, value};
 use crate::{Complex, Error, Float};
 
+/// Finds how much farther the ground-reflected sound travels than the direct sound. Use it to inspect the path delay over flat ground.
 /// Returns the reflected minus direct path length over flat ground.
 ///
 /// Computes `4 hs (hr / (r1 + r2))` without subtracting nearly equal lengths,
 /// where `r1 = hypot(d, hs - hr)` and `r2 = hypot(d, hs + hr)`.
 /// Heights must be finite and non-negative; horizontal distance must be finite
 /// and positive. Inputs and output use the same length unit.
+///
+/// # How it fits
+/// Supplies the geometry used within [`crate::two_ray_excess_attenuation`].
+/// Read about [Wave interference](https://en.wikipedia.org/wiki/Wave_interference).
 ///
 /// # Errors
 ///
@@ -87,11 +92,16 @@ pub fn path_length_difference<T: Float>(
     value(T::from_f64(4.0) * source_height * (receiver_height / (r1 + r2)))
 }
 
+/// Finds the angle factor for a sound ray reflected by flat ground. Use it to prepare the incidence angle for a reflection calculation.
 /// Returns the dimensionless cosine of the specular angle from the ground normal.
 ///
 /// Computes `(hs + hr) / hypot(d, hs + hr)`. Heights must be finite and
 /// non-negative; horizontal distance must be finite and positive. All lengths
 /// use the same unit.
+///
+/// # How it fits
+/// Pass its result to [`crate::plane_wave_reflection_coefficient`].
+/// Read about [Specular reflection](https://en.wikipedia.org/wiki/Specular_reflection).
 ///
 /// # Errors
 ///
@@ -118,6 +128,7 @@ pub fn specular_cos_angle<T: Float>(
     value(sum / distance.hypot(sum))
 }
 
+/// Finds the level change when direct and ground-reflected sound combine. Use it when their timing and reflection strength matter.
 /// Returns the two-ray excess attenuation relative to the direct ray, in dB.
 ///
 /// Computes `-10 log10 |1 + Q (r1/r2) exp(-i k delta)|^2`, with the stable
@@ -126,6 +137,10 @@ pub fn specular_cos_angle<T: Float>(
 /// Heights must be finite and non-negative, horizontal distance finite and
 /// positive, and wavenumber finite and positive in radians per length unit.
 /// All lengths use the same unit; both reflection parts must be finite.
+///
+/// # How it fits
+/// Accepts a coefficient from [`crate::plane_wave_reflection_coefficient`]; its loss can be included in [`crate::receiver_level`].
+/// Read about [Wave interference](https://en.wikipedia.org/wiki/Wave_interference).
 ///
 /// # Errors
 ///

@@ -58,12 +58,17 @@ use crate::error::{
 };
 use crate::float::Float;
 
+/// Finds the extra distance sound travels over a wall edge. Use it to prepare the geometry of a thin noise barrier.
 /// The signed excess path `z = +-(|SE| + |ER| - |SR|)` over a thin barrier edge.
 ///
 /// Points are `[x, y]`, with `y` up, in any one length unit; the result uses that unit.
 /// The sign is positive above the source-receiver line and negative below it.
 /// All coordinates must be finite and `receiver[0] > source[0]`.
 /// The cross-product form in the module doc avoids cancellation near the line.
+///
+/// # How it fits
+/// Pass the result to [`crate::fresnel_number`] or [`crate::barrier_attenuation`].
+/// Read about [Noise barrier](https://en.wikipedia.org/wiki/Noise_barrier).
 ///
 /// # Errors
 ///
@@ -114,10 +119,15 @@ pub fn barrier_path_difference<T: Float>(
     value(if cr < T::ZERO { delta } else { -delta })
 }
 
+/// Compares the extra path around an edge with the sound wavelength. Use it to prepare a barrier diffraction estimate.
 /// The dimensionless Fresnel number `N = (2 z) / wavelength`.
 ///
 /// `path_difference` is signed and finite; `wavelength` must be finite and positive.
 /// Both lengths use the same unit. Negative Fresnel numbers are returned unchanged.
+///
+/// # How it fits
+/// Converts [`crate::barrier_path_difference`] for use by [`crate::kurze_anderson_attenuation`].
+/// Read about [Fresnel number](https://en.wikipedia.org/wiki/Fresnel_number).
 ///
 /// # Errors
 ///
@@ -136,12 +146,17 @@ pub fn fresnel_number<T: Float>(path_difference: T, wavelength: T) -> Result<T, 
     value((T::TWO * path_difference) / wavelength)
 }
 
+/// Finds the sound loss from a barrier with caller-supplied coefficients. Use it when applying the barrier equation with chosen weather and geometry factors.
 /// Barrier attenuation `10 log10(3 + (c2 / wavelength) c3 z Kmet)` in decibels.
 ///
 /// `path_difference` is finite and uses the same length unit as `wavelength`.
 /// `wavelength`, `c2` and `c3` must be finite and positive; the dimensionless
 /// `meteorological_factor` must be finite in `(0, 1]`. The caller supplies the
 /// coefficients and applies any attenuation limit; no upper limit is imposed here.
+///
+/// # How it fits
+/// Uses [`crate::barrier_path_difference`]; include its loss in [`crate::receiver_level`].
+/// Read about [Noise barrier](https://en.wikipedia.org/wiki/Noise_barrier).
 ///
 /// # Errors
 ///
@@ -180,11 +195,16 @@ pub fn barrier_attenuation<T: Float>(
     }
 }
 
+/// Estimates the sound loss over a barrier from its Fresnel number. Use it for the nonnegative branch of the Kurze-Anderson approximation.
 /// The Kurze-Anderson approximation `5 + 20 log10(s / tanh(s))` in decibels,
 /// where `s = sqrt(2 pi N)` and `N` is the dimensionless `fresnel_number`.
 ///
 /// `fresnel_number` must be finite and non-negative. At zero the result is exactly
 /// 5 dB. The negative Fresnel branch is outside this approximation's domain.
+///
+/// # How it fits
+/// Uses [`crate::fresnel_number`] as an alternative estimate to [`crate::barrier_attenuation`].
+/// Read about [Noise barrier](https://en.wikipedia.org/wiki/Noise_barrier).
 ///
 /// # Errors
 ///

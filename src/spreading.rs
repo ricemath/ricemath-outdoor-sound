@@ -52,11 +52,16 @@
 use crate::error::{check_finite, check_positive, invalid, value};
 use crate::{Error, Float};
 
+/// Finds the sound level at a distance from a small source. Use it when the source can be treated as a point.
 /// The point source pressure level `Lw + 10 log10(Q / (4 pi)) - 20 log10(r)`.
 ///
 /// Levels are in dB (power re 1 pW, pressure re 20 micropascal), distance in metres,
 /// and the directivity factor is dimensionless. Air impedance is 400 rayl.
 /// The power level must be finite; directivity and distance must be finite and positive.
+///
+/// # How it fits
+/// Compare distances with [`crate::divergence_between`]; use [`crate::line_source_level`] for a long line instead.
+/// Read about [Inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law).
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument order,
@@ -84,10 +89,15 @@ pub fn point_source_level<T: Float>(
     )
 }
 
+/// Finds the level drop caused by moving farther from a point source. Use it to transfer a known level between distances.
 /// The geometric divergence `20 log10(distance / reference_distance)` in dB.
 ///
 /// Both distances are in metres and must be finite and positive. Logarithms of the
 /// separate distances avoid overflow or underflow of their ratio.
+///
+/// # How it fits
+/// Describes the distance change in [`crate::point_source_level`].
+/// Read about [Inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law).
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an invalid distance, checked in argument order,
@@ -112,11 +122,16 @@ pub fn divergence_between<T: Float>(reference_distance: T, distance: T) -> Resul
     value(T::from_f64(20.0) * logarithm)
 }
 
+/// Finds the sound level beside an endless line of independent sources. Use it when the ends of a source line can be ignored.
 /// The incoherent infinite line pressure level `Lw' - 10 log10(4 d)`.
 ///
 /// The power level is in dB re 1 pW per metre, the result in dB re 20 micropascal,
 /// and the perpendicular distance in metres. Air impedance is 400 rayl.
 /// The power level must be finite and the distance finite and positive.
+///
+/// # How it fits
+/// Use [`crate::finite_line_source_level`] when the ends matter.
+/// Read about [Line source](https://en.wikipedia.org/wiki/Line_source).
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument order,
@@ -136,6 +151,7 @@ pub fn line_source_level<T: Float>(sound_power_level: T, distance: T) -> Result<
     value(sound_power_level - T::TEN * (distance.log10() + log10_four))
 }
 
+/// Finds the sound level beside a finite straight source line. Use it when the ends of the line affect the level.
 /// The incoherent segment pressure level `Lw' + 10 log10(dth / (4 pi d))`.
 ///
 /// Here `dth = atan(end / d) - atan(start / d)`, evaluated using a stable `atan2`
@@ -144,6 +160,10 @@ pub fn line_source_level<T: Float>(sound_power_level: T, distance: T) -> Result<
 /// and all distances in metres. Air impedance is 400 rayl.
 /// The power level and endpoints must be finite, the perpendicular distance finite
 /// and positive, and `end` greater than `start`.
+///
+/// # How it fits
+/// Approaches [`crate::line_source_level`] as the segment extends in both directions.
+/// Read about [Line source](https://en.wikipedia.org/wiki/Line_source).
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument order

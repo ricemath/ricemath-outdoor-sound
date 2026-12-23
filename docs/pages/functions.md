@@ -9,26 +9,26 @@ It follows the sound across air, over ground and around a wall.
 
 **What you can do with it:**
 
-- Estimate the level of a small source at a set distance with [`point_source_level`](#point_source_level).
+- Estimate the <abbr title="A measure of sound on a scale that uses ratios">level</abbr> of a small <abbr title="The object or line that makes sound">source</abbr> at a set distance with [`point_source_level`](#point_source_level).
 - Find how much the level drops when the listener moves with [`divergence_between`](#divergence_between).
 - Find how much sound the air removes with [`attenuation_coefficient`](#attenuation_coefficient).
 - Find how much a wall cuts the sound with [`barrier_attenuation`](#barrier_attenuation).
-- Find how ground reflection changes the level with [`two_ray_excess_attenuation`](#two_ray_excess_attenuation).
+- Find how <abbr title="Sound sent back from the ground toward the listener">ground reflection</abbr> changes the level with [`two_ray_excess_attenuation`](#two_ray_excess_attenuation).
 - Add the losses into one level at the listener with [`receiver_level`](#receiver_level).
 
 **Who uses it:**
 
 - An environmental consultant checks whether a pump or fan will be heard at a nearby house.
 - A road or rail planner tests whether a noise wall protects a row of homes.
-- A programmer writes a noise map and needs checked formulas that give the same result on every platform.
+- A programmer writes a <abbr title="A map of sound levels over an area">noise map</abbr> and needs checked formulas that give the same result on every platform.
 
 **Main topics:**
 
-- Air absorption: air removes sound over long paths. See [acoustic attenuation](https://en.wikipedia.org/wiki/Acoustic_attenuation).
-- Spreading: sound thins out as it moves away from its source. See the [inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law).
+- <abbr title="Loss of sound energy as sound travels through air">Air absorption</abbr>: air removes sound over long paths. See [acoustic attenuation](https://en.wikipedia.org/wiki/Acoustic_attenuation).
+- <abbr title="The decrease in sound level as energy spreads away from a source">Spreading</abbr>: sound thins out as it moves away from its source. See the [inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law).
 - Ground reflection: soft ground and hard ground send back different amounts of sound. See [acoustic impedance](https://en.wikipedia.org/wiki/Acoustic_impedance).
 - Barriers: a wall blocks sound, and some sound still bends over its top. See [noise barriers](https://en.wikipedia.org/wiki/Noise_barrier).
-- Bent sound paths: changes in sound speed with height curve the path. See [refraction](https://en.wikipedia.org/wiki/Refraction).
+- Bent sound paths: changes in <abbr title="The distance sound travels in one second">sound speed</abbr> with height curve the path. See [refraction](https://en.wikipedia.org/wiki/Refraction).
 - Combined levels: you add all losses to get one level, and you can weight it for human hearing. See [A-weighting](https://en.wikipedia.org/wiki/A-weighting).
 
 **Worked example:** A pump has a <abbr title="Source power expressed relative to a reference power">sound power level</abbr> of 90 <abbr title="Decibels relative to one picowatt, one trillionth of a watt">dB re 1 pW</abbr>. It sends sound equally in all directions, so the <abbr title="Power in the chosen direction divided by power from an equal source that radiates equally in all directions">directivity factor</abbr> is 1. Call `point_source_level(90.0, 1.0, 1.0)`. The result is 79.0 <abbr title="Decibels relative to a sound pressure of 20 millionths of a pascal">dB re 20 micropascals</abbr> at 1 m. Then call `divergence_between(1.0, 10.0)`. It returns 20 dB. At 10 m the level is about 59.0 dB.
@@ -57,7 +57,7 @@ The <abbr title="A reduction in sound level, in dB">attenuation</abbr> of a wall
 - **[Directivity](https://en.wikipedia.org/wiki/Directivity):** how much more sound a source sends in one direction than in other directions.
 - **[Impedance](https://en.wikipedia.org/wiki/Acoustic_impedance):** the ratio of sound pressure to the speed of air motion in a wave.
 - **[Normalized impedance](https://en.wikipedia.org/wiki/Acoustic_impedance):** impedance divided by the impedance of air, with no unit.
-- **[Flow resistivity](https://en.wikipedia.org/wiki/Flow_resistivity):** how strongly a material resists air flow, in pascal seconds per square metre (Pa s/m²).
+- **<abbr title="Resistance to air flow per unit thickness of a material">Flow resistivity</abbr>:** how strongly a material resists air flow, in pascal seconds per square metre (Pa s/m²).
 - **[Reflection coefficient](https://en.wikipedia.org/wiki/Reflection_coefficient):** a number that describes the size and timing of a reflected wave relative to the incoming wave.
 - **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** two parts, called real and imaginary, that can describe both wave size and timing.
 - **[Phase](https://en.wikipedia.org/wiki/Phase_(waves)):** the position within a wave cycle, expressed as an angle.
