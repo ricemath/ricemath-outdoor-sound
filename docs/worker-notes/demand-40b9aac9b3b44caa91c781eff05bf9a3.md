@@ -1,1 +1,2 @@
 Start: inspect go/uncertain*.go vs src/uncertain.rs to see which seam functions remain to port.
+- 2026-12-23T19:47:52Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-40b9aac9b3b44caa91c781eff05bf9a3.md, go/uncertain_seams.go, go/uncertain_seams_test.go.
