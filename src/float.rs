@@ -60,118 +60,118 @@ pub trait Float:
     /// The value nearest to `v`. Use it to convert a constant to the chosen float type.
     ///
     /// # How it fits
-    /// Pair with [`Float::to_f64`]. Read about [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+    /// [`Float::to_f64`] converts in the other direction. Read about [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn from_f64(v: f64) -> Self;
     /// The value as `f64` (exact). Use it to inspect a generic float as an f64.
     ///
     /// # How it fits
-    /// Pair with [`Float::from_f64`]. Read about [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+    /// [`Float::from_f64`] converts in the other direction. Read about [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn to_f64(self) -> f64;
     /// The absolute value. Use it when only the size of a signed value matters.
     ///
     /// # How it fits
-    /// Pair with [`Float::hypot`]. Read about [Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
+    /// [`Float::hypot`] finds the size of a pair of perpendicular components. Read about [Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
     #[must_use]
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is NaN). Use it to select a lower value or bound a result from above.
     ///
     /// # How it fits
-    /// Pair with [`Float::max`]. Read about [Maxima and minima](https://en.wikipedia.org/wiki/Maxima_and_minima).
+    /// [`Float::max`] selects the larger value instead. Read about [Maxima and minima](https://en.wikipedia.org/wiki/Maxima_and_minima).
     #[must_use]
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is NaN). Use it to select a higher value or bound a result from below.
     ///
     /// # How it fits
-    /// Pair with [`Float::min`]. Read about [Maxima and minima](https://en.wikipedia.org/wiki/Maxima_and_minima).
+    /// [`Float::min`] selects the smaller value instead. Read about [Maxima and minima](https://en.wikipedia.org/wiki/Maxima_and_minima).
     #[must_use]
     fn max(self, other: Self) -> Self;
     /// The square root (libm). Use it to recover a length from its square.
     ///
     /// # How it fits
-    /// Pair with [`Float::hypot`]. Read about [Square root](https://en.wikipedia.org/wiki/Square_root).
+    /// [`Float::hypot`] avoids forming squares when finding a distance. Read about [Square root](https://en.wikipedia.org/wiki/Square_root).
     #[must_use]
     fn sqrt(self) -> Self;
     /// `e` raised to the power `self` (libm). Use it to turn a natural logarithm back into a ratio.
     ///
     /// # How it fits
-    /// Pair with [`Float::ln`]. Read about [Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
+    /// [`Float::ln`] reverses this transformation for finite positive results. Read about [Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
     #[must_use]
     fn exp(self) -> Self;
     /// `exp(self) - 1`, exact also for small `self` (libm). Use it when subtracting one after exponentiation would lose small changes.
     ///
     /// # How it fits
-    /// Pair with [`Float::exp`]. Read about [Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
+    /// [`Float::exp`] computes the exponential without subtracting one. Read about [Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
     #[must_use]
     fn exp_m1(self) -> Self;
     /// The natural logarithm (libm). Use it to express a ratio on a natural logarithmic scale.
     ///
     /// # How it fits
-    /// Pair with [`Float::exp`]. Read about [Logarithm](https://en.wikipedia.org/wiki/Logarithm).
+    /// [`Float::exp`] reverses this transformation within the representable range. Read about [Logarithm](https://en.wikipedia.org/wiki/Logarithm).
     #[must_use]
     fn ln(self) -> Self;
     /// `ln(1 + self)`, exact also for small `self` (libm). Use it when adding a small change before taking a logarithm would lose detail.
     ///
     /// # How it fits
-    /// Pair with [`Float::ln`]. Read about [Logarithm](https://en.wikipedia.org/wiki/Logarithm).
+    /// [`Float::ln`] takes the logarithm of its input without adding one. Read about [Logarithm](https://en.wikipedia.org/wiki/Logarithm).
     #[must_use]
     fn ln_1p(self) -> Self;
     /// The base-10 logarithm (libm). Use it to put a power ratio on a decimal logarithmic scale.
     ///
     /// # How it fits
-    /// Pair with [`Float::exp10`]. Read about [Logarithm](https://en.wikipedia.org/wiki/Logarithm).
+    /// [`Float::exp10`] reverses this transformation within the representable range. Read about [Logarithm](https://en.wikipedia.org/wiki/Logarithm).
     #[must_use]
     fn log10(self) -> Self;
     /// 10 raised to the power `self` (libm). Use it to recover a ratio from a decimal logarithm.
     ///
     /// # How it fits
-    /// Pair with [`Float::log10`]. Read about [Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
+    /// [`Float::log10`] reverses this transformation for finite positive results. Read about [Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
     #[must_use]
     fn exp10(self) -> Self;
     /// `self` raised to the power `y` (libm). Use it for a power with a noninteger exponent.
     ///
     /// # How it fits
-    /// Pair with [`Float::exp`]. Read about [Exponentiation](https://en.wikipedia.org/wiki/Exponentiation).
+    /// [`Float::exp`] uses a fixed natural base instead of the caller's base. Read about [Exponentiation](https://en.wikipedia.org/wiki/Exponentiation).
     #[must_use]
     fn powf(self, y: Self) -> Self;
     /// The sine (libm; radians). Use it to find the vertical part of a direction measured from horizontal.
     ///
     /// # How it fits
-    /// Pair with [`Float::cos`]. Read about [Trigonometric functions](https://en.wikipedia.org/wiki/Trigonometric_functions).
+    /// [`Float::cos`] gives the other component of the same direction. Read about [Trigonometric functions](https://en.wikipedia.org/wiki/Trigonometric_functions).
     #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm; radians). Use it to find the horizontal part of a direction measured from horizontal.
     ///
     /// # How it fits
-    /// Pair with [`Float::sin`]. Read about [Trigonometric functions](https://en.wikipedia.org/wiki/Trigonometric_functions).
+    /// [`Float::sin`] gives the other component of the same direction. Read about [Trigonometric functions](https://en.wikipedia.org/wiki/Trigonometric_functions).
     #[must_use]
     fn cos(self) -> Self;
     /// The hyperbolic tangent (libm). Use it for the smooth saturation term in the barrier approximation.
     ///
     /// # How it fits
-    /// Pair with [`Float::exp`]. Read about [Hyperbolic functions](https://en.wikipedia.org/wiki/Hyperbolic_functions).
+    /// Used by [`crate::kurze_anderson_attenuation`] for its barrier approximation. Read about [Hyperbolic functions](https://en.wikipedia.org/wiki/Hyperbolic_functions).
     #[must_use]
     fn tanh(self) -> Self;
     /// The angle of the point `(other, self)` in radians, in `[-pi, pi]` (libm `atan2`). Use it to recover a direction while keeping its quadrant.
     ///
     /// # How it fits
-    /// Pair with [`Float::sin`]. Read about [Atan2](https://en.wikipedia.org/wiki/Atan2).
+    /// [`Float::sin`] gives the vertical component of the returned direction. Read about [Atan2](https://en.wikipedia.org/wiki/Atan2).
     #[must_use]
     fn atan2(self, other: Self) -> Self;
     /// `sqrt(self^2 + other^2)` without overflow or underflow of the squares (libm). Use it to compute a distance from perpendicular components.
     ///
     /// # How it fits
-    /// Pair with [`Float::sqrt`]. Read about [Hypotenuse](https://en.wikipedia.org/wiki/Hypotenuse).
+    /// [`Float::sqrt`] takes a square root when the squared value is already known. Read about [Hypotenuse](https://en.wikipedia.org/wiki/Hypotenuse).
     #[must_use]
     fn hypot(self, other: Self) -> Self;
     /// True for NaN. Use it to detect a missing or undefined floating-point result.
     ///
     /// # How it fits
-    /// Pair with [`Float::is_finite`]. Read about [NaN](https://en.wikipedia.org/wiki/NaN).
+    /// [`Float::is_finite`] also rejects infinities. Read about [NaN](https://en.wikipedia.org/wiki/NaN).
     fn is_nan(self) -> bool;
     /// True when the value is neither infinite nor NaN. Use it to reject infinities and undefined values before a calculation.
     ///
     /// # How it fits
-    /// Pair with [`Float::is_nan`]. Read about [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+    /// [`Float::is_nan`] distinguishes an undefined value from infinity. Read about [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     fn is_finite(self) -> bool;
 }
 

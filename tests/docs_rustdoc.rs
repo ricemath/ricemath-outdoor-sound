@@ -27,9 +27,7 @@ fn public_calls_explain_use_and_link_related_calls() {
             if let Some(doc) = line.strip_prefix("///") {
                 docs.push_str(doc.trim_start());
                 docs.push('\n');
-            } else if line.starts_with("#[") {
-                continue;
-            } else {
+            } else if !line.starts_with("#[") {
                 if line.starts_with("pub fn ")
                     || line.starts_with("pub const fn ")
                     || (module == "float" && line.starts_with("fn "))
