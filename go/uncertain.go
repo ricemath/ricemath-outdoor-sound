@@ -12,7 +12,6 @@ package outdoorsound
 // leaves the range of that input. The result is complete. The gradient is calculated in float64.
 
 import (
-	"errors"
 	"fmt"
 	"math"
 )
@@ -144,8 +143,6 @@ type BadLengthError struct {
 func (e *BadLengthError) Error() string {
 	return fmt.Sprintf("%s has %d entries, the function has %d inputs", e.Name, e.Got, e.Want)
 }
-
-var _ = errors.New
 
 // limit is the range of an input, for the warning.
 type limit struct {

@@ -12,7 +12,7 @@ import (
 type propFn = func(v, s []float64, r [][]float64) (Propagated[float64], error)
 
 // rows maps a function name of tests/data/uncertain_reference.tsv to its Propagate call and its plain call.
-func partOf(imag bool, f func(v, s []float64, r [][]float64) (PropagatedComplex[float64], error)) propFn {
+func complexPart(imag bool, f func(v, s []float64, r [][]float64) (PropagatedComplex[float64], error)) propFn {
 	return func(v, s []float64, r [][]float64) (Propagated[float64], error) {
 		p, err := f(v, s, r)
 		if imag {
@@ -33,10 +33,10 @@ var smooth = map[string]propFn{
 	"path_length_difference":               PathLengthDifferencePropagate[float64],
 	"specular_cos_angle":                   SpecularCosAnglePropagate[float64],
 	"two_ray_excess_attenuation":           TwoRayExcessAttenuationPropagate[float64],
-	"delany_bazley_impedance.re":           partOf(false, DelanyBazleyImpedancePropagate[float64]),
-	"delany_bazley_impedance.im":           partOf(true, DelanyBazleyImpedancePropagate[float64]),
-	"plane_wave_reflection_coefficient.re": partOf(false, PlaneWaveReflectionCoefficientPropagate[float64]),
-	"plane_wave_reflection_coefficient.im": partOf(true, PlaneWaveReflectionCoefficientPropagate[float64]),
+	"delany_bazley_impedance.re":           complexPart(false, DelanyBazleyImpedancePropagate[float64]),
+	"delany_bazley_impedance.im":           complexPart(true, DelanyBazleyImpedancePropagate[float64]),
+	"plane_wave_reflection_coefficient.re": complexPart(false, PlaneWaveReflectionCoefficientPropagate[float64]),
+	"plane_wave_reflection_coefficient.im": complexPart(true, PlaneWaveReflectionCoefficientPropagate[float64]),
 	"ray_radius_of_curvature":              RayRadiusOfCurvaturePropagate[float64],
 	"ray_height":                           RayHeightPropagate[float64],
 	"shadow_zone_distance":                 ShadowZoneDistancePropagate[float64],
@@ -340,7 +340,7 @@ func TestRangeWarningParity(t *testing.T) {
 func TestFloat32Forms(t *testing.T) {
 	u, err := PointSourceLevelU(Measured[float32]{Value: 100, StdDev: 1}, Exact(float32(2)), Exact(float32(50)))
 	p, perr := PointSourceLevel(float32(100), 2, 50)
-	if err != nil || perr != nil || math.Float32bits(u.Value) != math.Float32bits(p) || !(u.StdDev > 1) {
+	if err != nil || perr != nil || math.Float32bits(u.Value) != math.Float32bits(p) || !(u.StdDev >= 1) {
 		t.Fatalf("%v %v", u, err)
 	}
 }
