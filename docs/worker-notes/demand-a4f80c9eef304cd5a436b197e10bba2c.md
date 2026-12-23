@@ -1,0 +1,2 @@
+- Plan: add barrier_path_difference_u and _propagate in src/barrier.rs using src/uncertain.rs types; add reference rows; C export + test in capi/; docs.
+- Read AGENTS.md, PLAN.md, barrier source, uncertain.rs first.
