@@ -533,7 +533,11 @@ macro_rules! mitem {
         (core::ptr::addr_of!($id), 1usize, stringify!($id))
     };
     (c, $id:ident, $t:ty) => {
-        ($id.cast::<RmOutdoorsoundMeasured<$t>>(), 2usize, stringify!($id))
+        (
+            $id.cast::<RmOutdoorsoundMeasured<$t>>(),
+            2usize,
+            stringify!($id),
+        )
     };
 }
 macro_rules! oty {
