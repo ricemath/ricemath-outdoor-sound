@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo clang-tidy cppcheck dotnet g++gcc maturin node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck dotnet g++ gcc maturin node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
