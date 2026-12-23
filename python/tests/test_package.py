@@ -24,6 +24,8 @@ def rust_functions() -> dict[str, list[str]]:
         for name, args in re.findall(
             r"^pub fn (\w+)<T: Float>\((.*?)\) ->", text, re.MULTILINE | re.DOTALL
         ):
+            if name.endswith(("_u", "_propagate")):
+                continue  # uncertain forms: not in Python yet
             functions[name] = re.findall(r"(\w+):", args)
     return functions
 
