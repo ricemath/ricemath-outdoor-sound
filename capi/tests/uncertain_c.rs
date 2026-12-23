@@ -25,15 +25,30 @@ fn out_dir() -> PathBuf {
 #[test]
 fn propagate_exports_match_the_references() {
     let root = root();
-    run(env!("CARGO"), &["build", "--offline", "-p", "ricemath-outdoor-sound-capi"], &root);
+    run(
+        env!("CARGO"),
+        &["build", "--offline", "-p", "ricemath-outdoor-sound-capi"],
+        &root,
+    );
     let lib = root.join("target/debug/libricemath_outdoor_sound_capi.a");
     let exe = out_dir().join("uncertain_propagate");
     run(
         "cc",
         &[
-            "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", "capi/include",
-            "capi/tests/uncertain_propagate.c", lib.to_str().expect("utf8"), "-ldl", "-lpthread",
-            "-lm", "-o", exe.to_str().expect("utf8"),
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-I",
+            "capi/include",
+            "capi/tests/uncertain_propagate.c",
+            lib.to_str().expect("utf8"),
+            "-ldl",
+            "-lpthread",
+            "-lm",
+            "-o",
+            exe.to_str().expect("utf8"),
         ],
         &root,
     );
@@ -51,7 +66,13 @@ fn shared_types_compile_in_c99_and_cpp11_in_either_order() {
             if program == "c++" {
                 args.extend(["-x", "c++"]);
             }
-            args.extend(["-I", "capi/include", "capi/tests/uncertain_layout.c", "-o", exe]);
+            args.extend([
+                "-I",
+                "capi/include",
+                "capi/tests/uncertain_layout.c",
+                "-o",
+                exe,
+            ]);
             run(program, &args, &root);
         }
     }
