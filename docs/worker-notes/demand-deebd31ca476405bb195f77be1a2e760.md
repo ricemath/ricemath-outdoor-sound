@@ -6,3 +6,4 @@ inserted More detail/How it fits for all sections
 - 2026-12-23T04:30:33Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/images/barrier-path.svg, docs/images/ground-reflection.svg, docs/pages/functions.md, docs/worker-notes/demand-deebd31ca476405bb195f77be1a2e760.md, tests/docs_functions_page.rs.
 - 2026-12-23T04:31:34Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/images/barrier-path.svg, docs/images/ground-reflection.svg, docs/pages/functions.md, docs/worker-notes/demand-deebd31ca476405bb195f77be1a2e760.md, tests/docs_functions_page.rs.
 - 2026-12-23T04:32:34Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/images/barrier-path.svg, docs/images/ground-reflection.svg, docs/pages/functions.md, docs/worker-notes/demand-deebd31ca476405bb195f77be1a2e760.md, tests/docs_functions_page.rs.
+tests+svg added, gate run
