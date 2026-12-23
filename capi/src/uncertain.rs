@@ -479,8 +479,9 @@ where
 {
     let null = items
         .iter()
-        .position(|i| i.0.is_null())
-        .map(|p| (p, items[p].2))
+        .enumerate()
+        .find(|(_, i)| i.0.is_null())
+        .map(|(p, i)| (p, i.2))
         .or_else(|| out.is_null().then_some((P, "out")));
     if let Some((position, field)) = null {
         // SAFETY: the caller guarantees `detail` is writable or null.
