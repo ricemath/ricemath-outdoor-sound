@@ -1010,6 +1010,23 @@ A numerical domain described below explains the result; it is not a checked inpu
 
 **Method:** Tests the floating-point finite property.
 
+## Uncertain numbers
+
+Each function below has a form `_u` for measured inputs. It takes one `Measured` number (value and standard deviation) for each input, in the order of the plain call, and gives a result with a standard deviation and an optional warning. The value has the same bits as the plain call. Each also has a form `_propagate` with arrays of values and standard deviations, an optional correlation matrix and the full gradient. The `_propagate` forms are in the module `uncertain` and beside each plain function.
+
+- `saturation_pressure_ratio_u`: warning near_limit when `temperature` minus 2 standard deviations is not above 0.
+- `molar_concentration_water_vapour_u`: warning near_limit near 0 or 100 percent of `relative_humidity`, and near 0 of `temperature` and `pressure`.
+- `relaxation_frequency_oxygen_u`, `relaxation_frequency_nitrogen_u`: warning near_limit near 0 of an input.
+- `attenuation_coefficient_u`: warning near_limit near 0 of `frequency`, `temperature` or `pressure`, and near 0 or 100 percent of `relative_humidity`.
+- `fresnel_number_u`: warning near_limit near 0 of `wavelength`.
+- `barrier_attenuation_u`: warning near_limit near the limits of `meteorological_factor` (0 and 1) and near 0 of `wavelength`, `c2` and `c3`.
+- `kurze_anderson_attenuation_u`: corner at `fresnel_number = 0` (5 dB): warning near_limit; the standard deviation is the one of the full slope of the right side.
+- `meteorological_correction_u`: corner at `distance = 10 (source_height + receiver_height)`: warning near_limit.
+- `ground_attenuation_alternative_u`: corner at the clamp of the result at 0: warning near_limit.
+- `path_length_difference_u`: warning near_limit near 0 of an input.
+
+No function of this part has a jump: the value is continuous at each corner, so no output is unavailable. A negative, infinite or NaN standard deviation is an error.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

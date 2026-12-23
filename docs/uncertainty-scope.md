@@ -71,3 +71,25 @@ symmetric input spread is skewed (see the slopes).
 | `specular_cos_angle_batch` | not in scope | batch function (slices, and SIMD kernel). |
 | `fresnel_number_batch` | not in scope | batch function (slices, and SIMD kernel). |
 | `new` | not in scope | helper: builds a `Complex` from two numbers; it has no formula. |
+| `saturation_pressure_ratio_u` | in scope | One `Measured` for each input; the value has the bits of `saturation_pressure_ratio`; warning near_limit: `temperature` finite, `> 0`. No jump. |
+| `saturation_pressure_ratio_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `molar_concentration_water_vapour_u` | in scope | One `Measured` for each input; the value has the bits of `molar_concentration_water_vapour`; warning near_limit: `relative_humidity` in [0, 100]. No jump. |
+| `molar_concentration_water_vapour_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `relaxation_frequency_oxygen_u` | in scope | One `Measured` for each input; the value has the bits of `relaxation_frequency_oxygen`; warning near_limit: `molar_concentration >= 0`. No jump. |
+| `relaxation_frequency_oxygen_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `relaxation_frequency_nitrogen_u` | in scope | One `Measured` for each input; the value has the bits of `relaxation_frequency_nitrogen`; warning near_limit: `molar_concentration >= 0`. No jump. |
+| `relaxation_frequency_nitrogen_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `attenuation_coefficient_u` | in scope | One `Measured` for each input; the value has the bits of `attenuation_coefficient`; warning near_limit: `frequency > 0`; `relative_humidity` in [0, 100]. No jump. |
+| `attenuation_coefficient_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `fresnel_number_u` | in scope | One `Measured` for each input; the value has the bits of `fresnel_number`; warning near_limit: `wavelength > 0`. No jump. |
+| `fresnel_number_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `barrier_attenuation_u` | in scope | One `Measured` for each input; the value has the bits of `barrier_attenuation`; warning near_limit: `meteorological_factor` in (0, 1]. No jump. |
+| `barrier_attenuation_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `kurze_anderson_attenuation_u` | in scope | One `Measured` for each input; the value has the bits of `kurze_anderson_attenuation`; warning near_limit: `fresnel_number >= 0`; corner at 0. No jump. |
+| `kurze_anderson_attenuation_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `meteorological_correction_u` | in scope | One `Measured` for each input; the value has the bits of `meteorological_correction`; warning near_limit: corner at `distance = 10 (hs + hr)`. No jump. |
+| `meteorological_correction_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `ground_attenuation_alternative_u` | in scope | One `Measured` for each input; the value has the bits of `ground_attenuation_alternative`; warning near_limit: corner at the clamp at 0. No jump. |
+| `ground_attenuation_alternative_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `path_length_difference_u` | in scope | One `Measured` for each input; the value has the bits of `path_length_difference`; warning near_limit: heights `>= 0`; `distance > 0`. No jump. |
+| `path_length_difference_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
