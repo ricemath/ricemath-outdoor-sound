@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests pin the plain signatures and results (`tests/plain_api_unchanged.rs`). `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers. `docs/benchmarks.md` has the time per plain call.
 - `capi/`: C library with 50 numeric functions, three queries, tests and a checked example in `docs/c-api.md`.
 - `wasm/`: WebAssembly module and JavaScript wrapper for all 25 functions, with a guide and a checked example in `docs/wasm.md`.
 
