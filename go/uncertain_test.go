@@ -40,6 +40,9 @@ var smooth = map[string]propFn{
 	"ray_radius_of_curvature":              RayRadiusOfCurvaturePropagate[float64],
 	"ray_height":                           RayHeightPropagate[float64],
 	"shadow_zone_distance":                 ShadowZoneDistancePropagate[float64],
+	"kurze_anderson_attenuation":           KurzeAndersonAttenuationPropagate[float64],
+	"meteorological_correction":            MeteorologicalCorrectionPropagate[float64],
+	"ground_attenuation_alternative":       GroundAttenuationAlternativePropagate[float64],
 	"point_source_level":                   PointSourceLevelPropagate[float64],
 	"divergence_between":                   DivergenceBetweenPropagate[float64],
 	"line_source_level":                    LineSourceLevelPropagate[float64],
@@ -63,7 +66,7 @@ func nums(t *testing.T, s string) []float64 {
 func closeTo(a, b, tol float64) bool { return math.Abs(a-b) <= tol*math.Max(math.Abs(b), 1e-300) }
 
 func TestSmoothReferenceParity(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +78,8 @@ func TestSmoothReferenceParity(t *testing.T) {
 		c := strings.Split(line, "\t")
 		f, ok := smooth[c[0]]
 		if !ok {
-			continue // a function with a corner: not in this task
+			t.Errorf("row for %s has no Go function", c[0])
+			continue
 		}
 		seen[c[0]] = true
 		v, s, g := nums(t, c[1]), nums(t, c[2]), nums(t, c[3])
