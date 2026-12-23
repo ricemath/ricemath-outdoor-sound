@@ -47,7 +47,7 @@ symmetric input spread is skewed (see the slopes).
 | `relaxation_frequency_oxygen` | in scope | `molar_concentration >= 0`; `pressure > 0`. No seam. |
 | `relaxation_frequency_nitrogen` | in scope | `molar_concentration >= 0`; `temperature > 0`; `pressure > 0`. No seam. |
 | `attenuation_coefficient` | in scope | `frequency > 0`; `temperature > 0`; `relative_humidity` in [0, 100]; `pressure > 0`. No seam (the `debye` branches are one formula). |
-| `barrier_path_difference` | in scope | coordinates finite; `receiver x > source x`. Seam: sign change at `cr = 0` (corner). |
+| `barrier_path_difference` | in scope | coordinates finite; `receiver x > source x`. Seam: sign change at `cr = 0` (corner). The C `_propagate` export for this function is later work: it has no Rust form with an uncertainty yet. Row OUTSOUND-UNCERTAIN-02-REST-BARRIER-PATH-DIFFERENCE adds that form and its C export after row OUTSOUND-UNCERTAIN-03-C-ABI-1. |
 | `fresnel_number` | in scope | `path_difference` finite; `wavelength > 0`. No seam. |
 | `barrier_attenuation` | in scope | `path_difference` finite; `wavelength`, `c2`, `c3` `> 0`; `meteorological_factor` in (0, 1]; the log argument `3 + g > 0` (else no value). No seam. |
 | `kurze_anderson_attenuation` | in scope | `fresnel_number >= 0`. Seam: clamp at 0 (corner). |
