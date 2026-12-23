@@ -32,6 +32,7 @@ var smooth = map[string]propFn{
 	"attenuation_coefficient":              AttenuationCoefficientPropagate[float64],
 	"fresnel_number":                       FresnelNumberPropagate[float64],
 	"barrier_attenuation":                  BarrierAttenuationPropagate[float64],
+	"barrier_path_difference":              BarrierPathDifferencePropagate[float64],
 	"path_length_difference":               PathLengthDifferencePropagate[float64],
 	"specular_cos_angle":                   SpecularCosAnglePropagate[float64],
 	"two_ray_excess_attenuation":           TwoRayExcessAttenuationPropagate[float64],
