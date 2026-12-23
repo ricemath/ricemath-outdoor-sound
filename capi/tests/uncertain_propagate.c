@@ -163,12 +163,13 @@ static void check_correlation(const refrow *r, const rm_outdoorsound_uncertain *
 
 static int32_t low(int32_t code) { return code & 255; }
 
+static void check_nulls(const refrow *r, rm_outdoorsound_uncertain *sent, double *gs, const rm_outdoorsound_uncertain *keep);
+
 /* Bad inputs report an error and leave the sentinel outputs alone. */
 static void check_errors(const refrow *r) {
   const char *name = r->e->name;
   prop_fn fn = r->e->prop;
   double bad[8];
-  double inv[8];
   double gs[16];
   rm_outdoorsound_uncertain sent[2];
   rm_outdoorsound_uncertain keep[2];
@@ -186,12 +187,20 @@ static void check_errors(const refrow *r) {
   EXPECT(low(fn(r->v, bad, NULL, sent, gs, NULL)) == RM_OUTDOORSOUND_BAD_STD_DEV, "%s NaN std_dev", name);
   bad[0] = INFINITY;
   EXPECT(low(fn(r->v, bad, NULL, sent, gs, NULL)) == RM_OUTDOORSOUND_BAD_STD_DEV, "%s inf std_dev", name);
+  check_nulls(r, sent, gs, keep);
+}
+
+/* Required NULL pointers and an invalid nominal input leave the outputs alone. */
+static void check_nulls(const refrow *r, rm_outdoorsound_uncertain *sent, double *gs, const rm_outdoorsound_uncertain *keep) {
+  const char *name = r->e->name;
+  prop_fn fn = r->e->prop;
+  double inv[8];
   EXPECT(low(fn(NULL, r->s, NULL, sent, gs, NULL)) == RM_OUTDOORSOUND_NULL_POINTER, "%s null values", name);
   EXPECT(low(fn(r->v, NULL, NULL, sent, gs, NULL)) == RM_OUTDOORSOUND_NULL_POINTER, "%s null std", name);
   EXPECT(low(fn(r->v, r->s, NULL, NULL, gs, NULL)) == RM_OUTDOORSOUND_NULL_POINTER, "%s null out", name);
   memcpy(inv, r->v, sizeof inv);
   inv[0] = NAN;
-  EXPECT(fn(inv, r->s, NULL, sent, gs, NULL) != 0 && same_bytes(keep, sent, sizeof sent), "%s invalid nominal", name);
+  EXPECT(fn(inv, r->s, NULL, sent, gs, NULL) != 0 && same_bytes(keep, sent, 2 * sizeof(rm_outdoorsound_uncertain)), "%s invalid nominal", name);
 }
 
 static void row(char *line) {
