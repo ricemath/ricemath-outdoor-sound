@@ -1,9 +1,11 @@
 package outdoorsound
 
 import (
+	"bytes"
 	"errors"
 	"math"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -40,6 +42,9 @@ var smooth = map[string]propFn{
 	"ray_radius_of_curvature":              RayRadiusOfCurvaturePropagate[float64],
 	"ray_height":                           RayHeightPropagate[float64],
 	"shadow_zone_distance":                 ShadowZoneDistancePropagate[float64],
+	"kurze_anderson_attenuation":           KurzeAndersonAttenuationPropagate[float64],
+	"meteorological_correction":            MeteorologicalCorrectionPropagate[float64],
+	"ground_attenuation_alternative":       GroundAttenuationAlternativePropagate[float64],
 	"point_source_level":                   PointSourceLevelPropagate[float64],
 	"divergence_between":                   DivergenceBetweenPropagate[float64],
 	"line_source_level":                    LineSourceLevelPropagate[float64],
@@ -60,10 +65,50 @@ func nums(t *testing.T, s string) []float64 {
 	return out
 }
 
+// TestReferenceCopyIsByteIdentical keeps the standalone copy equal to the canonical table.
+func TestReferenceCopyIsByteIdentical(t *testing.T) {
+	copyData, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	canon, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	if err != nil {
+		t.Skip("canonical file not present (standalone module)")
+	}
+	if !bytes.Equal(copyData, canon) {
+		t.Error("go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv")
+	}
+}
+
+// TestDocsGoHoldsTheUncertainExample checks that docs/go.md has the uncertain example, after the plain one.
+func TestDocsGoHoldsTheUncertainExample(t *testing.T) {
+	doc := readDocFile(t, "docs/go.md")
+	source := readDocFile(t, "go/example_test.go")
+	m := regexp.MustCompile(`(?s)// uncertain-docs:start\n(.*?\n)\t// uncertain-docs:end`).FindStringSubmatch(source)
+	if m == nil {
+		t.Fatal("example_test.go: no uncertain-docs block")
+	}
+	code := unindentExample(m[1])
+	if !strings.Contains(doc, "```go\n"+code+"```") {
+		t.Errorf("docs/go.md: missing Go block:\n%s", code)
+	}
+	plain := strings.Index(doc, "## Example")
+	later := strings.Index(doc, "## Numbers with an uncertainty")
+	if plain < 0 || later < plain {
+		t.Fatal("docs/go.md: the uncertainty section must come after the plain example")
+	}
+	if strings.Contains(strings.ToLower(doc[:later]), "uncertain") {
+		t.Error("docs/go.md: uncertainty discussed before its section")
+	}
+	if !strings.Contains(doc[later:], "The plain calls do not change") {
+		t.Error("docs/go.md: missing the statement that plain calls do not change")
+	}
+}
+
 func closeTo(a, b, tol float64) bool { return math.Abs(a-b) <= tol*math.Max(math.Abs(b), 1e-300) }
 
 func TestSmoothReferenceParity(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +120,8 @@ func TestSmoothReferenceParity(t *testing.T) {
 		c := strings.Split(line, "\t")
 		f, ok := smooth[c[0]]
 		if !ok {
-			continue // a function with a corner: not in this task
+			t.Errorf("row for %s has no Go function", c[0])
+			continue
 		}
 		seen[c[0]] = true
 		v, s, g := nums(t, c[1]), nums(t, c[2]), nums(t, c[3])

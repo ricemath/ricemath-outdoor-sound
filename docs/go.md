@@ -167,3 +167,35 @@ Argument: temperature
 Reason: must be greater than 0
 Error: invalid input temperature: must be greater than 0
 ```
+
+## Numbers with an uncertainty
+
+Each function has a `U` form that takes `Measured` inputs (a value and a standard deviation) and returns an `Uncertain` result, and a `Propagate`
+form that also returns the gradient. The plain calls do not change: their signatures, errors, return types and result bits stay as they were. The
+`U` form gives the same value, with the bits of the plain result, plus a standard deviation. The example calls the plain function and the `U`
+function with the same temperature. It is the body of `ExampleSaturationPressureRatioU` in `go/example_test.go`.
+
+```go
+plain, err := outdoorsound.SaturationPressureRatio(293.15)
+if err != nil {
+	panic(err)
+}
+u, err := outdoorsound.SaturationPressureRatioU(outdoorsound.Measured[float64]{Value: 293.15, StdDev: 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("Plain: %.10g\n", plain)
+fmt.Printf("Value: %.10g\n", u.Value)
+fmt.Printf("Standard deviation: %.6g\n", u.StdDev)
+```
+
+<!-- expected output of ExampleSaturationPressureRatioU -->
+
+```text
+Plain: 0.0230607496
+Value: 0.0230607496
+Standard deviation: 0.000714034
+```
+
+The tests replay every row of `tests/data/uncertain_reference.tsv` (copied unchanged to `go/testdata/uncertain_reference.tsv`, with a byte-equality
+test) for all functions with a `Propagate` form.
