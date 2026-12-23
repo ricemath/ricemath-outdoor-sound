@@ -350,7 +350,7 @@ fn attenuation_grad(v: &[f64; 4]) -> [f64; 4] {
 /// assert_eq!(p.gradient.len(), 1);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn saturation_pressure_ratio_propagate<T: Float>(
+pub fn saturation_pressure_ratio_propagate<T: Float + Copy>(
     values: &[T; 1],
     std_devs: &[T; 1],
     correlation: Option<&[[T; 1]; 1]>,
@@ -386,7 +386,7 @@ pub fn saturation_pressure_ratio_propagate<T: Float>(
 /// let plain = saturation_pressure_ratio(293.15_f64).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn saturation_pressure_ratio_u<T: Float>(
+pub fn saturation_pressure_ratio_u<T: Float + Copy>(
     temperature: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     saturation_pressure_ratio_propagate(&[temperature.value()], &[temperature.std_dev()], None)
@@ -412,7 +412,7 @@ pub fn saturation_pressure_ratio_u<T: Float>(
 /// assert_eq!(p.gradient.len(), 3);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn molar_concentration_water_vapour_propagate<T: Float>(
+pub fn molar_concentration_water_vapour_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
     correlation: Option<&[[T; 3]; 3]>,
@@ -448,7 +448,7 @@ pub fn molar_concentration_water_vapour_propagate<T: Float>(
 /// let plain = molar_concentration_water_vapour(50.0_f64, 293.15, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn molar_concentration_water_vapour_u<T: Float>(
+pub fn molar_concentration_water_vapour_u<T: Float + Copy>(
     relative_humidity: Measured<T>,
     temperature: Measured<T>,
     pressure: Measured<T>,
@@ -488,7 +488,7 @@ pub fn molar_concentration_water_vapour_u<T: Float>(
 /// assert_eq!(p.gradient.len(), 2);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn relaxation_frequency_oxygen_propagate<T: Float>(
+pub fn relaxation_frequency_oxygen_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
     correlation: Option<&[[T; 2]; 2]>,
@@ -524,7 +524,7 @@ pub fn relaxation_frequency_oxygen_propagate<T: Float>(
 /// let plain = relaxation_frequency_oxygen(1.0_f64, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn relaxation_frequency_oxygen_u<T: Float>(
+pub fn relaxation_frequency_oxygen_u<T: Float + Copy>(
     molar_concentration: Measured<T>,
     pressure: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -555,7 +555,7 @@ pub fn relaxation_frequency_oxygen_u<T: Float>(
 /// assert_eq!(p.gradient.len(), 3);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn relaxation_frequency_nitrogen_propagate<T: Float>(
+pub fn relaxation_frequency_nitrogen_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
     correlation: Option<&[[T; 3]; 3]>,
@@ -591,7 +591,7 @@ pub fn relaxation_frequency_nitrogen_propagate<T: Float>(
 /// let plain = relaxation_frequency_nitrogen(1.0_f64, 293.15, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn relaxation_frequency_nitrogen_u<T: Float>(
+pub fn relaxation_frequency_nitrogen_u<T: Float + Copy>(
     molar_concentration: Measured<T>,
     temperature: Measured<T>,
     pressure: Measured<T>,
@@ -631,7 +631,7 @@ pub fn relaxation_frequency_nitrogen_u<T: Float>(
 /// assert_eq!(p.gradient.len(), 4);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn attenuation_coefficient_propagate<T: Float>(
+pub fn attenuation_coefficient_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
     correlation: Option<&[[T; 4]; 4]>,
@@ -664,7 +664,7 @@ pub fn attenuation_coefficient_propagate<T: Float>(
 /// let plain = attenuation_coefficient(4000.0_f64, 283.15, 70.0, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn attenuation_coefficient_u<T: Float>(
+pub fn attenuation_coefficient_u<T: Float + Copy>(
     frequency: Measured<T>,
     temperature: Measured<T>,
     relative_humidity: Measured<T>,

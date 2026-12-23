@@ -232,7 +232,7 @@ use crate::uncertain::{
 /// assert_eq!(p.gradient.len(), 4);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn meteorological_correction_propagate<T: Float>(
+pub fn meteorological_correction_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
     correlation: Option<&[[T; 4]; 4]>,
@@ -283,7 +283,7 @@ pub fn meteorological_correction_propagate<T: Float>(
 /// let plain = meteorological_correction(2.0_f64, 2.0, 1.5, 100.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn meteorological_correction_u<T: Float>(
+pub fn meteorological_correction_u<T: Float + Copy>(
     c0: Measured<T>,
     source_height: Measured<T>,
     receiver_height: Measured<T>,
@@ -326,7 +326,7 @@ pub fn meteorological_correction_u<T: Float>(
 /// assert_eq!(p.gradient.len(), 2);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn ground_attenuation_alternative_propagate<T: Float>(
+pub fn ground_attenuation_alternative_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
     correlation: Option<&[[T; 2]; 2]>,
@@ -367,7 +367,7 @@ pub fn ground_attenuation_alternative_propagate<T: Float>(
 /// let plain = ground_attenuation_alternative(1.5_f64, 100.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn ground_attenuation_alternative_u<T: Float>(
+pub fn ground_attenuation_alternative_u<T: Float + Copy>(
     mean_height: Measured<T>,
     distance: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {

@@ -267,7 +267,7 @@ fn kurze_slope(n: f64) -> f64 {
 /// assert_eq!(p.gradient.len(), 2);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn fresnel_number_propagate<T: Float>(
+pub fn fresnel_number_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
     correlation: Option<&[[T; 2]; 2]>,
@@ -303,7 +303,7 @@ pub fn fresnel_number_propagate<T: Float>(
 /// let plain = fresnel_number(1.0_f64, 0.5).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn fresnel_number_u<T: Float>(
+pub fn fresnel_number_u<T: Float + Copy>(
     path_difference: Measured<T>,
     wavelength: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -334,7 +334,7 @@ pub fn fresnel_number_u<T: Float>(
 /// assert_eq!(p.gradient.len(), 5);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn barrier_attenuation_propagate<T: Float>(
+pub fn barrier_attenuation_propagate<T: Float + Copy>(
     values: &[T; 5],
     std_devs: &[T; 5],
     correlation: Option<&[[T; 5]; 5]>,
@@ -387,7 +387,7 @@ pub fn barrier_attenuation_propagate<T: Float>(
 /// let plain = barrier_attenuation(1.0_f64, 0.5, 20.0, 1.0, 0.9).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn barrier_attenuation_u<T: Float>(
+pub fn barrier_attenuation_u<T: Float + Copy>(
     path_difference: Measured<T>,
     wavelength: Measured<T>,
     c2: Measured<T>,
@@ -433,7 +433,7 @@ pub fn barrier_attenuation_u<T: Float>(
 /// assert_eq!(p.gradient.len(), 1);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn kurze_anderson_attenuation_propagate<T: Float>(
+pub fn kurze_anderson_attenuation_propagate<T: Float + Copy>(
     values: &[T; 1],
     std_devs: &[T; 1],
     correlation: Option<&[[T; 1]; 1]>,
@@ -469,7 +469,7 @@ pub fn kurze_anderson_attenuation_propagate<T: Float>(
 /// let plain = kurze_anderson_attenuation(2.0_f64).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn kurze_anderson_attenuation_u<T: Float>(
+pub fn kurze_anderson_attenuation_u<T: Float + Copy>(
     fresnel_number: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     kurze_anderson_attenuation_propagate(

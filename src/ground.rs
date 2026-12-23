@@ -210,7 +210,7 @@ use crate::uncertain::{
 /// assert_eq!(p.gradient.len(), 3);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
-pub fn path_length_difference_propagate<T: Float>(
+pub fn path_length_difference_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
     correlation: Option<&[[T; 3]; 3]>,
@@ -257,7 +257,7 @@ pub fn path_length_difference_propagate<T: Float>(
 /// let plain = path_length_difference(2.0_f64, 2.0, 50.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
-pub fn path_length_difference_u<T: Float>(
+pub fn path_length_difference_u<T: Float + Copy>(
     source_height: Measured<T>,
     receiver_height: Measured<T>,
     distance: Measured<T>,
