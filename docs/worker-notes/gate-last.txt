@@ -1660,3 +1660,13 @@ All checks passed!
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathoutdoorsound-0.1.2-cp311-abi3-linux_x86_64.whl
 ........................................................................ [ 80%]
 ..................                                                       [100%]
+90 passed in 0.53s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
