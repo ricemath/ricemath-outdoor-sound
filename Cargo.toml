@@ -33,6 +33,10 @@ libm = "0.2"
 name = "batch"
 harness = false
 
+[[bench]]
+name = "plain_calls"
+harness = false
+
 [lints]
 workspace = true
 

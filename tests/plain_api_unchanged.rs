@@ -79,31 +79,163 @@ fn prototypes() -> BTreeMap<String, String> {
 
 /// Normal points of each function with a plain result: name and 3 argument lists.
 const POINTS: [(&str, Points); 25] = [
-    ("saturation_pressure_ratio", [&[273.15], &[293.15], &[308.0]]),
-    ("molar_concentration_water_vapour", [&[50.0, 293.15, 101.325], &[20.0, 283.0, 95.0], &[80.0, 303.0, 101.325]]),
-    ("relaxation_frequency_oxygen", [&[1.0, 101.325], &[0.5, 95.0], &[2.0, 101.325]]),
-    ("relaxation_frequency_nitrogen", [&[1.0, 293.15, 101.325], &[0.5, 283.0, 95.0], &[2.0, 303.0, 101.325]]),
-    ("attenuation_coefficient", [&[1000.0, 293.15, 50.0, 101.325], &[250.0, 283.0, 70.0, 95.0], &[4000.0, 303.0, 30.0, 101.325]]),
-    ("barrier_path_difference", [&[0.0, 2.0, 10.0, 4.0, 30.0, 1.5], &[0.0, 1.5, 8.0, 3.0, 25.0, 1.0], &[0.0, 3.0, 20.0, 5.0, 60.0, 2.0]]),
-    ("fresnel_number", [&[0.3, 0.343], &[1.2, 0.17], &[0.05, 0.686]]),
-    ("barrier_attenuation", [&[0.3, 0.343, 20.0, 40.0, 1.0], &[1.2, 0.17, 20.0, 40.0, 0.9], &[0.05, 0.686, 20.0, 40.0, 1.0]]),
+    (
+        "saturation_pressure_ratio",
+        [&[273.15], &[293.15], &[308.0]],
+    ),
+    (
+        "molar_concentration_water_vapour",
+        [
+            &[50.0, 293.15, 101.325],
+            &[20.0, 283.0, 95.0],
+            &[80.0, 303.0, 101.325],
+        ],
+    ),
+    (
+        "relaxation_frequency_oxygen",
+        [&[1.0, 101.325], &[0.5, 95.0], &[2.0, 101.325]],
+    ),
+    (
+        "relaxation_frequency_nitrogen",
+        [
+            &[1.0, 293.15, 101.325],
+            &[0.5, 283.0, 95.0],
+            &[2.0, 303.0, 101.325],
+        ],
+    ),
+    (
+        "attenuation_coefficient",
+        [
+            &[1000.0, 293.15, 50.0, 101.325],
+            &[250.0, 283.0, 70.0, 95.0],
+            &[4000.0, 303.0, 30.0, 101.325],
+        ],
+    ),
+    (
+        "barrier_path_difference",
+        [
+            &[0.0, 2.0, 10.0, 4.0, 30.0, 1.5],
+            &[0.0, 1.5, 8.0, 3.0, 25.0, 1.0],
+            &[0.0, 3.0, 20.0, 5.0, 60.0, 2.0],
+        ],
+    ),
+    (
+        "fresnel_number",
+        [&[0.3, 0.343], &[1.2, 0.17], &[0.05, 0.686]],
+    ),
+    (
+        "barrier_attenuation",
+        [
+            &[0.3, 0.343, 20.0, 40.0, 1.0],
+            &[1.2, 0.17, 20.0, 40.0, 0.9],
+            &[0.05, 0.686, 20.0, 40.0, 1.0],
+        ],
+    ),
     ("kurze_anderson_attenuation", [&[0.5], &[2.0], &[10.0]]),
-    ("receiver_level", [&[100.0, 3.0, 40.0, 2.0, 1.0], &[90.0, 0.0, 30.0, 5.0, 0.5], &[110.0, 1.5, 50.0, 3.0, 2.0]]),
-    ("meteorological_correction", [&[2.0, 2.0, 1.5, 200.0], &[1.0, 3.0, 2.0, 400.0], &[3.0, 1.5, 1.5, 100.0]]),
-    ("a_weighted_level", [&[70.0, 65.0, -16.1, -8.6], &[80.0, 75.0, -26.2, -3.2], &[60.0, 62.0, 0.0, 1.2]]),
-    ("ground_attenuation_alternative", [&[1.5, 100.0], &[3.0, 250.0], &[0.5, 60.0]]),
-    ("path_length_difference", [&[2.0, 1.5, 50.0], &[5.0, 1.5, 200.0], &[1.0, 1.0, 20.0]]),
-    ("specular_cos_angle", [&[2.0, 1.5, 50.0], &[5.0, 1.5, 200.0], &[1.0, 1.0, 20.0]]),
-    ("two_ray_excess_attenuation", [&[2.0, 1.5, 50.0, 2.5, 0.6, -0.2], &[5.0, 1.5, 200.0, 5.0, 0.8, -0.1], &[1.0, 1.0, 20.0, 1.0, 0.5, -0.4]]),
-    ("delany_bazley_impedance", [&[1000.0, 200_000.0], &[250.0, 50_000.0], &[4000.0, 300_000.0]]),
-    ("plane_wave_reflection_coefficient", [&[8.0, -6.0, 0.2], &[3.0, -2.0, 0.5], &[12.0, -9.0, 0.1]]),
-    ("ray_radius_of_curvature", [&[340.0, 0.1, 0.05], &[343.0, -0.05, 0.1], &[330.0, 0.2, 0.02]]),
-    ("ray_height", [&[340.0, 0.1, 0.05, 100.0], &[343.0, -0.05, 0.1, 200.0], &[330.0, 0.2, 0.02, 50.0]]),
-    ("shadow_zone_distance", [&[2.0, 1.5, 340.0, -0.1], &[5.0, 2.0, 343.0, -0.05], &[1.0, 1.0, 330.0, -0.2]]),
-    ("point_source_level", [&[100.0, 1.0, 50.0], &[90.0, 2.0, 200.0], &[110.0, 4.0, 20.0]]),
-    ("divergence_between", [&[10.0, 100.0], &[1.0, 50.0], &[20.0, 400.0]]),
-    ("line_source_level", [&[80.0, 50.0], &[70.0, 200.0], &[90.0, 20.0]]),
-    ("finite_line_source_level", [&[80.0, 50.0, -20.0, 30.0], &[70.0, 200.0, -50.0, 80.0], &[90.0, 20.0, -5.0, 10.0]]),
+    (
+        "receiver_level",
+        [
+            &[100.0, 3.0, 40.0, 2.0, 1.0],
+            &[90.0, 0.0, 30.0, 5.0, 0.5],
+            &[110.0, 1.5, 50.0, 3.0, 2.0],
+        ],
+    ),
+    (
+        "meteorological_correction",
+        [
+            &[2.0, 2.0, 1.5, 200.0],
+            &[1.0, 3.0, 2.0, 400.0],
+            &[3.0, 1.5, 1.5, 100.0],
+        ],
+    ),
+    (
+        "a_weighted_level",
+        [
+            &[70.0, 65.0, -16.1, -8.6],
+            &[80.0, 75.0, -26.2, -3.2],
+            &[60.0, 62.0, 0.0, 1.2],
+        ],
+    ),
+    (
+        "ground_attenuation_alternative",
+        [&[1.5, 100.0], &[3.0, 250.0], &[0.5, 60.0]],
+    ),
+    (
+        "path_length_difference",
+        [&[2.0, 1.5, 50.0], &[5.0, 1.5, 200.0], &[1.0, 1.0, 20.0]],
+    ),
+    (
+        "specular_cos_angle",
+        [&[2.0, 1.5, 50.0], &[5.0, 1.5, 200.0], &[1.0, 1.0, 20.0]],
+    ),
+    (
+        "two_ray_excess_attenuation",
+        [
+            &[2.0, 1.5, 50.0, 2.5, 0.6, -0.2],
+            &[5.0, 1.5, 200.0, 5.0, 0.8, -0.1],
+            &[1.0, 1.0, 20.0, 1.0, 0.5, -0.4],
+        ],
+    ),
+    (
+        "delany_bazley_impedance",
+        [
+            &[1000.0, 200_000.0],
+            &[250.0, 50_000.0],
+            &[4000.0, 300_000.0],
+        ],
+    ),
+    (
+        "plane_wave_reflection_coefficient",
+        [&[8.0, -6.0, 0.2], &[3.0, -2.0, 0.5], &[12.0, -9.0, 0.1]],
+    ),
+    (
+        "ray_radius_of_curvature",
+        [
+            &[340.0, 0.1, 0.05],
+            &[343.0, -0.05, 0.1],
+            &[330.0, 0.2, 0.02],
+        ],
+    ),
+    (
+        "ray_height",
+        [
+            &[340.0, 0.1, 0.05, 100.0],
+            &[343.0, -0.05, 0.1, 200.0],
+            &[330.0, 0.2, 0.02, 50.0],
+        ],
+    ),
+    (
+        "shadow_zone_distance",
+        [
+            &[2.0, 1.5, 340.0, -0.1],
+            &[5.0, 2.0, 343.0, -0.05],
+            &[1.0, 1.0, 330.0, -0.2],
+        ],
+    ),
+    (
+        "point_source_level",
+        [
+            &[100.0, 1.0, 50.0],
+            &[90.0, 2.0, 200.0],
+            &[110.0, 4.0, 20.0],
+        ],
+    ),
+    (
+        "divergence_between",
+        [&[10.0, 100.0], &[1.0, 50.0], &[20.0, 400.0]],
+    ),
+    (
+        "line_source_level",
+        [&[80.0, 50.0], &[70.0, 200.0], &[90.0, 20.0]],
+    ),
+    (
+        "finite_line_source_level",
+        [
+            &[80.0, 50.0, -20.0, 30.0],
+            &[70.0, 200.0, -50.0, 80.0],
+            &[90.0, 20.0, -5.0, 10.0],
+        ],
+    ),
 ];
 
 fn eval<T: Float>(name: &str, a: &[f64]) -> Result<Vec<T>, Error> {
@@ -112,11 +244,17 @@ fn eval<T: Float>(name: &str, a: &[f64]) -> Result<Vec<T>, Error> {
     let cx = |v: Result<Complex<T>, Error>| v.map(|c| vec![c.re, c.im]);
     match name {
         "saturation_pressure_ratio" => one(r::saturation_pressure_ratio(g(0))),
-        "molar_concentration_water_vapour" => one(r::molar_concentration_water_vapour(g(0), g(1), g(2))),
+        "molar_concentration_water_vapour" => {
+            one(r::molar_concentration_water_vapour(g(0), g(1), g(2)))
+        }
         "relaxation_frequency_oxygen" => one(r::relaxation_frequency_oxygen(g(0), g(1))),
         "relaxation_frequency_nitrogen" => one(r::relaxation_frequency_nitrogen(g(0), g(1), g(2))),
         "attenuation_coefficient" => one(r::attenuation_coefficient(g(0), g(1), g(2), g(3))),
-        "barrier_path_difference" => one(r::barrier_path_difference([g(0), g(1)], [g(2), g(3)], [g(4), g(5)])),
+        "barrier_path_difference" => one(r::barrier_path_difference(
+            [g(0), g(1)],
+            [g(2), g(3)],
+            [g(4), g(5)],
+        )),
         "fresnel_number" => one(r::fresnel_number(g(0), g(1))),
         "barrier_attenuation" => one(r::barrier_attenuation(g(0), g(1), g(2), g(3), g(4))),
         "kurze_anderson_attenuation" => one(r::kurze_anderson_attenuation(g(0))),
@@ -126,9 +264,18 @@ fn eval<T: Float>(name: &str, a: &[f64]) -> Result<Vec<T>, Error> {
         "ground_attenuation_alternative" => one(r::ground_attenuation_alternative(g(0), g(1))),
         "path_length_difference" => one(r::path_length_difference(g(0), g(1), g(2))),
         "specular_cos_angle" => one(r::specular_cos_angle(g(0), g(1), g(2))),
-        "two_ray_excess_attenuation" => one(r::two_ray_excess_attenuation(g(0), g(1), g(2), g(3), Complex::new(g(4), g(5)))),
+        "two_ray_excess_attenuation" => one(r::two_ray_excess_attenuation(
+            g(0),
+            g(1),
+            g(2),
+            g(3),
+            Complex::new(g(4), g(5)),
+        )),
         "delany_bazley_impedance" => cx(r::delany_bazley_impedance(g(0), g(1))),
-        "plane_wave_reflection_coefficient" => cx(r::plane_wave_reflection_coefficient(Complex::new(g(0), g(1)), g(2))),
+        "plane_wave_reflection_coefficient" => cx(r::plane_wave_reflection_coefficient(
+            Complex::new(g(0), g(1)),
+            g(2),
+        )),
         "ray_radius_of_curvature" => one(r::ray_radius_of_curvature(g(0), g(1), g(2))),
         "ray_height" => one(r::ray_height(g(0), g(1), g(2), g(3))),
         "shadow_zone_distance" => one(r::shadow_zone_distance(g(0), g(1), g(2), g(3))),
@@ -136,7 +283,9 @@ fn eval<T: Float>(name: &str, a: &[f64]) -> Result<Vec<T>, Error> {
         "divergence_between" => one(r::divergence_between(g(0), g(1))),
         "line_source_level" => one(r::line_source_level(g(0), g(1))),
         "finite_line_source_level" => one(r::finite_line_source_level(g(0), g(1), g(2), g(3))),
-        _ => Err(Error::NoValue { reason: "unknown name" }),
+        _ => Err(Error::NoValue {
+            reason: "unknown name",
+        }),
     }
 }
 
@@ -154,8 +303,16 @@ fn render<T: Float>(name: &str, a: &[f64]) -> String {
 
 fn lines() -> Vec<(String, String)> {
     let mut all: Vec<(String, String)> = Vec::new();
-    all.extend(signatures().into_iter().map(|(k, v)| (format!("sig {k}"), v)));
-    all.extend(prototypes().into_iter().map(|(k, v)| (format!("hdr {k}"), v)));
+    all.extend(
+        signatures()
+            .into_iter()
+            .map(|(k, v)| (format!("sig {k}"), v)),
+    );
+    all.extend(
+        prototypes()
+            .into_iter()
+            .map(|(k, v)| (format!("hdr {k}"), v)),
+    );
     for (name, points) in POINTS {
         for (i, a) in points.iter().enumerate() {
             all.push((format!("res f64 {name} {i}"), render::<f64>(name, a)));
