@@ -73,6 +73,7 @@ fn reference_replay_agrees_with_mpmath() {
             "attenuation_coefficient" => rep!(attenuation_coefficient_propagate, 4, &v, &s),
             "fresnel_number" => rep!(fresnel_number_propagate, 2, &v, &s),
             "barrier_attenuation" => rep!(barrier_attenuation_propagate, 5, &v, &s),
+            "barrier_path_difference" => rep!(barrier_path_difference_propagate, 6, &v, &s),
             "kurze_anderson_attenuation" => rep!(kurze_anderson_attenuation_propagate, 1, &v, &s),
             "meteorological_correction" => rep!(meteorological_correction_propagate, 4, &v, &s),
             "ground_attenuation_alternative" => {

@@ -27,6 +27,10 @@ static int32_t plain_barrier_attenuation(const double *v, int im, double *o) {
   (void)im;
   return rm_outdoorsound_barrier_attenuation(v[0], v[1], v[2], v[3], v[4], o, NULL);
 }
+static int32_t plain_barrier_path_difference(const double *v, int im, double *o) {
+  (void)im;
+  return rm_outdoorsound_barrier_path_difference(v, v + 2, v + 4, o, NULL);
+}
 static int32_t plain_two_ray_excess_attenuation(const double *v, int im, double *o) {
   double r[2];
   (void)im;
@@ -55,7 +59,7 @@ typedef struct { const char *name; prop_fn prop; plain_fn plain; } entry;
 #define E(n) { #n, rm_outdoorsound_##n##_propagate, plain_##n },
 static const entry table[] = {
   E(saturation_pressure_ratio) E(molar_concentration_water_vapour) E(relaxation_frequency_oxygen)
-  E(relaxation_frequency_nitrogen) E(attenuation_coefficient) E(fresnel_number) E(barrier_attenuation)
+  E(relaxation_frequency_nitrogen) E(attenuation_coefficient) E(fresnel_number) E(barrier_attenuation) E(barrier_path_difference)
   E(kurze_anderson_attenuation) E(meteorological_correction) E(ground_attenuation_alternative)
   E(path_length_difference) E(specular_cos_angle) E(two_ray_excess_attenuation) E(delany_bazley_impedance)
   E(plane_wave_reflection_coefficient) E(ray_radius_of_curvature) E(ray_height) E(shadow_zone_distance)
