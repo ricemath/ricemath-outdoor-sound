@@ -2,3 +2,4 @@ Plan: revert out-of-scope changes (tools/check_specs.py now allowed by hint; pyt
 - 2026-12-23T11:06:22Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-34c0ea9a62ca423391df81d6a74fee3d.md, python/tests/test_package.py.
 - 2026-12-23T11:07:22Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-34c0ea9a62ca423391df81d6a74fee3d.md, python/tests/test_package.py.
 - 2026-12-23T11:08:22Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-34c0ea9a62ca423391df81d6a74fee3d.md, python/tests/test_package.py.
+- 2026-12-23T11:09:23Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-34c0ea9a62ca423391df81d6a74fee3d.md, python/tests/test_package.py.
