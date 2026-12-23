@@ -551,6 +551,12 @@ Output:
 
 **Method:** Uses the ISO 9613-1 absorption equation with stable forms for its frequency terms.
 
+### Measured calls: `rm_outdoor_sound_<name>_u` and `rm_outdoor_sound_<name>_f32_u`
+
+**In plain words:** Each function that can take uncertain numbers has two measured calls. Include `ricemath_outdoor_sound_uncertain.h` to see them. Each real input becomes a measured pair (`value`, `std_dev`) in the same order as the plain call. A pointer input of the plain call (a complex number, or a point of `barrier_path_difference`) becomes a pointer to measured pairs. A complex result is a struct of two results, real part first. The return value and the error detail follow the plain call; a bad `std_dev` gives status 6 and names the input. The outputs are written only when the return value is 0.
+
+**Always check the `note` of each result.** A note that is not 0 means near_limit (kind 1, plus 256 times the one-based input) or unavailable (kind 2). Read it with `rm_outdoor_sound_note_text`. The plain header and the plain calls do not change.
+
 ### `rm_outdoorsound_barrier_path_difference_propagate`
 
 **In plain words:** Propagates uncertainty through `barrier_path_difference`: 6 inputs (source x and y, edge x and y, receiver x and y), 1 output. The `_f32` form takes `float` values. The value has the bits of `rm_outdoorsound_barrier_path_difference`; two of the three points the same gives an unavailable output.
