@@ -4,3 +4,4 @@
 - src/barrier.rs functions inserted; next: tests, oracle rows, capi via tools/gen_capi.py, docs, gate.
 - tests/barrier_path_difference_u.rs written; oracle rows + tsv regenerated; capi propagate! added; gen_capi run.
 - committed; gate running in background to target/gate.log. Next: docs (uncertainty-scope, functions, c-api, CHANGELOG), capi C test.
+- 2026-12-23T21:57:35Z launcher: no commit for 60 s; 435 s elapsed. Files changed so far: CHANGELOG.md, capi/src/uncertain.rs, docs/c-api.md, docs/pages/functions.md, docs/uncertainty-scope.md, docs/worker-notes/demand-a4f80c9eef304cd5a436b197e10bba2c.md, src/barrier.rs, tests/barrier_path_difference_u.rs, tests/data/uncertain_reference.tsv, tests/uncertain_u.rs, tools/oracle/uncertain_reference.py.
