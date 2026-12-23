@@ -69,24 +69,28 @@ def pld(hs: Num, hr: Num, d: Num) -> Num:
     return hypot(d, hs + hr) - hypot(d, hs - hr)
 
 
-def two_ray(hs: Num, hr: Num, d: Num, k: Num, qr: Num, qi: Num) -> Num:
+def two_ray(*args: Num) -> Num:
     """Return the two-ray excess attenuation in decibels."""
+    hs, hr, d, k, qr, qi = args
     r1, r2 = hypot(d, hs - hr), hypot(d, hs + hr)
     w = (r1 / r2) * mpc(qr, qi) * exp(-1j * k * (r2 - r1))
     return -10 * log(abs(1 + w) ** 2, 10)
 
 
-def delany(f: Num, sigma: Num, imag: bool) -> Num:
-    """Return a part of the Delany-Bazley impedance."""
-    x = 1000 * f / sigma
-    return -mpf("11.9") * x ** mpf("-0.73") if imag else 1 + mpf("9.08") * x ** mpf("-0.75")
+def delany_re(f: Num, sigma: Num) -> Num:
+    """Return the real part of the Delany-Bazley impedance."""
+    return 1 + mpf("9.08") * (1000 * f / sigma) ** mpf("-0.75")
 
 
-def plane(zr: Num, zi: Num, a: Num, imag: bool) -> Num:
-    """Return a part of the plane wave reflection coefficient."""
+def delany_im(f: Num, sigma: Num) -> Num:
+    """Return the imaginary part of the Delany-Bazley impedance."""
+    return -mpf("11.9") * (1000 * f / sigma) ** mpf("-0.73")
+
+
+def plane(zr: Num, zi: Num, a: Num) -> Num:
+    """Return the plane wave reflection coefficient."""
     z = mpc(zr, zi) * a
-    r = (z - 1) / (z + 1)
-    return r.imag if imag else r.real
+    return (z - 1) / (z + 1)
 
 
 def ray_h(c0: Num, g: Num, th: Num, x: Num) -> Num:
@@ -104,6 +108,12 @@ def shadow(hs: Num, hr: Num, c0: Num, g: Num) -> Num:
 
 
 FOUR_PI = 4 * mp.pi
+
+
+def finite_line(lw: Num, d: Num, a: Num, b: Num) -> Num:
+    """Return the level of a finite line source."""
+    angle = atan2(b - a, d + a * b / d)
+    return lw + 10 * log(angle / FOUR_PI, 10) - 10 * log(d, 10)
 
 
 FUNCS = {
@@ -169,22 +179,22 @@ FUNCS = {
         [[0.1, 0.1, 0.5, 0.0, 0.05, 0.05]] * 3,
     ),
     "delany_bazley_impedance.re": (
-        lambda f, s: delany(f, s, False),
+        delany_re,
         [[1000, 1e6], [250, 3e4], [4000, 2e5]],
         [[10, 1e4]] * 3,
     ),
     "delany_bazley_impedance.im": (
-        lambda f, s: delany(f, s, True),
+        delany_im,
         [[1000, 1e6], [250, 3e4], [4000, 2e5]],
         [[10, 1e4]] * 3,
     ),
     "plane_wave_reflection_coefficient.re": (
-        lambda zr, zi, a: plane(zr, zi, a, False),
+        lambda zr, zi, a: plane(zr, zi, a).real,
         [[10, -12, 0.6], [2, -1, 0.9], [0.5, 3, 0.2]],
         [[0.5, 0.5, 0.01]] * 3,
     ),
     "plane_wave_reflection_coefficient.im": (
-        lambda zr, zi, a: plane(zr, zi, a, True),
+        lambda zr, zi, a: plane(zr, zi, a).imag,
         [[10, -12, 0.6], [2, -1, 0.9], [0.5, 3, 0.2]],
         [[0.5, 0.5, 0.01]] * 3,
     ),
@@ -219,7 +229,7 @@ FUNCS = {
         [[1, 0.5]] * 3,
     ),
     "finite_line_source_level": (
-        lambda lw, d, a, b: lw + 10 * log(atan2(b - a, d + a * b / d) / FOUR_PI, 10) - 10 * log(d, 10),
+        finite_line,
         [[100, 50, -20, 30], [90, 10, 1, 5], [110, 200, -100, -40]],
         [[1, 0.5, 0.1, 0.1]] * 3,
     ),
