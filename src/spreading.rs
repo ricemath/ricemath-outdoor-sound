@@ -358,14 +358,8 @@ pub fn divergence_between_u<T: Float + Copy>(
     distance: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     divergence_between_core(
-        &[
-            reference_distance.value(),
-            distance.value(),
-        ],
-        &[
-            reference_distance.std_dev(),
-            distance.std_dev(),
-        ],
+        &[reference_distance.value(), distance.value()],
+        &[reference_distance.std_dev(), distance.std_dev()],
         None,
         false,
     )
@@ -442,14 +436,8 @@ pub fn line_source_level_u<T: Float + Copy>(
     distance: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     line_source_level_core(
-        &[
-            sound_power_level.value(),
-            distance.value(),
-        ],
-        &[
-            sound_power_level.std_dev(),
-            distance.std_dev(),
-        ],
+        &[sound_power_level.value(), distance.value()],
+        &[sound_power_level.std_dev(), distance.std_dev()],
         None,
         false,
     )

@@ -188,7 +188,7 @@ pub fn two_ray_excess_attenuation<T: Float>(
 }
 
 use crate::uncertain::{
-    FREE, Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, run,
+    FREE, Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, run, unit,
 };
 
 /// Finds the path length difference of the reflected ray and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
@@ -341,8 +341,16 @@ pub fn specular_cos_angle_u<T: Float + Copy>(
     distance: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     specular_cos_angle_propagate(
-        &[source_height.value(), receiver_height.value(), distance.value()],
-        &[source_height.std_dev(), receiver_height.std_dev(), distance.std_dev()],
+        &[
+            source_height.value(),
+            receiver_height.value(),
+            distance.value(),
+        ],
+        &[
+            source_height.std_dev(),
+            receiver_height.std_dev(),
+            distance.std_dev(),
+        ],
         None,
     )
     .map(|p| p.output)
@@ -359,14 +367,13 @@ fn two_ray_dual(v: &[f64; 6], t: &[f64; 6]) -> f64 {
     let rho = r1 / r2;
     let drho = (dr1 - rho * dr2) / r2;
     let delta = 4.0 * hs * (hr / (r1 + r2));
-    let ddelta = dr2 - dr1;
     let phi = k * delta;
-    let dphi = delta * dk + k * ddelta;
+    let slope_phi = delta * dk + k * (dr2 - dr1);
     let (c, s) = (libm::cos(phi), libm::sin(phi));
     let aa = qr * c + qi * s;
     let bb = qi * c - qr * s;
-    let daa = c * dqr + s * dqi + bb * dphi;
-    let dbb = c * dqi - s * dqr - aa * dphi;
+    let daa = c * dqr + s * dqi + bb * slope_phi;
+    let dbb = c * dqi - s * dqr - aa * slope_phi;
     let (wr, wi) = (rho * aa, rho * bb);
     let dwr = drho * aa + rho * daa;
     let dwi = drho * bb + rho * dbb;
@@ -422,9 +429,7 @@ pub fn two_ray_excess_attenuation_propagate<T: Float + Copy>(
         |v, _| {
             let mut g = [0.0_f64; 6];
             for (i, gi) in g.iter_mut().enumerate() {
-                let mut t = [0.0_f64; 6];
-                t[i] = 1.0;
-                *gi = two_ray_dual(v, &t);
+                *gi = two_ray_dual(v, &unit::<6>(i));
             }
             Ok((g, None))
         },

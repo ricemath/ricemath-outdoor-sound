@@ -309,7 +309,11 @@ pub fn plane_wave_reflection_coefficient_u<T: Float + Copy>(
     cos_angle: Measured<T>,
 ) -> Result<Complex<Uncertain<T>>, UncertainError> {
     plane_wave_reflection_coefficient_propagate(
-        &[impedance.re.value(), impedance.im.value(), cos_angle.value()],
+        &[
+            impedance.re.value(),
+            impedance.im.value(),
+            cos_angle.value(),
+        ],
         &[
             impedance.re.std_dev(),
             impedance.im.std_dev(),

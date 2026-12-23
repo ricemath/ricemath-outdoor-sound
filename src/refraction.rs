@@ -262,8 +262,8 @@ fn check_launch_angle<T: Float>(launch_angle: T) -> Result<(), Error> {
 }
 
 use crate::uncertain::{
-    FREE, Limit, Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError,
-    Unavailable, near_edge, run,
+    FREE, Limit, Measured, NON_NEGATIVE, POSITIVE, Propagated, Unavailable, Uncertain,
+    UncertainError, near_edge, run, unit,
 };
 
 /// The open range of a launch angle, minus to plus pi/2.
@@ -388,11 +388,7 @@ pub fn ray_radius_of_curvature_u<T: Float + Copy>(
     launch_angle: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     ray_radius_of_curvature_core(
-        &[
-            sound_speed.value(),
-            gradient.value(),
-            launch_angle.value(),
-        ],
+        &[sound_speed.value(), gradient.value(), launch_angle.value()],
         &[
             sound_speed.std_dev(),
             gradient.std_dev(),
@@ -448,20 +444,17 @@ fn ray_height_core<T: Float + Copy>(
             let mut g = [0.0_f64; 4];
             let mut gq = [0.0_f64; 4];
             let mut q = 0.0;
-            for i in 0..4 {
-                let mut t = [0.0_f64; 4];
-                t[i] = 1.0;
-                let (qi, dq, slope) = ray_height_dual(v, &t);
+            let sources = g.iter_mut().zip(gq.iter_mut());
+            for (i, ((gi, gqi), (ui, reason))) in
+                sources.zip(ctx.u.iter().zip(RAY_VERTICAL)).enumerate()
+            {
+                let (qi, dq, slope) = ray_height_dual(v, &unit::<4>(i));
                 q = qi;
-                gq[i] = dq;
+                *gqi = dq;
                 match slope {
-                    Some(s) => g[i] = s,
-                    None if strict || ctx.u[i] > 0.0 => {
-                        return Err(Unavailable {
-                            reason: RAY_VERTICAL[i],
-                        });
-                    }
-                    None => g[i] = 0.0,
+                    Some(sl) => *gi = sl,
+                    None if strict || *ui > 0.0 => return Err(Unavailable { reason }),
+                    None => {}
                 }
             }
             Ok((g, near_edge(ctx, q, &gq)))
@@ -545,7 +538,12 @@ fn shadow_zone_distance_core<T: Float + Copy>(
     strict: bool,
 ) -> Result<Propagated<T, 4>, UncertainError> {
     run(
-        ["source_height", "receiver_height", "sound_speed", "gradient"],
+        [
+            "source_height",
+            "receiver_height",
+            "sound_speed",
+            "gradient",
+        ],
         [NON_NEGATIVE, NON_NEGATIVE, POSITIVE, NEGATIVE],
         values,
         std_devs,
@@ -555,23 +553,25 @@ fn shadow_zone_distance_core<T: Float + Copy>(
             let [hs, hr, c0, g] = *v;
             let hh = -c0 / g;
             let (dhh_c0, dhh_g) = (-1.0 / g, c0 / (g * g));
-            let mut out = [0.0_f64; 4];
+            let (mut o2, mut o3) = (0.0, 0.0);
+            let mut slopes = [0.0_f64; 2];
             let mut seam = None;
-            for (k, h) in [hs, hr].into_iter().enumerate() {
+            let sources = [hs, hr].into_iter().zip(slopes.iter_mut());
+            for (k, ((h, slot), (ui, reason))) in
+                sources.zip(ctx.u.iter().zip(ZERO_HEIGHT)).enumerate()
+            {
                 let sh = libm::sqrt(h);
                 let sw = libm::sqrt(2.0 * hh - h);
                 if h == 0.0 {
-                    if strict || ctx.u[k] > 0.0 {
-                        return Err(Unavailable {
-                            reason: ZERO_HEIGHT[k],
-                        });
+                    if strict || *ui > 0.0 {
+                        return Err(Unavailable { reason });
                     }
                 } else {
-                    out[k] = sw / (2.0 * sh) - sh / (2.0 * sw);
+                    *slot = sw / (2.0 * sh) - sh / (2.0 * sw);
                 }
                 let dhh = sh / sw;
-                out[2] += dhh * dhh_c0;
-                out[3] += dhh * dhh_g;
+                o2 += dhh * dhh_c0;
+                o3 += dhh * dhh_g;
                 let gq = [
                     if k == 0 { -1.0 } else { 0.0 },
                     if k == 1 { -1.0 } else { 0.0 },
@@ -580,6 +580,7 @@ fn shadow_zone_distance_core<T: Float + Copy>(
                 ];
                 seam = seam.or(near_edge(ctx, hh - h, &gq));
             }
+            let out = [slopes[0], slopes[1], o2, o3];
             Ok((out, seam))
         },
     )

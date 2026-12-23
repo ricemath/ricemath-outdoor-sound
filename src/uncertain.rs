@@ -367,6 +367,11 @@ pub(crate) fn corner<const N: usize>(
     Ok((g, Some(idx)))
 }
 
+/// The unit tangent of input `i`: 1 at `i`, else 0.
+pub(crate) fn unit<const N: usize>(i: usize) -> [f64; N] {
+    core::array::from_fn(|j| f64::from(j == i))
+}
+
 /// The input that moves the quantity `q` most, when `q` (which must stay above 0) is within 2
 /// standard deviations of 0. Used for an edge of the range that depends on several inputs.
 pub(crate) fn near_edge<const N: usize>(ctx: &Ctx<N>, q: f64, gq: &[f64; N]) -> Option<usize> {
