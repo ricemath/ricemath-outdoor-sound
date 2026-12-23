@@ -297,6 +297,20 @@ propagate!(
     ]
 );
 propagate!(
+    "Propagates uncertainty through `barrier_path_difference`: 6 inputs, 1 output.",
+    rm_outdoorsound_barrier_path_difference_propagate,
+    rm_outdoorsound_barrier_path_difference_propagate_f32,
+    ricemath_outdoor_sound::barrier::barrier_path_difference_propagate,
+    [
+        "source_x",
+        "source_y",
+        "edge_x",
+        "edge_y",
+        "receiver_x",
+        "receiver_y"
+    ]
+);
+propagate!(
     "Propagates uncertainty through `kurze_anderson_attenuation`: 1 inputs, 1 output.",
     rm_outdoorsound_kurze_anderson_attenuation_propagate,
     rm_outdoorsound_kurze_anderson_attenuation_propagate_f32,

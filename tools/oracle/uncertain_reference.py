@@ -116,7 +116,20 @@ def finite_line(lw: Num, d: Num, a: Num, b: Num) -> Num:
     return lw + 10 * log(angle / FOUR_PI, 10) - 10 * log(d, 10)
 
 
+def path_diff(sx: Num, sy: Num, ex: Num, ey: Num, rx: Num, ry: Num) -> Num:
+    """Return the signed excess path over the edge; the sign is + when cr < 0."""
+    ux, uy, vx, vy = ex - sx, ey - sy, rx - ex, ry - ey
+    cr = ux * vy - uy * vx
+    z = hypot(ux, uy) + hypot(vx, vy) - hypot(rx - sx, ry - sy)
+    return z if cr < 0 else -z
+
+
 FUNCS = {
+    "barrier_path_difference": (
+        path_diff,
+        [[0, 0, 10, 0.45, 30, 1.5], [0, 0, 10, 0.55, 30, 1.5], [0.2, 0.1, 12, 0.9, 31, 1.2]],
+        [[0.001] * 6] * 3,
+    ),
     "saturation_pressure_ratio": (psat, [[293.15], [263.15], [313.15]], [[0.5], [1.0], [2.0]]),
     "molar_concentration_water_vapour": (
         molar,
