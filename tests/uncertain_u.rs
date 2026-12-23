@@ -235,9 +235,7 @@ use ricemath_outdoor_sound::path_length_difference;
 
 #[test]
 fn near_limit_names_the_input() {
-    let w = |r: Result<Uncertain<f64>, UncertainError>| {
-        r.unwrap().warning.map(|w| w.input)
-    };
+    let w = |r: Result<Uncertain<f64>, UncertainError>| r.unwrap().warning.map(|w| w.input);
     assert_eq!(
         w(saturation_pressure_ratio_u(m(1.0, 0.6))),
         Some("temperature")
