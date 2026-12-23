@@ -57,6 +57,10 @@ int32_t rm_outdoorsound_fresnel_number_propagate_f32(const float * values, const
 int32_t rm_outdoorsound_barrier_attenuation_propagate(const double * values, const double * std_devs, const double * correlation, rm_outdoorsound_uncertain * out, double * out_grad, rm_outdoorsound_error_detail * detail);
 /* Propagates uncertainty through `barrier_attenuation`: 5 inputs, 1 output. Inputs in order: path_difference, wavelength, c2, c3, meteorological_factor. Gradient: 1 x 5, row-major (output, input). */
 int32_t rm_outdoorsound_barrier_attenuation_propagate_f32(const float * values, const float * std_devs, const float * correlation, rm_outdoorsound_uncertain_f32 * out, float * out_grad, rm_outdoorsound_error_detail * detail);
+/* Propagates uncertainty through `barrier_path_difference`: 6 inputs, 1 output. Inputs in order: source_x, source_y, edge_x, edge_y, receiver_x, receiver_y. Gradient: 1 x 6, row-major (output, input). */
+int32_t rm_outdoorsound_barrier_path_difference_propagate(const double * values, const double * std_devs, const double * correlation, rm_outdoorsound_uncertain * out, double * out_grad, rm_outdoorsound_error_detail * detail);
+/* Propagates uncertainty through `barrier_path_difference`: 6 inputs, 1 output. Inputs in order: source_x, source_y, edge_x, edge_y, receiver_x, receiver_y. Gradient: 1 x 6, row-major (output, input). */
+int32_t rm_outdoorsound_barrier_path_difference_propagate_f32(const float * values, const float * std_devs, const float * correlation, rm_outdoorsound_uncertain_f32 * out, float * out_grad, rm_outdoorsound_error_detail * detail);
 /* Propagates uncertainty through `kurze_anderson_attenuation`: 1 inputs, 1 output. Inputs in order: fresnel_number. Gradient: 1 x 1, row-major (output, input). */
 int32_t rm_outdoorsound_kurze_anderson_attenuation_propagate(const double * values, const double * std_devs, const double * correlation, rm_outdoorsound_uncertain * out, double * out_grad, rm_outdoorsound_error_detail * detail);
 /* Propagates uncertainty through `kurze_anderson_attenuation`: 1 inputs, 1 output. Inputs in order: fresnel_number. Gradient: 1 x 1, row-major (output, input). */
