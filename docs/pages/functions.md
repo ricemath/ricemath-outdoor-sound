@@ -57,7 +57,7 @@ The <abbr title="A reduction in sound level, in dB">attenuation</abbr> of a wall
 - **[Directivity](https://en.wikipedia.org/wiki/Directivity):** how much more sound a source sends in one direction than in other directions.
 - **[Impedance](https://en.wikipedia.org/wiki/Acoustic_impedance):** the ratio of sound pressure to the speed of air motion in a wave.
 - **[Normalized impedance](https://en.wikipedia.org/wiki/Acoustic_impedance):** impedance divided by the impedance of air, with no unit.
-- **[Flow resistivity](https://en.wikipedia.org/wiki/Flow_resistivity):** how strongly a material resists air flow, in pascal seconds per square metre (Pa s/m²).
+- **<abbr title="Resistance to air flow per unit thickness of a material">Flow resistivity</abbr>:** how strongly a material resists air flow, in pascal seconds per square metre (Pa s/m²).
 - **[Reflection coefficient](https://en.wikipedia.org/wiki/Reflection_coefficient):** a number that describes the size and timing of a reflected wave relative to the incoming wave.
 - **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** two parts, called real and imaginary, that can describe both wave size and timing.
 - **[Phase](https://en.wikipedia.org/wiki/Phase_(waves)):** the position within a wave cycle, expressed as an angle.
