@@ -75,19 +75,24 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 
 #[test]
 fn value_has_the_bits_of_the_plain_result_and_exact_gives_zero() {
-    let e = Measured::exact;
+    let e = Measured::<f64>::exact;
     let r = attenuation_coefficient_u(e(4000.0), e(283.15), e(70.0), e(101_325.0)).unwrap();
-    let p = attenuation_coefficient(4000.0, 283.15, 70.0, 101_325.0).unwrap();
+    let p = attenuation_coefficient(4000.0_f64, 283.15, 70.0, 101_325.0).unwrap();
     assert_eq!(r.value.to_bits(), p.to_bits());
     assert_eq!(r.std_dev, 0.0);
     let r = barrier_attenuation_u(m(1.0, 0.1), m(0.5, 0.0), e(20.0), e(1.0), e(0.9)).unwrap();
-    let p = barrier_attenuation(1.0, 0.5, 20.0, 1.0, 0.9).unwrap();
+    let p = barrier_attenuation(1.0_f64, 0.5, 20.0, 1.0, 0.9).unwrap();
     assert_eq!(r.value.to_bits(), p.to_bits());
     assert!(r.std_dev > 0.0);
-    let r = path_length_difference_u(e(2.0_f32), e(2.0), e(50.0)).unwrap();
+    let r = path_length_difference_u(
+        Measured::exact(2.0_f32),
+        Measured::exact(2.0),
+        Measured::exact(50.0),
+    )
+    .unwrap();
     assert_eq!(
         r.value.to_bits(),
-        ricemath_outdoor_sound::path_length_difference(2.0_f32, 2.0, 50.0)
+        path_length_difference(2.0_f32, 2.0, 50.0)
             .unwrap()
             .to_bits()
     );
@@ -178,7 +183,11 @@ fn corner_kurze_anderson_at_zero() {
     });
     assert!(r.std_dev >= 0.99 * mc, "{} vs {mc}", r.std_dev);
     let p = kurze_anderson_attenuation_propagate(&[0.0], &[0.0], None).unwrap();
-    assert!((p.gradient[0] - 18.19).abs() < 0.01, "{}", p.gradient[0]);
+    assert!(
+        (p.gradient[0] - 18.19_f64).abs() < 0.01,
+        "{}",
+        p.gradient[0]
+    );
     assert_eq!(p.output.std_dev, 0.0);
 }
 
