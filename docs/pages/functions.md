@@ -4,69 +4,111 @@
 
 ## In plain words
 
-This library helps you estimate how much sound reaches a place outdoors.
-It calculates how sound changes as it crosses air, passes over ground, or meets a wall.
-Engineers and programmers can use it to build noise tools.
-For example, you can estimate how much a pump can be heard at a nearby house.
-You supply the sound from the pump, the distances, and the air conditions.
-You can then compare the result with a case that has a wall between the pump and the house.
+This library tells you how loud a sound is at a place far from where it started.
+It follows the sound across air, over ground and around a wall.
+
+**What you can do with it:**
+
+- Estimate the level of a small source at a set distance with [`point_source_level`](#point_source_level).
+- Find how much the level drops when the listener moves with [`divergence_between`](#divergence_between).
+- Find how much sound the air removes with [`attenuation_coefficient`](#attenuation_coefficient).
+- Find how much a wall cuts the sound with [`barrier_attenuation`](#barrier_attenuation).
+- Find how ground reflection changes the level with [`two_ray_excess_attenuation`](#two_ray_excess_attenuation).
+- Add the losses into one level at the listener with [`receiver_level`](#receiver_level).
+
+**Who uses it:**
+
+- An environmental consultant checks whether a pump or fan will be heard at a nearby house.
+- A road or rail planner tests whether a noise wall protects a row of homes.
+- A programmer writes a noise map and needs checked formulas that give the same result on every platform.
+
+**Main topics:**
+
+- Air absorption: air removes sound over long paths. See [acoustic attenuation](https://en.wikipedia.org/wiki/Acoustic_attenuation).
+- Spreading: sound thins out as it moves away from its source. See the [inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law).
+- Ground reflection: soft ground and hard ground send back different amounts of sound. See [acoustic impedance](https://en.wikipedia.org/wiki/Acoustic_impedance).
+- Barriers: a wall blocks sound, and some sound still bends over its top. See [noise barriers](https://en.wikipedia.org/wiki/Noise_barrier).
+- Bent sound paths: changes in sound speed with height curve the path. See [refraction](https://en.wikipedia.org/wiki/Refraction).
+- Combined levels: you add all losses to get one level, and you can weight it for human hearing. See [A-weighting](https://en.wikipedia.org/wiki/A-weighting).
+
+**Worked example:** A pump has a sound power level of 90 dB re 1 pW. It sends sound equally in all directions, so the directivity factor is 1. Call `point_source_level(90.0, 1.0, 1.0)`. The result is 79.0 dB re 20 micropascals at 1 m. Then call `divergence_between(1.0, 10.0)`. It returns 20 dB. At 10 m the level is about 59.0 dB.
+
+Hover over a dotted term for its meaning. The next section lists all terms with links.
+The <abbr title="Source power in dB relative to one picowatt">sound power level</abbr> of the pump is in <abbr title="Decibel: a unit that compares two levels on a log scale">dB</abbr>, a unit that compares two powers on a log scale.
+A <abbr title="The place where you want to estimate the sound">receiver</abbr> is the place where you want the level. A <abbr title="The object or line that makes sound">source</abbr> is the object that makes the sound.
+The <abbr title="A reduction in sound level, in dB">attenuation</abbr> of a wall or of the air is a drop in level.
 
 ## Words to know
 
 - **Source:** the object or line that makes sound.
 - **Receiver:** the place where you want to estimate the sound.
-- **Level:** a measure of sound on a scale that uses ratios.
-- **Decibel (dB):** the unit of level, where a change of 10 dB means a tenfold change in sound energy.
-- **Sound power level:** the source power expressed in dB relative to one picowatt (one trillionth of a watt).
-- **Sound pressure level:** the pressure changes at the receiver expressed in dB relative to 20 micropascals (20 millionths of a pascal).
-- **Frequency:** the number of sound cycles each second, in hertz (Hz).
-- **Wavelength:** the distance between successive peaks of a sound wave.
-- **Attenuation:** a reduction in sound level, in dB.
-- **Absorption:** loss of sound energy as it travels through a material such as air.
-- **Relative humidity:** the water vapour pressure as a percent of the pressure at which water condenses at that temperature.
-- **Molar concentration:** the number of water molecules as a percent of all gas molecules.
-- **Saturation pressure:** the water vapour pressure at which water starts to condense at a given temperature.
-- **Relaxation frequency:** a frequency that describes how a gas molecule takes up and releases sound energy.
-- **Directivity:** how much more sound a source sends in one direction than in other directions.
-- **Impedance:** the ratio of sound pressure to the speed of air motion in a wave.
-- **Normalized impedance:** impedance divided by the impedance of air, with no unit.
+- **[Level](https://en.wikipedia.org/wiki/Level_(logarithmic_quantity)):** a measure of sound on a scale that uses ratios.
+- **[Decibel (dB)](https://en.wikipedia.org/wiki/Decibel):** the unit of level, where a change of 10 dB means a tenfold change in sound energy.
+- **[Sound power level](https://en.wikipedia.org/wiki/Sound_power):** the source power expressed in dB relative to one picowatt (one trillionth of a watt).
+- **[Sound pressure level](https://en.wikipedia.org/wiki/Sound_pressure):** the pressure changes at the receiver expressed in dB relative to 20 micropascals (20 millionths of a pascal).
+- **[Frequency](https://en.wikipedia.org/wiki/Frequency):** the number of sound cycles each second, in hertz (Hz).
+- **[Wavelength](https://en.wikipedia.org/wiki/Wavelength):** the distance between successive peaks of a sound wave.
+- **[Attenuation](https://en.wikipedia.org/wiki/Acoustic_attenuation):** a reduction in sound level, in dB.
+- **[Absorption](https://en.wikipedia.org/wiki/Acoustic_attenuation):** loss of sound energy as it travels through a material such as air.
+- **[Relative humidity](https://en.wikipedia.org/wiki/Relative_humidity):** the water vapour pressure as a percent of the pressure at which water condenses at that temperature.
+- **[Molar concentration](https://en.wikipedia.org/wiki/Molar_concentration):** the number of water molecules as a percent of all gas molecules.
+- **[Saturation pressure](https://en.wikipedia.org/wiki/Vapor_pressure):** the water vapour pressure at which water starts to condense at a given temperature.
+- **[Relaxation frequency](https://en.wikipedia.org/wiki/Relaxation_(physics)):** a frequency that describes how a gas molecule takes up and releases sound energy.
+- **[Directivity](https://en.wikipedia.org/wiki/Directivity):** how much more sound a source sends in one direction than in other directions.
+- **[Impedance](https://en.wikipedia.org/wiki/Acoustic_impedance):** the ratio of sound pressure to the speed of air motion in a wave.
+- **[Normalized impedance](https://en.wikipedia.org/wiki/Acoustic_impedance):** impedance divided by the impedance of air, with no unit.
 - **Flow resistivity:** how strongly a material resists air flow, in pascal seconds per square metre (Pa s/m²).
-- **Reflection coefficient:** a number that describes the size and timing of a reflected wave relative to the incoming wave.
-- **Complex number:** two parts, called real and imaginary, that can describe both wave size and timing.
-- **Phase:** the position within a wave cycle, expressed as an angle.
-- **Radian (rad):** an angle unit, with 2 pi radians in a full turn.
-- **Cosine:** an angle measure that is 1 straight into a surface and 0 along it when the angle starts at the surface normal.
-- **Normal:** a direction at a right angle to a surface.
+- **[Reflection coefficient](https://en.wikipedia.org/wiki/Reflection_coefficient):** a number that describes the size and timing of a reflected wave relative to the incoming wave.
+- **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** two parts, called real and imaginary, that can describe both wave size and timing.
+- **[Phase](https://en.wikipedia.org/wiki/Phase_(waves)):** the position within a wave cycle, expressed as an angle.
+- **[Radian (rad)](https://en.wikipedia.org/wiki/Radian):** an angle unit, with 2 pi radians in a full turn.
+- **[Cosine](https://en.wikipedia.org/wiki/Trigonometric_functions):** an angle measure that is 1 straight into a surface and 0 along it when the angle starts at the surface normal.
+- **[Normal](https://en.wikipedia.org/wiki/Normal_(geometry)):** a direction at a right angle to a surface.
 - **Ray:** a path that sound follows in the model.
-- **Interference:** the increase or decrease in sound when waves combine.
-- **Fresnel number:** a measure of the extra path around an edge compared with the wavelength, with no unit.
-- **Refraction:** the bending of a sound path when sound speed changes with height.
-- **Gradient:** the change in sound speed per metre of height, in inverse seconds (1/s).
+- **[Interference](https://en.wikipedia.org/wiki/Wave_interference):** the increase or decrease in sound when waves combine.
+- **[Fresnel number](https://en.wikipedia.org/wiki/Fresnel_number):** a measure of the extra path around an edge compared with the wavelength, with no unit.
+- **[Refraction](https://en.wikipedia.org/wiki/Refraction):** the bending of a sound path when sound speed changes with height.
+- **[Gradient](https://en.wikipedia.org/wiki/Gradient):** the change in sound speed per metre of height, in inverse seconds (1/s).
 - **Shadow zone:** a region that the model's direct rays cannot reach.
 - **Band:** a range of sound frequencies represented by one level.
-- **A weighting:** corrections to band levels that approximate the ear's response to frequency.
-- **Kelvin (K):** the temperature unit whose zero is absolute zero; add 273.15 to degrees Celsius.
-- **Pascal (Pa):** the unit of pressure.
-- **Finite:** a number that is neither infinite nor NaN, which means “not a number”.
-- **Precision:** the amount of detail that a stored number can retain.
-- **f32 and f64:** Rust floating-point types that use 32 bits and 64 bits respectively.
-- **Boolean:** a value that is either true or false.
-- **Porous:** containing spaces through which air can move.
+- **[A weighting](https://en.wikipedia.org/wiki/A-weighting):** corrections to band levels that approximate the ear's response to frequency.
+- **[Kelvin (K)](https://en.wikipedia.org/wiki/Kelvin):** the temperature unit whose zero is absolute zero; add 273.15 to degrees Celsius.
+- **[Pascal (Pa)](https://en.wikipedia.org/wiki/Pascal_(unit)):** the unit of pressure.
+- **[Finite](https://en.wikipedia.org/wiki/NaN):** a number that is neither infinite nor NaN, which means “not a number”.
+- **[Precision](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** the amount of detail that a stored number can retain.
+- **[f32 and f64](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** Rust floating-point types that use 32 bits and 64 bits respectively.
+- **[Boolean](https://en.wikipedia.org/wiki/Boolean_data_type):** a value that is either true or false.
+- **[Porous](https://en.wikipedia.org/wiki/Porosity):** containing spaces through which air can move.
 - **Coefficient:** a number that scales a quantity in a calculation.
 - **Linear profile:** a model in which a quantity changes by the same amount for each step in height.
-- **Spherical spreading:** the decrease in sound level as energy spreads over larger spheres around a source.
-- **Quotient:** the result of dividing one number by another.
-- **Cross product:** a calculation from two directions that measures their signed spread in the plane.
-- **Sine:** an angle measure that gives the vertical part of a unit-length direction from horizontal.
-- **Square root:** a number that gives the input when multiplied by itself.
-- **Quadrant:** one of the four regions formed by horizontal and vertical axes.
-- **Domain:** the set of inputs for which a mathematical expression has a defined value.
-- **Overflow:** a result too large for the chosen number type.
-- **libm:** the math library used for operations such as logarithms and square roots.
-- **Floating point:** a number format with limited precision and a limited size range.
-- **Logarithm:** the power needed to make a given number from a fixed base.
-- **Exponential:** a fixed base raised to a given power.
-- **Hyperbolic tangent:** a smooth mathematical function that approaches -1 or 1 at its two ends.
+- **[Spherical spreading](https://en.wikipedia.org/wiki/Inverse-square_law):** the decrease in sound level as energy spreads over larger spheres around a source.
+- **[Quotient](https://en.wikipedia.org/wiki/Quotient):** the result of dividing one number by another.
+- **[Cross product](https://en.wikipedia.org/wiki/Cross_product):** a calculation from two directions that measures their signed spread in the plane.
+- **[Sine](https://en.wikipedia.org/wiki/Trigonometric_functions):** an angle measure that gives the vertical part of a unit-length direction from horizontal.
+- **[Square root](https://en.wikipedia.org/wiki/Square_root):** a number that gives the input when multiplied by itself.
+- **[Quadrant](https://en.wikipedia.org/wiki/Quadrant_(plane_geometry)):** one of the four regions formed by horizontal and vertical axes.
+- **[Domain](https://en.wikipedia.org/wiki/Domain_of_a_function):** the set of inputs for which a mathematical expression has a defined value.
+- **[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow):** a result too large for the chosen number type.
+- **[libm](https://en.wikipedia.org/wiki/C_mathematical_functions):** the math library used for operations such as logarithms and square roots.
+- **[Floating point](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a number format with limited precision and a limited size range.
+- **[Logarithm](https://en.wikipedia.org/wiki/Logarithm):** the power needed to make a given number from a fixed base.
+- **[Exponential](https://en.wikipedia.org/wiki/Exponential_function):** a fixed base raised to a given power.
+- **[Hyperbolic tangent](https://en.wikipedia.org/wiki/Hyperbolic_functions):** a smooth mathematical function that approaches -1 or 1 at its two ends.
+
+## How the parts fit together
+
+The groups below follow the usual order of calls. Each bullet names the data that it passes on.
+
+- **Air absorption:** call `attenuation_coefficient` with frequency, temperature, humidity and pressure. Multiply the dB/m result by the path length to get a loss in dB. The other four functions in this group supply the steps of that equation.
+- **Spreading:** call `point_source_level`, `line_source_level` or `finite_line_source_level` to get the level at the receiver. Use `divergence_between` to compare two distances. Choose by source shape: a small source, a long line or a line with two ends.
+- **Ground reflection:** call `delany_bazley_impedance` with frequency and flow resistivity. Pass the complex impedance to `plane_wave_reflection_coefficient` together with the cosine of the angle.
+- **Ground paths:** call `specular_cos_angle` to get that cosine. Call `path_length_difference` for the extra path. Pass the reflection coefficient from the ground reflection group to `two_ray_excess_attenuation` to get the ground effect in dB.
+- **Barriers:** call `barrier_path_difference` for the detour over the edge. Pass it to `fresnel_number` or directly to `barrier_attenuation`. For a simple screen estimate, pass a nonnegative Fresnel number to `kurze_anderson_attenuation` instead.
+- **Bent sound paths:** call `ray_radius_of_curvature` and `ray_height` to describe the path. Call `shadow_zone_distance` to find where direct sound stops reaching the ground.
+- **Combined sound levels:** collect the losses in dB from the groups above. Pass them to `receiver_level`. `meteorological_correction` gives a weather term. Pass band levels and corrections to `a_weighted_level` for one hearing-weighted level.
+- **Complex numbers and numeric methods:** these are support parts. The ground functions use them, and you rarely call them yourself.
+
+Alternatives: use the line functions in place of `point_source_level` for roads and rails. Use `ground_attenuation_alternative` in place of the two-ray group when you want a simple height-and-distance model. Use `kurze_anderson_attenuation` in place of `barrier_attenuation` when you have no coefficients.
 
 ## Use and limits
 
