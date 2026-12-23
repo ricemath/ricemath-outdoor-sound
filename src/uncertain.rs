@@ -148,7 +148,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -244,9 +244,9 @@ impl<const N: usize> Ctx<N> {
     /// The standard deviation of the linear form with gradient `g`.
     pub(crate) fn std(&self, g: &[f64; N]) -> f64 {
         let mut var = 0.0;
-        for i in 0..N {
-            for j in 0..N {
-                var += g[i] * g[j] * self.u[i] * self.u[j] * self.r[i][j];
+        for ((gi, ui), row) in g.iter().zip(&self.u).zip(&self.r) {
+            for ((gj, uj), rij) in g.iter().zip(&self.u).zip(row) {
+                var += gi * gj * ui * uj * rij;
             }
         }
         if var > 0.0 { libm::sqrt(var) } else { 0.0 }
@@ -255,38 +255,49 @@ impl<const N: usize> Ctx<N> {
 
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
-    for i in 0..N {
-        for j in 0..N {
-            if !r[i][j].is_finite() || r[i][j].abs() > 1.0 {
+    for (i, row) in r.iter().enumerate() {
+        for (entry, transposed) in row.iter().zip(r.iter().filter_map(|row| row.get(i))) {
+            if !entry.is_finite() || entry.abs() > 1.0 {
                 return bad("has an entry that is not finite or not in [-1, 1]");
             }
-            if r[i][j] != r[j][i] {
+            if (entry - transposed).abs() > 0.0 {
                 return bad("is not symmetric");
             }
         }
-        if r[i][i] != 1.0 {
+        if row
+            .get(i)
+            .is_none_or(|entry| entry.to_bits() != 1.0_f64.to_bits())
+        {
             return bad("has a diagonal other than 1");
         }
     }
     // Cholesky with a tolerance: a negative pivot means that the matrix is not semidefinite.
     let mut l = [[0.0_f64; N]; N];
-    for j in 0..N {
-        let mut s = r[j][j];
-        for k in 0..j {
-            s -= l[j][k] * l[j][k];
+    for (j, row) in r.iter().enumerate() {
+        let Some(pivot) = l.get_mut(j) else {
+            return bad("has no pivot row");
+        };
+        let mut s = 1.0;
+        for entry in pivot.iter().take(j) {
+            s -= entry * entry;
         }
         if s < -1e-12 {
             return bad("is not positive semidefinite");
         }
         let d = if s > 1e-12 { libm::sqrt(s) } else { 0.0 };
-        l[j][j] = d;
-        for i in (j + 1)..N {
-            let mut t = r[i][j];
-            for k in 0..j {
-                t -= l[i][k] * l[j][k];
+        if let Some(diagonal) = pivot.get_mut(j) {
+            *diagonal = d;
+        }
+        let pivot = *pivot;
+        for (entries, source) in l.iter_mut().zip(row).skip(j + 1) {
+            let mut t = *source;
+            for (left, right) in entries.iter().zip(&pivot).take(j) {
+                t -= left * right;
             }
             if d > 0.0 {
-                l[i][j] = t / d;
+                if let Some(entry) = entries.get_mut(j) {
+                    *entry = t / d;
+                }
             } else if t.abs() > 1e-9 {
                 return bad("is not positive semidefinite");
             }
@@ -311,24 +322,33 @@ pub(crate) fn corner<const N: usize>(
 ) -> Result<([f64; N], Option<usize>), Unavailable> {
     let sd_q = ctx.std(gq);
     if !(sd_q > 0.0 && q.abs() <= 2.0 * sd_q) {
-        return Ok((sides[active], None));
+        return sides
+            .get(active)
+            .copied()
+            .map(|g| (g, None))
+            .ok_or(Unavailable {
+                reason: "the active seam side is missing",
+            });
     }
     let (s0, s1) = (ctx.std(&sides[0]), ctx.std(&sides[1]));
-    let (k, u) = if s1 > s0 { (1, s1) } else { (0, s0) };
+    let (mut g, u) = if s1 > s0 {
+        (sides[1], s1)
+    } else {
+        (sides[0], s0)
+    };
     if step > 0.01 * u {
         return Err(Unavailable {
             reason: "the value jumps at the seam",
         });
     }
     let scale = if u > 0.0 { (u + step) / u } else { 1.0 };
-    let mut g = sides[k];
     for x in &mut g {
         *x *= scale;
     }
     let mut idx = 0;
     let mut best = -1.0;
-    for i in 0..N {
-        let m = (gq[i] * ctx.u[i]).abs();
+    for (i, (slope, sd)) in gq.iter().zip(&ctx.u).enumerate() {
+        let m = (slope * sd).abs();
         if m > best {
             best = m;
             idx = i;
@@ -338,7 +358,6 @@ pub(crate) fn corner<const N: usize>(
 }
 
 /// The common part of every `_propagate` function.
-#[allow(clippy::too_many_arguments)]
 pub(crate) fn run<T: Float, const N: usize, F>(
     names: [&'static str; N],
     limits: [Limit; N],
@@ -351,32 +370,21 @@ pub(crate) fn run<T: Float, const N: usize, F>(
 where
     F: FnOnce(&[f64; N], &Ctx<N>) -> Result<([f64; N], Option<usize>), Unavailable>,
 {
-    let mut u = [0.0_f64; N];
-    for i in 0..N {
-        let s = std_devs[i];
+    for (&s, &input) in std_devs.iter().zip(&names) {
         if !(s.is_finite() && s >= T::ZERO) {
-            return Err(UncertainError::BadStdDev { input: names[i] });
-        }
-        u[i] = s.to_f64();
-    }
-    let mut r = [[0.0_f64; N]; N];
-    for i in 0..N {
-        for j in 0..N {
-            r[i][j] = match correlation {
-                Some(c) => c[i][j].to_f64(),
-                None if i == j => 1.0,
-                None => 0.0,
-            };
+            return Err(UncertainError::BadStdDev { input });
         }
     }
+    let u = std_devs.map(Float::to_f64);
+    let r = match correlation {
+        Some(matrix) => matrix.map(|row| row.map(Float::to_f64)),
+        None => core::array::from_fn(|i| core::array::from_fn(|j| f64::from(i == j))),
+    };
     if correlation.is_some() {
         check_correlation(&r)?;
     }
     let value = plain()?;
-    let mut v = [0.0_f64; N];
-    for i in 0..N {
-        v[i] = values[i].to_f64();
-    }
+    let v = values.map(Float::to_f64);
     let ctx = Ctx { u, r };
     let (grad, seam) = model(&v, &ctx).map_err(UncertainError::Unavailable)?;
     let sd = ctx.std(&grad);
@@ -385,28 +393,18 @@ where
             reason: "the std_dev or the gradient is not finite",
         }));
     }
-    let mut warning = None;
-    for i in 0..N {
-        if limits[i].left_by(v[i], u[i]) {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: names[i],
-            });
-            break;
-        }
-    }
-    if warning.is_none() {
-        if let Some(i) = seam {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: names[i],
-            });
-        }
-    }
-    let mut gradient = [T::ZERO; N];
-    for i in 0..N {
-        gradient[i] = T::from_f64(grad[i]);
-    }
+    let limit_input = limits
+        .iter()
+        .zip(&v)
+        .zip(&u)
+        .zip(&names)
+        .find_map(|(((limit, &value), &sd), &name)| limit.left_by(value, sd).then_some(name));
+    let seam_input = seam.and_then(|i| names.get(i).copied());
+    let warning = limit_input.or(seam_input).map(|input| Warning {
+        kind: WarningKind::NearLimit,
+        input,
+    });
+    let gradient = grad.map(T::from_f64);
     Ok(Propagated {
         output: Uncertain {
             value,

@@ -303,8 +303,8 @@ fn debye_d(x: f64, fr: f64, f: f64) -> (f64, f64, f64, f64) {
 fn attenuation_grad(v: &[f64; 4]) -> [f64; 4] {
     let [f, t, rh, p] = *v;
     let (h, dh) = molar_d(rh, t, p);
-    let (fro, dfro) = oxygen_d(h, p);
-    let (frn, dfrn) = nitrogen_d(h, t, p);
+    let (fro, oxygen_gradient) = oxygen_d(h, p);
+    let (frn, nitrogen_gradient) = nitrogen_d(h, t, p);
     let tau = t / REFERENCE_TEMPERATURE;
     let xo = 0.012_75 * libm::exp(-2239.1 / t);
     let xn = 0.1068 * libm::exp(-3352.0 / t);
@@ -321,12 +321,13 @@ fn attenuation_grad(v: &[f64; 4]) -> [f64; 4] {
             - 2.5 * libm::pow(tau, -3.5) / REFERENCE_TEMPERATURE * (d_o + d_n)
             + tm * (o_x * dxo
                 + n_x * dxn
-                + o_r * dfro[0] * dh[1]
-                + n_r * (dfrn[1] + dfrn[0] * dh[1])));
-    let d_rh = c * tm * (o_r * dfro[0] + n_r * dfrn[0]) * dh[0];
+                + o_r * oxygen_gradient[0] * dh[1]
+                + n_r * (nitrogen_gradient[1] + nitrogen_gradient[0] * dh[1])));
+    let d_rh = c * tm * (o_r * oxygen_gradient[0] + n_r * nitrogen_gradient[0]) * dh[0];
     let d_p = c
         * (-cl / p * ts * f * f
-            + tm * (o_r * (dfro[1] + dfro[0] * dh[2]) + n_r * (dfrn[2] + dfrn[0] * dh[2])));
+            + tm * (o_r * (oxygen_gradient[1] + oxygen_gradient[0] * dh[2])
+                + n_r * (nitrogen_gradient[2] + nitrogen_gradient[0] * dh[2])));
     [d_f, d_t, d_rh, d_p]
 }
 
