@@ -122,7 +122,7 @@ int32_t rm_outdoorsound_finite_line_source_level_propagate(const double * values
 /* Propagates uncertainty through `finite_line_source_level`: 4 inputs, 1 output. Inputs in order: sound_power_level, distance, start, end. Gradient: 1 x 4, row-major (output, input). */
 int32_t rm_outdoorsound_finite_line_source_level_propagate_f32(const float * values, const float * std_devs, const float * correlation, rm_outdoorsound_uncertain_f32 * out, float * out_grad, rm_outdoorsound_error_detail * detail);
 /* Measured calls: each real input is replaced by a measured pair (value, std_dev), in the plain order;
- * a complex input is a pointer to a measured pair for the real part and one for the imaginary part.
+ * a complex input, or an (x, y) point of barrier_path_difference, is a pointer to a measured pair for the real part and one for the imaginary part.
  * Output is one uncertain result (two, real then imaginary, for a complex result). Status and detail
  * are those of the plain call. Outputs are written only when the return value is 0. ALWAYS inspect the
  * note of each result: a note other than zero means near_limit (kind 1, plus 256 times the 1-based input)
@@ -163,9 +163,9 @@ int32_t rm_outdoor_sound_barrier_attenuation_u(rm_outdoorsound_measured path_dif
 /* Measured call of `barrier_attenuation` (f32). */
 int32_t rm_outdoor_sound_barrier_attenuation_f32_u(rm_outdoorsound_measured_f32 path_difference, rm_outdoorsound_measured_f32 wavelength, rm_outdoorsound_measured_f32 c2, rm_outdoorsound_measured_f32 c3, rm_outdoorsound_measured_f32 meteorological_factor, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
 /* Measured call of `barrier_path_difference`. */
-int32_t rm_outdoor_sound_barrier_path_difference_u(rm_outdoorsound_measured source_x, rm_outdoorsound_measured source_y, rm_outdoorsound_measured edge_x, rm_outdoorsound_measured edge_y, rm_outdoorsound_measured receiver_x, rm_outdoorsound_measured receiver_y, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+int32_t rm_outdoor_sound_barrier_path_difference_u(const rm_outdoorsound_measured_complex * source, const rm_outdoorsound_measured_complex * edge, const rm_outdoorsound_measured_complex * receiver, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
 /* Measured call of `barrier_path_difference` (f32). */
-int32_t rm_outdoor_sound_barrier_path_difference_f32_u(rm_outdoorsound_measured_f32 source_x, rm_outdoorsound_measured_f32 source_y, rm_outdoorsound_measured_f32 edge_x, rm_outdoorsound_measured_f32 edge_y, rm_outdoorsound_measured_f32 receiver_x, rm_outdoorsound_measured_f32 receiver_y, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+int32_t rm_outdoor_sound_barrier_path_difference_f32_u(const rm_outdoorsound_measured_complex_f32 * source, const rm_outdoorsound_measured_complex_f32 * edge, const rm_outdoorsound_measured_complex_f32 * receiver, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
 /* Measured call of `kurze_anderson_attenuation`. */
 int32_t rm_outdoor_sound_kurze_anderson_attenuation_u(rm_outdoorsound_measured fresnel_number, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
 /* Measured call of `kurze_anderson_attenuation` (f32). */

@@ -642,7 +642,7 @@ measured!(
     ricemath_outdoor_sound::barrier::barrier_path_difference_propagate,
     1,
     ["source_x", "source_y", "edge_x", "edge_y", "receiver_x", "receiver_y"],
-    [r source_x, r source_y, r edge_x, r edge_y, r receiver_x, r receiver_y]
+    [c source, c edge, c receiver]
 );
 measured!(
     "Measured call of `kurze_anderson_attenuation`: 1 inputs, 1 output.",
