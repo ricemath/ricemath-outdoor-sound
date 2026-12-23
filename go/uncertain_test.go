@@ -1,6 +1,7 @@
 package outdoorsound
 
 import (
+	"bytes"
 	"errors"
 	"math"
 	"os"
@@ -61,6 +62,21 @@ func nums(t *testing.T, s string) []float64 {
 		out = append(out, x)
 	}
 	return out
+}
+
+// TestReferenceCopyIsByteIdentical keeps the standalone copy equal to the canonical table.
+func TestReferenceCopyIsByteIdentical(t *testing.T) {
+	copyData, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	canon, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	if err != nil {
+		t.Skip("canonical file not present (standalone module)")
+	}
+	if !bytes.Equal(copyData, canon) {
+		t.Error("go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv")
+	}
 }
 
 func closeTo(a, b, tol float64) bool { return math.Abs(a-b) <= tol*math.Max(math.Abs(b), 1e-300) }

@@ -68,3 +68,22 @@ func Example_errors() {
 	// Reason: must be greater than 0
 	// Error: invalid input temperature: must be greater than 0
 }
+
+func ExampleSaturationPressureRatioU() {
+	// uncertain-docs:start
+	plain, err := outdoorsound.SaturationPressureRatio(293.15)
+	if err != nil {
+		panic(err)
+	}
+	u, err := outdoorsound.SaturationPressureRatioU(outdoorsound.Measured[float64]{Value: 293.15, StdDev: 0.5})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("Plain: %.10g\n", plain)
+	fmt.Printf("Value: %.10g\n", u.Value)
+	fmt.Printf("Standard deviation: %.6g\n", u.StdDev)
+	// uncertain-docs:end
+
+	// Output:
+	// x
+}
