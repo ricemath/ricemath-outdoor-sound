@@ -31,7 +31,7 @@ It follows the sound across air, over ground and around a wall.
 - Bent sound paths: changes in sound speed with height curve the path. See [refraction](https://en.wikipedia.org/wiki/Refraction).
 - Combined levels: you add all losses to get one level, and you can weight it for human hearing. See [A-weighting](https://en.wikipedia.org/wiki/A-weighting).
 
-**Worked example:** A pump has a sound power level of 90 dB re 1 pW. It sends sound equally in all directions, so the directivity factor is 1. Call `point_source_level(90.0, 1.0, 1.0)`. The result is 79.0 dB re 20 micropascals at 1 m. Then call `divergence_between(1.0, 10.0)`. It returns 20 dB. At 10 m the level is about 59.0 dB.
+**Worked example:** A pump has a <abbr title="Source power expressed relative to a reference power">sound power level</abbr> of 90 <abbr title="Decibels relative to one picowatt, one trillionth of a watt">dB re 1 pW</abbr>. It sends sound equally in all directions, so the <abbr title="Power in the chosen direction divided by power from an equal source that radiates equally in all directions">directivity factor</abbr> is 1. Call `point_source_level(90.0, 1.0, 1.0)`. The result is 79.0 <abbr title="Decibels relative to a sound pressure of 20 millionths of a pascal">dB re 20 micropascals</abbr> at 1 m. Then call `divergence_between(1.0, 10.0)`. It returns 20 dB. At 10 m the level is about 59.0 dB.
 
 Hover over a dotted term for its meaning. The next section lists all terms with links.
 The <abbr title="Source power in dB relative to one picowatt">sound power level</abbr> of the pump is in <abbr title="Decibel: a unit that compares two levels on a log scale">dB</abbr>, a unit that compares two powers on a log scale.
@@ -57,20 +57,20 @@ The <abbr title="A reduction in sound level, in dB">attenuation</abbr> of a wall
 - **[Directivity](https://en.wikipedia.org/wiki/Directivity):** how much more sound a source sends in one direction than in other directions.
 - **[Impedance](https://en.wikipedia.org/wiki/Acoustic_impedance):** the ratio of sound pressure to the speed of air motion in a wave.
 - **[Normalized impedance](https://en.wikipedia.org/wiki/Acoustic_impedance):** impedance divided by the impedance of air, with no unit.
-- **Flow resistivity:** how strongly a material resists air flow, in pascal seconds per square metre (Pa s/m²).
+- **[Flow resistivity](https://en.wikipedia.org/wiki/Flow_resistivity):** how strongly a material resists air flow, in pascal seconds per square metre (Pa s/m²).
 - **[Reflection coefficient](https://en.wikipedia.org/wiki/Reflection_coefficient):** a number that describes the size and timing of a reflected wave relative to the incoming wave.
 - **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** two parts, called real and imaginary, that can describe both wave size and timing.
 - **[Phase](https://en.wikipedia.org/wiki/Phase_(waves)):** the position within a wave cycle, expressed as an angle.
 - **[Radian (rad)](https://en.wikipedia.org/wiki/Radian):** an angle unit, with 2 pi radians in a full turn.
 - **[Cosine](https://en.wikipedia.org/wiki/Trigonometric_functions):** an angle measure that is 1 straight into a surface and 0 along it when the angle starts at the surface normal.
 - **[Normal](https://en.wikipedia.org/wiki/Normal_(geometry)):** a direction at a right angle to a surface.
-- **Ray:** a path that sound follows in the model.
+- **[Ray](https://en.wikipedia.org/wiki/Ray_(optics)):** a path that sound follows in the model.
 - **[Interference](https://en.wikipedia.org/wiki/Wave_interference):** the increase or decrease in sound when waves combine.
 - **[Fresnel number](https://en.wikipedia.org/wiki/Fresnel_number):** a measure of the extra path around an edge compared with the wavelength, with no unit.
 - **[Refraction](https://en.wikipedia.org/wiki/Refraction):** the bending of a sound path when sound speed changes with height.
 - **[Gradient](https://en.wikipedia.org/wiki/Gradient):** the change in sound speed per metre of height, in inverse seconds (1/s).
 - **Shadow zone:** a region that the model's direct rays cannot reach.
-- **Band:** a range of sound frequencies represented by one level.
+- **[Band](https://en.wikipedia.org/wiki/Frequency_band):** a range of sound frequencies represented by one level.
 - **[A weighting](https://en.wikipedia.org/wiki/A-weighting):** corrections to band levels that approximate the ear's response to frequency.
 - **[Kelvin (K)](https://en.wikipedia.org/wiki/Kelvin):** the temperature unit whose zero is absolute zero; add 273.15 to degrees Celsius.
 - **[Pascal (Pa)](https://en.wikipedia.org/wiki/Pascal_(unit)):** the unit of pressure.
@@ -79,8 +79,8 @@ The <abbr title="A reduction in sound level, in dB">attenuation</abbr> of a wall
 - **[f32 and f64](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** Rust floating-point types that use 32 bits and 64 bits respectively.
 - **[Boolean](https://en.wikipedia.org/wiki/Boolean_data_type):** a value that is either true or false.
 - **[Porous](https://en.wikipedia.org/wiki/Porosity):** containing spaces through which air can move.
-- **Coefficient:** a number that scales a quantity in a calculation.
-- **Linear profile:** a model in which a quantity changes by the same amount for each step in height.
+- **[Coefficient](https://en.wikipedia.org/wiki/Coefficient):** a number that scales a quantity in a calculation.
+- **[Linear profile](https://en.wikipedia.org/wiki/Linear_function):** a model in which a quantity changes by the same amount for each step in height.
 - **[Spherical spreading](https://en.wikipedia.org/wiki/Inverse-square_law):** the decrease in sound level as energy spreads over larger spheres around a source.
 - **[Quotient](https://en.wikipedia.org/wiki/Quotient):** the result of dividing one number by another.
 - **[Cross product](https://en.wikipedia.org/wiki/Cross_product):** a calculation from two directions that measures their signed spread in the plane.
@@ -94,6 +94,17 @@ The <abbr title="A reduction in sound level, in dB">attenuation</abbr> of a wall
 - **[Logarithm](https://en.wikipedia.org/wiki/Logarithm):** the power needed to make a given number from a fixed base.
 - **[Exponential](https://en.wikipedia.org/wiki/Exponential_function):** a fixed base raised to a given power.
 - **[Hyperbolic tangent](https://en.wikipedia.org/wiki/Hyperbolic_functions):** a smooth mathematical function that approaches -1 or 1 at its two ends.
+
+- **[Underflow](https://en.wikipedia.org/wiki/Arithmetic_underflow):** a nonzero result too small to retain its full precision in the chosen number type.
+- **[Hypotenuse](https://en.wikipedia.org/wiki/Hypotenuse):** the longest side of a right triangle, opposite its right angle.
+- **[Atan2](https://en.wikipedia.org/wiki/Atan2):** a function that finds a direction angle from two coordinates while retaining its quadrant.
+- **[Absolute value](https://en.wikipedia.org/wiki/Absolute_value):** the size of a number without its sign.
+- **[Plane wave](https://en.wikipedia.org/wiki/Plane_wave):** a wave whose points of equal phase form parallel planes.
+- **[Specular reflection](https://en.wikipedia.org/wiki/Specular_reflection):** reflection with equal incoming and outgoing angles measured from the surface normal.
+- **[Sound energy](https://en.wikipedia.org/wiki/Sound_energy):** energy carried by the pressure and motion of a sound wave.
+- **[Vector](https://en.wikipedia.org/wiki/Euclidean_vector):** a quantity described by components that give its size and direction.
+- **[Inverse function](https://en.wikipedia.org/wiki/Inverse_function):** a function that reverses another function’s input-to-output relation on a stated range.
+- **[Power law](https://en.wikipedia.org/wiki/Power_law):** a relation that raises an input to a fixed power and multiplies by a constant.
 
 ## How the parts fit together
 
@@ -152,7 +163,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you what share of the air molecules are water. Use it to turn a humidity reading into an input for the gas calculations.
 
-**More detail:** The result is the share of air molecules that are water, in percent. It multiplies the [relative humidity](https://en.wikipedia.org/wiki/Relative_humidity) by the saturation pressure ratio, then divides by the air pressure. The method follows ISO 9613-1. Humidity must lie from 0 to 100 percent, and temperature and pressure must be finite and above 0.
+**More detail:** The result is the share of air molecules that are water, in percent. It multiplies the [relative humidity](https://en.wikipedia.org/wiki/Relative_humidity) by the saturation pressure ratio, then divides by the air pressure relative to the same reference pressure. The method follows ISO 9613-1. Humidity must lie from 0 to 100 percent, and temperature and pressure must be finite and above 0.
 
 **How it fits:** This function uses the same relation as [`saturation_pressure_ratio`](#saturation_pressure_ratio) for the temperature step. Its result feeds [`relaxation_frequency_oxygen`](#relaxation_frequency_oxygen), [`relaxation_frequency_nitrogen`](#relaxation_frequency_nitrogen) and [`attenuation_coefficient`](#attenuation_coefficient).
 
@@ -172,7 +183,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
-**More detail:** Oxygen molecules take up sound energy most strongly near a [relaxation frequency](https://en.wikipedia.org/wiki/Relaxation_(physics)). Water vapour speeds up this process, so the frequency grows with the water concentration. The ISO 9613-1 equation is an empirical fit to measurements. The result is in Hz.
+**More detail:** Oxygen molecules exchange sound energy through [molecular relaxation](https://en.wikipedia.org/wiki/Relaxation_(physics)). Water vapour speeds up this process, so the frequency grows with the water concentration. The ISO 9613-1 equation scales the result with air pressure. The result is in Hz.
 
 **How it fits:** Take the water concentration from [`molar_concentration_water_vapour`](#molar_concentration_water_vapour). [`attenuation_coefficient`](#attenuation_coefficient) needs this value, together with [`relaxation_frequency_nitrogen`](#relaxation_frequency_nitrogen), for its air loss.
 
@@ -191,7 +202,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
-**More detail:** Nitrogen molecules also take up sound energy most strongly near a [relaxation frequency](https://en.wikipedia.org/wiki/Relaxation_(physics)). This frequency depends on temperature and on the water concentration. The ISO 9613-1 equation is an empirical fit to measurements. The result is in Hz.
+**More detail:** Nitrogen molecules also exchange sound energy through [molecular relaxation](https://en.wikipedia.org/wiki/Relaxation_(physics)). This frequency depends on temperature and on the water concentration. The ISO 9613-1 equation scales the result with air pressure. The result is in Hz.
 
 **How it fits:** This is the partner of [`relaxation_frequency_oxygen`](#relaxation_frequency_oxygen). Both feed [`attenuation_coefficient`](#attenuation_coefficient).
 
@@ -211,7 +222,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
-**More detail:** The result is the energy lost in air for each metre of path, in dB/m. Two [relaxation](https://en.wikipedia.org/wiki/Relaxation_(physics)) processes, one for oxygen and one for nitrogen, add to a classical term that grows with the square of the frequency. The equation is the one in ISO 9613-1. The code uses stable forms for the frequency terms so that small values keep their precision. Multiply the result by the path length to get the loss in dB.
+**More detail:** The result is the drop in sound level for each metre of path, in dB/m. Two [relaxation](https://en.wikipedia.org/wiki/Relaxation_(physics)) processes, one for oxygen and one for nitrogen, add to a classical term that grows with the square of the frequency. The equation is the one in ISO 9613-1. The code uses stable forms for the frequency terms so that small values keep their precision. Multiply the result by the path length to get the loss in dB.
 
 **How it fits:** Get the relaxation frequencies from [`relaxation_frequency_oxygen`](#relaxation_frequency_oxygen) and [`relaxation_frequency_nitrogen`](#relaxation_frequency_nitrogen). Pass the loss to [`receiver_level`](#receiver_level) as one of its loss terms.
 
@@ -315,7 +326,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Estimates how a porous ground surface responds to sound. Use it before you calculate how much sound the surface reflects.
 
-**More detail:** The model describes a [porous](https://en.wikipedia.org/wiki/Porosity) ground, such as grass or soil, with one number: the flow resistivity. Delany and Bazley fitted simple power laws to measurements on fibrous materials. The result is a [complex number](https://en.wikipedia.org/wiki/Complex_number) that gives the normalized [impedance](https://en.wikipedia.org/wiki/Acoustic_impedance) of the ground. It is an approximation and fits best near the range of the original measurements.
+**More detail:** The model describes a [porous](https://en.wikipedia.org/wiki/Porosity) ground, such as grass or soil, with one number: the flow resistivity. Delany and Bazley fitted simple power laws to measurements on fibrous materials. The result is a [complex number](https://en.wikipedia.org/wiki/Complex_number) that gives the normalized [impedance](https://en.wikipedia.org/wiki/Acoustic_impedance) of the ground. The code does not enforce the model’s validity range, so check that range for your material.
 
 **How it fits:** Pass the result to [`plane_wave_reflection_coefficient`](#plane_wave_reflection_coefficient) to find how much sound the ground reflects. The next step is [`two_ray_excess_attenuation`](#two_ray_excess_attenuation).
 
@@ -334,7 +345,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you how much of a wave a ground surface reflects and how its timing changes. Use it when you know the ground response and the angle at which sound meets it.
 
-**More detail:** When a plane wave hits the ground, part of it reflects. The [reflection coefficient](https://en.wikipedia.org/wiki/Reflection_coefficient) gives the size and [phase](https://en.wikipedia.org/wiki/Phase_(waves)) of the reflected wave compared with the incoming wave. It follows from the ground impedance and the cosine of the angle from the normal. A hard ground gives a value near 1, and a soft ground gives a smaller size.
+**More detail:** When a plane wave hits the ground, part of it reflects. The [reflection coefficient](https://en.wikipedia.org/wiki/Reflection_coefficient) gives the size and [phase](https://en.wikipedia.org/wiki/Phase_(waves)) of the reflected wave compared with the incoming wave. It follows from the ground impedance and the cosine of the angle from the normal. The coefficient can also reverse the wave’s sign, so softness alone does not determine its size.
 
 **How it fits:** Take the impedance from [`delany_bazley_impedance`](#delany_bazley_impedance) and the angle from [`specular_cos_angle`](#specular_cos_angle). [`two_ray_excess_attenuation`](#two_ray_excess_attenuation) uses the result.
 
@@ -549,7 +560,7 @@ A passive ground impedance therefore has a negative imaginary part.
 
 **In plain words:** Tells you where direct sound stops reaching the ground-level region in the upward-bending model. Use it when sound speed decreases with height.
 
-**More detail:** In air where sound speed falls with height, [refraction](https://en.wikipedia.org/wiki/Refraction) bends rays up and leaves a shadow zone near the ground. The edge of the zone is where the limiting ray, which just touches the ground, returns. The code finds it with circular rays for a linear speed profile. Real weather is less regular, so use the result as an estimate.
+**More detail:** In air where sound speed falls with height, [refraction](https://en.wikipedia.org/wiki/Refraction) bends rays up and leaves a shadow zone near the ground. The boundary distance is the sum of the two horizontal distances from the source and receiver to a ray’s ground contact. The code finds it with circular rays for a linear speed profile with a negative gradient. Real weather is less regular, so use the result as an estimate.
 
 **How it fits:** This function uses the same ray model as [`ray_radius_of_curvature`](#ray_radius_of_curvature) and [`ray_height`](#ray_height). [`meteorological_correction`](#meteorological_correction) treats weather in a different way.
 
