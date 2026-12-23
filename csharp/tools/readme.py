@@ -54,10 +54,18 @@ Use .NET 10 or later. No other package is needed.
 
 ## Install and run
 
-Add the assembly `RiceMath.OutdoorSound` to your project, with the C library for your system.
-Get the C# source and the C library of the same release from the
-[C# directory](https://github.com/ricemath/ricemath-outdoor-sound/tree/main/csharp).
-To build the C library from source, install Rust and run:
+Add the NuGet package. It holds the C library, so you install nothing else:
+
+```sh
+dotnet add package RiceMath.OutdoorSound
+```
+
+The package holds the C library in `runtimes/<rid>/native/` for these platforms:
+linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The package has no library for win-arm64, because the release workflow does not build that platform.
+On that platform, build the C library yourself and set `RICEMATH_OUTDOOR_SOUND_LIB`.
+
+To use the C# source and build the C library from source, install Rust and run:
 
 ```sh
 cargo build --release -p ricemath-outdoor-sound-capi
