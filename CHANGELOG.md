@@ -6,6 +6,7 @@
 - Tests pin the plain signatures and results (`tests/plain_api_unchanged.rs`). `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers. `docs/benchmarks.md` has the time per plain call.
 - `capi/`: C library with 50 numeric functions, three queries, tests and a checked example in `docs/c-api.md`.
 - `wasm/`: WebAssembly module and JavaScript wrapper for all 25 functions, with a guide and a checked example in `docs/wasm.md`.
+- `csharp/`: NuGet package `RiceMath.OutdoorSound` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64, and the workflow `.github/workflows/nuget.yml`. The gate packs it for this platform and runs the replay against it.
 
 ## Python 0.1.1 — 2026-12-13
 

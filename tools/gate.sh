@@ -889,4 +889,61 @@ dotnet build csharp/tests/RiceMath.OutdoorSound.Tests.csproj -c Release --nologo
 dotnet format csharp/tests/RiceMath.OutdoorSound.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_OUTDOOR_SOUND_LIB="$PWD/target/release/libricemath_outdoor_sound_capi.so" dotnet target/csharp/out/RiceMath.OutdoorSound.Tests.dll
 
+step "C# package: pack for this platform, then replay against the package from the local folder"
+case "$(uname -m)" in
+  x86_64) csharp_rid=linux-x64 ;;
+  aarch64|arm64) csharp_rid=linux-arm64 ;;
+  *) fail "no C# runtime identifier for $(uname -m)" ;;
+esac
+cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+rm -rf target/csharp/stage target/csharp/pack target/csharp/pkgs target/csharp/package-out
+mkdir -p "target/csharp/stage/runtimes/$csharp_rid/native" target/csharp/pack
+cp target/release/libricemath_outdoor_sound_capi.so "target/csharp/stage/runtimes/$csharp_rid/native/"
+dotnet pack csharp/src/RiceMath.OutdoorSound.csproj -c Release --nologo -p:NativeStage="$PWD/target/csharp/stage" -o target/csharp/pack
+package_file="target/csharp/pack/RiceMath.OutdoorSound.${cargo_version}.nupkg"
+test -f "$package_file" || fail "the package version is not the Cargo.toml version $cargo_version"
+python3 -I - "$package_file" "$cargo_version" "$csharp_rid" <<'PYTHON'
+import re
+import sys
+import zipfile
+
+path, version, rid = sys.argv[1:4]
+archive = zipfile.ZipFile(path)
+names = archive.namelist()
+spec = archive.read([n for n in names if n.endswith(".nuspec")][0]).decode("utf-8")
+
+
+def field(tag):
+    match = re.search(r"<%s(?: [^>]*)?>(.*?)</%s>" % (tag, tag), spec, re.S)
+    return match.group(1) if match else None
+
+
+assert field("id") == "RiceMath.OutdoorSound", "package id"
+assert field("version") == version, "package version is not the version of Cargo.toml"
+assert field("license") == "MIT OR Apache-2.0", "package licence expression"
+assert field("readme") == "README.md" and "README.md" in names, "package readme"
+assert (field("projectUrl") or "").rstrip("/") == "https://ricemath.com", "package project url"
+assert re.search(r'<repository [^>]*url="https://github.com/ricemath/', spec), "package repository url"
+assert "<dependency " not in spec, "package must list no dependency"
+assert "runtimes/%s/native/libricemath_outdoor_sound_capi.so" % rid in names, "package native library"
+assert "lib/net10.0/RiceMath.OutdoorSound.xml" in names, "package XML documentation"
+PYTHON
+python3 -I <<'PYTHON'
+import re
+
+text = open(".github/workflows/nuget.yml", encoding="utf-8").read()
+assert "tags: ['v*']" in text and text.count("tags:") == 1, "nuget.yml: only a v* tag starts a publish"
+assert "if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')" in text, "nuget.yml: publish job needs a v tag"
+assert "environment: nuget" in text, "nuget.yml: publish uses the environment nuget"
+assert not re.search(r"uses:\s*ricemath/", text), "nuget.yml: no uses: line names a ricemath workflow"
+assert not re.search(r"uses:\s*\S+\.ya?ml", text), "nuget.yml: no reusable workflow"
+for line in text.splitlines():
+    if re.match(r"\s*(?:-\s+)?uses:", line):
+        assert re.search(r"@[0-9a-f]{40} # \S", line), "nuget.yml: action not pinned: " + line
+PYTHON
+env -u RICEMATH_OUTDOOR_SOUND_LIB NUGET_PACKAGES="$PWD/target/csharp/pkgs" \
+  dotnet build csharp/package-tests/RiceMath.OutdoorSound.PackageTests.csproj -c Release --nologo \
+    -p:PackageUnderTestVersion="$cargo_version" -p:RestoreSources="$PWD/target/csharp/pack" -o target/csharp/package-out
+env -u RICEMATH_OUTDOOR_SOUND_LIB dotnet target/csharp/package-out/RiceMath.OutdoorSound.Tests.dll
+
 printf '\nGATE GREEN\n'

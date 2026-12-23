@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same replay as ../tests, built against the package from a local folder, not the project. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.OutdoorSound.Tests</AssemblyName>
+    <RootNamespace>RiceMath.OutdoorSound.Tests</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.OutdoorSound" Version="$(PackageUnderTestVersion)" />
+  </ItemGroup>
+</Project>
