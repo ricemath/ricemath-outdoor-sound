@@ -51,7 +51,7 @@ fn reference_replay_agrees_with_mpmath() {
             nums(c[3]),
             c[4].parse::<f64>().unwrap(),
         );
-        let part = |name: &str| name.ends_with(".im");
+        let part = |name: &str| name.rsplit('.').next() == Some("im");
         let (got, got_sd) = match c[0] {
             "specular_cos_angle" => rep!(ground::specular_cos_angle_propagate, 3, &v, &s),
             "two_ray_excess_attenuation" => {
