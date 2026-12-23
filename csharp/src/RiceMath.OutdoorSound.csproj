@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.OutdoorSound</AssemblyName>
+    <RootNamespace>RiceMath.OutdoorSound</RootNamespace>
+    <Version>0.1.2</Version>
+    <Authors>Kevin J. Rice</Authors>
+    <Description>Outdoor sound propagation calculations over the ricemath C library.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>

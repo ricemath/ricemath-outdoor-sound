@@ -134,7 +134,7 @@ namespace RiceMath.OutdoorSound;
 public static partial class OutdoorSound
 {
     private static readonly double[] PinnedDouble = new double[1];
-    private static readonly float[] PinnedSingle = new float[1];
+    private static readonly float[] PinnedFloat = new float[1];
 
 ''' + '\n'.join(pub) + '}\n')
 
