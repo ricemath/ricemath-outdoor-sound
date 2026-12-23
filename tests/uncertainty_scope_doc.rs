@@ -36,10 +36,14 @@ fn public_functions() -> Vec<String> {
 #[test]
 fn each_public_function_is_a_row_with_scope_or_reason() {
     let names = public_functions();
+    let table = DOC
+        .split("## Table of functions")
+        .nth(1)
+        .unwrap_or_default();
     assert!(names.len() >= 29, "found only {} functions", names.len());
     for name in names {
         let prefix = format!("| `{name}` | ");
-        let row = DOC.lines().find(|l| l.starts_with(&prefix));
+        let row = table.lines().find(|l| l.starts_with(&prefix));
         let Some(row) = row else {
             panic!("no row for {name}");
         };
