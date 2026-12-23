@@ -24,6 +24,8 @@ def report(name, f_left, f_right, x):
 
 # kurze_anderson_attenuation: N = 0 (clamp to 5 dB; N < 0 is an error, so only the right side is a value).
 def ka(n):
+    if n == 0:
+        return mpf(5)
     s = sqrt(2 * pi * n)
     return 5 + 20 * log10(s / tanh(s))
 
@@ -38,7 +40,7 @@ report("meteorological_correction d=10(hs+hr)", lambda d: mpf(0), lambda d: c0 *
 # ground_attenuation_alternative: g = 0 at hm = 1.5 (solve for the distance), clamp at 0.
 hm = mpf(1.5)
 g = lambda d: mpf("4.8") - (2 * hm / d) * (17 + 300 / d)
-d0 = mp.findroot(g, 100)
+d0 = mp.findroot(g, (15, 30), solver="anderson")
 report("ground_attenuation_alternative g=0", lambda d: mpf(0), g, d0)
 
 # barrier_path_difference: sign flip at cr = 0 (the edge on the straight line source-receiver).
@@ -52,9 +54,9 @@ def delta(ey):
 
 
 def signed(ey):
-    cr = 10 * (mpf("1.5") - ey) - (ey - 0) * 20
+    cr = 15 - 30 * ey
     return -delta(ey) if cr >= 0 else delta(ey)
 
 
 ey0 = mpf("0.5")
-report("barrier_path_difference cr=0", lambda y: signed(y - mpf(1) / 10**30) if False else -delta(y), lambda y: delta(y), ey0)
+report("barrier_path_difference cr=0", signed, signed, ey0)
