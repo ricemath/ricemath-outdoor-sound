@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc maturin node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck dotnet g++ gcc maturin node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -872,5 +872,11 @@ PKG_CPPFLAGS="-I$PWD/capi/include" PKG_LIBS="$PWD/target/release/libricemath_out
   R CMD INSTALL --no-docs --library=target/r/lib "$r_build"
 R_LIBS="$PWD/target/r/lib" RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/r/fixture_results.tsv" \
   Rscript -e 'library(testthat); library(ricemathoutdoorsound); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+
+step "C# binding: build, format and tests (no package source)"
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+dotnet build csharp/tests/RiceMath.OutdoorSound.Tests.csproj -c Release --nologo -o target/csharp/out
+dotnet format csharp/tests/RiceMath.OutdoorSound.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_OUTDOOR_SOUND_LIB="$PWD/target/release/libricemath_outdoor_sound_capi.so" dotnet target/csharp/out/RiceMath.OutdoorSound.Tests.dll
 
 printf '\nGATE GREEN\n'
