@@ -67,9 +67,9 @@ def main() -> None:
         )
         head_text = head_text.replace(
             "_Point: TypeAlias = Iterable[float]",
-            "class _Uncertain(Protocol):\n"
-            "    @property\n    def nominal(self) -> Any: ...\n"
-            "    @property\n    def std_dev(self) -> Any: ...\n\n"
+            "_Value: TypeAlias = Any\n\nclass _Uncertain(Protocol):\n"
+            "    @property\n    def nominal(self) -> _Value: ...\n"
+            "    @property\n    def std_dev(self) -> _Value: ...\n\n"
             "_Number: TypeAlias = float | _Uncertain\n"
             "_Point: TypeAlias = Iterable[_Number]\n"
             "_PlainPoint: TypeAlias = Iterable[float]",
@@ -114,7 +114,7 @@ def main() -> None:
             out.append(f"def {name}({unc}) -> NoReturn: ...")
         else:
             unc = ", ".join(_uncertain_annotation(a, ann[a]) for a in args)
-            out.append(f"def {name}({unc}) -> Any: ...")
+            out.append(f"def {name}({unc}) -> _Value: ...")
     new = "\n".join(out) + "\n"
     if "--check" in sys.argv:
         raise SystemExit(0 if _format(new) == text else "stub is not generated")

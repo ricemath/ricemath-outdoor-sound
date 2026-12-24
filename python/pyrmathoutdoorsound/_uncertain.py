@@ -12,6 +12,10 @@ from __future__ import annotations
 import functools
 import inspect
 import warnings
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 from . import _native_pyo3 as _native  # pyright: ignore[reportAttributeAccessIssue]
 
@@ -23,7 +27,7 @@ _ARRAYS = frozenset({"attenuations", "band_levels", "a_corrections"})
 class NearLimitWarning(UserWarning):
     """An input is within 2 standard deviations of its limit, or the point is near a corner."""
 
-    def __init__(self, message: str, input: str = "") -> None:
+    def __init__(self, message: str, input: str = "") -> None:  # noqa: A002
         super().__init__(message)
         self.input = input
 
@@ -89,7 +93,12 @@ def _correlation(inputs: list) -> list | None:
     return rows if nonzero else None
 
 
-def _bind(names, args, kwargs, error) -> dict:
+def _bind(
+    names: Sequence[str],
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+    error: TypeError,
+) -> dict[str, Any]:
     """Return the arguments by name; raise `error` when they do not fit the names."""
     if len(args) > len(names):
         raise error
@@ -130,7 +139,14 @@ def _build(outputs: list, inputs: list) -> object:
     return acc
 
 
-def _call_uncertain(name, single, names, args, kwargs, error):
+def _call_uncertain(  # noqa: PLR0913, PLR0917
+    name: str,
+    single: bool,  # noqa: FBT001
+    names: Sequence[str],
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+    error: TypeError,
+) -> Any:  # noqa: ANN401
     """Run the uncertain path; re-raise `error` when no argument is an uncertain number."""
     bound = _bind(names, args, kwargs, error)
     inputs: list = []
@@ -157,7 +173,7 @@ def _call_uncertain(name, single, names, args, kwargs, error):
     return _build(outputs, inputs)
 
 
-def wrap(native):
+def wrap(native: Callable[..., Any]) -> Callable[..., Any]:
     """Return the function `native` that also accepts uncertain numbers."""
     name = native.__name__
     single = name.endswith("_f32")
@@ -165,7 +181,7 @@ def wrap(native):
     names = list(inspect.signature(native).parameters)
 
     @functools.wraps(native)
-    def function(*args, **kwargs):
+    def function(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
         try:
             return native(*args, **kwargs)
         except TypeError as error:
