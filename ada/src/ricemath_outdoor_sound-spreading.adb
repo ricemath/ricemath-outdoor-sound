@@ -77,4 +77,44 @@ package body Ricemath_Outdoor_Sound.Spreading is
         H.Atan2 (Endpoint - Start, Distance + Start * (Endpoint / Distance));
       return Level (Sound_Power_Level, Angle, Distance, 10.0);
    end Finite_Line_Source_Level;
+   Log10_E       : constant Real := Real (0.4342944819032518);
+   function Point_Source_Level
+     (Sound_Power_Level, Directivity_Factor, Distance : U.Measured;
+      Correlation                                     : U.Matrix :=
+        U.Identity (3)) return U.Measured_Result
+   is (U.Propagate
+         (Point_Source_Level
+            (Sound_Power_Level.Value,
+             Directivity_Factor.Value,
+             Distance.Value),
+          [Sound_Power_Level, Directivity_Factor, Distance],
+          "sound_power_level,directivity_factor,distance",
+          [1.0,
+           10.0 * Log10_E / Directivity_Factor.Value,
+           -20.0 * Log10_E / Distance.Value],
+          [0.0, 1.0, 1.0],
+          Correlation));
+   function Divergence_Between
+     (Reference_Distance, Distance : U.Measured;
+      Correlation                  : U.Matrix := U.Identity (2))
+      return U.Measured_Result
+   is (U.Propagate
+         (Divergence_Between (Reference_Distance.Value, Distance.Value),
+          [Reference_Distance, Distance],
+          "reference_distance,distance",
+          [-20.0 * Log10_E / Reference_Distance.Value,
+           20.0 * Log10_E / Distance.Value],
+          [1.0, 1.0],
+          Correlation));
+   function Line_Source_Level
+     (Sound_Power_Level, Distance : U.Measured;
+      Correlation                 : U.Matrix := U.Identity (2))
+      return U.Measured_Result
+   is (U.Propagate
+         (Line_Source_Level (Sound_Power_Level.Value, Distance.Value),
+          [Sound_Power_Level, Distance],
+          "sound_power_level,distance",
+          [1.0, -10.0 * Log10_E / Distance.Value],
+          [0.0, 1.0],
+          Correlation));
 end Ricemath_Outdoor_Sound.Spreading;

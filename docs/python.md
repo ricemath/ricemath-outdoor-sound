@@ -62,6 +62,8 @@ Other public names:
 | `OutdoorSoundError` | Base class of every error |
 | `InvalidInputError` | An argument is not valid. Also a `ValueError` |
 | `NoValueError` | The quantity has no finite value. Also an `ArithmeticError` |
+| `NearLimitWarning` | A `UserWarning`: an input is near its limit or a corner of the formula |
+| `UncertainInputError` | A `TypeError`: an uncertain number is given where none is accepted (an array element) |
 | `__version__` | The version of the Rust crate |
 
 ## Example

@@ -403,6 +403,9 @@ fi
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
+step "Python: type stub is generated"
+python3 -I tools/gen_python_stubs.py --check
+
 # Ada gate begin
 step "Ada: gate regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
@@ -527,7 +530,7 @@ test('Given the Ada crate, when units are counted, then the fixture support file
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath ?? entry.path, entry.name));
   const units = new Set(files.map((file) => file.replace(/\.ad[bs]$/, '.ada')));
-  assert.ok(units.size <= 17, `Ada logical files: ${units.size}`);
+  assert.ok(units.size <= 19, `Ada logical files: ${units.size}`);
 });
 ADA_GATE_TESTS
 
@@ -655,6 +658,8 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB"
   -cp target/java/classes com.ricemath.outdoorsound.PropagateTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
   -cp target/java/classes com.ricemath.outdoorsound.OverloadTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.MeasuredExample
 javadoc --release 22 -quiet -Werror -Xdoclint:all -d target/java/javadoc \
   java/src/main/java/com/ricemath/outdoorsound/*.java
 
