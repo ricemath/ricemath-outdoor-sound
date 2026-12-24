@@ -99,14 +99,19 @@ fn compare_complete_gradients_at_nearby_seams() {
 fn return_consistent_corner_gradients() {
     let s: [f64; 2] = [0.05, 0.5];
     let p = ground_attenuation_alternative_propagate(&[1.5_f64, 20.0], &s, None).unwrap();
-    assert_eq!(p.output.warning.map(|w| w.kind), Some(WarningKind::NearLimit));
+    assert_eq!(
+        p.output.warning.map(|w| w.kind),
+        Some(WarningKind::NearLimit)
+    );
     let id: [&[f64]; 2] = [&[1.0, 0.0], &[0.0, 1.0]];
     let want = sd(&p.gradient, &s, &id);
     assert!((want - p.output.std_dev).abs() <= 1e-12 * want);
     assert!(p.output.std_dev > 0.0);
     assert_eq!(
         p.output.value.to_bits(),
-        ground_attenuation_alternative(1.5_f64, 20.0).unwrap().to_bits()
+        ground_attenuation_alternative(1.5_f64, 20.0)
+            .unwrap()
+            .to_bits()
     );
     // s = u = 0: exact input at the corner, no division by zero.
     let z = kurze_anderson_attenuation_propagate(&[0.0_f64], &[0.0_f64], None).unwrap();
@@ -120,7 +125,7 @@ fn reject_jump_outputs_selectively() {
     let v: [f64; 6] = [0.0, 0.0, -5.0, 0.0, 30.0, 0.0];
     let s: [f64; 6] = [0.0, 0.0, 0.0, 0.01, 0.0, 0.0];
     match barrier_path_difference_propagate(&v, &s, None) {
-        Err(UncertainError::Unavailable(u)) => assert!(!u.reason.is_empty()),
+        Err(UncertainError::Unavailable(u)) => assert_ne!(u.reason, ""),
         other => panic!("expected unavailable, got {other:?}"),
     }
     // The same call away from the seam stays available.
