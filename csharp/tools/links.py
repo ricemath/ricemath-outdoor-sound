@@ -12,7 +12,7 @@ BASE = "https://github.com/ricemath/ricemath-outdoor-sound/blob/main/"
 OLD = "[C# and .NET (under construction)](" + BASE + "docs/pages/under-construction.md#csharp)"
 NEW = "[C# and .NET](" + BASE + "csharp/README.md)"
 GIT = shutil.which("git") or "git"
-names = subprocess.run(  # noqa: S603
+names = subprocess.run(
     [GIT, "ls-files"], capture_output=True, text=True, check=True
 ).stdout.split("\n")
 for name in names:
