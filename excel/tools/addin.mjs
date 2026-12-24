@@ -15,6 +15,7 @@ const TYPES = new Map([
   ["N", "scalar"],
   ["number[][]", "matrix"],
   ["R", "matrix"],
+  ["U", "matrix"],
 ]);
 
 const read = (path) => readFileSync(path, "utf8");

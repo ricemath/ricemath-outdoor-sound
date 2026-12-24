@@ -48,7 +48,7 @@ function uncertain(name: string, values: number[], stdDevs: number[], outputs: n
  * @returns Rows of value, std_dev and note; the note is empty or a near_limit warning.
  */
 export function saturationPressureRatioU(temperature: number, temperatureStdDev: number): U {
-  return uncertain("saturation_pressure_ratio", [...list(temperature)], [...stdList(temperatureStdDev)], 1);
+  return uncertain("saturation_pressure_ratio", [temperature], [std(temperatureStdDev)], 1);
 }
 /**
  * Molar concentration of water vapour in air, in percent, with standard deviations: one row of value, std_dev and note for each output.
@@ -69,7 +69,12 @@ export function molarConcentrationWaterVapourU(
   temperatureStdDev: number,
   pressureStdDev: number,
 ): U {
-  return uncertain("molar_concentration_water_vapour", [...list(relativeHumidity), ...list(temperature), ...list(pressure)], [...stdList(relativeHumidityStdDev), ...stdList(temperatureStdDev), ...stdList(pressureStdDev)], 1);
+  return uncertain(
+    "molar_concentration_water_vapour",
+    [relativeHumidity, temperature, pressure],
+    [std(relativeHumidityStdDev), std(temperatureStdDev), std(pressureStdDev)],
+    1,
+  );
 }
 /**
  * Relaxation frequency of oxygen, with standard deviations: one row of value, std_dev and note for each output.
@@ -86,7 +91,12 @@ export function relaxationFrequencyOxygenU(
   molarConcentrationStdDev: number,
   pressureStdDev: number,
 ): U {
-  return uncertain("relaxation_frequency_oxygen", [...list(molarConcentration), ...list(pressure)], [...stdList(molarConcentrationStdDev), ...stdList(pressureStdDev)], 1);
+  return uncertain(
+    "relaxation_frequency_oxygen",
+    [molarConcentration, pressure],
+    [std(molarConcentrationStdDev), std(pressureStdDev)],
+    1,
+  );
 }
 /**
  * Relaxation frequency of nitrogen, with standard deviations: one row of value, std_dev and note for each output.
@@ -107,7 +117,12 @@ export function relaxationFrequencyNitrogenU(
   temperatureStdDev: number,
   pressureStdDev: number,
 ): U {
-  return uncertain("relaxation_frequency_nitrogen", [...list(molarConcentration), ...list(temperature), ...list(pressure)], [...stdList(molarConcentrationStdDev), ...stdList(temperatureStdDev), ...stdList(pressureStdDev)], 1);
+  return uncertain(
+    "relaxation_frequency_nitrogen",
+    [molarConcentration, temperature, pressure],
+    [std(molarConcentrationStdDev), std(temperatureStdDev), std(pressureStdDev)],
+    1,
+  );
 }
 /**
  * Atmospheric absorption coefficient of pure tones, with standard deviations: one row of value, std_dev and note for each output.
@@ -132,7 +147,17 @@ export function attenuationCoefficientU(
   relativeHumidityStdDev: N,
   pressureStdDev: N,
 ): U {
-  return uncertain("attenuation_coefficient", [frequency, temperature, relativeHumidity, pressure], [std(frequencyStdDev), std(temperatureStdDev), std(relativeHumidityStdDev), std(pressureStdDev)], 1);
+  return uncertain(
+    "attenuation_coefficient",
+    [frequency, temperature, relativeHumidity, pressure],
+    [
+      std(frequencyStdDev),
+      std(temperatureStdDev),
+      std(relativeHumidityStdDev),
+      std(pressureStdDev),
+    ],
+    1,
+  );
 }
 /**
  * Path difference over a barrier edge in a vertical plane, with standard deviations: one row of value, std_dev and note for each output.
@@ -153,7 +178,12 @@ export function barrierPathDifferenceU(
   edgeStdDev: R,
   receiverStdDev: R,
 ): U {
-  return uncertain("barrier_path_difference", [...list(source), ...list(edge), ...list(receiver)], [...stdList(sourceStdDev), ...stdList(edgeStdDev), ...stdList(receiverStdDev)], 1);
+  return uncertain(
+    "barrier_path_difference",
+    [...list(source), ...list(edge), ...list(receiver)],
+    [...stdList(sourceStdDev), ...stdList(edgeStdDev), ...stdList(receiverStdDev)],
+    1,
+  );
 }
 /**
  * Fresnel number of a barrier path, with standard deviations: one row of value, std_dev and note for each output.
@@ -170,7 +200,12 @@ export function fresnelNumberU(
   pathDifferenceStdDev: N,
   wavelengthStdDev: N,
 ): U {
-  return uncertain("fresnel_number", [pathDifference, wavelength], [std(pathDifferenceStdDev), std(wavelengthStdDev)], 1);
+  return uncertain(
+    "fresnel_number",
+    [pathDifference, wavelength],
+    [std(pathDifferenceStdDev), std(wavelengthStdDev)],
+    1,
+  );
 }
 /**
  * Barrier attenuation of a path, with standard deviations: one row of value, std_dev and note for each output.
@@ -199,7 +234,18 @@ export function barrierAttenuationU(
   c3StdDev: N,
   meteorologicalFactorStdDev: N,
 ): U {
-  return uncertain("barrier_attenuation", [pathDifference, wavelength, c2, c3, meteorologicalFactor], [std(pathDifferenceStdDev), std(wavelengthStdDev), std(c2StdDev), std(c3StdDev), std(meteorologicalFactorStdDev)], 1);
+  return uncertain(
+    "barrier_attenuation",
+    [pathDifference, wavelength, c2, c3, meteorologicalFactor],
+    [
+      std(pathDifferenceStdDev),
+      std(wavelengthStdDev),
+      std(c2StdDev),
+      std(c3StdDev),
+      std(meteorologicalFactorStdDev),
+    ],
+    1,
+  );
 }
 /**
  * Barrier attenuation by the Kurze-Anderson formula, with standard deviations: one row of value, std_dev and note for each output.
@@ -234,7 +280,12 @@ export function meteorologicalCorrectionU(
   receiverHeightStdDev: N,
   distanceStdDev: N,
 ): U {
-  return uncertain("meteorological_correction", [c0, sourceHeight, receiverHeight, distance], [std(c0StdDev), std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev)], 1);
+  return uncertain(
+    "meteorological_correction",
+    [c0, sourceHeight, receiverHeight, distance],
+    [std(c0StdDev), std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev)],
+    1,
+  );
 }
 /**
  * Alternative ground attenuation, with standard deviations: one row of value, std_dev and note for each output.
@@ -251,7 +302,12 @@ export function groundAttenuationAlternativeU(
   meanHeightStdDev: N,
   distanceStdDev: N,
 ): U {
-  return uncertain("ground_attenuation_alternative", [meanHeight, distance], [std(meanHeightStdDev), std(distanceStdDev)], 1);
+  return uncertain(
+    "ground_attenuation_alternative",
+    [meanHeight, distance],
+    [std(meanHeightStdDev), std(distanceStdDev)],
+    1,
+  );
 }
 /**
  * Path length difference of the reflected and the direct ray, with standard deviations: one row of value, std_dev and note for each output.
@@ -272,7 +328,12 @@ export function pathLengthDifferenceU(
   receiverHeightStdDev: N,
   distanceStdDev: N,
 ): U {
-  return uncertain("path_length_difference", [sourceHeight, receiverHeight, distance], [std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev)], 1);
+  return uncertain(
+    "path_length_difference",
+    [sourceHeight, receiverHeight, distance],
+    [std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev)],
+    1,
+  );
 }
 /**
  * Cosine of the angle of the specular ray, with standard deviations: one row of value, std_dev and note for each output.
@@ -293,7 +354,12 @@ export function specularCosAngleU(
   receiverHeightStdDev: N,
   distanceStdDev: N,
 ): U {
-  return uncertain("specular_cos_angle", [sourceHeight, receiverHeight, distance], [std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev)], 1);
+  return uncertain(
+    "specular_cos_angle",
+    [sourceHeight, receiverHeight, distance],
+    [std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev)],
+    1,
+  );
 }
 /**
  * Excess attenuation of the two-ray ground model, with standard deviations: one row of value, std_dev and note for each output.
@@ -322,7 +388,18 @@ export function twoRayExcessAttenuationU(
   wavenumberStdDev: N,
   reflectionStdDev: R,
 ): U {
-  return uncertain("two_ray_excess_attenuation", [sourceHeight, receiverHeight, distance, wavenumber, ...list(reflection)], [std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev), std(wavenumberStdDev), ...stdList(reflectionStdDev)], 1);
+  return uncertain(
+    "two_ray_excess_attenuation",
+    [sourceHeight, receiverHeight, distance, wavenumber, ...list(reflection)],
+    [
+      std(sourceHeightStdDev),
+      std(receiverHeightStdDev),
+      std(distanceStdDev),
+      std(wavenumberStdDev),
+      ...stdList(reflectionStdDev),
+    ],
+    1,
+  );
 }
 /**
  * Normalised surface impedance of the Delany-Bazley model, with standard deviations: one row of value, std_dev and note for each output.
@@ -339,7 +416,12 @@ export function delanyBazleyImpedanceU(
   frequencyStdDev: N,
   flowResistivityStdDev: N,
 ): U {
-  return uncertain("delany_bazley_impedance", [frequency, flowResistivity], [std(frequencyStdDev), std(flowResistivityStdDev)], 2);
+  return uncertain(
+    "delany_bazley_impedance",
+    [frequency, flowResistivity],
+    [std(frequencyStdDev), std(flowResistivityStdDev)],
+    2,
+  );
 }
 /**
  * Plane wave reflection coefficient of a surface, with standard deviations: one row of value, std_dev and note for each output.
@@ -356,7 +438,12 @@ export function planeWaveReflectionCoefficientU(
   impedanceStdDev: R,
   cosAngleStdDev: N,
 ): U {
-  return uncertain("plane_wave_reflection_coefficient", [...list(impedance), cosAngle], [...stdList(impedanceStdDev), std(cosAngleStdDev)], 2);
+  return uncertain(
+    "plane_wave_reflection_coefficient",
+    [...list(impedance), cosAngle],
+    [...stdList(impedanceStdDev), std(cosAngleStdDev)],
+    2,
+  );
 }
 /**
  * Radius of curvature of a ray in a linear sound speed profile, with standard deviations: one row of value, std_dev and note for each output.
@@ -377,7 +464,12 @@ export function rayRadiusOfCurvatureU(
   gradientStdDev: N,
   launchAngleStdDev: N,
 ): U {
-  return uncertain("ray_radius_of_curvature", [soundSpeed, gradient, launchAngle], [std(soundSpeedStdDev), std(gradientStdDev), std(launchAngleStdDev)], 1);
+  return uncertain(
+    "ray_radius_of_curvature",
+    [soundSpeed, gradient, launchAngle],
+    [std(soundSpeedStdDev), std(gradientStdDev), std(launchAngleStdDev)],
+    1,
+  );
 }
 /**
  * Height of a ray at a distance, with standard deviations: one row of value, std_dev and note for each output.
@@ -402,7 +494,12 @@ export function rayHeightU(
   launchAngleStdDev: N,
   distanceStdDev: N,
 ): U {
-  return uncertain("ray_height", [soundSpeed, gradient, launchAngle, distance], [std(soundSpeedStdDev), std(gradientStdDev), std(launchAngleStdDev), std(distanceStdDev)], 1);
+  return uncertain(
+    "ray_height",
+    [soundSpeed, gradient, launchAngle, distance],
+    [std(soundSpeedStdDev), std(gradientStdDev), std(launchAngleStdDev), std(distanceStdDev)],
+    1,
+  );
 }
 /**
  * Distance to the start of the shadow zone, with standard deviations: one row of value, std_dev and note for each output.
@@ -427,7 +524,17 @@ export function shadowZoneDistanceU(
   soundSpeedStdDev: N,
   gradientStdDev: N,
 ): U {
-  return uncertain("shadow_zone_distance", [sourceHeight, receiverHeight, soundSpeed, gradient], [std(sourceHeightStdDev), std(receiverHeightStdDev), std(soundSpeedStdDev), std(gradientStdDev)], 1);
+  return uncertain(
+    "shadow_zone_distance",
+    [sourceHeight, receiverHeight, soundSpeed, gradient],
+    [
+      std(sourceHeightStdDev),
+      std(receiverHeightStdDev),
+      std(soundSpeedStdDev),
+      std(gradientStdDev),
+    ],
+    1,
+  );
 }
 /**
  * Level of a point source at a distance, with standard deviations: one row of value, std_dev and note for each output.
@@ -448,7 +555,12 @@ export function pointSourceLevelU(
   directivityFactorStdDev: N,
   distanceStdDev: N,
 ): U {
-  return uncertain("point_source_level", [soundPowerLevel, directivityFactor, distance], [std(soundPowerLevelStdDev), std(directivityFactorStdDev), std(distanceStdDev)], 1);
+  return uncertain(
+    "point_source_level",
+    [soundPowerLevel, directivityFactor, distance],
+    [std(soundPowerLevelStdDev), std(directivityFactorStdDev), std(distanceStdDev)],
+    1,
+  );
 }
 /**
  * Level change from spherical spreading between two distances, with standard deviations: one row of value, std_dev and note for each output.
@@ -465,7 +577,12 @@ export function divergenceBetweenU(
   referenceDistanceStdDev: N,
   distanceStdDev: N,
 ): U {
-  return uncertain("divergence_between", [referenceDistance, distance], [std(referenceDistanceStdDev), std(distanceStdDev)], 1);
+  return uncertain(
+    "divergence_between",
+    [referenceDistance, distance],
+    [std(referenceDistanceStdDev), std(distanceStdDev)],
+    1,
+  );
 }
 /**
  * Level of an infinite line source at a distance, with standard deviations: one row of value, std_dev and note for each output.
@@ -482,7 +599,12 @@ export function lineSourceLevelU(
   soundPowerLevelStdDev: N,
   distanceStdDev: N,
 ): U {
-  return uncertain("line_source_level", [soundPowerLevel, distance], [std(soundPowerLevelStdDev), std(distanceStdDev)], 1);
+  return uncertain(
+    "line_source_level",
+    [soundPowerLevel, distance],
+    [std(soundPowerLevelStdDev), std(distanceStdDev)],
+    1,
+  );
 }
 /**
  * Level of a finite line source at a distance, with standard deviations: one row of value, std_dev and note for each output.
@@ -507,5 +629,10 @@ export function finiteLineSourceLevelU(
   startStdDev: N,
   endStdDev: N,
 ): U {
-  return uncertain("finite_line_source_level", [soundPowerLevel, distance, start, end], [std(soundPowerLevelStdDev), std(distanceStdDev), std(startStdDev), std(endStdDev)], 1);
+  return uncertain(
+    "finite_line_source_level",
+    [soundPowerLevel, distance, start, end],
+    [std(soundPowerLevelStdDev), std(distanceStdDev), std(startStdDev), std(endStdDev)],
+    1,
+  );
 }
