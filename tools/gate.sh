@@ -403,6 +403,9 @@ fi
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
+step "Python: type stub is generated"
+python3 -I tools/gen_python_stubs.py --check
+
 # Ada gate begin
 step "Ada: gate regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
