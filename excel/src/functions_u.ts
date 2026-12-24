@@ -14,25 +14,38 @@ const std = (value: unknown): number =>
 /** The standard deviations of a range, row by row. */
 const stdList = (range: R): number[] => range.flat().map(std);
 
+/** Puts the name of the input in a near_limit note: the wrapper numbers the inputs. */
+const named = (note: string, inputs: string[]): string =>
+  note.replace(/input(\d+)/, (all, k: string) => inputs[Number(k) - 1] ?? all);
+
 const NOT_AVAILABLE = "output not available at this point";
 
 /** Value, std_dev and note of one output; an unavailable output has #N/A and the reason. */
-function cells(result: UncertainResult): unknown[] {
+function cells(result: UncertainResult, inputs: string[]): unknown[] {
   const reason = Object.values(result.unavailable).join("; ");
   if (reason !== "" || !Number.isFinite(result.value) || !Number.isFinite(result.stdDev)) {
     const text = reason === "" ? NOT_AVAILABLE : reason;
     return [cellError(text), cellError(text), text];
   }
-  return [result.value, result.stdDev, result.warnings.join("; ")];
+  return [result.value, result.stdDev, result.warnings.map((w) => named(w, inputs)).join("; ")];
 }
 
 /** Runs the uncertain call of one function and lays out the rows. */
-function uncertain(name: string, values: number[], stdDevs: number[], outputs: number): U {
+function uncertain(
+  name: string,
+  values: number[],
+  stdDevs: number[],
+  outputs: number,
+  inputs: string[],
+): U {
   const result = call(() => engine().f64.propagate(name, values, stdDevs));
   const rows =
     outputs === 2
-      ? [cells((result as UncertainComplex).re), cells((result as UncertainComplex).im)]
-      : [cells(result as UncertainResult)];
+      ? [
+          cells((result as UncertainComplex).re, inputs),
+          cells((result as UncertainComplex).im, inputs),
+        ]
+      : [cells(result as UncertainResult, inputs)];
   if (rows.every((r) => typeof r[0] !== "number")) {
     // Every output is unavailable: the call is an error, with the reason.
     throw cellError(String(rows[0]?.[2] ?? NOT_AVAILABLE), ExcelErrorCode.NA);
@@ -48,7 +61,9 @@ function uncertain(name: string, values: number[], stdDevs: number[], outputs: n
  * @returns Rows of value, std_dev and note; the note is empty or a near_limit warning.
  */
 export function saturationPressureRatioU(temperature: number, temperatureStdDev: number): U {
-  return uncertain("saturation_pressure_ratio", [temperature], [std(temperatureStdDev)], 1);
+  return uncertain("saturation_pressure_ratio", [temperature], [std(temperatureStdDev)], 1, [
+    "temperature",
+  ]);
 }
 /**
  * Molar concentration of water vapour in air, in percent, with standard deviations: one row of value, std_dev and note for each output.
@@ -74,6 +89,7 @@ export function molarConcentrationWaterVapourU(
     [relativeHumidity, temperature, pressure],
     [std(relativeHumidityStdDev), std(temperatureStdDev), std(pressureStdDev)],
     1,
+    ["relativeHumidity", "temperature", "pressure"],
   );
 }
 /**
@@ -96,6 +112,7 @@ export function relaxationFrequencyOxygenU(
     [molarConcentration, pressure],
     [std(molarConcentrationStdDev), std(pressureStdDev)],
     1,
+    ["molarConcentration", "pressure"],
   );
 }
 /**
@@ -122,6 +139,7 @@ export function relaxationFrequencyNitrogenU(
     [molarConcentration, temperature, pressure],
     [std(molarConcentrationStdDev), std(temperatureStdDev), std(pressureStdDev)],
     1,
+    ["molarConcentration", "temperature", "pressure"],
   );
 }
 /**
@@ -157,6 +175,7 @@ export function attenuationCoefficientU(
       std(pressureStdDev),
     ],
     1,
+    ["frequency", "temperature", "relativeHumidity", "pressure"],
   );
 }
 /**
@@ -183,6 +202,7 @@ export function barrierPathDifferenceU(
     [...list(source), ...list(edge), ...list(receiver)],
     [...stdList(sourceStdDev), ...stdList(edgeStdDev), ...stdList(receiverStdDev)],
     1,
+    ["source[1]", "source[2]", "edge[1]", "edge[2]", "receiver[1]", "receiver[2]"],
   );
 }
 /**
@@ -205,6 +225,7 @@ export function fresnelNumberU(
     [pathDifference, wavelength],
     [std(pathDifferenceStdDev), std(wavelengthStdDev)],
     1,
+    ["pathDifference", "wavelength"],
   );
 }
 /**
@@ -245,6 +266,7 @@ export function barrierAttenuationU(
       std(meteorologicalFactorStdDev),
     ],
     1,
+    ["pathDifference", "wavelength", "c2", "c3", "meteorologicalFactor"],
   );
 }
 /**
@@ -255,7 +277,9 @@ export function barrierAttenuationU(
  * @returns Rows of value, std_dev and note; the note is empty or a near_limit warning.
  */
 export function kurzeAndersonAttenuationU(fresnelNumber: N, fresnelNumberStdDev: N): U {
-  return uncertain("kurze_anderson_attenuation", [fresnelNumber], [std(fresnelNumberStdDev)], 1);
+  return uncertain("kurze_anderson_attenuation", [fresnelNumber], [std(fresnelNumberStdDev)], 1, [
+    "fresnelNumber",
+  ]);
 }
 /**
  * Meteorological correction for a path, with standard deviations: one row of value, std_dev and note for each output.
@@ -285,6 +309,7 @@ export function meteorologicalCorrectionU(
     [c0, sourceHeight, receiverHeight, distance],
     [std(c0StdDev), std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev)],
     1,
+    ["c0", "sourceHeight", "receiverHeight", "distance"],
   );
 }
 /**
@@ -307,6 +332,7 @@ export function groundAttenuationAlternativeU(
     [meanHeight, distance],
     [std(meanHeightStdDev), std(distanceStdDev)],
     1,
+    ["meanHeight", "distance"],
   );
 }
 /**
@@ -333,6 +359,7 @@ export function pathLengthDifferenceU(
     [sourceHeight, receiverHeight, distance],
     [std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev)],
     1,
+    ["sourceHeight", "receiverHeight", "distance"],
   );
 }
 /**
@@ -359,6 +386,7 @@ export function specularCosAngleU(
     [sourceHeight, receiverHeight, distance],
     [std(sourceHeightStdDev), std(receiverHeightStdDev), std(distanceStdDev)],
     1,
+    ["sourceHeight", "receiverHeight", "distance"],
   );
 }
 /**
@@ -399,6 +427,7 @@ export function twoRayExcessAttenuationU(
       ...stdList(reflectionStdDev),
     ],
     1,
+    ["sourceHeight", "receiverHeight", "distance", "wavenumber", "reflection[1]", "reflection[2]"],
   );
 }
 /**
@@ -421,6 +450,7 @@ export function delanyBazleyImpedanceU(
     [frequency, flowResistivity],
     [std(frequencyStdDev), std(flowResistivityStdDev)],
     2,
+    ["frequency", "flowResistivity"],
   );
 }
 /**
@@ -443,6 +473,7 @@ export function planeWaveReflectionCoefficientU(
     [...list(impedance), cosAngle],
     [...stdList(impedanceStdDev), std(cosAngleStdDev)],
     2,
+    ["impedance[1]", "impedance[2]", "cosAngle"],
   );
 }
 /**
@@ -469,6 +500,7 @@ export function rayRadiusOfCurvatureU(
     [soundSpeed, gradient, launchAngle],
     [std(soundSpeedStdDev), std(gradientStdDev), std(launchAngleStdDev)],
     1,
+    ["soundSpeed", "gradient", "launchAngle"],
   );
 }
 /**
@@ -499,6 +531,7 @@ export function rayHeightU(
     [soundSpeed, gradient, launchAngle, distance],
     [std(soundSpeedStdDev), std(gradientStdDev), std(launchAngleStdDev), std(distanceStdDev)],
     1,
+    ["soundSpeed", "gradient", "launchAngle", "distance"],
   );
 }
 /**
@@ -534,6 +567,7 @@ export function shadowZoneDistanceU(
       std(gradientStdDev),
     ],
     1,
+    ["sourceHeight", "receiverHeight", "soundSpeed", "gradient"],
   );
 }
 /**
@@ -560,6 +594,7 @@ export function pointSourceLevelU(
     [soundPowerLevel, directivityFactor, distance],
     [std(soundPowerLevelStdDev), std(directivityFactorStdDev), std(distanceStdDev)],
     1,
+    ["soundPowerLevel", "directivityFactor", "distance"],
   );
 }
 /**
@@ -582,6 +617,7 @@ export function divergenceBetweenU(
     [referenceDistance, distance],
     [std(referenceDistanceStdDev), std(distanceStdDev)],
     1,
+    ["referenceDistance", "distance"],
   );
 }
 /**
@@ -604,6 +640,7 @@ export function lineSourceLevelU(
     [soundPowerLevel, distance],
     [std(soundPowerLevelStdDev), std(distanceStdDev)],
     1,
+    ["soundPowerLevel", "distance"],
   );
 }
 /**
@@ -634,5 +671,6 @@ export function finiteLineSourceLevelU(
     [soundPowerLevel, distance, start, end],
     [std(soundPowerLevelStdDev), std(distanceStdDev), std(startStdDev), std(endStdDev)],
     1,
+    ["soundPowerLevel", "distance", "start", "end"],
   );
 }
