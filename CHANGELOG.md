@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off); the baseline archives stay the normal download.
 - MATLAB and Octave: `tools/gate.sh` builds the gateway with `mkoctfile --mex` and runs every test of `matlab/tests/` in Octave. A missing `octave` or `mkoctfile` is an error. No function changes.
 - C#: `Measured`, `UncertainValue`, `UncertainResult`, the error kinds BadStdDev, BadCorrelation and Unavailable, a `...Propagate` method (spans and a correlation matrix) and a same-name overload with `Measured` inputs for each scoped function. `csharp/README.md` shows the plain and the uncertain call. Plain calls do not change.
 

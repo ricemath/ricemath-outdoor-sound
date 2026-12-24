@@ -68,6 +68,25 @@ fn given_workflow_when_checked_then_all_targets_and_tag_only_release()
 }
 
 #[test]
+fn given_workflow_when_read_then_ten_entries_levels_flags_and_count()
+-> Result<(), Box<dyn core::error::Error>> {
+    let workflow = read(".github/workflows/c-release.yml")?;
+    let (build, release) = workflow.split_once("\n  release:\n").ok_or("no release job")?;
+    assert_eq!(build.matches("\n          - target: ").count(), 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(build.matches(&format!("level: {level}")).count(), 2);
+    }
+    assert!(build.contains("aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert!(build.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("built and not run"));
+    assert!(release.contains("-eq 10"));
+    Ok(())
+}
+
+#[test]
 fn given_manual_release_or_unpinned_action_when_checked_then_rejected()
 -> Result<(), Box<dyn core::error::Error>> {
     let workflow = read(".github/workflows/c-release.yml")?;
