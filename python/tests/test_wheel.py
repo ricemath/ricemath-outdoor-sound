@@ -35,7 +35,7 @@ def test_installed_wheel_is_in_use() -> None:
     module = Path(native.__file__)
     assert module.parent == Path(ods.__file__).parent
     assert module.name.endswith(".abi3.so") or module.suffix == ".pyd", module.name
-    assert ods.ray_height is native.ray_height
+    assert ods.ray_height.__wrapped__ is native.ray_height
 
 
 def test_wheel_contents() -> None:
