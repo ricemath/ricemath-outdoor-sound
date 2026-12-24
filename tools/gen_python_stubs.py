@@ -26,8 +26,8 @@ POINTS = {"_Point", "_PlainPoint"}
 
 def _format(source: str) -> str:
     """Format the stub text like `ruff format`."""
-    done = subprocess.run(  # noqa: S603
-        ["ruff", "format", "--stdin-filename", str(STUB), "-"],  # noqa: S607
+    done = subprocess.run(
+        ["ruff", "format", "--stdin-filename", str(STUB), "-"],
         input=source,
         capture_output=True,
         text=True,

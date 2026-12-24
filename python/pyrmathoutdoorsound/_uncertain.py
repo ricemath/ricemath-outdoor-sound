@@ -27,7 +27,7 @@ _ARRAYS = frozenset({"attenuations", "band_levels", "a_corrections"})
 class NearLimitWarning(UserWarning):
     """An input is within 2 standard deviations of its limit, or the point is near a corner."""
 
-    def __init__(self, message: str, input: str = "") -> None:  # noqa: A002
+    def __init__(self, message: str, input: str = "") -> None:
         super().__init__(message)
         self.input = input
 
@@ -139,14 +139,14 @@ def _build(outputs: list, inputs: list) -> object:
     return acc
 
 
-def _call_uncertain(  # noqa: PLR0913, PLR0917
+def _call_uncertain(
     name: str,
-    single: bool,  # noqa: FBT001
+    single: bool,
     names: Sequence[str],
     args: tuple[Any, ...],
     kwargs: dict[str, Any],
     error: TypeError,
-) -> Any:  # noqa: ANN401
+) -> Any:
     """Run the uncertain path; re-raise `error` when no argument is an uncertain number."""
     bound = _bind(names, args, kwargs, error)
     inputs: list = []
@@ -181,7 +181,7 @@ def wrap(native: Callable[..., Any]) -> Callable[..., Any]:
     names = list(inspect.signature(native).parameters)
 
     @functools.wraps(native)
-    def function(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
+    def function(*args: Any, **kwargs: Any) -> Any:
         try:
             return native(*args, **kwargs)
         except TypeError as error:
