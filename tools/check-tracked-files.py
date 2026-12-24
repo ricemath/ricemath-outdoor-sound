@@ -5,10 +5,10 @@ With git, the file list is `git ls-files`. In a copy without git, the list is ev
 file under the root, leaving out target/ and the .git folder.
 """
 
+import asyncio
 import fnmatch
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -27,19 +27,28 @@ PATTERNS: tuple[str, ...] = (
 SUFFIXES: tuple[str, ...] = (".o", ".so", ".a", ".dll", ".exe", ".class", ".pyc")
 
 
+async def git_ls_files(git: str, root: Path) -> bytes | None:
+    """Return the NUL-separated `git ls-files` output, or None when git refuses."""
+    proc = await asyncio.create_subprocess_exec(
+        git,
+        "-C",
+        str(root),
+        "ls-files",
+        "-z",
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+    )
+    out, _ = await proc.communicate()
+    return out if proc.returncode == 0 else None
+
+
 def listed_files(root: Path) -> list[str]:
     """Return the tracked files under root, from git when it is there, else by walking the copy."""
     git = shutil.which("git")
     if git is not None:
-        try:
-            result = subprocess.run(
-                [git, "-C", str(root), "ls-files", "-z"],
-                check=True,
-                capture_output=True,
-            )
-            return [p for p in result.stdout.decode("utf-8", "surrogateescape").split("\0") if p]
-        except subprocess.CalledProcessError:
-            pass
+        out = asyncio.run(git_ls_files(git, root))
+        if out is not None:
+            return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
     files: list[str] = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in (".git", "target")]
