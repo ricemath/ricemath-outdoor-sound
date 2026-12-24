@@ -76,7 +76,12 @@ export function call<T>(fn: () => T): T {
       throw makeError(ExcelErrorCode.NA, error.reason);
     }
     if (kind === STATUS_INVALID_INPUT || kind === STATUS_NO_VALUE || kind === STATUS_BAD_STD_DEV) {
-      const named = error.input === "" ? error.reason : `${error.input}: ${error.reason}`;
+      const named =
+        kind === STATUS_BAD_STD_DEV
+          ? `std_dev of ${error.input}: ${error.reason}`
+          : error.input === ""
+            ? error.reason
+            : `${error.input}: ${error.reason}`;
       throw makeError(ExcelErrorCode.NUM, named);
     }
     throw makeError(ExcelErrorCode.VALUE, error.message);

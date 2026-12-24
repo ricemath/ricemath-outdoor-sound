@@ -73,7 +73,7 @@ await test("a result with two outputs has two rows", (): void => {
 });
 
 await test("near_limit gives the full result and a note that names the input", (): void => {
-  const rows = uncertain.saturationPressureRatioU(1, 0.4);
+  const rows = uncertain.saturationPressureRatioU(1, 0.6);
   const row = rows[0] ?? [];
   assert.equal(typeof row[0], "number");
   assert.match(String(row[2]), /near_limit: temperature/);
