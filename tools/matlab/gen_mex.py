@@ -194,7 +194,8 @@ def table_header(bound: list[dict]) -> str:
             names = ",".join(propagate_names(fn))
         else:
             prop, names = "NULL", ""
-        parts.append(f'    {{"{fn["name"]}", "{kinds}", {outs}, shim_{fn["name"]}, {prop}, "{names}"}},')
+        fname = fn["name"]
+        parts.append(f'    {{"{fname}", "{kinds}", {outs}, shim_{fname}, {prop}, "{names}"}},')
     parts += ["};", "#define RM_TABLE_COUNT (sizeof(rm_table) / sizeof(rm_table[0]))",
               "#endif", ""]
     return "\n".join(parts)
@@ -230,7 +231,8 @@ def wrapper(fn: dict, lic: str) -> str:
                 "s": "scalar or array"}[kind]
         lines.append(f"%     {pname}: {what}; unit: {unit}.")
     if has_propagate(fn, UNCERTAIN_HEADER.read_text()):
-        lines += ["%   A scalar struct with fields value and std_dev may replace any number; the result",
+        lines += ["%   A scalar struct with fields value and std_dev may replace any number;"
+                  " the result",
                   "%   is then a struct with value, std_dev and gradient (see docs/matlab.md)."]
     if fn["complex"]:
         lines.append("%   Output: struct with the C fields re and im (arrays of the input shape).")
