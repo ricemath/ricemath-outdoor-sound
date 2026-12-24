@@ -232,7 +232,7 @@ static int u_exact_check(HMODULE lib, const urow_t *row)
     double v[2] = {0.5, 0.25};
     double none[2] = {0.0, 0.0};
     FARPROC proc = GetProcAddress(lib, row->proc);
-    XLOPER12 *res = proc == NULL ? NULL : row->call(proc, v, none);
+    const XLOPER12 *res = proc == NULL ? NULL : row->call(proc, v, none);
     const XLOPER12 *sd = u_cell(res, 0u, 1u);
     int failures = u_expect(u_is_num(sd) && replay_bits(sd->val.num) == replay_bits(0.0),
                             "exact input does not give std_dev 0", row->excel);
@@ -246,7 +246,7 @@ static int u_limit_check(HMODULE lib, const urow_t *row)
     double v1[1] = {1.0};
     double s1[1] = {0.6};
     FARPROC proc = GetProcAddress(lib, row->proc);
-    XLOPER12 *res = proc == NULL ? NULL : row->call(proc, v1, s1);
+    const XLOPER12 *res = proc == NULL ? NULL : row->call(proc, v1, s1);
     int failures = u_expect(u_is_num(u_cell(res, 0u, 0u)), "near_limit call gave no value", row->excel);
     failures += u_expect(u_is_str(u_cell(res, 0u, 2u), 0), "near_limit call gave no note", row->excel);
     s1[0] = -1.0;
