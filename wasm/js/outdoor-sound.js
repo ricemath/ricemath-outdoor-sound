@@ -260,7 +260,12 @@ export async function load(source) {
       return rows[0];
     };
     /** @type {Record<string, (...args: never[]) => unknown>} */
-    const api = { call, propagate: (/** @type {string} */ name, /** @type {number[]} */ values, /** @type {number[]} */ stdDevs, /** @type {unknown} */ correlation) => propagate(name, name, values.map((v, i) => [v, stdDevs[i], `input${i + 1}`]), correlation) };
+    const api = { call };
+    // Not enumerable: it is a generic entry, not one outdoor-sound function, so lists of the members skip it.
+    Object.defineProperty(api, 'propagate', {
+      enumerable: false,
+      value: (/** @type {string} */ name, /** @type {number[]} */ values, /** @type {number[]} */ stdDevs, /** @type {unknown} */ correlation) => propagate(name, name, values.map((v, i) => [v, stdDevs[i], `input${i + 1}`]), correlation),
+    });
     for (const [member, name, argNames] of TABLE) {
       api[member] = (/** @type {unknown[]} */ ...args) => {
         // Numeric check first: records are inspected only when it fails.

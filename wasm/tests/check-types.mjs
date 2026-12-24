@@ -22,7 +22,10 @@ for (const name of members.filter((n) => n !== 'call' && n !== 'propagate')) {
   assert.ok(!/Input|Measured|Uncertain/.test(own[0][2]), `${name}: plain signature first`);
 }
 const m = await api.load(await readFile(process.argv[2] ?? 'target/wasm/ricemath_outdoor_sound_wasm.wasm'));
-assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions members');
+assert.equal(typeof m.f64.propagate, 'function', 'propagate exists but is not enumerable');
+assert.ok(!Object.keys(m.f64).includes('propagate'), 'propagate is not listed as a function member');
+members.splice(members.indexOf('propagate'), 1);
+assert.deepEqual(members,Object.keys(m.f64).sort(), 'Functions members');
 assert.deepEqual(members, Object.keys(m.f32).sort(), 'f32 members');
 assert.ok(!('private' in pkg), 'the package is public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
