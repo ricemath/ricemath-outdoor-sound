@@ -2183,3 +2183,246 @@ perl/t/03-part3.t source OK
 
 == Perl: tests under prove
     Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ....... ok
+perl/t/01-smoke.t ...... ok
+perl/t/02-part2.t ...... ok
+perl/t/03-part3.t ...... ok
+perl/t/04-uncertain.t .. ok
+perl/t/10-replay.t ..... ok
+perl/t/20-docs.t ....... ok
+perl/t/21-dist.t ....... ok
+perl/t/22-pod.t ........ ok
+All tests successful.
+Files=9, Tests=4057,  4 wallclock secs ( 0.38 usr  0.04 sys +  3.04 cusr  0.65 csys =  4.11 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::OutdoorSound
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-OutdoorSound-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-OutdoorSound-v0.1.2', 'best');"
+mkdir Math-RiceMath-OutdoorSound-v0.1.2
+mkdir Math-RiceMath-OutdoorSound-v0.1.2/examples
+mkdir Math-RiceMath-OutdoorSound-v0.1.2/lib
+mkdir Math-RiceMath-OutdoorSound-v0.1.2/lib/Math
+mkdir Math-RiceMath-OutdoorSound-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-OutdoorSound-v0.1.2/t
+mkdir Math-RiceMath-OutdoorSound-v0.1.2/lib/Math/RiceMath/OutdoorSound
+mkdir Math-RiceMath-OutdoorSound-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-OutdoorSound-v0.1.2.tar Math-RiceMath-OutdoorSound-v0.1.2
+Math-RiceMath-OutdoorSound-v0.1.2/
+Math-RiceMath-OutdoorSound-v0.1.2/META.json
+Math-RiceMath-OutdoorSound-v0.1.2/META.yml
+Math-RiceMath-OutdoorSound-v0.1.2/.perltidyrc
+Math-RiceMath-OutdoorSound-v0.1.2/.perlcriticrc
+Math-RiceMath-OutdoorSound-v0.1.2/Changes
+Math-RiceMath-OutdoorSound-v0.1.2/t/
+Math-RiceMath-OutdoorSound-v0.1.2/t/02-part2.t
+Math-RiceMath-OutdoorSound-v0.1.2/t/03-part3.t
+Math-RiceMath-OutdoorSound-v0.1.2/t/10-replay.t
+Math-RiceMath-OutdoorSound-v0.1.2/t/04-uncertain.t
+Math-RiceMath-OutdoorSound-v0.1.2/t/lib/
+Math-RiceMath-OutdoorSound-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-OutdoorSound-v0.1.2/t/21-dist.t
+Math-RiceMath-OutdoorSound-v0.1.2/t/01-smoke.t
+Math-RiceMath-OutdoorSound-v0.1.2/t/00-dist.t
+Math-RiceMath-OutdoorSound-v0.1.2/t/22-pod.t
+Math-RiceMath-OutdoorSound-v0.1.2/t/20-docs.t
+Math-RiceMath-OutdoorSound-v0.1.2/README.md
+Math-RiceMath-OutdoorSound-v0.1.2/lib/
+Math-RiceMath-OutdoorSound-v0.1.2/lib/Math/
+Math-RiceMath-OutdoorSound-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-OutdoorSound-v0.1.2/lib/Math/RiceMath/OutdoorSound/
+Math-RiceMath-OutdoorSound-v0.1.2/lib/Math/RiceMath/OutdoorSound/Error.pm
+Math-RiceMath-OutdoorSound-v0.1.2/lib/Math/RiceMath/OutdoorSound/FFI.pm
+Math-RiceMath-OutdoorSound-v0.1.2/lib/Math/RiceMath/OutdoorSound.pm
+Math-RiceMath-OutdoorSound-v0.1.2/examples/
+Math-RiceMath-OutdoorSound-v0.1.2/examples/example.pl
+Math-RiceMath-OutdoorSound-v0.1.2/Makefile.PL
+Math-RiceMath-OutdoorSound-v0.1.2/MANIFEST
+Math-RiceMath-OutdoorSound-v0.1.2/LICENSE
+rm -rf Math-RiceMath-OutdoorSound-v0.1.2
+gzip --best Math-RiceMath-OutdoorSound-v0.1.2.tar
+Created Math-RiceMath-OutdoorSound-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::OutdoorSound
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/OutdoorSound.pm blib/lib/Math/RiceMath/OutdoorSound.pm
+cp lib/Math/RiceMath/OutdoorSound/FFI.pm blib/lib/Math/RiceMath/OutdoorSound/FFI.pm
+cp lib/Math/RiceMath/OutdoorSound/Error.pm blib/lib/Math/RiceMath/OutdoorSound/Error.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ....... ok
+t/01-smoke.t ...... ok
+t/02-part2.t ...... skipped: repository checkout required
+t/03-part3.t ...... skipped: repository results required
+t/04-uncertain.t .. skipped: repository checkout required
+t/10-replay.t ..... skipped: repository results required
+t/20-docs.t ....... skipped: repository checkout required
+t/21-dist.t ....... skipped: repository checkout required
+t/22-pod.t ........ ok
+All tests successful.
+Files=9, Tests=108,  2 wallclock secs ( 0.07 usr  0.01 sys +  1.75 cusr  0.25 csys =  2.08 CPU)
+Result: PASS
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions.json matches the JSDoc and holds 25 functions
+ok 1 - functions.json matches the JSDoc and holds 25 functions
+  ---
+  duration_ms: 102.559063
+  type: 'test'
+  ...
+# Subtest: a changed @param text fails --check naming the function
+ok 2 - a changed @param text fails --check naming the function
+  ---
+  duration_ms: 129.605066
+  type: 'test'
+  ...
+# Subtest: a missing @param text or description names the function
+ok 3 - a missing @param text or description names the function
+  ---
+  duration_ms: 197.069707
+  type: 'test'
+  ...
+# Subtest: check-manifest passes, and fails on each fault
+ok 4 - check-manifest passes, and fails on each fault
+  ---
+  duration_ms: 545.420902
+  type: 'test'
+  ...
+# Subtest: the association map holds every id of functions.json only
+ok 5 - the association map holds every id of functions.json only
+  ---
+  duration_ms: 3.307874
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 6 - engine() before setEngine throws
+  ---
+  duration_ms: 1.99745
+  type: 'test'
+  ...
+# Subtest: functions equal the wrapper f64 members bit for bit
+ok 7 - functions equal the wrapper f64 members bit for bit
+  ---
+  duration_ms: 15.496604
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 8 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 5.939125
+  type: 'test'
+  ...
+# Subtest: the example output equals the block after the marker
+ok 9 - the example output equals the block after the marker
+  ---
+  duration_ms: 174.484771
+  type: 'test'
+  ...
+# Subtest: the ts block equals the source of the example
+ok 10 - the ts block equals the source of the example
+  ---
+  duration_ms: 6.831816
+  type: 'test'
+  ...
+# Subtest: the document names every function and has its sections
+ok 11 - the document names every function and has its sections
+  ---
+  duration_ms: 7.774687
+  type: 'test'
+  ...
+# Subtest: every wrapper f64 member has one custom function
+ok 12 - every wrapper f64 member has one custom function
+  ---
+  duration_ms: 7.517804
+  type: 'test'
+  ...
+# replayed 958 lines; 0 lines of unbound functions
+# Subtest: every R line of a bound function replays with equal bits
+ok 13 - every R line of a bound function replays with equal bits
+  ---
+  duration_ms: 73.384629
+  type: 'test'
+  ...
+# outdoor-sound barrier_attenuation: near_limit: input5
+# outdoor-sound specular_cos_angle: near_limit: input1
+# outdoor-sound two_ray_excess_attenuation: near_limit: input1
+# outdoor-sound plane_wave_reflection_coefficient: near_limit: input1
+# outdoor-sound plane_wave_reflection_coefficient: near_limit: input1
+# outdoor-sound saturation_pressure_ratio: near_limit: input1
+# Subtest: every row of the reference table agrees with the _U function
+ok 14 - every row of the reference table agrees with the _U function
+  ---
+  duration_ms: 47.823592
+  type: 'test'
+  ...
+# Subtest: an empty standard deviation cell counts as 0 and an exact input gives std_dev 0
+ok 15 - an empty standard deviation cell counts as 0 and an exact input gives std_dev 0
+  ---
+  duration_ms: 2.379935
+  type: 'test'
+  ...
+# Subtest: a result with two outputs has two rows
+ok 16 - a result with two outputs has two rows
+  ---
+  duration_ms: 0.385219
+  type: 'test'
+  ...
+# Subtest: near_limit gives the full result and a note that names the input
+ok 17 - near_limit gives the full result and a note that names the input
+  ---
+  duration_ms: 0.647174
+  type: 'test'
+  ...
+# Subtest: a bad standard deviation is an error that names std_dev
+ok 18 - a bad standard deviation is an error that names std_dev
+  ---
+  duration_ms: 2.016203
+  type: 'test'
+  ...
+# Subtest: a nominal value outside the range is an error as in the plain call
+ok 19 - a nominal value outside the range is an error as in the plain call
+  ---
+  duration_ms: 0.768372
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1187.447456
+
+== Excel: add-in build
+Excel steps: 10 s
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/excel-xll/src/xll.c.
