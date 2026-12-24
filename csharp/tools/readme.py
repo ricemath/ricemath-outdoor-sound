@@ -146,7 +146,7 @@ End Module
 ## Read an error
 
 A rejected calculation throws `OutdoorSoundException`.
-`Kind` is an `ErrorKind`: `InvalidInput`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`.
+`Kind` is an `ErrorKind`: `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, `BadStdDev`, `BadCorrelation` or `Unavailable`.
 `Field` names the C input and `Reason` explains the failure.
 `ParameterPosition` is its one-based C position, or zero when unknown.
 The message holds the kind, the field and the reason. A C status number never reaches you.
@@ -206,6 +206,48 @@ The Rust float trait and its constructor have no corresponding C functions:
 Not in this language: %(omitted)s
 
 Use the numeric operations of .NET for those Rust float trait operations.
+
+## Numbers with an uncertainty
+
+You can give a call a measured number for each input: a value and its standard deviation.
+The method has the same name as the plain method. The plain call does not change.
+Each real argument becomes a `Measured`; `Measured.Exact(x)` is an exact input.
+The inputs are independent. For linked inputs, call the method with the ending `Propagate`.
+It takes spans of values and standard deviations and a correlation matrix.
+
+```csharp
+using System.Globalization;
+using RiceMath.OutdoorSound;
+
+double plain = OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 99.0, 101325.0);
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Plain: {plain:F6} dB per metre"));
+var result = OutdoorSound.AttenuationCoefficient(Measured.Exact(1000.0), Measured.Exact(293.15),
+    new Measured(99.0, 2.0), Measured.Exact(101325.0));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+    $"Uncertain: {result.Value:F6} +/- {result.StdDev:F6} dB per metre"));
+foreach (string warning in result.Warnings)
+{
+    Console.WriteLine(warning);
+}
+```
+
+Output:
+
+```text
+Plain: 0.005411 dB per metre
+Uncertain: 0.005411 +/- 0.000022 dB per metre
+near_limit (input relative_humidity): the point is within 2 standard deviations of a limit or near a corner
+```
+
+`Value` has the bits of the plain result. `Gradient` holds the partial derivatives.
+A `near_limit` warning means that the input, plus or minus 2 standard deviations, leaves its range.
+You get the full result and `Warnings` names the input; `ToString` shows it. It is not a failure.
+Plain calls do not change: same signature, result and error messages.
+A standard deviation that is negative, infinite or NaN throws `OutdoorSoundException` with kind
+`BadStdDev` and the field `std_dev`. Other new kinds are `BadCorrelation` and `Unavailable`.
+When an output is unavailable at a jump of the formula, read it with `IsAvailable` first;
+`Value` and `StdDev` of an unavailable output throw `OutdoorSoundException` with the reason.
+A call with one output that is unavailable throws at once.
 
 ## Release notes
 

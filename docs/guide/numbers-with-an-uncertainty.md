@@ -84,6 +84,16 @@ inputs are independent unless you give a correlation matrix to a `Propagate` met
 
 The result has `Value`, `StdDev` and a warning.
 
+### C# and .NET
+
+| Plain | Uncertain |
+| --- | --- |
+| `double level = OutdoorSound.PointSourceLevel(100.0, 1.0, 50.0);` | `UncertainResult level = OutdoorSound.PointSourceLevel(new Measured(100.0, 1.0), Measured.Exact(1.0), new Measured(50.0, 0.5));` |
+
+`level.Value` has the bits of the plain result. `level.StdDev` is its standard deviation, `level.Gradient`
+the partial derivatives and `level.Warnings` the warnings. The inputs are independent unless you give a
+correlation matrix to a `Propagate` method. See [C# and .NET](../../csharp/README.md).
+
 ### JavaScript
 
 | Plain | Uncertain |

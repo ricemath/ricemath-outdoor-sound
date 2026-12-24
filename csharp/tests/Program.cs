@@ -11,7 +11,7 @@ internal static class Program
 {
     private static int failures;
 
-    private static void Check(bool condition, string message)
+    internal static void Check(bool condition, string message)
     {
         if (!condition)
         {
@@ -49,6 +49,7 @@ internal static class Program
         Replay(root, "values.tsv", ReplayTable64.Functions, null, Math.Pow(2, -52));
         Replay(root, "values_f32.tsv", null, ReplayTable32.Functions, Math.Pow(2, -23));
         Errors();
+        UncertainTests.Run(root);
         Threads(root);
         Example();
         if (Environment.GetEnvironmentVariable("RICEMATH_OUTDOOR_SOUND_LIB") != null)
@@ -190,7 +191,7 @@ internal static class Program
         Console.WriteLine("errors: checked");
     }
 
-    private static T Assert<T>(Action action)
+    internal static T Assert<T>(Action action)
         where T : Exception
     {
         try
