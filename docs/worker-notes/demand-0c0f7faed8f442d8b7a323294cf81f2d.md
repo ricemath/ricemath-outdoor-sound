@@ -5,3 +5,4 @@
 Cleared 13 ruff findings in java/ci.py (Path.open, helper _open_https, expat pom parse); ruff clean, node test passes; gate running.
 - 2026-12-24T12:56:47Z launcher: no commit for 60 s; 342 s elapsed. Files changed so far: docs/worker-notes/demand-0c0f7faed8f442d8b7a323294cf81f2d.md, java/ci.py.
 - 2026-12-24T12:57:48Z launcher: no commit for 60 s; 403 s elapsed. Files changed so far: docs/worker-notes/demand-0c0f7faed8f442d8b7a323294cf81f2d.md, java/ci.py.
+- 2026-12-24T12:58:49Z launcher: no commit for 60 s; 464 s elapsed. Files changed so far: docs/worker-notes/demand-0c0f7faed8f442d8b7a323294cf81f2d.md, java/ci.py.
