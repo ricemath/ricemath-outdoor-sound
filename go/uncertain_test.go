@@ -26,7 +26,7 @@ func complexPart(isIm bool, f func(v, s []float64, r [][]float64) (PropagatedCom
 
 var smooth = map[string]propFn{
 	"saturation_pressure_ratio":            SaturationPressureRatioPropagate[float64],
-	"molar_concentration_water_vapor":     MolarConcentrationWaterVapourPropagate[float64],
+	"molar_concentration_water_vapour":     MolarConcentrationWaterVapourPropagate[float64],
 	"relaxation_frequency_oxygen":          RelaxationFrequencyOxygenPropagate[float64],
 	"relaxation_frequency_nitrogen":        RelaxationFrequencyNitrogenPropagate[float64],
 	"attenuation_coefficient":              AttenuationCoefficientPropagate[float64],
