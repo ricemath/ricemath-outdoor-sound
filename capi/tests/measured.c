@@ -45,17 +45,24 @@ D(finite_line_source_level, A4)
 
 /* Handles and complex values: the plain call takes pointers to plain numbers. */
 static int32_t u_barrier_path_difference(const in_t *x, rm_outdoorsound_uncertain *o, rm_outdoorsound_error_detail *d) {
-  rm_outdoorsound_measured_complex a = mkc(x, 0), b = mkc(x, 2), c = mkc(x, 4);
+  rm_outdoorsound_measured_complex a = mkc(x, 0);
+  rm_outdoorsound_measured_complex b = mkc(x, 2);
+  rm_outdoorsound_measured_complex c = mkc(x, 4);
   return rm_outdoor_sound_barrier_path_difference_u(&a, &b, &c, o, d);
 }
 static int32_t uf_barrier_path_difference(const in_t *x, rm_outdoorsound_uncertain_f32 *o, rm_outdoorsound_error_detail *d) {
-  rm_outdoorsound_measured_complex_f32 a = mkcf(x, 0), b = mkcf(x, 2), c = mkcf(x, 4);
+  rm_outdoorsound_measured_complex_f32 a = mkcf(x, 0);
+  rm_outdoorsound_measured_complex_f32 b = mkcf(x, 2);
+  rm_outdoorsound_measured_complex_f32 c = mkcf(x, 4);
   return rm_outdoor_sound_barrier_path_difference_f32_u(&a, &b, &c, o, d);
 }
 static int32_t pd_barrier_path_difference(const in_t *x, double *o) { return rm_outdoorsound_barrier_path_difference(x->v, x->v + 2, x->v + 4, o, NULL); }
 static int32_t pf_barrier_path_difference(const in_t *x, float *o) {
-  float a[6]; int i;
-  for (i = 0; i < 6; i++) a[i] = (float)x->v[i];
+  float a[6];
+  int i;
+  for (i = 0; i < 6; i++) {
+    a[i] = (float)x->v[i];
+  }
   return rm_outdoorsound_barrier_path_difference_f32(a, a + 2, a + 4, o, NULL);
 }
 static int32_t u_two_ray_excess_attenuation(const in_t *x, rm_outdoorsound_uncertain *o, rm_outdoorsound_error_detail *d) {
@@ -107,69 +114,120 @@ static const entry table[] = {
 
 static const entry *find(const char *name) {
   size_t i;
-  for (i = 0; i < NENTRY; i++) if (!strcmp(name, table[i].name)) return &table[i];
+  for (i = 0; i < NENTRY; i++) {
+    if (strcmp(name, table[i].name) == 0) {
+      return &table[i];
+    }
+  }
   return NULL;
 }
 static int csv(const char *s, double *out) {
-  int n = 0; char *end;
-  while (*s) { out[n++] = strtod(s, &end); s = end; if (*s == ',') s++; }
+  int n = 0;
+  char *end;
+  while (*s) {
+    out[n++] = strtod(s, &end);
+    s = end;
+    if (*s == ',') {
+      s++;
+    }
+  }
   return n;
 }
 static int close_to(double a, double b) { return fabs(a - b) <= 1e-9 * fabs(b) + 1e-300; }
 static int same_bytes(const void *a, const void *b, size_t n) { return memcmp(a, b, n) == 0; }
 static int32_t low(int32_t code) { return code & 255; }
 
-static void check_row(const entry *e, int imag, const in_t *x, double ref_sd) {
-  rm_outdoorsound_uncertain o[2], p[2];
+static void check_f32(const entry *e, int imag, const in_t *x) {
   rm_outdoorsound_uncertain_f32 of[2];
-  rm_outdoorsound_error_detail d;
-  double plain[2] = {0, 0};
   float plainf[2] = {0, 0};
-  double grad[16];
-  int32_t st = e->u(x, o, &d);
-  EXPECT(st == 0, "%s status %d (%s)", e->name, (int)st, d.reason);
-  if (st) return;
-  EXPECT(e->pd(x, plain) == 0 && same_bytes(&plain[imag], &o[imag].value, sizeof(double)), "%s nominal bits", e->name);
-  EXPECT(close_to(o[imag].std_dev, ref_sd), "%s std_dev %.17g vs %.17g", e->name, o[imag].std_dev, ref_sd);
-  EXPECT(e->pr(x->v, x->s, NULL, p, grad, NULL) == 0 && same_bytes(&p[imag].std_dev, &o[imag].std_dev, sizeof(double)) && o[imag].reserved == 0, "%s equals propagate", e->name);
   if (e->uf(x, of, NULL) == 0) {
     EXPECT(e->pf(x, plainf) == 0 && same_bytes(&plainf[imag], &of[imag].value, sizeof(float)), "%s f32 nominal bits", e->name);
     EXPECT(of[imag].std_dev >= 0.0f, "%s f32 std_dev", e->name);
   }
-  {
-    in_t z = *x; int i;
-    for (i = 0; i < 8; i++) z.s[i] = 0.0;
-    EXPECT(e->u(&z, o, NULL) == 0 && o[imag].std_dev == 0.0, "%s exact inputs", e->name);
+}
+
+static void check_exact(const entry *e, int imag, const in_t *x) {
+  rm_outdoorsound_uncertain o[2];
+  in_t z = *x;
+  int i;
+  for (i = 0; i < 8; i++) {
+    z.s[i] = 0.0;
   }
-  {
-    in_t b = *x; rm_outdoorsound_uncertain sent[2], keep[2]; int32_t c;
-    memset(sent, 0x5a, sizeof sent); memcpy(keep, sent, sizeof sent);
-    b.s[0] = -1.0;
-    c = e->u(&b, sent, &d);
-    EXPECT(low(c) == RM_OUTDOORSOUND_BAD_STD_DEV && (c >> 8) == 1 && same_bytes(keep, sent, sizeof sent), "%s bad std_dev %d", e->name, (int)c);
-    b = *x; b.v[0] = NAN;
-    EXPECT(e->u(&b, sent, NULL) != 0 && same_bytes(keep, sent, sizeof sent), "%s invalid nominal", e->name);
-    EXPECT(low(e->u(x, NULL, &d)) == RM_OUTDOORSOUND_NULL_POINTER, "%s null out", e->name);
+  EXPECT(e->u(&z, o, NULL) == 0 && o[imag].std_dev == 0.0, "%s exact inputs", e->name);
+}
+
+static void check_errors(const entry *e, const in_t *x) {
+  rm_outdoorsound_error_detail d;
+  rm_outdoorsound_uncertain sent[2];
+  rm_outdoorsound_uncertain keep[2];
+  in_t b = *x;
+  int32_t c;
+  memset(sent, 0x5a, sizeof sent);
+  memcpy(keep, sent, sizeof sent);
+  b.s[0] = -1.0;
+  c = e->u(&b, sent, &d);
+  EXPECT(low(c) == RM_OUTDOORSOUND_BAD_STD_DEV && (c >> 8) == 1 && same_bytes(keep, sent, sizeof sent), "%s bad std_dev %d", e->name, (int)c);
+  b = *x;
+  b.v[0] = NAN;
+  EXPECT(e->u(&b, sent, NULL) != 0 && same_bytes(keep, sent, sizeof sent), "%s invalid nominal", e->name);
+  EXPECT(low(e->u(x, NULL, &d)) == RM_OUTDOORSOUND_NULL_POINTER, "%s null out", e->name);
+}
+
+static void check_row(const entry *e, int imag, const in_t *x, double ref_sd) {
+  rm_outdoorsound_uncertain o[2];
+  rm_outdoorsound_uncertain p[2];
+  rm_outdoorsound_error_detail d;
+  double plain[2] = {0, 0};
+  double grad[16];
+  int32_t st = e->u(x, o, &d);
+  EXPECT(st == 0, "%s status %d (%s)", e->name, (int)st, d.reason);
+  if (st != 0) {
+    return;
   }
+  EXPECT(e->pd(x, plain) == 0 && same_bytes(&plain[imag], &o[imag].value, sizeof(double)), "%s nominal bits", e->name);
+  EXPECT(close_to(o[imag].std_dev, ref_sd), "%s std_dev %.17g vs %.17g", e->name, o[imag].std_dev, ref_sd);
+  EXPECT(e->pr(x->v, x->s, NULL, p, grad, NULL) == 0 && same_bytes(&p[imag].std_dev, &o[imag].std_dev, sizeof(double)) && o[imag].reserved == 0, "%s equals propagate", e->name);
+  check_f32(e, imag, x);
+  check_exact(e, imag, x);
+  check_errors(e, x);
 }
 
 static void row(char *line) {
-  char *f[5]; char *p = line; char name[96]; char *dot; int k = 0, imag = 0; in_t x; const entry *e;
+  char *f[5];
+  char *p = line;
+  char name[96];
+  char *dot;
+  int k = 0;
+  int imag = 0;
+  in_t x;
+  const entry *e;
   memset(&x, 0, sizeof x);
-  while (k < 5) { f[k++] = p; p = strchr(p, '\t'); if (!p) break; *p++ = 0; }
-  if (k < 5) return;
+  while (k < 5) {
+    f[k++] = p;
+    p = strchr(p, '\t');
+    if (p == NULL) {
+      break;
+    }
+    *p++ = 0;
+  }
+  if (k < 5) {
+    return;
+  }
   strncpy(name, f[0], sizeof name - 1); name[sizeof name - 1] = 0;
   dot = strchr(name, '.');
   if (dot) { imag = dot[1] == 'i'; *dot = 0; }
   csv(f[1], x.v); csv(f[2], x.s);
   e = find(name);
   EXPECT(e != NULL, "no export for %s", name);
-  if (e) check_row(e, imag, &x, strtod(f[4], NULL));
+  if (e != NULL) {
+    check_row(e, imag, &x, strtod(f[4], NULL));
+  }
 }
 
 static void check_warning_and_nulls(void) {
   rm_outdoorsound_measured t;
-  rm_outdoorsound_uncertain o, sent;
+  rm_outdoorsound_uncertain o;
+  rm_outdoorsound_uncertain sent;
   rm_outdoorsound_error_detail d;
   rm_outdoorsound_measured_complex_f32 z;
   rm_outdoorsound_measured_f32 zero;
@@ -185,46 +243,95 @@ static void check_warning_and_nulls(void) {
 }
 
 typedef struct { int id, fails; } work_t;
+static int worker_iteration(int id) {
+  rm_outdoorsound_measured ok;
+  rm_outdoorsound_measured warn;
+  rm_outdoorsound_measured bad;
+  rm_outdoorsound_measured_f32 okf;
+  rm_outdoorsound_uncertain o1;
+  rm_outdoorsound_uncertain o2;
+  rm_outdoorsound_uncertain sent;
+  rm_outdoorsound_uncertain_f32 of;
+  rm_outdoorsound_error_detail d;
+  double plain = 0.0;
+  int fails = 0;
+  ok.value = 10.0 * (id + 1);
+  ok.std_dev = 0.1;
+  warn.value = 1.0;
+  warn.std_dev = 0.6;
+  bad.value = 1.0;
+  bad.std_dev = -1.0;
+  okf.value = (float)ok.value;
+  okf.std_dev = 0.1f;
+  memset(&sent, 0x5a, sizeof sent);
+  if (rm_outdoor_sound_line_source_level_u(ok, ok, &o1, NULL) != 0 || rm_outdoorsound_line_source_level(ok.value, ok.value, &plain, NULL) != 0 || !same_bytes(&plain, &o1.value, sizeof plain) || o1.note != 0) {
+    fails++;
+  }
+  if (rm_outdoor_sound_line_source_level_f32_u(okf, okf, &of, NULL) != 0 || of.note != 0) {
+    fails++;
+  }
+  if (rm_outdoor_sound_saturation_pressure_ratio_u(warn, &o2, NULL) != 0 || o2.note != (RM_OUTDOOR_SOUND_NOTE_NEAR_LIMIT | (1u << 8)) || strstr(rm_outdoor_sound_note_text(o2.note), "near_limit") == NULL) {
+    fails++;
+  }
+  if (low(rm_outdoor_sound_line_source_level_u(bad, ok, &sent, &d)) != RM_OUTDOORSOUND_BAD_STD_DEV || sent.note != 0x5a5a5a5au) {
+    fails++;
+  }
+  return fails;
+}
+
 static void *worker(void *arg) {
   work_t *w = (work_t *)arg;
   int i;
   for (i = 0; i < 2000; i++) {
-    rm_outdoorsound_measured ok, warn, bad;
-    rm_outdoorsound_measured_f32 okf;
-    rm_outdoorsound_uncertain o1, o2, sent;
-    rm_outdoorsound_uncertain_f32 of;
-    rm_outdoorsound_error_detail d;
-    double plain = 0.0;
-    ok.value = 10.0 * (w->id + 1); ok.std_dev = 0.1;
-    warn.value = 1.0; warn.std_dev = 0.6;
-    bad.value = 1.0; bad.std_dev = -1.0;
-    okf.value = (float)ok.value; okf.std_dev = 0.1f;
-    memset(&sent, 0x5a, sizeof sent);
-    if (rm_outdoor_sound_line_source_level_u(ok, ok, &o1, NULL) != 0 || rm_outdoorsound_line_source_level(ok.value, ok.value, &plain, NULL) != 0 || !same_bytes(&plain, &o1.value, sizeof plain) || o1.note != 0) w->fails++;
-    if (rm_outdoor_sound_line_source_level_f32_u(okf, okf, &of, NULL) != 0 || of.note != 0) w->fails++;
-    if (rm_outdoor_sound_saturation_pressure_ratio_u(warn, &o2, NULL) != 0 || o2.note != (RM_OUTDOOR_SOUND_NOTE_NEAR_LIMIT | (1u << 8)) || strstr(rm_outdoor_sound_note_text(o2.note), "near_limit") == NULL) w->fails++;
-    if (low(rm_outdoor_sound_line_source_level_u(bad, ok, &sent, &d)) != RM_OUTDOORSOUND_BAD_STD_DEV || (sent.note != 0x5a5a5a5au)) w->fails++;
+    w->fails += worker_iteration(w->id);
   }
   return NULL;
 }
 
-int main(void) {
-  FILE *fp = fopen("tests/data/uncertain_reference.tsv", "r");
+static int read_rows(FILE *fp) {
   char line[4096];
   int rows = 0;
-  pthread_t th[4]; work_t w[4]; int i;
-  if (!fp) { printf("cannot open the reference file\n"); return 2; }
   while (fgets(line, sizeof line, fp)) {
     size_t len = strlen(line);
-    while (len && (line[len - 1] == '\n' || line[len - 1] == '\r')) line[--len] = 0;
-    if (line[0] == '#' || !len) continue;
-    row(line); rows++;
+    while (len && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
+      line[--len] = 0;
+    }
+    if (line[0] == '#' || len == 0) {
+      continue;
+    }
+    row(line);
+    rows++;
   }
+  return rows;
+}
+
+int main(void) {
+  FILE *fp = fopen("tests/data/uncertain_reference.tsv", "r");
+  int rows;
+  pthread_t th[4];
+  work_t w[4];
+  int i;
+  if (!fp) {
+    printf("cannot open the reference file\n");
+    return 2;
+  }
+  rows = read_rows(fp);
   fclose(fp);
   EXPECT(rows >= 60, "rows %d", rows);
   check_warning_and_nulls();
-  for (i = 0; i < 4; i++) { w[i].id = i; w[i].fails = 0; pthread_create(&th[i], NULL, worker, &w[i]); }
-  for (i = 0; i < 4; i++) { pthread_join(th[i], NULL); EXPECT(w[i].fails == 0, "thread %d", i); }
-  if (failures) printf("measured: %d failures\n", failures); else printf("measured: ok (%d rows)\n", rows);
+  for (i = 0; i < 4; i++) {
+    w[i].id = i;
+    w[i].fails = 0;
+    pthread_create(&th[i], NULL, worker, &w[i]);
+  }
+  for (i = 0; i < 4; i++) {
+    pthread_join(th[i], NULL);
+    EXPECT(w[i].fails == 0, "thread %d", i);
+  }
+  if (failures) {
+    printf("measured: %d failures\n", failures);
+  } else {
+    printf("measured: ok (%d rows)\n", rows);
+  }
   return failures ? 1 : 0;
 }
