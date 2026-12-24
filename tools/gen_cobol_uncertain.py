@@ -73,9 +73,11 @@ def prototypes() -> str:
         "#define RM_CALL_U_H",
     ]
     for name, _, _, _ in functions():
-        for suffix in ("", "_f32"):
-            out.append(f"int rm_outdoorsound_{name}_propagate{suffix}"
-                       "(void *, void *, void *, void *, void *, void *);")
+        out.extend(
+            f"int rm_outdoorsound_{name}_propagate{suffix}"
+            "(void *, void *, void *, void *, void *, void *);"
+            for suffix in ("", "_f32")
+        )
     out += ["void *rm_outdoor_sound_note_text(unsigned int);", "#endif"]
     return "\n".join(out) + "\n"
 
