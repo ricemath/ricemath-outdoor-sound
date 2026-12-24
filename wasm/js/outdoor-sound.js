@@ -78,6 +78,71 @@ function flatten(v) {
   throw new OutdoorSoundError(STATUS.BAD_CALL, 'bad_call', '', 'argument is not a number or a list of numbers');
 }
 
+/** @param {unknown} v @returns {boolean} */
+function isRiceUncertain(v) {
+  if (typeof v !== 'object' || v === null) return false;
+  const o = /** @type {any} */ (v);
+  if (o.constructor?.name === 'Uncertain') return true;
+  return !('stdDev' in o) && 'mean' in o && ('std' in o || 'sd' in o || 'sigma' in o || 'variance' in o);
+}
+
+/** @param {unknown} v @returns {boolean} */
+function isMeasured(v) {
+  return typeof v === 'object' && v !== null && 'value' in v && 'stdDev' in v;
+}
+
+/**
+ * Slow path test, run only after the numeric check failed: does an argument hold a record?
+ * @param {unknown[]} args @param {number} count
+ */
+function hasRecord(args, count) {
+  const part = (/** @type {unknown} */ v) => {
+    if (isRiceUncertain(v)) {
+      throw new OutdoorSoundError(STATUS.BAD_CALL, 'bad_call', '', 'a RiceMath Uncertain object is not accepted: its correlations would be lost; pass { value, stdDev } records and a correlation matrix instead');
+    }
+    return isMeasured(v);
+  };
+  for (let i = 0; i < count; i += 1) {
+    const v = /** @type {any} */ (args[i]);
+    if (typeof v !== 'object' || v === null) continue;
+    if (part(v)) return true;
+    if (('re' in v && 'im' in v && (part(v.re) || part(v.im))) || ('x' in v && 'y' in v && (part(v.x) || part(v.y)))) return true;
+  }
+  return false;
+}
+
+/** @param {string} s */
+const camel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
+
+/**
+ * Split one argument into [value, stdDev, name] items.
+ * @param {unknown} v @param {string} label @returns {[number, number, string][]}
+ */
+function measuredItems(v, label) {
+  /** @type {(x: unknown, name: string) => [number, number, string]} */
+  const one = (x, name) => {
+    if (typeof x === 'number') return [x, 0, name];
+    if (isRiceUncertain(x)) {
+      throw new OutdoorSoundError(STATUS.BAD_CALL, 'bad_call', name, 'a RiceMath Uncertain object is not accepted: its correlations would be lost; pass { value, stdDev } records and a correlation matrix instead');
+    }
+    if (isMeasured(x)) {
+      const r = /** @type {any} */ (x);
+      if (typeof r.value !== 'number') throw new OutdoorSoundError(STATUS.BAD_CALL, 'bad_call', name, 'value must be a number');
+      if (typeof r.stdDev !== 'number' || !Number.isFinite(r.stdDev) || r.stdDev < 0) {
+        throw new OutdoorSoundError(6, 'bad_std_dev', name, 'stdDev is negative, infinite or NaN');
+      }
+      return [r.value, r.stdDev, name];
+    }
+    throw new OutdoorSoundError(STATUS.BAD_CALL, 'bad_call', name, 'argument is not a number or a { value, stdDev } record');
+  };
+  const o = /** @type {any} */ (v);
+  if (typeof o === 'object' && o !== null && !isMeasured(o)) {
+    if ('re' in o && 'im' in o) return [one(o.re, `${label}Re`), one(o.im, `${label}Im`)];
+    if ('x' in o && 'y' in o) return [one(o.x, `${label}X`), one(o.y, `${label}Y`)];
+  }
+  return [one(o, label)];
+}
+
 /**
  * Load the module. With no argument, load the .wasm file packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
@@ -151,10 +216,69 @@ export async function load(source) {
       if (COMPLEX.has(name)) return Object.freeze({ re: values[0], im: values[1] });
       return values[0];
     };
+    /**
+     * Propagate uncertainty. `inputs` are [value, stdDev, name] items in the flat input order;
+     * `correlation` is null or a square matrix (rows or flat list) over those inputs.
+     * @param {string} member @param {string} name
+     * @param {[number, number, string][]} inputs @param {unknown} correlation
+     */
+    const propagate = (member, name, inputs, correlation) => {
+      const number = functionNames.indexOf(name);
+      const n = number < 0 ? 0 : fn('propagate_inputs')(number);
+      if (n === 0) {
+        throw new OutdoorSoundError(STATUS.BAD_CALL, 'bad_call', '', `${member} has no uncertainty form`);
+      }
+      const k = fn('propagate_outputs')(number);
+      /** @type {number[]} */
+      const list = [...inputs.map((i) => i[0]), ...inputs.map((i) => i[1])];
+      if (correlation !== undefined && correlation !== null) {
+        const flat = Array.from(/** @type {any} */ (correlation)).flatMap((/** @type {any} */ row) => (typeof row === 'number' ? [row] : Array.from(row)));
+        list.push(.../** @type {number[]} */ (flat));
+      }
+      const address = fn('args')(list.length);
+      if (address === 0) throw fail(STATUS.BAD_CALL);
+      new Float64Array(memory.buffer, address, list.length).set(list);
+      const status = fn(callName === 'call' ? 'propagate' : 'propagate_f32')(number);
+      if (status !== 0) throw fail(status);
+      const out = Array.from(new Float64Array(memory.buffer, fn('result_ptr')(), fn('result_len')()));
+      /** @type {string[]} */
+      const warnings = [];
+      const rows = [];
+      for (let r = 0; r < k; r += 1) {
+        const base = r * (3 + n);
+        const note = out[base + 2];
+        const kind = note & 255;
+        const where = (note >> 8) & 255;
+        /** @type {string[]} */
+        const own = [];
+        if (kind === 1) {
+          const text = `near_limit: ${inputs[where - 1]?.[2] ?? ''}`;
+          own.push(text);
+          if (!warnings.includes(text)) warnings.push(text);
+        }
+        rows.push(Object.freeze({ value: out[base], stdDev: out[base + 1], gradient: Object.freeze(out.slice(base + 3, base + 3 + n)), warnings: Object.freeze(own), unavailable: Object.freeze({}) }));
+      }
+      for (const w of warnings) console.warn(`outdoor-sound ${member}: ${w}`);
+      if (k === 2) return Object.freeze({ re: rows[0], im: rows[1], warnings: Object.freeze(warnings), unavailable: Object.freeze({}) });
+      return rows[0];
+    };
     /** @type {Record<string, (...args: never[]) => unknown>} */
-    const api = { call };
+    const api = { call, propagate: (/** @type {string} */ name, /** @type {number[]} */ values, /** @type {number[]} */ stdDevs, /** @type {unknown} */ correlation) => propagate(name, name, values.map((v, i) => [v, stdDevs[i], `input${i + 1}`]), correlation) };
     for (const [member, name, argNames] of TABLE) {
       api[member] = (/** @type {unknown[]} */ ...args) => {
+        // Numeric check first: records are inspected only when it fails.
+        let plain = args.length === argNames.length;
+        for (let i = 0; plain && i < args.length; i += 1) plain = typeof args[i] === 'number';
+        if (!plain && hasRecord(args, argNames.length)) {
+          /** @type {[number, number, string][]} */
+          const inputs = [];
+          argNames.forEach((a, i) => {
+            if (/\[\]$|\.\.\.$/.test(a)) throw new OutdoorSoundError(STATUS.BAD_CALL, 'bad_call', a, `${member} has no uncertainty form`);
+            inputs.push(...measuredItems(args[i], a));
+          });
+          const options = /** @type {any} */ (args[argNames.length]);
+          return propagate(member, name, inputs, options?.correlation);
+        }
         /** @type {number[]} */
         const flat = [];
         argNames.forEach((/** @type {string} */ a, /** @type {number} */ i) => {
