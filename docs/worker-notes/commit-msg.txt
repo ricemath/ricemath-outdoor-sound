@@ -1,3 +1,0 @@
-OUTSOUND-UNCERTAIN-08-EXCEL: remove stray gate log outside the allowed paths
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
