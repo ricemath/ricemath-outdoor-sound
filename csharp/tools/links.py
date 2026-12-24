@@ -1,20 +1,20 @@
 """Point the C# and .NET entry of the Languages line at csharp/README.md.
 
-The tool edits every page and check_pages.py.
+The tool edits every tracked-style text file under the current folder.
 
 Run from the repository root: python3 -I csharp/tools/links.py
 """
 import pathlib
-import shutil
-import subprocess
 
 BASE = "https://github.com/ricemath/ricemath-outdoor-sound/blob/main/"
 OLD = "[C# and .NET (under construction)](" + BASE + "docs/pages/under-construction.md#csharp)"
 NEW = "[C# and .NET](" + BASE + "csharp/README.md)"
-GIT = shutil.which("git") or "git"
-names = subprocess.run(
-    [GIT, "ls-files"], capture_output=True, text=True, check=True
-).stdout.split("\n")
+SKIP = {".git", "target", "node_modules"}
+names = [
+    str(p)
+    for p in pathlib.Path().rglob("*")
+    if p.is_file() and not SKIP.intersection(p.parts)
+]
 for name in names:
     path = pathlib.Path(name)
     if not name or path.suffix not in {".md", ".py", ".mjs", ".sh"}:
