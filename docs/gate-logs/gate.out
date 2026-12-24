@@ -2477,3 +2477,18 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:07.61
+coverage: 53 C exports accounted for
+replay values.tsv: 958 rows, 234 error rows, 25 functions
+replay values_f32.tsv: 957 rows, 235 error rows, 25 functions
+errors: checked
+threads: 4 threads agree
+loader: messages name the variable and the file
+csharp tests: passed
+
+== C# package: pack for this platform, then replay against the package from the local folder
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  RiceMath.OutdoorSound -> /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/csharp/src/bin/Release/net10.0/RiceMath.OutdoorSound.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/target/csharp/pack/RiceMath.OutdoorSound.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/csharp/package-tests/RiceMath.OutdoorSound.PackageTests.csproj (in 608 ms).
