@@ -996,10 +996,6 @@ print(f"{value:.2f}")
 
 - **Method:** Uses the alternative ground attenuation equation of ISO 9613-2 with a zero lower limit.
 
-## Numbers with an uncertainty
-
-A function accepts a number with an uncertainty (an object with `nominal` and `std_dev`) in place of a plain number. The plain call does not change. See [the guide](../docs/guide/numbers-with-an-uncertainty.md) and [the notes](../docs/python-notes.md).
-
 ## Errors
 
 Every calculation error is an `OutdoorSoundError`. Two classes exist:
@@ -1033,7 +1029,7 @@ True
 a straight ray has no finite radius
 ```
 
-For more about the package, read [the Python documentation](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/python.md).
+For more about the package, read [the Python documentation](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/python.md). If you know how far each input can be wrong, read [numbers with an uncertainty](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Number types
 
