@@ -156,28 +156,65 @@ macro_rules! export {
         pub extern "C" fn $name($($arg: $ty),*) -> $result $body
     };
 }
-type PropagateFn<T> = unsafe extern "C" fn(*const T, *const T, *const T, *mut capi::RmOutdoorsoundUncertain<T>, *mut T, *mut Detail) -> i32;
+type PropagateFn<T> = unsafe extern "C" fn(
+    *const T,
+    *const T,
+    *const T,
+    *mut capi::RmOutdoorsoundUncertain<T>,
+    *mut T,
+    *mut Detail,
+) -> i32;
 /// Layout of the argument list: `N` values, `N` standard deviations, then (optional) an `N * N`
 /// row-major correlation matrix. Each output writes `value, std_dev, note, gradient (N)`.
 /// The note is the C note: bits 0 to 7 the kind, bits 8 to 15 the 1-based input of a near limit.
-fn run_propagate<T: Float + Copy, const N: usize, const K: usize>(args: &[f64], f: PropagateFn<T>, out: &mut Vec<f64>, detail: &mut Detail) -> i32 {
+fn run_propagate<T: Float + Copy, const N: usize, const K: usize>(
+    args: &[f64],
+    f: PropagateFn<T>,
+    out: &mut Vec<f64>,
+    detail: &mut Detail,
+) -> i32 {
     let plain = 2 * N;
     if args.len() != plain && args.len() != plain + N * N {
         *detail = Fault::BadCall("wrong argument count").detail();
         return detail.code;
     }
     let values: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
-    let correlation: *const T = if values.len() > plain { values[plain..].as_ptr() } else { core::ptr::null() };
-    let mut rows = vec![capi::RmOutdoorsoundUncertain { value: T::ZERO, std_dev: T::ZERO, note: 0, reserved: 0 }; K];
+    let correlation: *const T = values
+        .get(plain..)
+        .filter(|c| !c.is_empty())
+        .map_or(core::ptr::null(), <[T]>::as_ptr);
+    let deviations: *const T = values.get(N..).map_or(core::ptr::null(), <[T]>::as_ptr);
+    let mut rows = vec![
+        capi::RmOutdoorsoundUncertain {
+            value: T::ZERO,
+            std_dev: T::ZERO,
+            note: 0,
+            reserved: 0
+        };
+        K
+    ];
     let mut gradient = vec![T::ZERO; K * N];
     *detail = Detail::default();
     // SAFETY: the pointers address `N` values, `N` deviations, a null or `N * N` correlation floats,
     // `K` output rows and `K * N` gradient floats, none overlapping; `detail` is writable.
-    let status = unsafe { f(values.as_ptr(), values[N..].as_ptr(), correlation, rows.as_mut_ptr(), gradient.as_mut_ptr(), detail) };
+    let status = unsafe {
+        f(
+            values.as_ptr(),
+            deviations,
+            correlation,
+            rows.as_mut_ptr(),
+            gradient.as_mut_ptr(),
+            detail,
+        )
+    };
     if status == 0 {
-        for (k, row) in rows.iter().enumerate() {
-            out.extend([row.value.to_f64(), row.std_dev.to_f64(), f64::from(row.note)]);
-            out.extend(gradient[k * N..(k + 1) * N].iter().map(|g| g.to_f64()));
+        for (row, grad) in rows.iter().zip(gradient.chunks(N)) {
+            out.extend([
+                row.value.to_f64(),
+                row.std_dev.to_f64(),
+                f64::from(row.note),
+            ]);
+            out.extend(grad.iter().map(|g| g.to_f64()));
         }
     }
     status
@@ -199,29 +236,167 @@ macro_rules! propagate_table {
     };
 }
 propagate_table!(
-    (0, 1, 1, rm_outdoorsound_saturation_pressure_ratio_propagate, rm_outdoorsound_saturation_pressure_ratio_propagate_f32),
-    (1, 3, 1, rm_outdoorsound_molar_concentration_water_vapour_propagate, rm_outdoorsound_molar_concentration_water_vapour_propagate_f32),
-    (2, 2, 1, rm_outdoorsound_relaxation_frequency_oxygen_propagate, rm_outdoorsound_relaxation_frequency_oxygen_propagate_f32),
-    (3, 3, 1, rm_outdoorsound_relaxation_frequency_nitrogen_propagate, rm_outdoorsound_relaxation_frequency_nitrogen_propagate_f32),
-    (4, 4, 1, rm_outdoorsound_attenuation_coefficient_propagate, rm_outdoorsound_attenuation_coefficient_propagate_f32),
-    (5, 6, 1, rm_outdoorsound_barrier_path_difference_propagate, rm_outdoorsound_barrier_path_difference_propagate_f32),
-    (6, 2, 1, rm_outdoorsound_fresnel_number_propagate, rm_outdoorsound_fresnel_number_propagate_f32),
-    (7, 5, 1, rm_outdoorsound_barrier_attenuation_propagate, rm_outdoorsound_barrier_attenuation_propagate_f32),
-    (8, 1, 1, rm_outdoorsound_kurze_anderson_attenuation_propagate, rm_outdoorsound_kurze_anderson_attenuation_propagate_f32),
-    (10, 4, 1, rm_outdoorsound_meteorological_correction_propagate, rm_outdoorsound_meteorological_correction_propagate_f32),
-    (12, 2, 1, rm_outdoorsound_ground_attenuation_alternative_propagate, rm_outdoorsound_ground_attenuation_alternative_propagate_f32),
-    (13, 3, 1, rm_outdoorsound_path_length_difference_propagate, rm_outdoorsound_path_length_difference_propagate_f32),
-    (14, 3, 1, rm_outdoorsound_specular_cos_angle_propagate, rm_outdoorsound_specular_cos_angle_propagate_f32),
-    (15, 6, 1, rm_outdoorsound_two_ray_excess_attenuation_propagate, rm_outdoorsound_two_ray_excess_attenuation_propagate_f32),
-    (16, 2, 2, rm_outdoorsound_delany_bazley_impedance_propagate, rm_outdoorsound_delany_bazley_impedance_propagate_f32),
-    (17, 3, 2, rm_outdoorsound_plane_wave_reflection_coefficient_propagate, rm_outdoorsound_plane_wave_reflection_coefficient_propagate_f32),
-    (18, 3, 1, rm_outdoorsound_ray_radius_of_curvature_propagate, rm_outdoorsound_ray_radius_of_curvature_propagate_f32),
-    (19, 4, 1, rm_outdoorsound_ray_height_propagate, rm_outdoorsound_ray_height_propagate_f32),
-    (20, 4, 1, rm_outdoorsound_shadow_zone_distance_propagate, rm_outdoorsound_shadow_zone_distance_propagate_f32),
-    (21, 3, 1, rm_outdoorsound_point_source_level_propagate, rm_outdoorsound_point_source_level_propagate_f32),
-    (22, 2, 1, rm_outdoorsound_divergence_between_propagate, rm_outdoorsound_divergence_between_propagate_f32),
-    (23, 2, 1, rm_outdoorsound_line_source_level_propagate, rm_outdoorsound_line_source_level_propagate_f32),
-    (24, 4, 1, rm_outdoorsound_finite_line_source_level_propagate, rm_outdoorsound_finite_line_source_level_propagate_f32),
+    (
+        0,
+        1,
+        1,
+        rm_outdoorsound_saturation_pressure_ratio_propagate,
+        rm_outdoorsound_saturation_pressure_ratio_propagate_f32
+    ),
+    (
+        1,
+        3,
+        1,
+        rm_outdoorsound_molar_concentration_water_vapour_propagate,
+        rm_outdoorsound_molar_concentration_water_vapour_propagate_f32
+    ),
+    (
+        2,
+        2,
+        1,
+        rm_outdoorsound_relaxation_frequency_oxygen_propagate,
+        rm_outdoorsound_relaxation_frequency_oxygen_propagate_f32
+    ),
+    (
+        3,
+        3,
+        1,
+        rm_outdoorsound_relaxation_frequency_nitrogen_propagate,
+        rm_outdoorsound_relaxation_frequency_nitrogen_propagate_f32
+    ),
+    (
+        4,
+        4,
+        1,
+        rm_outdoorsound_attenuation_coefficient_propagate,
+        rm_outdoorsound_attenuation_coefficient_propagate_f32
+    ),
+    (
+        5,
+        6,
+        1,
+        rm_outdoorsound_barrier_path_difference_propagate,
+        rm_outdoorsound_barrier_path_difference_propagate_f32
+    ),
+    (
+        6,
+        2,
+        1,
+        rm_outdoorsound_fresnel_number_propagate,
+        rm_outdoorsound_fresnel_number_propagate_f32
+    ),
+    (
+        7,
+        5,
+        1,
+        rm_outdoorsound_barrier_attenuation_propagate,
+        rm_outdoorsound_barrier_attenuation_propagate_f32
+    ),
+    (
+        8,
+        1,
+        1,
+        rm_outdoorsound_kurze_anderson_attenuation_propagate,
+        rm_outdoorsound_kurze_anderson_attenuation_propagate_f32
+    ),
+    (
+        10,
+        4,
+        1,
+        rm_outdoorsound_meteorological_correction_propagate,
+        rm_outdoorsound_meteorological_correction_propagate_f32
+    ),
+    (
+        12,
+        2,
+        1,
+        rm_outdoorsound_ground_attenuation_alternative_propagate,
+        rm_outdoorsound_ground_attenuation_alternative_propagate_f32
+    ),
+    (
+        13,
+        3,
+        1,
+        rm_outdoorsound_path_length_difference_propagate,
+        rm_outdoorsound_path_length_difference_propagate_f32
+    ),
+    (
+        14,
+        3,
+        1,
+        rm_outdoorsound_specular_cos_angle_propagate,
+        rm_outdoorsound_specular_cos_angle_propagate_f32
+    ),
+    (
+        15,
+        6,
+        1,
+        rm_outdoorsound_two_ray_excess_attenuation_propagate,
+        rm_outdoorsound_two_ray_excess_attenuation_propagate_f32
+    ),
+    (
+        16,
+        2,
+        2,
+        rm_outdoorsound_delany_bazley_impedance_propagate,
+        rm_outdoorsound_delany_bazley_impedance_propagate_f32
+    ),
+    (
+        17,
+        3,
+        2,
+        rm_outdoorsound_plane_wave_reflection_coefficient_propagate,
+        rm_outdoorsound_plane_wave_reflection_coefficient_propagate_f32
+    ),
+    (
+        18,
+        3,
+        1,
+        rm_outdoorsound_ray_radius_of_curvature_propagate,
+        rm_outdoorsound_ray_radius_of_curvature_propagate_f32
+    ),
+    (
+        19,
+        4,
+        1,
+        rm_outdoorsound_ray_height_propagate,
+        rm_outdoorsound_ray_height_propagate_f32
+    ),
+    (
+        20,
+        4,
+        1,
+        rm_outdoorsound_shadow_zone_distance_propagate,
+        rm_outdoorsound_shadow_zone_distance_propagate_f32
+    ),
+    (
+        21,
+        3,
+        1,
+        rm_outdoorsound_point_source_level_propagate,
+        rm_outdoorsound_point_source_level_propagate_f32
+    ),
+    (
+        22,
+        2,
+        1,
+        rm_outdoorsound_divergence_between_propagate,
+        rm_outdoorsound_divergence_between_propagate_f32
+    ),
+    (
+        23,
+        2,
+        1,
+        rm_outdoorsound_line_source_level_propagate,
+        rm_outdoorsound_line_source_level_propagate_f32
+    ),
+    (
+        24,
+        4,
+        1,
+        rm_outdoorsound_finite_line_source_level_propagate,
+        rm_outdoorsound_finite_line_source_level_propagate_f32
+    ),
 );
 fn run_uncertain(function: u32, single: bool) -> i32 {
     STATE.with_borrow_mut(|s| {
