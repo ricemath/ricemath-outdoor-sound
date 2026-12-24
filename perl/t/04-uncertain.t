@@ -17,7 +17,10 @@ my %api = map { $_ => Math::RiceMath::OutdoorSound->can($_) } @Math::RiceMath::O
 
 plan skip_all => 'repository checkout required' if !-e "$Bin/../../.git";
 
-sub rec { return { value => $_[0], std_dev => $_[1] }; }
+sub rec {
+    my ( $value, $std_dev ) = @_;
+    return { value => $value, std_dev => $std_dev };
+}
 
 # Build the arguments in the original order from flat items (a point or complex number takes two).
 sub build {
@@ -36,8 +39,10 @@ sub close_to {
 # Given the reference file, when the existing names get records, then value bits match the plain call
 # and std_dev and gradient agree with the reference (Perl matches the uncertainty reference).
 open my $handle, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or croak "open: $OS_ERROR";
+my @reference = <$handle>;
+close $handle or croak "close: $OS_ERROR";
 my $checked = 0;
-while ( my $line = <$handle> ) {
+for my $line (@reference) {
     chomp $line;
     next if $line =~ /\A\#/xms;
     my ( $label, $vs, $ss, $gs, $sd ) = split /\t/xms, $line;
@@ -57,7 +62,6 @@ while ( my $line = <$handle> ) {
     is +( $part ? $exact->{$part} : $exact )->{std_dev}, 0, "$label exact input gives zero std_dev";
     $checked++;
 }
-close $handle or croak "close: $OS_ERROR";
 ok $checked >= 60, "rows checked: $checked";
 
 # Given plain numbers, when called, then the result is a plain number or pair (Plain Perl calls stay unchanged).
