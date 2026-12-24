@@ -42,7 +42,7 @@ LINE = re.compile(r'UDF_X\((\w+), (\w+), (\w+), "([^"]*)", "(.*)"\)$')
 
 def build() -> str:
     """Return the text of the generated list."""
-    out = list(HEAD)
+    out = HEAD.copy()
     for line in SOURCE.read_text().splitlines():
         found = LINE.match(line)
         if found is None or found.group(1) not in SHAPES:
