@@ -4,24 +4,24 @@ Run from the repository root: python3 -I csharp/tools/generate.py
 """
 import re
 
-H = open('capi/include/ricemath_outdoorsound.h').read()
+H = open("capi/include/ricemath_outdoorsound.h").read()
 decls = []
-for m in re.finditer(r'((?:/\*[^\n]*\*/\n)?)(int32_t|const char \*) (rm_outdoorsound_(\w+))\(([^;]*)\);', H):
-    doc = m.group(1)[3:-3].strip() if m.group(1) else ''
+for m in re.finditer(r"((?:/\*[^\n]*\*/\n)?)(int32_t|const char \*) (rm_outdoorsound_(\w+))\(([^;]*)\);", H):
+    doc = m.group(1)[3:-3].strip() if m.group(1) else ""
     ret, sym, name, ps = m.group(2), m.group(3), m.group(4), m.group(5)
     params = []
-    if ps.strip() != 'void':
-        for p in ps.split(','):
+    if ps.strip() != "void":
+        for p in ps.split(","):
             p = p.strip()
-            t, n = p.rsplit(' ', 1)
-            if n.startswith('*'):
-                t += ' *'
-            params.append((t.strip(), n.strip('* ')))
+            t, n = p.rsplit(" ", 1)
+            if n.startswith("*"):
+                t += " *"
+            params.append((t.strip(), n.strip("* ")))
     decls.append(dict(doc=doc, ret=ret, sym=sym, name=name, params=params))
 
 
 def pas(n):
-    return ''.join(w.capitalize() for w in n.split('_'))
+    return "".join(w.capitalize() for w in n.split("_"))
 
 
 def cam(n):
@@ -29,20 +29,20 @@ def cam(n):
     return p[0].lower() + p[1:]
 
 
-FIXED2 = {'source', 'edge', 'receiver', 'reflection', 'impedance'}
-core = [d for d in decls if d['params'] and d['params'][-1][1] == 'detail']
+FIXED2 = {"source", "edge", "receiver", "reflection", "impedance"}
+core = [d for d in decls if d["params"] and d["params"][-1][1] == "detail"]
 native = []
 pub = []
 rep64 = []
 rep32 = []
 for d in core:
-    f32 = d['name'].endswith('_f32')
-    base = d['name'][:-4] if f32 else d['name']
-    ft = 'float' if f32 else 'double'
-    ps = d['params']
+    f32 = d["name"].endswith("_f32")
+    base = d["name"][:-4] if f32 else d["name"]
+    ft = "float" if f32 else "double"
+    ps = d["params"]
     outt = ps[-2][0]
-    res = {'double *': 'double', 'float *': 'float', 'rm_outdoorsound_complex *': 'Complex',
-           'rm_outdoorsound_complex_f32 *': 'ComplexF32'}[outt]
+    res = {"double *": "double", "float *": "float", "rm_outdoorsound_complex *": "Complex",
+           "rm_outdoorsound_complex_f32 *": "ComplexF32"}[outt]
     nat = []
     call = []
     wrap = []
@@ -50,29 +50,29 @@ for d in core:
     slices = []
     ins = ps[:-2]
     for i, (t, n) in enumerate(ins):
-        if n.endswith('_len'):
+        if n.endswith("_len"):
             continue
         c = cam(n)
-        if '*' in t:
-            nat.append('in %s %s' % (ft, c))
-            wrap.append('ReadOnlySpan<%s> %s' % (ft, c))
+        if "*" in t:
+            nat.append("in %s %s" % (ft, c))
+            wrap.append("ReadOnlySpan<%s> %s" % (ft, c))
             if n in FIXED2:
                 pre.append('if (%s.Length != 2) throw new ArgumentException("%s must hold exactly 2 values.", nameof(%s));' % (c, c, c))
-                call.append('in MemoryMarshal.GetReference(%s)' % c)
+                call.append("in MemoryMarshal.GetReference(%s)" % c)
             else:
                 nxt = cam(ins[i + 1][1])
-                nat.append('nuint %s' % nxt)
-                pre.append('ReadOnlySpan<%s> %sSafe = %s.IsEmpty ? Pinned%s : %s;' % (ft, c, c, ft.capitalize(), c))
-                call.append('in MemoryMarshal.GetReference(%sSafe)' % c)
-                call.append('(nuint)%s.Length' % c)
+                nat.append("nuint %s" % nxt)
+                pre.append("ReadOnlySpan<%s> %sSafe = %s.IsEmpty ? Pinned%s : %s;" % (ft, c, c, ft.capitalize(), c))
+                call.append("in MemoryMarshal.GetReference(%sSafe)" % c)
+                call.append("(nuint)%s.Length" % c)
                 slices.append(n)
         else:
-            nat.append('%s %s' % (ft, c))
-            wrap.append('%s %s' % (ft, c))
+            nat.append("%s %s" % (ft, c))
+            wrap.append("%s %s" % (ft, c))
             call.append(c)
-    nat += ['out %s result' % res, 'out ErrorDetail detail']
-    native.append('    [LibraryImport(Lib, EntryPoint = "%s")]\n    internal static partial int %s(%s);\n' % (d['sym'], pas(d['name']), ', '.join(nat)))
-    pub.append('''    /// <summary>%s</summary>
+    nat += ["out %s result" % res, "out ErrorDetail detail"]
+    native.append('    [LibraryImport(Lib, EntryPoint = "%s")]\n    internal static partial int %s(%s);\n' % (d["sym"], pas(d["name"]), ", ".join(nat)))
+    pub.append("""    /// <summary>%s</summary>
     public static %s %s(%s)
     {
 %s
@@ -80,35 +80,35 @@ for d in core:
         if (status != 0) throw OutdoorSoundException.From(status, in detail);
         return result;
     }
-''' % (d['doc'], res, pas(base), ', '.join(wrap), '\n'.join('        ' + x for x in pre), pas(d['name']),
-       ', '.join(call + ['out %s result' % res, 'out ErrorDetail detail'])))
+""" % (d["doc"], res, pas(base), ", ".join(wrap), "\n".join("        " + x for x in pre), pas(d["name"]),
+       ", ".join(call + ["out %s result" % res, "out ErrorDetail detail"])))
     k = 0
     args = []
     nsl = len(slices)
     for i, (t, n) in enumerate(ins):
-        if n.endswith('_len'):
+        if n.endswith("_len"):
             continue
-        if '*' in t:
+        if "*" in t:
             if n in FIXED2:
-                args.append('a.AsSpan(%d, 2)' % k)
+                args.append("a.AsSpan(%d, 2)" % k)
                 k += 2
             else:
                 idx = slices.index(n)
                 if nsl == 1:
-                    args.append('a.AsSpan(%d)' % k)
+                    args.append("a.AsSpan(%d)" % k)
                 elif idx == 0:
-                    args.append('a.AsSpan(0, a.Length / 2)')
+                    args.append("a.AsSpan(0, a.Length / 2)")
                 else:
-                    args.append('a.AsSpan(a.Length / 2)')
+                    args.append("a.AsSpan(a.Length / 2)")
         else:
-            args.append('a[%d]' % k)
+            args.append("a[%d]" % k)
             k += 1
-    cl = 'OutdoorSound.%s(%s)' % (pas(base), ', '.join(args))
-    if res.startswith('Complex'):
-        cl = 'Part(v, %s)' % cl
+    cl = "OutdoorSound.%s(%s)" % (pas(base), ", ".join(args))
+    if res.startswith("Complex"):
+        cl = "Part(v, %s)" % cl
     (rep32 if f32 else rep64).append('        ["%s"] = (v, a) => (double)%s,' % (base, cl))
 
-open('csharp/src/Native.g.cs', 'w').write('''// <auto-generated/> from capi/include/ricemath_outdoorsound.h
+open("csharp/src/Native.g.cs", "w").write("""// <auto-generated/> from capi/include/ricemath_outdoorsound.h
 using System.Runtime.InteropServices;
 
 namespace RiceMath.OutdoorSound;
@@ -117,15 +117,15 @@ internal static partial class Native
 {
     internal const string Lib = "ricemath_outdoor_sound_capi";
 
-''' + '\n'.join(native) + '''
+""" + "\n".join(native) + """
     [LibraryImport(Lib, EntryPoint = "rm_outdoorsound_error_kind_name")]
     internal static partial nint ErrorKindName(int code);
 
     [LibraryImport(Lib, EntryPoint = "rm_outdoorsound_version")]
     internal static partial nint Version();
 }
-''')
-open('csharp/src/OutdoorSound.g.cs', 'w').write('''// <auto-generated/> from capi/include/ricemath_outdoorsound.h
+""")
+open("csharp/src/OutdoorSound.g.cs", "w").write("""// <auto-generated/> from capi/include/ricemath_outdoorsound.h
 using System.Runtime.InteropServices;
 
 namespace RiceMath.OutdoorSound;
@@ -136,11 +136,11 @@ public static partial class OutdoorSound
     private static readonly double[] PinnedDouble = new double[1];
     private static readonly float[] PinnedFloat = new float[1];
 
-''' + '\n'.join(pub) + '}\n')
+""" + "\n".join(pub) + "}\n")
 
 
 def mk(name, rows, ft):
-    return '''// <auto-generated/> from capi/include/ricemath_outdoorsound.h
+    return """// <auto-generated/> from capi/include/ricemath_outdoorsound.h
 using RiceMath.OutdoorSound;
 
 namespace RiceMath.OutdoorSound.Tests;
@@ -156,9 +156,9 @@ internal static class %s
 %s
     };
 }
-''' % (name, ft, '\n'.join(rows))
+""" % (name, ft, "\n".join(rows))
 
 
-open('csharp/tests/ReplayTable64.g.cs', 'w').write(mk('ReplayTable64', rep64, 'double'))
-open('csharp/tests/ReplayTable32.g.cs', 'w').write(mk('ReplayTable32', rep32, 'float'))
-print(len(core), 'core;', len(decls) - len(core), 'queries')
+open("csharp/tests/ReplayTable64.g.cs", "w").write(mk("ReplayTable64", rep64, "double"))
+open("csharp/tests/ReplayTable32.g.cs", "w").write(mk("ReplayTable32", rep32, "float"))
+print(len(core), "core;", len(decls) - len(core), "queries")

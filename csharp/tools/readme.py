@@ -2,29 +2,33 @@
 
 Run from the repository root: python3 -I csharp/tools/readme.py
 """
+import pathlib
 import re
 import sys
 
 sys.path.insert(0, "tools")
-import check_pages  # noqa: E402
+import check_pages
 
-text = open("docs/pages/functions.md", encoding="utf-8").read()
-header = open("capi/include/ricemath_outdoorsound.h", encoding="utf-8").read()
+text = pathlib.Path("docs/pages/functions.md").read_text(encoding="utf-8")
+header = pathlib.Path("capi/include/ricemath_outdoorsound.h").read_text(encoding="utf-8")
 exports = {m.group(1) for m in re.finditer(r"rm_outdoorsound_(\w+)\(", header)}
 
 
-def pas(name):
+def pas(name: str) -> str:
+    """Return the PascalCase form of a snake_case name."""
     return "".join(w.capitalize() for w in name.split("_"))
 
 
-def cam(name):
+def cam(name: str) -> str:
+    """Return the camelCase form of a snake_case name."""
     p = pas(name)
     return p[0].lower() + p[1:]
 
 
-def field(body, label):
-    m = re.search(r"\*\*%s:\*\*(.*?)(?=\n\*\*[A-Z]|\Z)" % re.escape(label), body, re.S)
-    return "**%s:**%s" % (label, m.group(1).rstrip()) if m else ""
+def field(body: str, label: str) -> str:
+    """Return the labelled field of a function section, or an empty string."""
+    m = re.search(rf"\*\*{re.escape(label)}:\*\*(.*?)(?=\n\*\*[A-Z]|\Z)", body, re.DOTALL)
+    return f"**{label}:**{m.group(1).rstrip()}" if m else ""
 
 
 out = []
@@ -32,14 +36,14 @@ for name, body in check_pages.sections(text):
     if name not in exports:
         continue
     inputs = field(body, "Inputs")
-    inputs = re.sub(r"^- `(\w+)`", lambda m: "- `%s`" % cam(m.group(1)), inputs, flags=re.M)
+    inputs = re.sub(r"^- `(\w+)`", lambda m: f"- `{cam(m.group(1))}`", inputs, flags=re.MULTILINE)
     parts = [
         "**In plain words:** " + check_pages.plain_words(body),
         inputs,
         field(body, "Result"),
         field(body, "It fails when"),
     ]
-    out.append("### %s\n\n%s\n" % (pas(name), "\n\n".join(parts)))
+    out.append(f"### {pas(name)}\n\n" + "\n\n".join(parts) + "\n")
 omitted = [n for n, _ in check_pages.sections(text) if n not in exports]
 assert len(out) == 25, len(out)
 
@@ -133,7 +137,8 @@ Imports RiceMath.OutdoorSound
 Module Example
     Sub Main()
         Dim level As Double = OutdoorSound.PointSourceLevel(100.0, 1.0, 50.0)
-        Console.WriteLine("Receiver: " & level.ToString("F3", Globalization.CultureInfo.InvariantCulture) & " dB")
+        Console.WriteLine("Receiver: " & level.ToString("F3", \
+Globalization.CultureInfo.InvariantCulture) & " dB")
     End Sub
 End Module
 ```
@@ -149,7 +154,8 @@ The message holds the kind, the field and the reason. A C status number never re
 `PresenceMask` is the C detail presence mask. Check `HasExpected`, `HasFound`, `HasIndex`,
 `HasExpectedValue` and `HasFoundValue` before you read `Expected`, `Found`, `Index`,
 `ExpectedValue` or `FoundValue`. A zero in an absent field carries no meaning.
-A point or complex input whose span does not hold two values throws `ArgumentException` before the C call.
+A point or complex input whose span does not hold two values throws \
+`ArgumentException` before the C call.
 
 ## Functions
 
@@ -191,7 +197,8 @@ Supply table coefficients and limits yourself. The equations do not replace engi
 Every C function has a C# method, except the function below.
 The header declares no callback or solver function, so this API needs no callback interface.
 
-Excluded C function: `rm_outdoorsound_error_kind` — it takes a raw status code, and a status code never reaches the caller; the `Kind` property of the exception gives the kind as an `ErrorKind`.
+Excluded C function: `rm_outdoorsound_error_kind` — it takes a raw status code, and a status code never reaches the caller; \
+the `Kind` property of the exception gives the kind as an `ErrorKind`.
 
 The Rust float trait and its constructor have no corresponding C functions:
 
@@ -206,7 +213,11 @@ Includes structured errors, span arguments and complex result records.
 
 %(footer)s
 """
-body = page % dict(languages=check_pages.LANGUAGES, functions="\n".join(out), omitted=", ".join(omitted),
-                   footer=check_pages.FOOTER)
-open("csharp/README.md", "w", encoding="utf-8").write(body)
+body = page % {
+    "languages": check_pages.LANGUAGES,
+    "functions": "\n".join(out),
+    "omitted": ", ".join(omitted),
+    "footer": check_pages.FOOTER,
+}
+pathlib.Path("csharp/README.md").write_text(body, encoding="utf-8")
 print("wrote csharp/README.md", len(out), "functions")
