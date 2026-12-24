@@ -81,7 +81,7 @@ static const urow_t UROWS[] = {
 };
 #define UROW_COUNT (sizeof UROWS / sizeof UROWS[0])
 
-static size_t u_numbers(char *text, double *out, size_t cap)
+static size_t u_numbers(const char *text, double *out, size_t cap)
 {
     size_t n = 0;
     const char *p = text;
