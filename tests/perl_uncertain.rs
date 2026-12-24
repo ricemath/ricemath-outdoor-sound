@@ -33,8 +33,13 @@ fn every_in_scope_function_has_a_perl_binding_row_and_a_c_propagate_name() {
 #[test]
 fn plain_path_checks_for_a_reference_before_any_record_work() {
     let fast = PM.rfind("push @values, $value;").expect("plain push");
-    let call = PM.find("return propagate_call( $name,").expect("record call");
-    assert!(call < fast, "the record test comes first, in the argument loop");
+    let call = PM
+        .find("return propagate_call( $name,")
+        .expect("record call");
+    assert!(
+        call < fast,
+        "the record test comes first, in the argument loop"
+    );
     assert!(PM.contains("if ref $value"));
     assert!(PM.contains("blessed $item"));
     assert!(PM.contains("would lose correlations") || PM.contains("lose correlations"));
