@@ -10,6 +10,8 @@ function [result, err] = specular_cos_angle(source_height, receiver_height, dist
 %     source_height: scalar or array; unit: metres.
 %     receiver_height: scalar or array; unit: metres.
 %     distance: scalar or array; unit: metres.
+%   A scalar struct with fields value and std_dev may replace any number; the result
+%   is then a struct with value, std_dev and gradient (see docs/matlab.md).
 %   Output: array of the input shape.
 %   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.
 %

@@ -8,6 +8,8 @@ function [result, err] = saturation_pressure_ratio(temperature)
 %   Inputs (real arrays, broadcast; the shape of the first array is kept;
 %   single input calls the single precision export and gives single):
 %     temperature: scalar or array; unit: kelvin.
+%   A scalar struct with fields value and std_dev may replace any number; the result
+%   is then a struct with value, std_dev and gradient (see docs/matlab.md).
 %   Output: array of the input shape.
 %   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.
 %

@@ -4,11 +4,15 @@
 
 typedef int32_t (*rm_shim_fn)(int, const double *, const void *const *,
     const size_t *, double *, rm_outdoorsound_error_detail *);
+typedef int32_t (*rm_prop_fn)(const double *, const double *,
+    rm_outdoorsound_uncertain *, double *, rm_outdoorsound_error_detail *);
 typedef struct {
     const char *name;
     const char *kinds;
     int outputs;
     rm_shim_fn call;
+    rm_prop_fn prop;
+    const char *names;
 } rm_entry;
 
 static int32_t shim_saturation_pressure_ratio(int single, const double *a, const void *const *v,
@@ -35,6 +39,12 @@ static int32_t shim_saturation_pressure_ratio(int single, const double *a, const
     return status;
 }
 
+static int32_t prop_saturation_pressure_ratio(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_saturation_pressure_ratio_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_molar_concentration_water_vapour(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -57,6 +67,12 @@ static int32_t shim_molar_concentration_water_vapour(int single, const double *a
         }
     }
     return status;
+}
+
+static int32_t prop_molar_concentration_water_vapour(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_molar_concentration_water_vapour_propagate(v, s, NULL, out, grad, d);
 }
 
 static int32_t shim_relaxation_frequency_oxygen(int single, const double *a, const void *const *v,
@@ -83,6 +99,12 @@ static int32_t shim_relaxation_frequency_oxygen(int single, const double *a, con
     return status;
 }
 
+static int32_t prop_relaxation_frequency_oxygen(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_relaxation_frequency_oxygen_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_relaxation_frequency_nitrogen(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -105,6 +127,12 @@ static int32_t shim_relaxation_frequency_nitrogen(int single, const double *a, c
         }
     }
     return status;
+}
+
+static int32_t prop_relaxation_frequency_nitrogen(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_relaxation_frequency_nitrogen_propagate(v, s, NULL, out, grad, d);
 }
 
 static int32_t shim_attenuation_coefficient(int single, const double *a, const void *const *v,
@@ -131,6 +159,12 @@ static int32_t shim_attenuation_coefficient(int single, const double *a, const v
     return status;
 }
 
+static int32_t prop_attenuation_coefficient(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_attenuation_coefficient_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_barrier_path_difference(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -153,6 +187,12 @@ static int32_t shim_barrier_path_difference(int single, const double *a, const v
         }
     }
     return status;
+}
+
+static int32_t prop_barrier_path_difference(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_barrier_path_difference_propagate(v, s, NULL, out, grad, d);
 }
 
 static int32_t shim_fresnel_number(int single, const double *a, const void *const *v,
@@ -179,6 +219,12 @@ static int32_t shim_fresnel_number(int single, const double *a, const void *cons
     return status;
 }
 
+static int32_t prop_fresnel_number(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_fresnel_number_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_barrier_attenuation(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -203,6 +249,12 @@ static int32_t shim_barrier_attenuation(int single, const double *a, const void 
     return status;
 }
 
+static int32_t prop_barrier_attenuation(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_barrier_attenuation_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_kurze_anderson_attenuation(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -225,6 +277,12 @@ static int32_t shim_kurze_anderson_attenuation(int single, const double *a, cons
         }
     }
     return status;
+}
+
+static int32_t prop_kurze_anderson_attenuation(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_kurze_anderson_attenuation_propagate(v, s, NULL, out, grad, d);
 }
 
 static int32_t shim_receiver_level(int single, const double *a, const void *const *v,
@@ -275,6 +333,12 @@ static int32_t shim_meteorological_correction(int single, const double *a, const
     return status;
 }
 
+static int32_t prop_meteorological_correction(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_meteorological_correction_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_a_weighted_level(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -322,6 +386,12 @@ static int32_t shim_ground_attenuation_alternative(int single, const double *a, 
     return status;
 }
 
+static int32_t prop_ground_attenuation_alternative(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_ground_attenuation_alternative_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_path_length_difference(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -344,6 +414,12 @@ static int32_t shim_path_length_difference(int single, const double *a, const vo
         }
     }
     return status;
+}
+
+static int32_t prop_path_length_difference(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_path_length_difference_propagate(v, s, NULL, out, grad, d);
 }
 
 static int32_t shim_specular_cos_angle(int single, const double *a, const void *const *v,
@@ -370,6 +446,12 @@ static int32_t shim_specular_cos_angle(int single, const double *a, const void *
     return status;
 }
 
+static int32_t prop_specular_cos_angle(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_specular_cos_angle_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_two_ray_excess_attenuation(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -392,6 +474,12 @@ static int32_t shim_two_ray_excess_attenuation(int single, const double *a, cons
         }
     }
     return status;
+}
+
+static int32_t prop_two_ray_excess_attenuation(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_two_ray_excess_attenuation_propagate(v, s, NULL, out, grad, d);
 }
 
 static int32_t shim_delany_bazley_impedance(int single, const double *a, const void *const *v,
@@ -420,6 +508,12 @@ static int32_t shim_delany_bazley_impedance(int single, const double *a, const v
     return status;
 }
 
+static int32_t prop_delany_bazley_impedance(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_delany_bazley_impedance_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_plane_wave_reflection_coefficient(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -446,6 +540,12 @@ static int32_t shim_plane_wave_reflection_coefficient(int single, const double *
     return status;
 }
 
+static int32_t prop_plane_wave_reflection_coefficient(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_plane_wave_reflection_coefficient_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_ray_radius_of_curvature(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -468,6 +568,12 @@ static int32_t shim_ray_radius_of_curvature(int single, const double *a, const v
         }
     }
     return status;
+}
+
+static int32_t prop_ray_radius_of_curvature(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_ray_radius_of_curvature_propagate(v, s, NULL, out, grad, d);
 }
 
 static int32_t shim_ray_height(int single, const double *a, const void *const *v,
@@ -494,6 +600,12 @@ static int32_t shim_ray_height(int single, const double *a, const void *const *v
     return status;
 }
 
+static int32_t prop_ray_height(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_ray_height_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_shadow_zone_distance(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -516,6 +628,12 @@ static int32_t shim_shadow_zone_distance(int single, const double *a, const void
         }
     }
     return status;
+}
+
+static int32_t prop_shadow_zone_distance(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_shadow_zone_distance_propagate(v, s, NULL, out, grad, d);
 }
 
 static int32_t shim_point_source_level(int single, const double *a, const void *const *v,
@@ -542,6 +660,12 @@ static int32_t shim_point_source_level(int single, const double *a, const void *
     return status;
 }
 
+static int32_t prop_point_source_level(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_point_source_level_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_divergence_between(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -564,6 +688,12 @@ static int32_t shim_divergence_between(int single, const double *a, const void *
         }
     }
     return status;
+}
+
+static int32_t prop_divergence_between(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_divergence_between_propagate(v, s, NULL, out, grad, d);
 }
 
 static int32_t shim_line_source_level(int single, const double *a, const void *const *v,
@@ -590,6 +720,12 @@ static int32_t shim_line_source_level(int single, const double *a, const void *c
     return status;
 }
 
+static int32_t prop_line_source_level(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_line_source_level_propagate(v, s, NULL, out, grad, d);
+}
+
 static int32_t shim_finite_line_source_level(int single, const double *a, const void *const *v,
     const size_t *vn, double *out, rm_outdoorsound_error_detail *d)
 {
@@ -614,34 +750,40 @@ static int32_t shim_finite_line_source_level(int single, const double *a, const 
     return status;
 }
 
+static int32_t prop_finite_line_source_level(const double *v, const double *s,
+    rm_outdoorsound_uncertain *out, double *grad, rm_outdoorsound_error_detail *d)
+{
+    return rm_outdoorsound_finite_line_source_level_propagate(v, s, NULL, out, grad, d);
+}
+
 #define RM_MAX_SLOTS 6
 #define RM_MAX_VECS 2
 static const rm_entry rm_table[] = {
-    {"saturation_pressure_ratio", "s", 1, shim_saturation_pressure_ratio},
-    {"molar_concentration_water_vapour", "sss", 1, shim_molar_concentration_water_vapour},
-    {"relaxation_frequency_oxygen", "ss", 1, shim_relaxation_frequency_oxygen},
-    {"relaxation_frequency_nitrogen", "sss", 1, shim_relaxation_frequency_nitrogen},
-    {"attenuation_coefficient", "ssss", 1, shim_attenuation_coefficient},
-    {"barrier_path_difference", "ppp", 1, shim_barrier_path_difference},
-    {"fresnel_number", "ss", 1, shim_fresnel_number},
-    {"barrier_attenuation", "sssss", 1, shim_barrier_attenuation},
-    {"kurze_anderson_attenuation", "s", 1, shim_kurze_anderson_attenuation},
-    {"receiver_level", "ssv", 1, shim_receiver_level},
-    {"meteorological_correction", "ssss", 1, shim_meteorological_correction},
-    {"a_weighted_level", "vv", 1, shim_a_weighted_level},
-    {"ground_attenuation_alternative", "ss", 1, shim_ground_attenuation_alternative},
-    {"path_length_difference", "sss", 1, shim_path_length_difference},
-    {"specular_cos_angle", "sss", 1, shim_specular_cos_angle},
-    {"two_ray_excess_attenuation", "ssssp", 1, shim_two_ray_excess_attenuation},
-    {"delany_bazley_impedance", "ss", 2, shim_delany_bazley_impedance},
-    {"plane_wave_reflection_coefficient", "ps", 2, shim_plane_wave_reflection_coefficient},
-    {"ray_radius_of_curvature", "sss", 1, shim_ray_radius_of_curvature},
-    {"ray_height", "ssss", 1, shim_ray_height},
-    {"shadow_zone_distance", "ssss", 1, shim_shadow_zone_distance},
-    {"point_source_level", "sss", 1, shim_point_source_level},
-    {"divergence_between", "ss", 1, shim_divergence_between},
-    {"line_source_level", "ss", 1, shim_line_source_level},
-    {"finite_line_source_level", "ssss", 1, shim_finite_line_source_level},
+    {"saturation_pressure_ratio", "s", 1, shim_saturation_pressure_ratio, prop_saturation_pressure_ratio, "temperature"},
+    {"molar_concentration_water_vapour", "sss", 1, shim_molar_concentration_water_vapour, prop_molar_concentration_water_vapour, "relative_humidity,temperature,pressure"},
+    {"relaxation_frequency_oxygen", "ss", 1, shim_relaxation_frequency_oxygen, prop_relaxation_frequency_oxygen, "molar_concentration,pressure"},
+    {"relaxation_frequency_nitrogen", "sss", 1, shim_relaxation_frequency_nitrogen, prop_relaxation_frequency_nitrogen, "molar_concentration,temperature,pressure"},
+    {"attenuation_coefficient", "ssss", 1, shim_attenuation_coefficient, prop_attenuation_coefficient, "frequency,temperature,relative_humidity,pressure"},
+    {"barrier_path_difference", "ppp", 1, shim_barrier_path_difference, prop_barrier_path_difference, "source_re,source_im,edge_re,edge_im,receiver_re,receiver_im"},
+    {"fresnel_number", "ss", 1, shim_fresnel_number, prop_fresnel_number, "path_difference,wavelength"},
+    {"barrier_attenuation", "sssss", 1, shim_barrier_attenuation, prop_barrier_attenuation, "path_difference,wavelength,c2,c3,meteorological_factor"},
+    {"kurze_anderson_attenuation", "s", 1, shim_kurze_anderson_attenuation, prop_kurze_anderson_attenuation, "fresnel_number"},
+    {"receiver_level", "ssv", 1, shim_receiver_level, NULL, ""},
+    {"meteorological_correction", "ssss", 1, shim_meteorological_correction, prop_meteorological_correction, "c0,source_height,receiver_height,distance"},
+    {"a_weighted_level", "vv", 1, shim_a_weighted_level, NULL, ""},
+    {"ground_attenuation_alternative", "ss", 1, shim_ground_attenuation_alternative, prop_ground_attenuation_alternative, "mean_height,distance"},
+    {"path_length_difference", "sss", 1, shim_path_length_difference, prop_path_length_difference, "source_height,receiver_height,distance"},
+    {"specular_cos_angle", "sss", 1, shim_specular_cos_angle, prop_specular_cos_angle, "source_height,receiver_height,distance"},
+    {"two_ray_excess_attenuation", "ssssp", 1, shim_two_ray_excess_attenuation, prop_two_ray_excess_attenuation, "source_height,receiver_height,distance,wavenumber,reflection_re,reflection_im"},
+    {"delany_bazley_impedance", "ss", 2, shim_delany_bazley_impedance, prop_delany_bazley_impedance, "frequency,flow_resistivity"},
+    {"plane_wave_reflection_coefficient", "ps", 2, shim_plane_wave_reflection_coefficient, prop_plane_wave_reflection_coefficient, "impedance_re,impedance_im,cos_angle"},
+    {"ray_radius_of_curvature", "sss", 1, shim_ray_radius_of_curvature, prop_ray_radius_of_curvature, "sound_speed,gradient,launch_angle"},
+    {"ray_height", "ssss", 1, shim_ray_height, prop_ray_height, "sound_speed,gradient,launch_angle,distance"},
+    {"shadow_zone_distance", "ssss", 1, shim_shadow_zone_distance, prop_shadow_zone_distance, "source_height,receiver_height,sound_speed,gradient"},
+    {"point_source_level", "sss", 1, shim_point_source_level, prop_point_source_level, "sound_power_level,directivity_factor,distance"},
+    {"divergence_between", "ss", 1, shim_divergence_between, prop_divergence_between, "reference_distance,distance"},
+    {"line_source_level", "ss", 1, shim_line_source_level, prop_line_source_level, "sound_power_level,distance"},
+    {"finite_line_source_level", "ssss", 1, shim_finite_line_source_level, prop_finite_line_source_level, "sound_power_level,distance,start,end"},
 };
 #define RM_TABLE_COUNT (sizeof(rm_table) / sizeof(rm_table[0]))
 #endif

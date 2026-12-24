@@ -11,6 +11,8 @@ function [result, err] = ray_height(sound_speed, gradient, launch_angle, distanc
 %     gradient: scalar or array; unit: see docs/c-api.md.
 %     launch_angle: scalar or array; unit: see docs/c-api.md.
 %     distance: scalar or array; unit: metres.
+%   A scalar struct with fields value and std_dev may replace any number; the result
+%   is then a struct with value, std_dev and gradient (see docs/matlab.md).
 %   Output: array of the input shape.
 %   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.
 %
