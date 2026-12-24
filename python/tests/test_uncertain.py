@@ -5,12 +5,15 @@ from __future__ import annotations
 import ast
 import inspect
 import math
+import subprocess
+import sys
 import warnings
 from itertools import starmap
 from pathlib import Path
 
 import pyrmathoutdoorsound as ods
 import pytest
+from pyrmathoutdoorsound._uncertain import unavailable
 
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "tests" / "data" / "uncertain_reference.tsv"
@@ -22,6 +25,7 @@ class Lin:
     """A small offline uncertain number: a value plus a linear form of independent variables."""
 
     def __init__(self, nominal: float, terms: dict[int, float]) -> None:
+        """Store the value and its linear terms."""
         self.nominal = nominal
         self.terms = terms
 
@@ -32,18 +36,18 @@ class Lin:
         _SD[key] = std_dev
         made = cls(nominal, {key: 1.0})
         if not 0.0 <= std_dev < math.inf:
-            made.bad = std_dev  # pyright: ignore
+            made.bad = std_dev  # pyright: ignore  # noqa: PGH003
         return made
 
     @property
     def std_dev(self) -> float:
         """The standard deviation."""
         if hasattr(self, "bad"):
-            return self.bad  # pyright: ignore
+            return self.bad  # pyright: ignore  # noqa: PGH003
         return math.sqrt(sum(abs(c * _SD[k]) ** 2 for k, c in self.terms.items()))
 
     def covariance(self, other: Lin) -> float:
-        """The covariance with another number."""
+        """Return the covariance with another number."""
         return sum(
             c * other.terms.get(k, 0.0) * _SD[k] ** 2 for k, c in self.terms.items()
         )
@@ -52,6 +56,7 @@ class Lin:
         return other if isinstance(other, Lin) else Lin(other, {})  # type: ignore[arg-type]
 
     def __add__(self, other: object) -> Lin:
+        """Support the operator."""
         o = self._lin(other)
         keys = self.terms.keys() | o.terms.keys()
         terms = {k: self.terms.get(k, 0.0) + o.terms.get(k, 0.0) for k in keys}
@@ -60,15 +65,19 @@ class Lin:
     __radd__ = __add__
 
     def __neg__(self) -> Lin:
+        """Support the operator."""
         return Lin(-self.nominal, {k: -c for k, c in self.terms.items()})
 
     def __sub__(self, other: object) -> Lin:
+        """Support the operator."""
         return self + (-self._lin(other))
 
     def __rsub__(self, other: object) -> Lin:
+        """Support the operator."""
         return self._lin(other) + (-self)
 
     def __mul__(self, scale: float) -> Lin:
+        """Support the operator."""
         return Lin(self.nominal * scale, {k: c * scale for k, c in self.terms.items()})
 
     __rmul__ = __mul__
@@ -99,7 +108,7 @@ REAL_ROWS = [r for r in reference_rows() if "." not in r[0] and r[0] not in SPEC
 
 def test_plain_calls_unchanged() -> None:
     """Given plain inputs, then names, signatures and bits are those of the native module."""
-    native = ods._native_pyo3  # pyright: ignore
+    native = ods._native_pyo3  # pyright: ignore  # noqa: PGH003, SLF001
     for name in ods.__all__:
         function = getattr(ods, name)
         if (
@@ -126,7 +135,8 @@ def test_plain_path_does_not_inspect_attributes() -> None:
     class Trap(float):
         @property
         def nominal(self) -> float:
-            raise AssertionError("nominal inspected")
+            message = "nominal inspected"
+            raise AssertionError(message)
 
     assert ods.line_source_level(Trap(90.0), 10.0) == ods.line_source_level(90.0, 10.0)
     assert "pyrmathuncertain" not in ods.__dict__
@@ -170,10 +180,10 @@ def test_points_and_complex_arguments() -> None:
         if name == "two_ray_excess_attenuation":
             xs = list(starmap(Lin.var, zip(values[:4], sds[:4], strict=True)))
             reflection = complex(values[4], values[5])
-            got = ods.two_ray_excess_attenuation(*xs, reflection)  # pyright: ignore
+            got = ods.two_ray_excess_attenuation(*xs, reflection)  # pyright: ignore  # noqa: PGH003
             assert (
                 got.nominal
-                == ods.two_ray_excess_attenuation(  # pyright: ignore
+                == ods.two_ray_excess_attenuation(  # pyright: ignore  # noqa: PGH003
                     *values[:4], reflection
                 )
             )
@@ -239,13 +249,11 @@ def test_near_limit_warning_and_unavailable() -> None:
     assert issubclass(ods.NearLimitWarning, UserWarning)
     with pytest.warns(ods.NearLimitWarning) as caught:
         ods.point_source_level(90.0, 1.0, Lin.var(0.15, 0.1))
-    assert caught[0].message.input == "distance"  # pyright: ignore
+    assert caught[0].message.input == "distance"  # pyright: ignore  # noqa: PGH003
     assert "distance" in str(caught[0].message)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         ods.point_source_level(90.0, 1.0, Lin.var(10.0, 0.1))
-    from pyrmathoutdoorsound._uncertain import unavailable
-
     assert unavailable({"im": "no slope"}) == "im: unavailable (no slope)"
     with pytest.raises(ods.NoValueError) as info:
         ods.shadow_zone_distance(Lin.var(0.0, 0.1), 1.0, 340.0, -0.1)
@@ -257,8 +265,8 @@ def test_arrays_reject_uncertain_elements() -> None:
     with pytest.raises(ods.UncertainInputError, match="attenuations"):
         ods.receiver_level(90.0, 0.0, [Lin.var(1.0, 0.1)])
     with pytest.raises(TypeError, match="band_levels"):
-        ods.a_weighted_level([Lin.var(60.0, 1.0)], [0.0])  # pyright: ignore
-    assert ods.a_weighted_level([60.0], [0.0]) == ods._native_pyo3.a_weighted_level(  # pyright: ignore
+        ods.a_weighted_level([Lin.var(60.0, 1.0)], [0.0])  # pyright: ignore  # noqa: PGH003
+    assert ods.a_weighted_level([60.0], [0.0]) == ods._native_pyo3.a_weighted_level(  # pyright: ignore  # noqa: PGH003, SLF001
         [60.0], [0.0]
     )
 
@@ -276,7 +284,7 @@ def test_stub_overloads_plain_first() -> None:
     for name, nodes in by_name.items():
         assert len(nodes) == 2, name
         assert all(
-            ast.unparse(a.annotation)  # pyright: ignore
+            ast.unparse(a.annotation)  # pyright: ignore  # noqa: PGH003
             in ("float", "complex", "Iterable[float]", "_PlainPoint")
             for a in nodes[0].args.args
         ), name
@@ -288,12 +296,9 @@ def test_stub_overloads_plain_first() -> None:
 
 def test_stub_generator_is_idempotent() -> None:
     """Given the generator, when run on its own output, then the stub does not change."""
-    import subprocess
-    import sys
-
     stub = ROOT / "python" / "pyrmathoutdoorsound" / "__init__.pyi"
     before = stub.read_text(encoding="utf-8")
-    done = subprocess.run(
+    done = subprocess.run(  # noqa: S603
         [sys.executable, "-I", str(ROOT / "tools" / "gen_python_stubs.py"), "--check"],
         check=False,
         capture_output=True,

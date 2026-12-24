@@ -46,9 +46,12 @@ def test_wheel_contents() -> None:
     package = {name for name in files if name.startswith(f"{PACKAGE}/")}
     native = {name for name in package if name.startswith(f"{PACKAGE}/_native_pyo3.")}
     assert len(native) == 1, sorted(files)
-    rest = {f"{PACKAGE}/{name}" for name in ("__init__.py", "_uncertain.py", "__init__.pyi", "py.typed")}
+    names = ("__init__.py", "_uncertain.py", "__init__.pyi", "py.typed")
+    rest = {f"{PACKAGE}/{name}" for name in names}
     assert package - native == rest
-    assert all(name.startswith(f"{PACKAGE}-") for name in files - package), sorted(files)
+    assert all(name.startswith(f"{PACKAGE}-") for name in files - package), sorted(
+        files
+    )
 
 
 def test_licence_is_mit_only() -> None:
@@ -60,7 +63,10 @@ def test_licence_is_mit_only() -> None:
         licences = [name for name in wheel.namelist() if "LICENSE" in name]
         assert len(licences) == 1, licences
         text = wheel.read(licences[0]).decode("utf-8")
-    assert text.splitlines() == (ROOT / "LICENSE-MIT").read_text(encoding="utf-8").splitlines()
+    assert (
+        text.splitlines()
+        == (ROOT / "LICENSE-MIT").read_text(encoding="utf-8").splitlines()
+    )
     assert metadata.get_all("Requires-Dist") is None
 
 

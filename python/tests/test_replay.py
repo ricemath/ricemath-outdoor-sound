@@ -88,7 +88,9 @@ def test_every_fixture_row_is_in_the_results() -> None:
     fixtures = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
     for precision, file in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
         text = (fixtures / file).read_text(encoding="utf-8")
-        data = [line.split("\t") for line in text.splitlines() if not line.startswith("#")][1:]
+        data = [
+            line.split("\t") for line in text.splitlines() if not line.startswith("#")
+        ][1:]
         want = [(f[0], f[1], f[2]) for f in data]
         found = [r for r in rows if r.precision == precision]
         assert [(r.name, r.variant) for r in found] == [(f[0], f[1]) for f in want]
@@ -99,8 +101,14 @@ def test_every_fixture_row_is_in_the_results() -> None:
 def test_fixture_rows_replay_with_equal_bits() -> None:
     """Given each row, when Python calls the function, then bits and error text are equal."""
     rows = read_rows()
-    failures = [f"{row}: got {got}" for row in rows if (got := call(row)) != (row.bits, row.error)]
-    assert not failures, f"{len(failures)} differences (first ten):\n" + "\n".join(failures[:10])
+    failures = [
+        f"{row}: got {got}"
+        for row in rows
+        if (got := call(row)) != (row.bits, row.error)
+    ]
+    assert not failures, f"{len(failures)} differences (first ten):\n" + "\n".join(
+        failures[:10]
+    )
 
 
 def test_threads_equal_serial() -> None:
