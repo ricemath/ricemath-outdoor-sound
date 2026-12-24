@@ -27,11 +27,14 @@ package Ricemath_Outdoor_Sound.Spreading with SPARK_Mode => Off is
    --  Gradient order: the arguments. Native derivatives; no jump, no seam.
    function Point_Source_Level
      (Sound_Power_Level, Directivity_Factor, Distance : U.Measured;
-      Correlation : U.Matrix := U.Identity (3)) return U.Measured_Result;
+      Correlation                                     : U.Matrix :=
+        U.Identity (3)) return U.Measured_Result;
    function Divergence_Between
      (Reference_Distance, Distance : U.Measured;
-      Correlation : U.Matrix := U.Identity (2)) return U.Measured_Result;
+      Correlation                  : U.Matrix := U.Identity (2))
+      return U.Measured_Result;
    function Line_Source_Level
      (Sound_Power_Level, Distance : U.Measured;
-      Correlation : U.Matrix := U.Identity (2)) return U.Measured_Result;
+      Correlation                 : U.Matrix := U.Identity (2))
+      return U.Measured_Result;
 end Ricemath_Outdoor_Sound.Spreading;

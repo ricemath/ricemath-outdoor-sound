@@ -54,12 +54,21 @@ package body Ricemath_Outdoor_Sound.Uncertain is
    begin
       if R.Kind = Invalid_Input then
          return
-           (Invalid_Input, 0, R.Name_Length, R.Reason_Length,
-            (Invalid_Input, R.Name_Length, R.Reason_Length,
-             R.Fault.Reason, R.Fault.Name));
+           (Invalid_Input,
+            0,
+            R.Name_Length,
+            R.Reason_Length,
+            (Invalid_Input,
+             R.Name_Length,
+             R.Reason_Length,
+             R.Fault.Reason,
+             R.Fault.Name));
       end if;
       return
-        (No_Value, 0, 0, R.Reason_Length,
+        (No_Value,
+         0,
+         0,
+         R.Reason_Length,
          (No_Value, 0, R.Reason_Length, R.Fault.Reason));
    end Failure;
 
@@ -120,18 +129,17 @@ package body Ricemath_Outdoor_Sound.Uncertain is
                Variance :=
                  Variance
                  + R
-                   * (Grad (I) * Inputs (I).Std_Dev
+                   * (Grad (I)
+                      * Inputs (I).Std_Dev
                       * (Grad (J) * Inputs (J).Std_Dev));
             end;
          end loop;
       end loop;
       if Variance < 0.0 then
          return
-           Invalid_Result
-             ("correlation", "must be positive semidefinite");
+           Invalid_Result ("correlation", "must be positive semidefinite");
       elsif not H.Is_Finite (Variance) then
-         return
-           Failure (API.Missing ("the std_dev is not a finite value"));
+         return Failure (API.Missing ("the std_dev is not a finite value"));
       end if;
       for I in 1 .. N loop
          if Positive_Only (I) > 0.0

@@ -7,6 +7,7 @@ with Ricemath_Outdoor_Sound.Spreading;
 --  Checks the measured overloads of the spreading functions against
 --  tests/data/uncertain_reference.tsv, and the error and note rules.
 --  IEEE arithmetic and IO are outside SPARK proof.
+
 procedure Measured_Spreading_Test with SPARK_Mode => Off is
    use Ricemath_Outdoor_Sound;
    package S is new Spreading (Long_Float, Double);
@@ -26,10 +27,14 @@ procedure Measured_Spreading_Test with SPARK_Mode => Off is
    is (abs (A - B) <= 1.0E-12 * (1.0 + abs B));
 
    procedure Compare
-     (Name : String; Got : Measured_Result; G : Fixtures.Fields.Vector;
+     (Name : String;
+      Got  : Measured_Result;
+      G    : Fixtures.Fields.Vector;
       Sd   : Long_Float);
    procedure Compare
-     (Name : String; Got : Measured_Result; G : Fixtures.Fields.Vector;
+     (Name : String;
+      Got  : Measured_Result;
+      G    : Fixtures.Fields.Vector;
       Sd   : Long_Float) is
    begin
       Check (Got.Kind = Success, Name);
@@ -45,9 +50,9 @@ procedure Measured_Spreading_Test with SPARK_Mode => Off is
 
    procedure Reference;
    procedure Reference is
-      T     : constant Fixtures.Table :=
+      T    : constant Fixtures.Table :=
         Fixtures.Read ("tests/data/uncertain_reference.tsv");
-      Seen  : Natural := 0;
+      Seen : Natural := 0;
    begin
       for Row of T.Rows loop
          declare
