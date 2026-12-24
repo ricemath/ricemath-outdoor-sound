@@ -59,6 +59,7 @@ jobs:
               ;;
             *apple-darwin)
               arch=${TARGET%%-*}
+              if [ "$arch" = aarch64 ]; then arch=arm64; fi
               cc -arch "$arch" -std=c99 -Wall -Wextra -Werror -I "$STAGE/include" capi/examples/example.c "$STAGE/lib/$STATIC" -o "$RUNNER_TEMP/smoke-static"
               cc -arch "$arch" -std=c99 -Wall -Wextra -Werror -I "$STAGE/include" capi/examples/example.c "$STAGE/lib/$SHARED" -o "$RUNNER_TEMP/smoke-shared"
               if [ "$(uname -m)" = "$arch" ]; then
