@@ -111,6 +111,26 @@ console.log(m.f64.saturationPressureRatio(293.15));
 console.log(m.f64.delanyBazleyImpedance(1000, 20000));
 ```
 
+## Numbers with an uncertainty
+
+The plain calls do not change. The module has two more exports, `rm_outdoorsound_wasm_propagate` and `rm_outdoorsound_wasm_propagate_f32`, and the queries `rm_outdoorsound_wasm_propagate_inputs` and `rm_outdoorsound_wasm_propagate_outputs`. They call the `_propagate` functions of the C API. The list holds N values, N standard deviations and, optionally, the N by N correlation matrix (row-major). Each output writes `value`, `std_dev`, the C note and N gradient numbers. `receiver_level` and `a_weighted_level` have no uncertainty form.
+
+In JavaScript, a plain call comes first and a call with `{ value, stdDev }` records follows:
+
+```js
+const plain = m.f64.divergenceBetween(1, 10);
+const u = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 });
+// u.value, u.stdDev, u.gradient, u.warnings, u.unavailable
+```
+
+The inputs are independent. The last argument `{ correlation }` gives the matrix, and the variance uses the gradient: the sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * correlation[i][j]`:
+
+```js
+const c = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 }, { correlation: [[1, 0.8], [0.8, 1]] });
+```
+
+The core decides the range, corner, jump and unavailable-output semantics. A near limit gives `warnings` and `console.warn`. A RiceMath `Uncertain` object is rejected because its correlations would be lost. `node wasm/tests/uncertain.mjs` checks the wrapper against `tests/data/uncertain_reference.tsv`.
+
 ## Tests and proof of equal bits
 
 `tools/gate.sh` requires Node and the `wasm32-unknown-unknown` target, builds the
