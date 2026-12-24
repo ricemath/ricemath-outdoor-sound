@@ -126,7 +126,10 @@ func TestSmoothReferenceParity(t *testing.T) {
 		}
 		seen[c[0]] = true
 		v, s, g := nums(t, c[1]), nums(t, c[2]), nums(t, c[3])
-		sd, _ := strconv.ParseFloat(c[4], 64)
+		sd, perr := strconv.ParseFloat(c[4], 64)
+		if perr != nil {
+			t.Fatalf("bad standard deviation %q: %v", c[4], perr)
+		}
 		p, err := f(v, s, nil)
 		if err != nil {
 			t.Fatalf("%s: %v", c[0], err)

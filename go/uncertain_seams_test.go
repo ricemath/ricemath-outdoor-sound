@@ -10,7 +10,10 @@ import (
 func TestSeamPlainBitsAndSides(t *testing.T) {
 	// Far from the seam: the plain bits and the active side gradient, no warning.
 	u, err := MeteorologicalCorrectionU(Exact(340.0), Exact(2.0), Exact(1.5), Measured[float64]{Value: 100, StdDev: 1})
-	plain, _ := MeteorologicalCorrection(340.0, 2.0, 1.5, 100.0)
+	plain, perr := MeteorologicalCorrection(340.0, 2.0, 1.5, 100.0)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	if err != nil || math.Float64bits(u.Value) != math.Float64bits(plain) || u.Warning != nil {
 		t.Fatalf("%v %v", u, err)
 	}
@@ -93,7 +96,10 @@ func TestSeamGroundAlternativeAndCorrelation(t *testing.T) {
 	d := 100.0
 	h := 4.8 / ((2.0 / d) * (17 + 300/d))
 	n, err := GroundAttenuationAlternativePropagate([]float64{h, d}, []float64{0.01, 0.1}, nil)
-	plain, _ := GroundAttenuationAlternative(h, d)
+	plain, perr := GroundAttenuationAlternative(h, d)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	if err != nil || n.Output.Warning == nil || n.Output.Warning.Kind != NearLimit ||
 		math.Float64bits(n.Output.Value) != math.Float64bits(plain) {
 		t.Fatalf("%v %v", n, err)
@@ -116,7 +122,10 @@ func TestSeamGroundAlternativeAndCorrelation(t *testing.T) {
 
 func TestSeamKurzeAnderson(t *testing.T) {
 	u, err := KurzeAndersonAttenuationU(Measured[float64]{Value: 2, StdDev: 0.1})
-	plain, _ := KurzeAndersonAttenuation(2.0)
+	plain, perr := KurzeAndersonAttenuation(2.0)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	if err != nil || u.Warning != nil || u.StdDev <= 0 || math.Float64bits(u.Value) != math.Float64bits(plain) {
 		t.Fatalf("%v %v", u, err)
 	}
@@ -128,8 +137,11 @@ func TestSeamKurzeAnderson(t *testing.T) {
 	// The slope matches a central difference on the plain call.
 	for _, x := range []float64{0.0005, 0.01, 0.5, 3} {
 		h := x * 1e-6
-		a, _ := KurzeAndersonAttenuation(x + h)
-		b, _ := KurzeAndersonAttenuation(x - h)
+		a, aerr := KurzeAndersonAttenuation(x + h)
+		b, berr := KurzeAndersonAttenuation(x - h)
+		if aerr != nil || berr != nil {
+			t.Fatal(aerr, berr)
+		}
 		if num := (a - b) / (2 * h); math.Abs(num-kurzeSlope(x)) > 1e-4*math.Max(1, math.Abs(num)) {
 			t.Errorf("slope at %v: %v vs %v", x, kurzeSlope(x), num)
 		}

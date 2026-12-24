@@ -2,47 +2,58 @@
 
 Run from the repository root: python3 -I csharp/tools/generate.py
 """
+import pathlib
 import re
 
-H = open('capi/include/ricemath_outdoorsound.h').read()
+HEADER = pathlib.Path("capi/include/ricemath_outdoorsound.h")
+H = HEADER.read_text(encoding="utf-8")
+DECL = (
+    r"((?:/\*[^\n]*\*/\n)?)(int32_t|const char \*) (rm_outdoorsound_(\w+))\(([^;]*)\);"
+)
 decls = []
-for m in re.finditer(r'((?:/\*[^\n]*\*/\n)?)(int32_t|const char \*) (rm_outdoorsound_(\w+))\(([^;]*)\);', H):
-    doc = m.group(1)[3:-3].strip() if m.group(1) else ''
+for m in re.finditer(DECL, H):
+    doc = m.group(1)[3:-3].strip() if m.group(1) else ""
     ret, sym, name, ps = m.group(2), m.group(3), m.group(4), m.group(5)
     params = []
-    if ps.strip() != 'void':
-        for p in ps.split(','):
-            p = p.strip()
-            t, n = p.rsplit(' ', 1)
-            if n.startswith('*'):
-                t += ' *'
-            params.append((t.strip(), n.strip('* ')))
-    decls.append(dict(doc=doc, ret=ret, sym=sym, name=name, params=params))
+    if ps.strip() != "void":
+        for raw in ps.split(","):
+            p = raw.strip()
+            t, n = p.rsplit(" ", 1)
+            if n.startswith("*"):
+                t += " *"
+            params.append((t.strip(), n.strip("* ")))
+    decls.append({"doc": doc, "ret": ret, "sym": sym, "name": name, "params": params})
 
 
-def pas(n):
-    return ''.join(w.capitalize() for w in n.split('_'))
+def pas(n: str) -> str:
+    """Return the PascalCase form of a snake_case name."""
+    return "".join(w.capitalize() for w in n.split("_"))
 
 
-def cam(n):
+def cam(n: str) -> str:
+    """Return the camelCase form of a snake_case name."""
     p = pas(n)
     return p[0].lower() + p[1:]
 
 
-FIXED2 = {'source', 'edge', 'receiver', 'reflection', 'impedance'}
-core = [d for d in decls if d['params'] and d['params'][-1][1] == 'detail']
+FIXED2 = {"source", "edge", "receiver", "reflection", "impedance"}
+core = [d for d in decls if d["params"] and d["params"][-1][1] == "detail"]
 native = []
 pub = []
 rep64 = []
 rep32 = []
 for d in core:
-    f32 = d['name'].endswith('_f32')
-    base = d['name'][:-4] if f32 else d['name']
-    ft = 'float' if f32 else 'double'
-    ps = d['params']
+    f32 = d["name"].endswith("_f32")
+    base = d["name"][:-4] if f32 else d["name"]
+    ft = "float" if f32 else "double"
+    ps = d["params"]
     outt = ps[-2][0]
-    res = {'double *': 'double', 'float *': 'float', 'rm_outdoorsound_complex *': 'Complex',
-           'rm_outdoorsound_complex_f32 *': 'ComplexF32'}[outt]
+    res = {
+        "double *": "double",
+        "float *": "float",
+        "rm_outdoorsound_complex *": "Complex",
+        "rm_outdoorsound_complex_f32 *": "ComplexF32",
+    }[outt]
     nat = []
     call = []
     wrap = []
@@ -50,65 +61,77 @@ for d in core:
     slices = []
     ins = ps[:-2]
     for i, (t, n) in enumerate(ins):
-        if n.endswith('_len'):
+        if n.endswith("_len"):
             continue
         c = cam(n)
-        if '*' in t:
-            nat.append('in %s %s' % (ft, c))
-            wrap.append('ReadOnlySpan<%s> %s' % (ft, c))
+        if "*" in t:
+            nat.append(f"in {ft} {c}")
+            wrap.append(f"ReadOnlySpan<{ft}> {c}")
             if n in FIXED2:
-                pre.append('if (%s.Length != 2) throw new ArgumentException("%s must hold exactly 2 values.", nameof(%s));' % (c, c, c))
-                call.append('in MemoryMarshal.GetReference(%s)' % c)
+                pre.append(
+                    f'if ({c}.Length != 2) throw new ArgumentException('
+                    f'"{c} must hold exactly 2 values.", nameof({c}));'
+                )
+                call.append(f"in MemoryMarshal.GetReference({c})")
             else:
                 nxt = cam(ins[i + 1][1])
-                nat.append('nuint %s' % nxt)
-                pre.append('ReadOnlySpan<%s> %sSafe = %s.IsEmpty ? Pinned%s : %s;' % (ft, c, c, ft.capitalize(), c))
-                call.append('in MemoryMarshal.GetReference(%sSafe)' % c)
-                call.append('(nuint)%s.Length' % c)
+                nat.append(f"nuint {nxt}")
+                pre.append(
+                    f"ReadOnlySpan<{ft}> {c}Safe = {c}.IsEmpty ? Pinned{ft.capitalize()} : {c};"
+                )
+                call.append(f"in MemoryMarshal.GetReference({c}Safe)")
+                call.append(f"(nuint){c}.Length")
                 slices.append(n)
         else:
-            nat.append('%s %s' % (ft, c))
-            wrap.append('%s %s' % (ft, c))
+            nat.append(f"{ft} {c}")
+            wrap.append(f"{ft} {c}")
             call.append(c)
-    nat += ['out %s result' % res, 'out ErrorDetail detail']
-    native.append('    [LibraryImport(Lib, EntryPoint = "%s")]\n    internal static partial int %s(%s);\n' % (d['sym'], pas(d['name']), ', '.join(nat)))
-    pub.append('''    /// <summary>%s</summary>
-    public static %s %s(%s)
-    {
-%s
-        int status = Native.%s(%s);
+    nat += [f"out {res} result", "out ErrorDetail detail"]
+    native.append(
+        f'    [LibraryImport(Lib, EntryPoint = "{d["sym"]}")]\n'
+        f"    internal static partial int {pas(d['name'])}({', '.join(nat)});\n"
+    )
+    pre_text = "\n".join("        " + x for x in pre)
+    call_text = ", ".join([*call, f"out {res} result", "out ErrorDetail detail"])
+    pub.append(
+        f"""    /// <summary>{d["doc"]}</summary>
+    public static {res} {pas(base)}({", ".join(wrap)})
+    {{
+{pre_text}
+        int status = Native.{pas(d["name"])}({call_text});
         if (status != 0) throw OutdoorSoundException.From(status, in detail);
         return result;
-    }
-''' % (d['doc'], res, pas(base), ', '.join(wrap), '\n'.join('        ' + x for x in pre), pas(d['name']),
-       ', '.join(call + ['out %s result' % res, 'out ErrorDetail detail'])))
+    }}
+"""
+    )
     k = 0
     args = []
     nsl = len(slices)
-    for i, (t, n) in enumerate(ins):
-        if n.endswith('_len'):
+    for t, n in ins:
+        if n.endswith("_len"):
             continue
-        if '*' in t:
+        if "*" in t:
             if n in FIXED2:
-                args.append('a.AsSpan(%d, 2)' % k)
+                args.append(f"a.AsSpan({k}, 2)")
                 k += 2
             else:
                 idx = slices.index(n)
                 if nsl == 1:
-                    args.append('a.AsSpan(%d)' % k)
+                    args.append(f"a.AsSpan({k})")
                 elif idx == 0:
-                    args.append('a.AsSpan(0, a.Length / 2)')
+                    args.append("a.AsSpan(0, a.Length / 2)")
                 else:
-                    args.append('a.AsSpan(a.Length / 2)')
+                    args.append("a.AsSpan(a.Length / 2)")
         else:
-            args.append('a[%d]' % k)
+            args.append(f"a[{k}]")
             k += 1
-    cl = 'OutdoorSound.%s(%s)' % (pas(base), ', '.join(args))
-    if res.startswith('Complex'):
-        cl = 'Part(v, %s)' % cl
-    (rep32 if f32 else rep64).append('        ["%s"] = (v, a) => (double)%s,' % (base, cl))
+    cl = f"OutdoorSound.{pas(base)}({', '.join(args)})"
+    if res.startswith("Complex"):
+        cl = f"Part(v, {cl})"
+    (rep32 if f32 else rep64).append(f'        ["{base}"] = (v, a) => (double){cl},')
 
-open('csharp/src/Native.g.cs', 'w').write('''// <auto-generated/> from capi/include/ricemath_outdoorsound.h
+pathlib.Path("csharp/src/Native.g.cs").write_text(
+    """// <auto-generated/> from capi/include/ricemath_outdoorsound.h
 using System.Runtime.InteropServices;
 
 namespace RiceMath.OutdoorSound;
@@ -117,15 +140,20 @@ internal static partial class Native
 {
     internal const string Lib = "ricemath_outdoor_sound_capi";
 
-''' + '\n'.join(native) + '''
+"""
+    + "\n".join(native)
+    + """
     [LibraryImport(Lib, EntryPoint = "rm_outdoorsound_error_kind_name")]
     internal static partial nint ErrorKindName(int code);
 
     [LibraryImport(Lib, EntryPoint = "rm_outdoorsound_version")]
     internal static partial nint Version();
 }
-''')
-open('csharp/src/OutdoorSound.g.cs', 'w').write('''// <auto-generated/> from capi/include/ricemath_outdoorsound.h
+""",
+    encoding="utf-8",
+)
+pathlib.Path("csharp/src/OutdoorSound.g.cs").write_text(
+    """// <auto-generated/> from capi/include/ricemath_outdoorsound.h
 using System.Runtime.InteropServices;
 
 namespace RiceMath.OutdoorSound;
@@ -136,29 +164,39 @@ public static partial class OutdoorSound
     private static readonly double[] PinnedDouble = new double[1];
     private static readonly float[] PinnedFloat = new float[1];
 
-''' + '\n'.join(pub) + '}\n')
+"""
+    + "\n".join(pub)
+    + "}\n",
+    encoding="utf-8",
+)
 
 
-def mk(name, rows, ft):
-    return '''// <auto-generated/> from capi/include/ricemath_outdoorsound.h
+def mk(name: str, rows: list[str], ft: str) -> str:
+    """Return the text of one generated replay table class."""
+    body = "\n".join(rows)
+    return f"""// <auto-generated/> from capi/include/ricemath_outdoorsound.h
 using RiceMath.OutdoorSound;
 
 namespace RiceMath.OutdoorSound.Tests;
 
-internal static class %s
-{
+internal static class {name}
+{{
     private static double Part(string v, Complex z) => v == "re" ? z.Re : z.Im;
 
     private static double Part(string v, ComplexF32 z) => v == "re" ? z.Re : z.Im;
 
-    internal static readonly Dictionary<string, Func<string, %s[], double>> Functions = new()
-    {
-%s
-    };
-}
-''' % (name, ft, '\n'.join(rows))
+    internal static readonly Dictionary<string, Func<string, {ft}[], double>> Functions = new()
+    {{
+{body}
+    }};
+}}
+"""
 
 
-open('csharp/tests/ReplayTable64.g.cs', 'w').write(mk('ReplayTable64', rep64, 'double'))
-open('csharp/tests/ReplayTable32.g.cs', 'w').write(mk('ReplayTable32', rep32, 'float'))
-print(len(core), 'core;', len(decls) - len(core), 'queries')
+pathlib.Path("csharp/tests/ReplayTable64.g.cs").write_text(
+    mk("ReplayTable64", rep64, "double"), encoding="utf-8"
+)
+pathlib.Path("csharp/tests/ReplayTable32.g.cs").write_text(
+    mk("ReplayTable32", rep32, "float"), encoding="utf-8"
+)
+print(len(core), "core;", len(decls) - len(core), "queries")
