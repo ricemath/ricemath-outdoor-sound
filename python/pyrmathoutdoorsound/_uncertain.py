@@ -42,18 +42,18 @@ def unavailable(reasons: dict[str, str]) -> str:
     return "; ".join(f"{field}: unavailable ({reason})" for field, reason in reasons.items())
 
 
-def _flatten(name: str, value: object, inputs: list, labels: list) -> None:
+def _flatten(name: str, value: object, inputs: list, labels: list, error: Exception) -> None:
     """Append the real inputs of one argument."""
     if name in _ARRAYS:
         for item in value:  # type: ignore[attr-defined]
             if is_uncertain(item):
                 msg = f"argument `{name}`: uncertain elements are not accepted in an array"
                 raise UncertainInputError(msg)
-        raise TypeError(f"argument `{name}` is not valid")
+        raise error
     if name in _POINTS:
         pair = list(value)  # type: ignore[call-overload]
         if len(pair) != 2:
-            raise TypeError(f"argument `{name}` must be a pair of numbers")
+            raise error
         inputs.extend(pair)
         labels.extend((f"{name}.x", f"{name}.y"))
     elif name in _COMPLEX and isinstance(value, complex):
@@ -100,7 +100,7 @@ def _call_uncertain(name, single, names, args, kwargs, error):  # noqa: ANN001, 
     labels: list = []
     for argument in names:
         value = bound[argument]
-        _flatten(argument, value, inputs, labels)
+        _flatten(argument, value, inputs, labels, error)
     if not any(is_uncertain(x) for x in inputs):
         raise error
     nominals = [float(x.nominal) if is_uncertain(x) else x for x in inputs]

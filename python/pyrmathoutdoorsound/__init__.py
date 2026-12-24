@@ -5,6 +5,7 @@ The compiled module `pyrmathoutdoorsound._native_pyo3` holds the functions and t
 
 from __future__ import annotations
 
+from . import _native_pyo3 as _native
 from ._native_pyo3 import (
     InvalidInputError,
     NoValueError,
@@ -61,8 +62,66 @@ from ._native_pyo3 import (
     two_ray_excess_attenuation,
     two_ray_excess_attenuation_f32,
 )
+from ._uncertain import NearLimitWarning, UncertainInputError, wrap as _wrap
+
+for _name in (
+    "a_weighted_level",
+    "a_weighted_level_f32",
+    "attenuation_coefficient",
+    "attenuation_coefficient_f32",
+    "barrier_attenuation",
+    "barrier_attenuation_f32",
+    "barrier_path_difference",
+    "barrier_path_difference_f32",
+    "delany_bazley_impedance",
+    "delany_bazley_impedance_f32",
+    "divergence_between",
+    "divergence_between_f32",
+    "finite_line_source_level",
+    "finite_line_source_level_f32",
+    "fresnel_number",
+    "fresnel_number_f32",
+    "ground_attenuation_alternative",
+    "ground_attenuation_alternative_f32",
+    "kurze_anderson_attenuation",
+    "kurze_anderson_attenuation_f32",
+    "line_source_level",
+    "line_source_level_f32",
+    "meteorological_correction",
+    "meteorological_correction_f32",
+    "molar_concentration_water_vapour",
+    "molar_concentration_water_vapour_f32",
+    "path_length_difference",
+    "path_length_difference_f32",
+    "plane_wave_reflection_coefficient",
+    "plane_wave_reflection_coefficient_f32",
+    "point_source_level",
+    "point_source_level_f32",
+    "ray_height",
+    "ray_height_f32",
+    "ray_radius_of_curvature",
+    "ray_radius_of_curvature_f32",
+    "receiver_level",
+    "receiver_level_f32",
+    "relaxation_frequency_nitrogen",
+    "relaxation_frequency_nitrogen_f32",
+    "relaxation_frequency_oxygen",
+    "relaxation_frequency_oxygen_f32",
+    "saturation_pressure_ratio",
+    "saturation_pressure_ratio_f32",
+    "shadow_zone_distance",
+    "shadow_zone_distance_f32",
+    "specular_cos_angle",
+    "specular_cos_angle_f32",
+    "two_ray_excess_attenuation",
+    "two_ray_excess_attenuation_f32",
+):
+    globals()[_name] = _wrap(getattr(_native, _name))
+del _name
 
 __all__ = [
+    "NearLimitWarning",
+    "UncertainInputError",
     "InvalidInputError",
     "NoValueError",
     "OutdoorSoundError",
