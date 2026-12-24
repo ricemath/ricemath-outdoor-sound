@@ -350,6 +350,31 @@ mod tests {
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_ARGS + 1], &mut out), Err(Fault::BadCall(_))));
         assert_eq!(out.len(), 0);
     }
+    // Given values and deviations, the uncertainty call returns the plain value bits and the core deviation.
+    #[test]
+    fn propagate_matches_core() {
+        let mut out = Vec::new();
+        let mut detail = Detail::default();
+        let expected = r::absorption::saturation_pressure_ratio_propagate(&[293.15_f64], &[0.5_f64], None).unwrap();
+        assert_eq!(propagate(0, false, &[293.15, 0.5], &mut out, &mut detail), 0);
+        assert_eq!(out.len(), 4);
+        assert_eq!(out[0].to_bits(), r::saturation_pressure_ratio(293.15_f64).unwrap().to_bits());
+        assert_eq!(out[1].to_bits(), expected.output.std_dev.to_bits());
+        assert_eq!(out[3].to_bits(), expected.gradient[0].to_bits());
+        // Two outputs, a correlation matrix and the f32 form.
+        assert_eq!(propagate(16, false, &[1000.0, 20000.0, 1.0, 100.0, 1.0, 0.0, 0.0, 1.0], &mut out, &mut detail), 0);
+        assert_eq!(out.len(), 10);
+        assert_eq!(propagate(16, true, &[1000.0, 20000.0, 1.0, 100.0], &mut out, &mut detail), 0);
+        assert_eq!(out.len(), 10);
+        // Failures: bad deviation, bad count, bad correlation, unknown function, no uncertainty form.
+        assert_eq!(propagate(0, false, &[293.15, -1.0], &mut out, &mut detail) & 0xff, 6);
+        assert_eq!(out.len(), 0);
+        assert_eq!(propagate(0, false, &[293.15], &mut out, &mut detail), 100);
+        assert_ne!(propagate(1, false, &[50.0, 293.15, 101_325.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0][..12], &mut out, &mut detail), 0);
+        assert_eq!(propagate(9, false, &[1.0], &mut out, &mut detail), 100);
+        assert_eq!(propagate_shape(16), Some((2, 2)));
+        assert_eq!(propagate_shape(11), None);
+    }
     #[test]
     fn bad_call_clears_results() {
         let mut out = vec![99.0];
