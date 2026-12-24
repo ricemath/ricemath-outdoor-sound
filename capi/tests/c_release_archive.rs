@@ -59,8 +59,20 @@ fn staged_archive_supports_plain_and_measured_callers() -> Result<(), String> {
         run(
             "cc",
             &[
-                "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", inc, source,
-                lib_path, "-ldl", "-lpthread", "-lm", "-o", exe,
+                "-std=c99",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-pedantic",
+                "-I",
+                inc,
+                source,
+                lib_path,
+                "-ldl",
+                "-lpthread",
+                "-lm",
+                "-o",
+                exe,
             ],
             &root,
         )?;
