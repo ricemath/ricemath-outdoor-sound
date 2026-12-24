@@ -2,10 +2,11 @@ package Math::RiceMath::OutdoorSound;
 use 5.020;
 use strict;
 use warnings;
-use Carp           qw(croak);
+use Carp           qw(carp croak);
 use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
+use Scalar::Util qw(blessed looks_like_number);
 use Math::RiceMath::OutdoorSound::FFI;
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
@@ -188,7 +189,13 @@ for my $row (@functions) {
                     push @values, $length ? $value : [0];
                     push @values, $length if $kind == 1;
                 }
-                else { push @values, $value; }
+                else {
+                    return propagate_call( $name, $c_name, $arguments, $single, $complex, \@_ )
+                        if ref $value;
+                    push @values, $value;
+                }
+                return propagate_call( $name, $c_name, $arguments, $single, $complex, \@_ )
+                    if $kind == 2 && ( ref $value->[0] || ref $value->[1] );
             }
             my $detail = Math::RiceMath::OutdoorSound::FFI::Detail->new;
             my $class  = 'Math::RiceMath::OutdoorSound::FFI::Complex' . ( $single ? 'F32' : q{} );
