@@ -1,0 +1,155 @@
+"""Uncertain-number support for the functions of the package.
+
+The plain call goes to the compiled function first and nothing else runs. Only when the compiled
+function refuses an argument (a `TypeError`) does this module look for the attributes `nominal`
+and `std_dev`. The result is built with the arithmetic of the caller:
+`nominal_value + sum(g[i] * (x[i] - x[i].nominal))`. The package does not import any uncertainty
+package.
+"""
+
+from __future__ import annotations
+
+import functools
+import inspect
+import warnings
+
+from . import _native_pyo3 as _native
+
+_COMPLEX = frozenset({"impedance", "reflection"})
+_POINTS = ("source", "edge", "receiver")
+_ARRAYS = frozenset({"attenuations", "band_levels", "a_corrections"})
+
+
+class NearLimitWarning(UserWarning):
+    """An input is within 2 standard deviations of its limit, or the point is near a corner."""
+
+    def __init__(self, message: str, input: str = "") -> None:  # noqa: A002
+        super().__init__(message)
+        self.input = input
+
+
+class UncertainInputError(TypeError):
+    """An uncertain number is given where the function does not accept one."""
+
+
+def is_uncertain(x: object) -> bool:
+    """Return True when the object has the attributes `nominal` and `std_dev`."""
+    return hasattr(x, "nominal") and hasattr(x, "std_dev")
+
+
+def unavailable(reasons: dict[str, str]) -> str:
+    """Return a printable text for a mapping of unavailable fields to reasons."""
+    return "; ".join(f"{field}: unavailable ({reason})" for field, reason in reasons.items())
+
+
+def _flatten(name: str, value: object, inputs: list, labels: list) -> None:
+    """Append the real inputs of one argument."""
+    if name in _ARRAYS:
+        for item in value:  # type: ignore[attr-defined]
+            if is_uncertain(item):
+                msg = f"argument `{name}`: uncertain elements are not accepted in an array"
+                raise UncertainInputError(msg)
+        raise TypeError(f"argument `{name}` is not valid")
+    if name in _POINTS:
+        pair = list(value)  # type: ignore[call-overload]
+        if len(pair) != 2:
+            raise TypeError(f"argument `{name}` must be a pair of numbers")
+        inputs.extend(pair)
+        labels.extend((f"{name}.x", f"{name}.y"))
+    elif name in _COMPLEX and isinstance(value, complex):
+        inputs.extend((value.real, value.imag))
+        labels.extend((f"{name}.re", f"{name}.im"))
+    elif name in _COMPLEX:
+        inputs.extend((value, 0.0))
+        labels.extend((f"{name}.re", f"{name}.im"))
+    else:
+        inputs.append(value)
+        labels.append(name)
+
+
+def _correlation(inputs: list) -> list | None:
+    """Return the correlation matrix from the covariance capability, or None."""
+    if not any(is_uncertain(x) and hasattr(x, "covariance") for x in inputs):
+        return None
+    sd = [float(x.std_dev) if is_uncertain(x) else 0.0 for x in inputs]
+    n = len(inputs)
+    rows = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    nonzero = False
+    for i in range(n):
+        for j in range(n):
+            a, b = inputs[i], inputs[j]
+            if i == j or not sd[i] or not sd[j] or not hasattr(a, "covariance"):
+                continue
+            rows[i][j] = float(a.covariance(b)) / (sd[i] * sd[j])
+            nonzero = nonzero or rows[i][j] != 0.0
+    return rows if nonzero else None
+
+
+def _call_uncertain(name, single, names, args, kwargs, error):  # noqa: ANN001, ANN202
+    """Run the uncertain path; re-raise `error` when no argument is an uncertain number."""
+    if len(args) > len(names):
+        raise error
+    bound = dict(zip(names, args, strict=False))
+    for key, value in kwargs.items():
+        if key not in names or key in bound:
+            raise error
+        bound[key] = value
+    if set(bound) != set(names):
+        raise error
+    inputs: list = []
+    labels: list = []
+    for argument in names:
+        value = bound[argument]
+        _flatten(argument, value, inputs, labels)
+    if not any(is_uncertain(x) for x in inputs):
+        raise error
+    nominals = [float(x.nominal) if is_uncertain(x) else x for x in inputs]
+    std_devs = [float(x.std_dev) if is_uncertain(x) else 0.0 for x in inputs]
+    try:
+        nominals = [float(v) for v in nominals]
+    except (TypeError, ValueError):
+        raise error from None
+    for label, sd in zip(labels, std_devs, strict=True):
+        if not sd >= 0.0 or sd == float("inf"):
+            raise _native.InvalidInputError(
+                1, "invalid_input", label, "std_dev is negative, infinite or NaN",
+                f"std_dev of input `{label}` is negative, infinite or NaN",
+            )
+    outputs = _native.propagate_native(
+        name, single, nominals, std_devs, _correlation(inputs)
+    )
+    for output in outputs:
+        if output[3] is not None:
+            warnings.warn(
+                NearLimitWarning(f"near_limit: {output[3]}", output[3]), stacklevel=3
+            )
+            break
+    terms = [
+        (x - x.nominal, i) for i, x in enumerate(inputs) if is_uncertain(x)
+    ]
+    if len(outputs) == 2:  # complex output
+        acc: object = complex(outputs[0][0], outputs[1][0])
+        for delta, i in terms:
+            acc = acc + complex(outputs[0][2][i], outputs[1][2][i]) * delta
+        return acc
+    acc = outputs[0][0]
+    for delta, i in terms:
+        acc = acc + outputs[0][2][i] * delta
+    return acc
+
+
+def wrap(native):  # noqa: ANN001, ANN201
+    """Return the function `native` that also accepts uncertain numbers."""
+    name = native.__name__
+    single = name.endswith("_f32")
+    base = name[:-4] if single else name
+    names = list(inspect.signature(native).parameters)
+
+    @functools.wraps(native)
+    def function(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        try:
+            return native(*args, **kwargs)
+        except TypeError as error:
+            return _call_uncertain(base, single, names, args, kwargs, error)
+
+    return function
