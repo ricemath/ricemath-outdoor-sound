@@ -2006,3 +2006,180 @@ uncertain_propagate: ok (74 rows)
 
 == Java: Java 22 FFM binding, strict lint, header coverage, replay, errors and four threads
 coverage: 53 C exports accounted for
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+memory: copied error details survive arena close; array guards passed
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+threads: four concurrent full replays passed
+JAVA TESTS GREEN
+page: compiled example, exact output and error documentation passed
+loader: property, environment, packed jar, system path and failures passed
+measured: construction passed
+measured: bad standard deviations rejected
+propagate: 23 functions, three correlation forms
+errors: input, standard deviation and correlation errors translated
+availability: partial results passed
+availability: wholly unavailable results throw
+PROPAGATE TESTS GREEN
+overloads: 23 functions covered
+Dec 24, 2026 2:56:46 AM com.ricemath.outdoorsound.OutdoorSound named
+WARNING: barrierAttenuation: near_limit: meteorological_factor
+Dec 24, 2026 2:56:46 AM com.ricemath.outdoorsound.OutdoorSound named
+WARNING: specularCosAngle: near_limit: source_height
+Dec 24, 2026 2:56:46 AM com.ricemath.outdoorsound.OutdoorSound named
+WARNING: twoRayExcessAttenuation: near_limit: source_height
+Dec 24, 2026 2:56:46 AM com.ricemath.outdoorsound.OutdoorSound named
+WARNING: planeWaveReflectionCoefficient: near_limit: impedance_re
+Dec 24, 2026 2:56:46 AM com.ricemath.outdoorsound.OutdoorSound named
+WARNING: planeWaveReflectionCoefficient: near_limit: impedance_re
+overloads: 74 reference rows replayed
+overloads: warnings and logging passed
+overloads: errors passed
+OVERLOAD TESTS GREEN
+Plain: 55.029 dB
+Measured: 55.029 dB, standard deviation 1.004 dB
+
+== Java: Maven metadata and replay from the jar without library overrides
+MAVEN METADATA GREEN: Central fields, attached jars, no dependencies, Cargo version, negative cases
+coverage: 53 C exports accounted for
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+memory: copied error details survive arena close; array guards passed
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values.tsv 958 rows, 25 functions
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+replay: tests/fixtures/values_f32.tsv 957 rows, 25 functions
+errors: kind, fields, numeric presence and recovery passed
+threads: four concurrent full replays passed
+JAVA TESTS GREEN
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports, 26 Functions members
+readme check: 25 function sections
+wasm replay: 1915 fixture rows with equal bits
+TAP version 13
+# Subtest: the first Node example runs on the package files and prints the output of its comments
+ok 1 - the first Node example runs on the package files and prints the output of its comments
+  ---
+  duration_ms: 80.002903
+  type: 'test'
+  ...
+# Subtest: the sections are in order, every link starts with https:// and no line names the old repository
+ok 2 - the sections are in order, every link starts with https:// and no line names the old repository
+  ---
+  duration_ms: 2.512993
+  type: 'test'
+  ...
+# Subtest: a line that names the old repository fails the check and the message names the line
+ok 3 - a line that names the old repository fails the check and the message names the line
+  ---
+  duration_ms: 2.903808
+  type: 'test'
+  ...
+# Subtest: a relative link and a missing section fail the check
+ok 4 - a relative link and a missing section fail the check
+  ---
+  duration_ms: 2.818928
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205.390636
+uncertain.mjs ok (74 reference rows)
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Fortran: fpm build, fixture replay, error tests and the README example (fortran/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+ + mkdir -p build/dependencies
+[  0%]      ricemath_outdoorsound.f90
+[ 10%]      ricemath_outdoorsound.f90  done.
+[ 10%]     libricemath_outdoorsound.a
+[ 20%]     libricemath_outdoorsound.a  done.
+[ 20%]                    traffic.f90
+[ 30%]                    traffic.f90  done.
+[ 30%]                     errors.f90
+[ 40%]                     errors.f90  done.
+[ 40%]                   measured.f90
+[ 50%]                   measured.f90  done.
+[ 50%]                     replay.f90
+[ 60%]                     replay.f90  done.
+[ 60%]                        traffic
+[ 70%]                        traffic  done.
+[ 70%]                         errors
+[ 80%]                         errors  done.
+[ 80%]                       measured
+[ 90%]                       measured  done.
+[ 90%]                         replay
+[100%]                         replay  done.
+[100%] Project compiled successfully.
+fortran errors: passed
+fortran measured: passed
+fortran replay: 1915 fixture rows with equal bits
+Project is up to date
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/OutdoorSound.pm syntax OK
+perl/lib/Math/RiceMath/OutdoorSound/Error.pm syntax OK
+perl/lib/Math/RiceMath/OutdoorSound/FFI.pm syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/04-uncertain.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/03-part3.t syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/OutdoorSound.pm source OK
+perl/lib/Math/RiceMath/OutdoorSound/Error.pm source OK
+perl/lib/Math/RiceMath/OutdoorSound/FFI.pm source OK
+perl/t/21-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/lib/Replay.pm source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/22-pod.t source OK
+perl/t/02-part2.t source OK
+perl/t/04-uncertain.t source OK
+perl/t/00-dist.t source OK
+perl/t/03-part3.t source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
