@@ -14,6 +14,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 ERRORS = {"OutdoorSoundError", "InvalidInputError", "NoValueError"}
+EXTRA = {"NearLimitWarning", "UncertainInputError"}
 
 
 def rust_functions() -> dict[str, list[str]]:
@@ -33,7 +34,7 @@ def test_every_rust_function_has_both_forms() -> None:
     functions = rust_functions()
     assert len(functions) == 25
     names = {name + suffix for name in functions for suffix in ("", "_f32")}
-    assert set(ods.__all__) == names | ERRORS | {"__version__"}
+    assert set(ods.__all__) == names | ERRORS | EXTRA | {"__version__"}
     for name, args in functions.items():
         for suffix in ("", "_f32"):
             function = getattr(ods, name + suffix)
@@ -45,7 +46,7 @@ def test_stub_matches_the_module() -> None:
     """Given the type stub, when parsed, then it has the functions and arguments of the module."""
     text = (ROOT / "python" / "pyrmathoutdoorsound" / "__init__.pyi").read_text(encoding="utf-8")
     stub = {n.name: n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)}
-    assert set(stub) == set(ods.__all__) - ERRORS - {"__version__"}
+    assert set(stub) == set(ods.__all__) - ERRORS - EXTRA - {"__version__"}
     for name, node in stub.items():
         want = list(inspect.signature(getattr(ods, name)).parameters)
         assert [a.arg for a in node.args.args] == want, name
