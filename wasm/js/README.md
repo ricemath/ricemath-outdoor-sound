@@ -1143,6 +1143,31 @@ console.log(value.toFixed(2));
 
 - **Method:** Uses the alternative ground attenuation equation of ISO 9613-2 with a zero lower limit.
 
+## Numbers with an uncertainty
+
+The plain calls above do not change. Each function except `receiverLevel` and `aWeightedLevel` also accepts a measured number, a record `{ value, stdDev }`, in place of a plain number. Mix plain numbers and records in the original argument order. A plain number is an exact input. A complex argument or a point takes records in its parts, for example `{ re: { value: 2, stdDev: 0.1 }, im: 0 }`.
+
+```js
+const plain = m.f64.divergenceBetween(1, 10); // 20
+const u = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 });
+// u.value 20 (the bits of the plain call), u.stdDev 0.971..., u.gradient [-8.68..., 0.868...]
+```
+
+The result has `value`, `stdDev` and `gradient` (the partial derivative for each input, an exact input too), `warnings` and `unavailable`. A function with a complex result gives `{ re, im }`, each with these fields.
+
+The inputs are independent by default. For correlated inputs, add a last argument `{ correlation }`, a square matrix over the inputs in the order of the call (a point or a complex number counts as two inputs). The variance is the sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * correlation[i][j]`.
+
+```js
+const c = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 }, { correlation: [[1, 0.8], [0.8, 1]] });
+// c.stdDev 0.582...
+```
+
+- A nominal value in range whose two-standard-deviation interval leaves the range gives the full result, a `near_limit` entry in `warnings` that names the input, and a `console.warn` line. The same applies near a corner of the formula.
+- An output that has no single slope is not given. When it is the only output the call throws an `OutdoorSoundError`.
+- A negative, infinite or NaN `stdDev` throws an error that names `stdDev`.
+- A RiceMath `Uncertain` object throws an error: its correlations would be lost. Pass records and a `correlation` matrix.
+- Calls with plain numbers never inspect records.
+
 ## Errors
 
 Every calculation error is an `OutdoorSoundError`. It extends the standard `Error` class. Use `try` and `catch`, and test the class with `instanceof`.

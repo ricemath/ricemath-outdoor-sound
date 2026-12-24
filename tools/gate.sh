@@ -682,6 +682,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+node wasm/tests/uncertain.mjs target/wasm/ricemath_outdoor_sound_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 require_tool node
