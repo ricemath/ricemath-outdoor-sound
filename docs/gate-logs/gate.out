@@ -2492,3 +2492,18 @@ csharp tests: passed
   Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/target/csharp/pack/RiceMath.OutdoorSound.0.1.2.nupkg'.
   Determining projects to restore...
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/csharp/package-tests/RiceMath.OutdoorSound.PackageTests.csproj (in 608 ms).
+  RiceMath.OutdoorSound.PackageTests -> /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/target/csharp/package-out/RiceMath.OutdoorSound.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:13.12
+coverage: 53 C exports accounted for
+replay values.tsv: 958 rows, 234 error rows, 25 functions
+replay values_f32.tsv: 957 rows, 235 error rows, 25 functions
+errors: checked
+threads: 4 threads agree
+csharp tests: passed
+
+GATE GREEN
