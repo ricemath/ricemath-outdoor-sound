@@ -121,6 +121,111 @@ int32_t rm_outdoorsound_line_source_level_propagate_f32(const float * values, co
 int32_t rm_outdoorsound_finite_line_source_level_propagate(const double * values, const double * std_devs, const double * correlation, rm_outdoorsound_uncertain * out, double * out_grad, rm_outdoorsound_error_detail * detail);
 /* Propagates uncertainty through `finite_line_source_level`: 4 inputs, 1 output. Inputs in order: sound_power_level, distance, start, end. Gradient: 1 x 4, row-major (output, input). */
 int32_t rm_outdoorsound_finite_line_source_level_propagate_f32(const float * values, const float * std_devs, const float * correlation, rm_outdoorsound_uncertain_f32 * out, float * out_grad, rm_outdoorsound_error_detail * detail);
+/* Measured calls: each real input is replaced by a measured pair (value, std_dev), in the plain order;
+ * a complex input, or an (x, y) point of barrier_path_difference, is a pointer to a measured pair for the real part and one for the imaginary part.
+ * Output is one uncertain result (two, real then imaginary, for a complex result). Status and detail
+ * are those of the plain call. Outputs are written only when the return value is 0. ALWAYS inspect the
+ * note of each result: a note other than zero means near_limit (kind 1, plus 256 times the 1-based input)
+ * or unavailable (kind 2); read it with rm_outdoor_sound_note_text. */
+#ifndef RM_OUTDOORSOUND_MEASURED_COMPLEX_TYPES
+#define RM_OUTDOORSOUND_MEASURED_COMPLEX_TYPES
+typedef struct { rm_outdoorsound_measured re; rm_outdoorsound_measured im; } rm_outdoorsound_measured_complex;
+typedef struct { rm_outdoorsound_measured_f32 re; rm_outdoorsound_measured_f32 im; } rm_outdoorsound_measured_complex_f32;
+typedef struct { rm_outdoorsound_uncertain re; rm_outdoorsound_uncertain im; } rm_outdoorsound_uncertain_complex;
+typedef struct { rm_outdoorsound_uncertain_f32 re; rm_outdoorsound_uncertain_f32 im; } rm_outdoorsound_uncertain_complex_f32;
+#endif
+/* Measured call of `saturation_pressure_ratio`. */
+int32_t rm_outdoor_sound_saturation_pressure_ratio_u(rm_outdoorsound_measured temperature, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `saturation_pressure_ratio` (f32). */
+int32_t rm_outdoor_sound_saturation_pressure_ratio_f32_u(rm_outdoorsound_measured_f32 temperature, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `molar_concentration_water_vapour`. */
+int32_t rm_outdoor_sound_molar_concentration_water_vapour_u(rm_outdoorsound_measured relative_humidity, rm_outdoorsound_measured temperature, rm_outdoorsound_measured pressure, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `molar_concentration_water_vapour` (f32). */
+int32_t rm_outdoor_sound_molar_concentration_water_vapour_f32_u(rm_outdoorsound_measured_f32 relative_humidity, rm_outdoorsound_measured_f32 temperature, rm_outdoorsound_measured_f32 pressure, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `relaxation_frequency_oxygen`. */
+int32_t rm_outdoor_sound_relaxation_frequency_oxygen_u(rm_outdoorsound_measured molar_concentration, rm_outdoorsound_measured pressure, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `relaxation_frequency_oxygen` (f32). */
+int32_t rm_outdoor_sound_relaxation_frequency_oxygen_f32_u(rm_outdoorsound_measured_f32 molar_concentration, rm_outdoorsound_measured_f32 pressure, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `relaxation_frequency_nitrogen`. */
+int32_t rm_outdoor_sound_relaxation_frequency_nitrogen_u(rm_outdoorsound_measured molar_concentration, rm_outdoorsound_measured temperature, rm_outdoorsound_measured pressure, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `relaxation_frequency_nitrogen` (f32). */
+int32_t rm_outdoor_sound_relaxation_frequency_nitrogen_f32_u(rm_outdoorsound_measured_f32 molar_concentration, rm_outdoorsound_measured_f32 temperature, rm_outdoorsound_measured_f32 pressure, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `attenuation_coefficient`. */
+int32_t rm_outdoor_sound_attenuation_coefficient_u(rm_outdoorsound_measured frequency, rm_outdoorsound_measured temperature, rm_outdoorsound_measured relative_humidity, rm_outdoorsound_measured pressure, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `attenuation_coefficient` (f32). */
+int32_t rm_outdoor_sound_attenuation_coefficient_f32_u(rm_outdoorsound_measured_f32 frequency, rm_outdoorsound_measured_f32 temperature, rm_outdoorsound_measured_f32 relative_humidity, rm_outdoorsound_measured_f32 pressure, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `fresnel_number`. */
+int32_t rm_outdoor_sound_fresnel_number_u(rm_outdoorsound_measured path_difference, rm_outdoorsound_measured wavelength, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `fresnel_number` (f32). */
+int32_t rm_outdoor_sound_fresnel_number_f32_u(rm_outdoorsound_measured_f32 path_difference, rm_outdoorsound_measured_f32 wavelength, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `barrier_attenuation`. */
+int32_t rm_outdoor_sound_barrier_attenuation_u(rm_outdoorsound_measured path_difference, rm_outdoorsound_measured wavelength, rm_outdoorsound_measured c2, rm_outdoorsound_measured c3, rm_outdoorsound_measured meteorological_factor, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `barrier_attenuation` (f32). */
+int32_t rm_outdoor_sound_barrier_attenuation_f32_u(rm_outdoorsound_measured_f32 path_difference, rm_outdoorsound_measured_f32 wavelength, rm_outdoorsound_measured_f32 c2, rm_outdoorsound_measured_f32 c3, rm_outdoorsound_measured_f32 meteorological_factor, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `barrier_path_difference`. */
+int32_t rm_outdoor_sound_barrier_path_difference_u(const rm_outdoorsound_measured_complex * source, const rm_outdoorsound_measured_complex * edge, const rm_outdoorsound_measured_complex * receiver, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `barrier_path_difference` (f32). */
+int32_t rm_outdoor_sound_barrier_path_difference_f32_u(const rm_outdoorsound_measured_complex_f32 * source, const rm_outdoorsound_measured_complex_f32 * edge, const rm_outdoorsound_measured_complex_f32 * receiver, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `kurze_anderson_attenuation`. */
+int32_t rm_outdoor_sound_kurze_anderson_attenuation_u(rm_outdoorsound_measured fresnel_number, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `kurze_anderson_attenuation` (f32). */
+int32_t rm_outdoor_sound_kurze_anderson_attenuation_f32_u(rm_outdoorsound_measured_f32 fresnel_number, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `meteorological_correction`. */
+int32_t rm_outdoor_sound_meteorological_correction_u(rm_outdoorsound_measured c0, rm_outdoorsound_measured source_height, rm_outdoorsound_measured receiver_height, rm_outdoorsound_measured distance, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `meteorological_correction` (f32). */
+int32_t rm_outdoor_sound_meteorological_correction_f32_u(rm_outdoorsound_measured_f32 c0, rm_outdoorsound_measured_f32 source_height, rm_outdoorsound_measured_f32 receiver_height, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `ground_attenuation_alternative`. */
+int32_t rm_outdoor_sound_ground_attenuation_alternative_u(rm_outdoorsound_measured mean_height, rm_outdoorsound_measured distance, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `ground_attenuation_alternative` (f32). */
+int32_t rm_outdoor_sound_ground_attenuation_alternative_f32_u(rm_outdoorsound_measured_f32 mean_height, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `path_length_difference`. */
+int32_t rm_outdoor_sound_path_length_difference_u(rm_outdoorsound_measured source_height, rm_outdoorsound_measured receiver_height, rm_outdoorsound_measured distance, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `path_length_difference` (f32). */
+int32_t rm_outdoor_sound_path_length_difference_f32_u(rm_outdoorsound_measured_f32 source_height, rm_outdoorsound_measured_f32 receiver_height, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `specular_cos_angle`. */
+int32_t rm_outdoor_sound_specular_cos_angle_u(rm_outdoorsound_measured source_height, rm_outdoorsound_measured receiver_height, rm_outdoorsound_measured distance, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `specular_cos_angle` (f32). */
+int32_t rm_outdoor_sound_specular_cos_angle_f32_u(rm_outdoorsound_measured_f32 source_height, rm_outdoorsound_measured_f32 receiver_height, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `two_ray_excess_attenuation`. */
+int32_t rm_outdoor_sound_two_ray_excess_attenuation_u(rm_outdoorsound_measured source_height, rm_outdoorsound_measured receiver_height, rm_outdoorsound_measured distance, rm_outdoorsound_measured wavenumber, const rm_outdoorsound_measured_complex * reflection, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `two_ray_excess_attenuation` (f32). */
+int32_t rm_outdoor_sound_two_ray_excess_attenuation_f32_u(rm_outdoorsound_measured_f32 source_height, rm_outdoorsound_measured_f32 receiver_height, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_measured_f32 wavenumber, const rm_outdoorsound_measured_complex_f32 * reflection, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `delany_bazley_impedance`. */
+int32_t rm_outdoor_sound_delany_bazley_impedance_u(rm_outdoorsound_measured frequency, rm_outdoorsound_measured flow_resistivity, rm_outdoorsound_uncertain_complex * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `delany_bazley_impedance` (f32). */
+int32_t rm_outdoor_sound_delany_bazley_impedance_f32_u(rm_outdoorsound_measured_f32 frequency, rm_outdoorsound_measured_f32 flow_resistivity, rm_outdoorsound_uncertain_complex_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `plane_wave_reflection_coefficient`. */
+int32_t rm_outdoor_sound_plane_wave_reflection_coefficient_u(const rm_outdoorsound_measured_complex * impedance, rm_outdoorsound_measured cos_angle, rm_outdoorsound_uncertain_complex * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `plane_wave_reflection_coefficient` (f32). */
+int32_t rm_outdoor_sound_plane_wave_reflection_coefficient_f32_u(const rm_outdoorsound_measured_complex_f32 * impedance, rm_outdoorsound_measured_f32 cos_angle, rm_outdoorsound_uncertain_complex_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `ray_radius_of_curvature`. */
+int32_t rm_outdoor_sound_ray_radius_of_curvature_u(rm_outdoorsound_measured sound_speed, rm_outdoorsound_measured gradient, rm_outdoorsound_measured launch_angle, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `ray_radius_of_curvature` (f32). */
+int32_t rm_outdoor_sound_ray_radius_of_curvature_f32_u(rm_outdoorsound_measured_f32 sound_speed, rm_outdoorsound_measured_f32 gradient, rm_outdoorsound_measured_f32 launch_angle, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `ray_height`. */
+int32_t rm_outdoor_sound_ray_height_u(rm_outdoorsound_measured sound_speed, rm_outdoorsound_measured gradient, rm_outdoorsound_measured launch_angle, rm_outdoorsound_measured distance, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `ray_height` (f32). */
+int32_t rm_outdoor_sound_ray_height_f32_u(rm_outdoorsound_measured_f32 sound_speed, rm_outdoorsound_measured_f32 gradient, rm_outdoorsound_measured_f32 launch_angle, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `shadow_zone_distance`. */
+int32_t rm_outdoor_sound_shadow_zone_distance_u(rm_outdoorsound_measured source_height, rm_outdoorsound_measured receiver_height, rm_outdoorsound_measured sound_speed, rm_outdoorsound_measured gradient, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `shadow_zone_distance` (f32). */
+int32_t rm_outdoor_sound_shadow_zone_distance_f32_u(rm_outdoorsound_measured_f32 source_height, rm_outdoorsound_measured_f32 receiver_height, rm_outdoorsound_measured_f32 sound_speed, rm_outdoorsound_measured_f32 gradient, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `point_source_level`. */
+int32_t rm_outdoor_sound_point_source_level_u(rm_outdoorsound_measured sound_power_level, rm_outdoorsound_measured directivity_factor, rm_outdoorsound_measured distance, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `point_source_level` (f32). */
+int32_t rm_outdoor_sound_point_source_level_f32_u(rm_outdoorsound_measured_f32 sound_power_level, rm_outdoorsound_measured_f32 directivity_factor, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `divergence_between`. */
+int32_t rm_outdoor_sound_divergence_between_u(rm_outdoorsound_measured reference_distance, rm_outdoorsound_measured distance, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `divergence_between` (f32). */
+int32_t rm_outdoor_sound_divergence_between_f32_u(rm_outdoorsound_measured_f32 reference_distance, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `line_source_level`. */
+int32_t rm_outdoor_sound_line_source_level_u(rm_outdoorsound_measured sound_power_level, rm_outdoorsound_measured distance, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `line_source_level` (f32). */
+int32_t rm_outdoor_sound_line_source_level_f32_u(rm_outdoorsound_measured_f32 sound_power_level, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `finite_line_source_level`. */
+int32_t rm_outdoor_sound_finite_line_source_level_u(rm_outdoorsound_measured sound_power_level, rm_outdoorsound_measured distance, rm_outdoorsound_measured start, rm_outdoorsound_measured end, rm_outdoorsound_uncertain * out, rm_outdoorsound_error_detail * detail);
+/* Measured call of `finite_line_source_level` (f32). */
+int32_t rm_outdoor_sound_finite_line_source_level_f32_u(rm_outdoorsound_measured_f32 sound_power_level, rm_outdoorsound_measured_f32 distance, rm_outdoorsound_measured_f32 start, rm_outdoorsound_measured_f32 end, rm_outdoorsound_uncertain_f32 * out, rm_outdoorsound_error_detail * detail);
 /* Static text of an encoded note. */
 const char * rm_outdoor_sound_note_text(uint32_t note);
 #ifdef __cplusplus
