@@ -29,7 +29,7 @@ async def _run_ruff(source: str) -> str:
     """Run `ruff format` on the text and return the result."""
     exe = shutil.which("ruff")
     if exe is None:
-        raise SystemExit("ruff is required")
+        sys.exit("ruff is required")
     proc = await asyncio.create_subprocess_exec(
         exe,
         "format",
@@ -41,7 +41,7 @@ async def _run_ruff(source: str) -> str:
     )
     out, _ = await proc.communicate(source.encode())
     if proc.returncode:
-        raise SystemExit("ruff format failed")
+        sys.exit("ruff format failed")
     return out.decode()
 
 
