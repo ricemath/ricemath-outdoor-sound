@@ -63,11 +63,17 @@ fn measured_example_compares_bits_and_prints_the_standard_deviation() {
 fn every_in_scope_method_has_a_same_name_measured_overload() {
     let mut count = 0;
     for line in DOC.lines().filter(|l| l.contains("_propagate` | in scope")) {
-        let name = line.split('`').nth(1).unwrap().trim_end_matches("_propagate");
+        let name = line
+            .split('`')
+            .nth(1)
+            .unwrap()
+            .trim_end_matches("_propagate");
         let method = camel(name);
         assert!(
             JAVA.contains(&format!("public static UncertainResult {method}(Measured"))
-                || JAVA.contains(&format!("public static ComplexUncertainResult {method}(Measured")),
+                || JAVA.contains(&format!(
+                    "public static ComplexUncertainResult {method}(Measured"
+                )),
             "missing Measured overload: {method}"
         );
         count += 1;
