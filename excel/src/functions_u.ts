@@ -48,7 +48,8 @@ function uncertain(
       : [cells(result as UncertainResult, inputs)];
   if (rows.every((r) => typeof r[0] !== "number")) {
     // Every output is unavailable: the call is an error, with the reason.
-    throw cellError(String(rows[0]?.[2] ?? NOT_AVAILABLE), ExcelErrorCode.NA);
+    const note = rows[0]?.[2];
+    throw cellError(typeof note === "string" ? note : NOT_AVAILABLE, ExcelErrorCode.NA);
   }
   return rows;
 }
