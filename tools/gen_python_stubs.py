@@ -90,8 +90,7 @@ def main() -> None:
             f"{a}: {'_PlainPoint' if ann[a] in POINTS else ann[a]}" for a in args
         )
         ret = ast.unparse(node.returns or ast.Name("object"))
-        out.append("@overload")
-        out.append(f"def {name}({plain}) -> {ret}: ...")
+        out.extend(("@overload", f"def {name}({plain}) -> {ret}: ..."))
         out.append("@overload")
         if any(a in ARRAYS for a in args):
             unc = ", ".join(

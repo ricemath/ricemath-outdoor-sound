@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import inspect
 import math
+from itertools import starmap
 import warnings
 from pathlib import Path
 
@@ -138,7 +139,7 @@ def test_mixed_inputs_match_reference(row: tuple) -> None:
     name, values, sds, gradient, sd = row
     function = getattr(ods, name)
     plain = function(*values)
-    args = [Lin.var(v, s) for v, s in zip(values, sds, strict=True)]
+    args = list(starmap(Lin.var, zip(values, sds, strict=True)))
     result = function(*args)
     assert result.nominal == plain
     assert result.std_dev == pytest.approx(sd, rel=1e-9, abs=1e-12)
@@ -160,7 +161,7 @@ def test_points_and_complex_arguments() -> None:
     """Given points and a complex reflection, then each real part is an input."""
     for name, values, sds, gradient, sd in reference_rows():
         if name == "barrier_path_difference":
-            xs = [Lin.var(v, s) for v, s in zip(values, sds, strict=True)]
+            xs = list(starmap(Lin.var, zip(values, sds, strict=True)))
             got = ods.barrier_path_difference(xs[0:2], xs[2:4], xs[4:6])
             assert got.nominal == ods.barrier_path_difference(
                 values[0:2], values[2:4], values[4:6]
