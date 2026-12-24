@@ -796,4 +796,611 @@ public final class OutdoorSound {
                 new MemoryLayout[] {JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT}, soundPowerLevel, distance, start, end);
         return (float) result[0];
     }
+
+    static Object call(String name, FunctionDescriptor descriptor, List<Object> args) {
+        return invoke(handle(name, descriptor), args);
+    }
+
+    private static MemorySegment copyIn(Arena arena, Object array, boolean single) {
+        int length = single ? ((float[]) array).length : ((double[]) array).length;
+        long width = single ? Float.BYTES : Double.BYTES;
+        MemorySegment segment = arena.allocate(Math.max(1, length) * width, width);
+        if (single) MemorySegment.copy((float[]) array, 0, segment, JAVA_FLOAT, 0, length);
+        else MemorySegment.copy((double[]) array, 0, segment, JAVA_DOUBLE, 0, length);
+        return segment;
+    }
+
+    private static UncertainResult[] propagate(String symbol, boolean single, int inputs, int outputs,
+                                               Object values, Object stdDevs, Object correlation) {
+        Objects.requireNonNull(values, "values");
+        Objects.requireNonNull(stdDevs, "stdDevs");
+        int valueCount = single ? ((float[]) values).length : ((double[]) values).length;
+        int deviationCount = single ? ((float[]) stdDevs).length : ((double[]) stdDevs).length;
+        if (valueCount != inputs) throw new IllegalArgumentException("values must have exactly " + inputs + " components");
+        if (deviationCount != inputs) throw new IllegalArgumentException("stdDevs must have exactly " + inputs + " components");
+        if (correlation != null) {
+            int count = single ? ((float[]) correlation).length : ((double[]) correlation).length;
+            if (count != inputs * inputs) {
+                throw new IllegalArgumentException("correlation must be null or have exactly " + inputs * inputs + " components");
+            }
+        }
+        MethodHandle method = handle(symbol, FunctionDescriptor.of(JAVA_INT,
+                ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+        long width = single ? Float.BYTES : Double.BYTES;
+        long stride = single ? 16 : 24;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(stride * outputs, 8);
+            MemorySegment gradient = arena.allocate(width * inputs * outputs, width);
+            MemorySegment detail = arena.allocate(208, 8);
+            int status = (int) invoke(method, List.of(copyIn(arena, values, single), copyIn(arena, stdDevs, single),
+                    correlation == null ? MemorySegment.NULL : copyIn(arena, correlation, single),
+                    out, gradient, detail));
+            if (status != 0) throw new OutdoorSoundException(detail);
+            var results = new UncertainResult[outputs];
+            for (int row = 0; row < outputs; row++) {
+                long at = row * stride;
+                double[] slope = new double[inputs];
+                for (int i = 0; i < inputs; i++) {
+                    long slot = (row * (long) inputs + i) * width;
+                    slope[i] = single ? gradient.get(JAVA_FLOAT, slot) : gradient.get(JAVA_DOUBLE, slot);
+                }
+                results[row] = single
+                        ? new UncertainResult(out.get(JAVA_FLOAT, at), out.get(JAVA_FLOAT, at + 4), out.get(JAVA_INT, at + 8), slope)
+                        : new UncertainResult(out.get(JAVA_DOUBLE, at), out.get(JAVA_DOUBLE, at + 8), out.get(JAVA_INT, at + 16), slope);
+            }
+            return results;
+        }
+    }
+
+    /** Propagates uncertainty through {@code saturation_pressure_ratio} with double precision numbers.
+     * @param values 1 input values, in the order temperature
+     * @param stdDevs 1 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 1 by 1 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult saturationPressureRatioPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_saturation_pressure_ratio_propagate", false, 1, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code saturation_pressure_ratio} with single precision numbers.
+     * @param values 1 input values, in the order temperature
+     * @param stdDevs 1 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 1 by 1 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult saturationPressureRatioPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_saturation_pressure_ratio_propagate_f32", true, 1, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code molar_concentration_water_vapour} with double precision numbers.
+     * @param values 3 input values, in the order relative_humidity, temperature, pressure
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult molarConcentrationWaterVapourPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_molar_concentration_water_vapour_propagate", false, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code molar_concentration_water_vapour} with single precision numbers.
+     * @param values 3 input values, in the order relative_humidity, temperature, pressure
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult molarConcentrationWaterVapourPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_molar_concentration_water_vapour_propagate_f32", true, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code relaxation_frequency_oxygen} with double precision numbers.
+     * @param values 2 input values, in the order molar_concentration, pressure
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult relaxationFrequencyOxygenPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_relaxation_frequency_oxygen_propagate", false, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code relaxation_frequency_oxygen} with single precision numbers.
+     * @param values 2 input values, in the order molar_concentration, pressure
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult relaxationFrequencyOxygenPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_relaxation_frequency_oxygen_propagate_f32", true, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code relaxation_frequency_nitrogen} with double precision numbers.
+     * @param values 3 input values, in the order molar_concentration, temperature, pressure
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult relaxationFrequencyNitrogenPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_relaxation_frequency_nitrogen_propagate", false, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code relaxation_frequency_nitrogen} with single precision numbers.
+     * @param values 3 input values, in the order molar_concentration, temperature, pressure
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult relaxationFrequencyNitrogenPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_relaxation_frequency_nitrogen_propagate_f32", true, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code attenuation_coefficient} with double precision numbers.
+     * @param values 4 input values, in the order frequency, temperature, relative_humidity, pressure
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult attenuationCoefficientPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_attenuation_coefficient_propagate", false, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code attenuation_coefficient} with single precision numbers.
+     * @param values 4 input values, in the order frequency, temperature, relative_humidity, pressure
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult attenuationCoefficientPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_attenuation_coefficient_propagate_f32", true, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code fresnel_number} with double precision numbers.
+     * @param values 2 input values, in the order path_difference, wavelength
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult fresnelNumberPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_fresnel_number_propagate", false, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code fresnel_number} with single precision numbers.
+     * @param values 2 input values, in the order path_difference, wavelength
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult fresnelNumberPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_fresnel_number_propagate_f32", true, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code barrier_attenuation} with double precision numbers.
+     * @param values 5 input values, in the order path_difference, wavelength, c2, c3, meteorological_factor
+     * @param stdDevs 5 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 5 by 5 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult barrierAttenuationPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_barrier_attenuation_propagate", false, 5, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code barrier_attenuation} with single precision numbers.
+     * @param values 5 input values, in the order path_difference, wavelength, c2, c3, meteorological_factor
+     * @param stdDevs 5 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 5 by 5 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult barrierAttenuationPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_barrier_attenuation_propagate_f32", true, 5, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code barrier_path_difference} with double precision numbers.
+     * @param values 6 input values, in the order source_x, source_y, edge_x, edge_y, receiver_x, receiver_y
+     * @param stdDevs 6 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 6 by 6 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult barrierPathDifferencePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_barrier_path_difference_propagate", false, 6, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code barrier_path_difference} with single precision numbers.
+     * @param values 6 input values, in the order source_x, source_y, edge_x, edge_y, receiver_x, receiver_y
+     * @param stdDevs 6 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 6 by 6 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult barrierPathDifferencePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_barrier_path_difference_propagate_f32", true, 6, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code kurze_anderson_attenuation} with double precision numbers.
+     * @param values 1 input values, in the order fresnel_number
+     * @param stdDevs 1 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 1 by 1 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult kurzeAndersonAttenuationPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_kurze_anderson_attenuation_propagate", false, 1, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code kurze_anderson_attenuation} with single precision numbers.
+     * @param values 1 input values, in the order fresnel_number
+     * @param stdDevs 1 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 1 by 1 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult kurzeAndersonAttenuationPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_kurze_anderson_attenuation_propagate_f32", true, 1, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code meteorological_correction} with double precision numbers.
+     * @param values 4 input values, in the order c0, source_height, receiver_height, distance
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult meteorologicalCorrectionPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_meteorological_correction_propagate", false, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code meteorological_correction} with single precision numbers.
+     * @param values 4 input values, in the order c0, source_height, receiver_height, distance
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult meteorologicalCorrectionPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_meteorological_correction_propagate_f32", true, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code ground_attenuation_alternative} with double precision numbers.
+     * @param values 2 input values, in the order mean_height, distance
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult groundAttenuationAlternativePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_ground_attenuation_alternative_propagate", false, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code ground_attenuation_alternative} with single precision numbers.
+     * @param values 2 input values, in the order mean_height, distance
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult groundAttenuationAlternativePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_ground_attenuation_alternative_propagate_f32", true, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code path_length_difference} with double precision numbers.
+     * @param values 3 input values, in the order source_height, receiver_height, distance
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult pathLengthDifferencePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_path_length_difference_propagate", false, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code path_length_difference} with single precision numbers.
+     * @param values 3 input values, in the order source_height, receiver_height, distance
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult pathLengthDifferencePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_path_length_difference_propagate_f32", true, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code specular_cos_angle} with double precision numbers.
+     * @param values 3 input values, in the order source_height, receiver_height, distance
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult specularCosAnglePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_specular_cos_angle_propagate", false, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code specular_cos_angle} with single precision numbers.
+     * @param values 3 input values, in the order source_height, receiver_height, distance
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult specularCosAnglePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_specular_cos_angle_propagate_f32", true, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code two_ray_excess_attenuation} with double precision numbers.
+     * @param values 6 input values, in the order source_height, receiver_height, distance, wavenumber, reflection_re, reflection_im
+     * @param stdDevs 6 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 6 by 6 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult twoRayExcessAttenuationPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_two_ray_excess_attenuation_propagate", false, 6, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code two_ray_excess_attenuation} with single precision numbers.
+     * @param values 6 input values, in the order source_height, receiver_height, distance, wavenumber, reflection_re, reflection_im
+     * @param stdDevs 6 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 6 by 6 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult twoRayExcessAttenuationPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_two_ray_excess_attenuation_propagate_f32", true, 6, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code delany_bazley_impedance} with double precision numbers.
+     * @param values 2 input values, in the order frequency, flow_resistivity
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the real and imaginary results with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static ComplexUncertainResult delanyBazleyImpedancePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_delany_bazley_impedance_propagate", false, 2, 2, values, stdDevs, correlation);
+        return new ComplexUncertainResult(r[0], r[1]);
+    }
+
+    /** Propagates uncertainty through {@code delany_bazley_impedance} with single precision numbers.
+     * @param values 2 input values, in the order frequency, flow_resistivity
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the real and imaginary results with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static ComplexUncertainResult delanyBazleyImpedancePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_delany_bazley_impedance_propagate_f32", true, 2, 2, values, stdDevs, correlation);
+        return new ComplexUncertainResult(r[0], r[1]);
+    }
+
+    /** Propagates uncertainty through {@code plane_wave_reflection_coefficient} with double precision numbers.
+     * @param values 3 input values, in the order impedance_re, impedance_im, cos_angle
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the real and imaginary results with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static ComplexUncertainResult planeWaveReflectionCoefficientPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_plane_wave_reflection_coefficient_propagate", false, 3, 2, values, stdDevs, correlation);
+        return new ComplexUncertainResult(r[0], r[1]);
+    }
+
+    /** Propagates uncertainty through {@code plane_wave_reflection_coefficient} with single precision numbers.
+     * @param values 3 input values, in the order impedance_re, impedance_im, cos_angle
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the real and imaginary results with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static ComplexUncertainResult planeWaveReflectionCoefficientPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_plane_wave_reflection_coefficient_propagate_f32", true, 3, 2, values, stdDevs, correlation);
+        return new ComplexUncertainResult(r[0], r[1]);
+    }
+
+    /** Propagates uncertainty through {@code ray_radius_of_curvature} with double precision numbers.
+     * @param values 3 input values, in the order sound_speed, gradient, launch_angle
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult rayRadiusOfCurvaturePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_ray_radius_of_curvature_propagate", false, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code ray_radius_of_curvature} with single precision numbers.
+     * @param values 3 input values, in the order sound_speed, gradient, launch_angle
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult rayRadiusOfCurvaturePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_ray_radius_of_curvature_propagate_f32", true, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code ray_height} with double precision numbers.
+     * @param values 4 input values, in the order sound_speed, gradient, launch_angle, distance
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult rayHeightPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_ray_height_propagate", false, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code ray_height} with single precision numbers.
+     * @param values 4 input values, in the order sound_speed, gradient, launch_angle, distance
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult rayHeightPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_ray_height_propagate_f32", true, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code shadow_zone_distance} with double precision numbers.
+     * @param values 4 input values, in the order source_height, receiver_height, sound_speed, gradient
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult shadowZoneDistancePropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_shadow_zone_distance_propagate", false, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code shadow_zone_distance} with single precision numbers.
+     * @param values 4 input values, in the order source_height, receiver_height, sound_speed, gradient
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult shadowZoneDistancePropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_shadow_zone_distance_propagate_f32", true, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code point_source_level} with double precision numbers.
+     * @param values 3 input values, in the order sound_power_level, directivity_factor, distance
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult pointSourceLevelPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_point_source_level_propagate", false, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code point_source_level} with single precision numbers.
+     * @param values 3 input values, in the order sound_power_level, directivity_factor, distance
+     * @param stdDevs 3 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 3 by 3 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult pointSourceLevelPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_point_source_level_propagate_f32", true, 3, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code divergence_between} with double precision numbers.
+     * @param values 2 input values, in the order reference_distance, distance
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult divergenceBetweenPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_divergence_between_propagate", false, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code divergence_between} with single precision numbers.
+     * @param values 2 input values, in the order reference_distance, distance
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult divergenceBetweenPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_divergence_between_propagate_f32", true, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code line_source_level} with double precision numbers.
+     * @param values 2 input values, in the order sound_power_level, distance
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult lineSourceLevelPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_line_source_level_propagate", false, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code line_source_level} with single precision numbers.
+     * @param values 2 input values, in the order sound_power_level, distance
+     * @param stdDevs 2 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 2 by 2 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult lineSourceLevelPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_line_source_level_propagate_f32", true, 2, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code finite_line_source_level} with double precision numbers.
+     * @param values 4 input values, in the order sound_power_level, distance, start, end
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult finiteLineSourceLevelPropagate(double[] values, double[] stdDevs, double[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_finite_line_source_level_propagate", false, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
+
+    /** Propagates uncertainty through {@code finite_line_source_level} with single precision numbers.
+     * @param values 4 input values, in the order sound_power_level, distance, start, end
+     * @param stdDevs 4 standard deviations, finite and not negative
+     * @param correlation null for independent inputs, or the 4 by 4 row-major correlation matrix
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult finiteLineSourceLevelPropagate(float[] values, float[] stdDevs, float[] correlation) {
+        UncertainResult[] r = propagate("rm_outdoorsound_finite_line_source_level_propagate_f32", true, 4, 1, values, stdDevs, correlation);
+        return r[0];
+    }
 }
