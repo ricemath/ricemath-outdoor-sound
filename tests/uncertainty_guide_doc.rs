@@ -41,6 +41,9 @@ fn run_warning() -> String {
     format!("{:?}", alpha.warning.map(|w| w.to_string()))
 }
 
+/// A code block of the guide and the function that runs a copy of it.
+type Known = (&'static str, fn() -> String);
+
 /// Every rust block of the guide with the text block that directly follows it.
 fn guide_blocks() -> Vec<(String, String)> {
     let mut fences: Vec<(String, String)> = Vec::new();
@@ -64,7 +67,7 @@ fn guide_blocks() -> Vec<(String, String)> {
 #[test]
 fn each_guide_example_gives_the_printed_result() {
     let blocks = guide_blocks();
-    let known: [(&str, fn() -> String); 3] = [
+    let known: [Known; 3] = [
         (PLAIN_CODE, run_plain),
         (UNCERTAIN_CODE, run_uncertain),
         (WARNING_CODE, run_warning),
