@@ -44,6 +44,7 @@ open my $handle, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or croak "
 my @reference = <$handle>;
 close $handle or croak "close: $OS_ERROR";
 my $checked = 0;
+local $SIG{__WARN__} = sub { return; };    # near_limit warnings are checked below
 for my $line (@reference) {
     chomp $line;
     next if $line =~ /\A\#/xms;
@@ -71,7 +72,7 @@ ok $checked >= 60, "rows checked: $checked";
 # Given plain numbers, when called, then the result is a plain number or pair (Plain Perl calls stay unchanged).
 is ref \fresnel_number( 0.5, 0.34 ),           'SCALAR', 'plain result is a scalar';
 is ref delany_bazley_impedance( 1000, 20000 ), 'ARRAY',  'plain complex result is a pair';
-like dies { fresnel_number(0.5) }, qr/expects 2 arguments/xms, 'argument count error unchanged';
+like dies { fresnel_number(0.5) }, qr/expects\s2\sarguments/xms, 'argument count error unchanged';
 
 # Given invalid inputs, when called, then the error names the reason (Perl rejects invalid inputs).
 for my $bad ( -1, 9**9**9, -9**9**9, 9**9**9 / 9**9**9 ) {
@@ -81,7 +82,7 @@ for my $bad ( -1, 9**9**9, -9**9**9, 9**9**9 / 9**9**9 ) {
 }
 like dies { fresnel_number( bless( {}, 'Math::RiceMath::Uncertain' ), 0.34 ) }, qr/correlations/xms,
     'Uncertain object rejected with the reason';
-like dies { receiver_level( rec( 1, 0 ), 0, [1] ) }, qr/does not accept uncertain/xms,
+like dies { receiver_level( rec( 1, 0 ), 0, [1] ) }, qr/does\snot\saccept\suncertain/xms,
     'out of scope function rejects records';
 isa_ok dies { divergence_between( rec( -1, 0.1 ), 10 ) },
     ['Math::RiceMath::OutdoorSound::Error::InvalidInput'], 'nominal range violation';
@@ -93,7 +94,7 @@ isa_ok dies { divergence_between( rec( -1, 0.1 ), 10 ) },
     local $SIG{__WARN__} = sub { push @warnings, @_ };
     my $result = kurze_anderson_attenuation( rec( 0.1, 0.1 ) );
     ok defined $result->{value}, 'full result';
-    like "@warnings", qr/near_limit: fresnel_number/xms, 'carp names the input';
+    like "@warnings", qr/near_limit:\sfresnel_number/xms, 'carp names the input';
 }
 
 # Given a corner, when called, then near_limit is issued and the result is kept (Perl preserves corner results).
@@ -103,6 +104,7 @@ isa_ok dies { divergence_between( rec( -1, 0.1 ), 10 ) },
     my $result = meteorological_correction( 2, rec( 2, 0.1 ), 1.5, rec( 35, 0.1 ) );
     ok defined $result->{std_dev},     'corner keeps std_dev';
     ok !exists $result->{unavailable}, 'no unavailable key for a corner';
+    like "@warnings", qr/near_limit/xms, 'corner issues near_limit through carp';
 }
 
 done_testing;
