@@ -4,6 +4,7 @@
 #include <string.h>
 #include <windows.h>
 
+#include "ricemath_outdoor_sound_uncertain.h"
 #include "ricemath_outdoorsound.h"
 #include "xll_abi.h"
 
@@ -87,7 +88,7 @@ static XLOPER12 *fail_value(void)
 }
 
 /* Read a slice (after xlCoerce an xltypeMulti, row by row) into numbers. exact 0 accepts any length up to cap. */
-static int read_slice(XLOPER12 *in, double *buf, size_t exact, size_t *len)
+static int read_slice_ex(XLOPER12 *in, double *buf, size_t exact, size_t *len, int blank_zero)
 {
     XLOPER12 coerced;
     XLOPER12 target;
@@ -115,12 +116,25 @@ static int read_slice(XLOPER12 *in, double *buf, size_t exact, size_t *len)
             const XLOPER12 *cell = &multi->val.array.values[i];
             if ((cell->xltype & 0x0fffu) == xltypeNum) {
                 buf[i] = cell->val.num;
+            } else if (blank_zero && ((cell->xltype & 0x0fffu) == xltypeNil || (cell->xltype & 0x0fffu) == xltypeMissing)) {
+                buf[i] = 0.0;
             } else { ok = 0; }
         }
     }
     if (owned) { release(&coerced); }
     *len = count;
     return ok;
+}
+
+static int read_slice(XLOPER12 *in, double *buf, size_t exact, size_t *len)
+{
+    return read_slice_ex(in, buf, exact, len, 0);
+}
+
+/* A range of standard deviations: an empty cell counts as 0. */
+static int read_std_slice(XLOPER12 *in, double *buf, size_t exact, size_t *len)
+{
+    return read_slice_ex(in, buf, exact, len, 1);
 }
 
 static XLOPER12 *finish_complex(int32_t status, double re, double im)
@@ -209,6 +223,122 @@ static XLOPER12 *finish_complex(int32_t status, double re, double im)
 #include "udf_list.h"
 #undef UDF_X
 
+/* Uncertain (_U) functions: the result is one row of value, std_dev and note for each output. */
+#define STATUS_BAD_STD_DEV 6
+#define STATUS_UNAVAILABLE 8
+#define NOTE_KIND_UNAVAILABLE 2u
+#define U_COLUMNS 3
+#define U_OUTPUTS 2u
+
+static void set_error_cell(XLOPER12 *op, int code)
+{
+    memset(op, 0, sizeof *op);
+    op->val.err = code;
+    op->xltype = xltypeErr;
+}
+
+static XLOPER12 *finish_u(int32_t status, const rm_outdoorsound_uncertain *out, size_t outputs)
+{
+    static _Thread_local XLOPER12 cells[U_OUTPUTS * U_COLUMNS];
+    static _Thread_local XCHAR notes[U_OUTPUTS][STR_CAP];
+    size_t available = 0;
+    size_t row;
+    if (status != 0) {
+        int code = status & 255;
+        int err = xlerrValue;
+        if (code == STATUS_INVALID_INPUT || code == STATUS_NO_VALUE || code == STATUS_BAD_STD_DEV) { err = xlerrNum; }
+        if (code == STATUS_UNAVAILABLE) { err = xlerrNA; }
+        memset(&g_result, 0, sizeof g_result);
+        g_result.val.err = err;
+        g_result.xltype = xltypeErr;
+        return &g_result;
+    }
+    for (row = 0; row < outputs; row++) {
+        const char *text = rm_outdoor_sound_note_text(out[row].note);
+        XLOPER12 *cell = &cells[row * U_COLUMNS];
+        if ((out[row].note & 255u) == NOTE_KIND_UNAVAILABLE) {
+            set_error_cell(&cell[0], xlerrNA);
+            set_error_cell(&cell[1], xlerrNA);
+        } else {
+            memset(cell, 0, 2u * sizeof *cell);
+            cell[0].val.num = out[row].value;
+            cell[0].xltype = xltypeNum;
+            cell[1].val.num = out[row].std_dev;
+            cell[1].xltype = xltypeNum;
+            available++;
+        }
+        set_text(&cell[2], notes[row], text == NULL ? "" : text);
+    }
+    if (available == 0u) {
+        set_error_cell(&g_result, xlerrNA);
+        return &g_result;
+    }
+    memset(&g_result, 0, sizeof g_result);
+    g_result.val.array.values = cells;
+    g_result.val.array.rows = (int)outputs;
+    g_result.val.array.columns = U_COLUMNS;
+    g_result.xltype = xltypeMulti;
+    return &g_result;
+}
+
+/* n inputs, o outputs; the body fills v (values) and s (standard deviations) or returns an error. */
+#define DEF_UNC(fn, proto, n, o, ...) \
+    XLL_EXPORT XLOPER12 *xll_##fn##_u proto; \
+    XLL_EXPORT XLOPER12 *xll_##fn##_u proto \
+    { \
+        double v[n] = {0.0}; \
+        double s[n] = {0.0}; \
+        rm_outdoorsound_uncertain out[U_OUTPUTS] = {{0.0, 0.0, 0u, 0u}, {0.0, 0.0, 0u, 0u}}; \
+        rm_outdoorsound_error_detail detail = {0}; \
+        size_t len = 0; \
+        __VA_ARGS__ \
+        (void)len; \
+        return finish_u(rm_outdoorsound_##fn##_propagate(v, s, NULL, out, NULL, &detail), out, o); \
+    }
+#define DEF_B1U(fn) DEF_UNC(fn, (double a, double sa), 1, 1u, v[0] = a; s[0] = sa;)
+#define DEF_B2U(fn) \
+    DEF_UNC(fn, (double a, double b, double sa, double sb), 2, 1u, v[0] = a; v[1] = b; s[0] = sa; s[1] = sb;)
+#define DEF_B3U(fn) \
+    DEF_UNC(fn, (double a, double b, double c, double sa, double sb, double sc), 3, 1u, v[0] = a; v[1] = b; v[2] = c; \
+            s[0] = sa; s[1] = sb; s[2] = sc;)
+#define DEF_B4U(fn) \
+    DEF_UNC(fn, (double a, double b, double c, double d, double sa, double sb, double sc, double sd), 4, 1u, \
+            v[0] = a; v[1] = b; v[2] = c; v[3] = d; s[0] = sa; s[1] = sb; s[2] = sc; s[3] = sd;)
+#define DEF_B5U(fn) \
+    DEF_UNC(fn, (double a, double b, double c, double d, double e, double sa, double sb, double sc, double sd, double se), \
+            5, 1u, v[0] = a; v[1] = b; v[2] = c; v[3] = d; v[4] = e; s[0] = sa; s[1] = sb; s[2] = sc; s[3] = sd; \
+            s[4] = se;)
+#define DEF_P3U(fn) \
+    DEF_UNC(fn, (XLOPER12 * a, XLOPER12 * b, XLOPER12 * c, XLOPER12 * sa, XLOPER12 * sb, XLOPER12 * sc), 6, 1u, \
+            if (!read_slice(a, &v[0], 2u, &len) || !read_slice(b, &v[2], 2u, &len) || !read_slice(c, &v[4], 2u, &len) || \
+                !read_std_slice(sa, &s[0], 2u, &len) || !read_std_slice(sb, &s[2], 2u, &len) || \
+                !read_std_slice(sc, &s[4], 2u, &len)) { \
+                return fail_value(); \
+            })
+#define DEF_B4PU(fn) \
+    DEF_UNC(fn, (double a, double b, double c, double d, XLOPER12 * e, double sa, double sb, double sc, double sd, \
+                 XLOPER12 * se), 6, 1u, \
+            v[0] = a; v[1] = b; v[2] = c; v[3] = d; s[0] = sa; s[1] = sb; s[2] = sc; s[3] = sd; \
+            if (!read_slice(e, &v[4], 2u, &len) || !read_std_slice(se, &s[4], 2u, &len)) { return fail_value(); })
+#define DEF_C2U(fn) \
+    DEF_UNC(fn, (double a, double b, double sa, double sb), 2, 2u, v[0] = a; v[1] = b; s[0] = sa; s[1] = sb;)
+#define DEF_QBU(fn) \
+    DEF_UNC(fn, (XLOPER12 * a, double b, XLOPER12 * sa, double sb), 3, 2u, v[2] = b; s[2] = sb; \
+            if (!read_slice(a, &v[0], 2u, &len) || !read_std_slice(sa, &s[0], 2u, &len)) { return fail_value(); })
+#define TYPE_B1U "QBB$"
+#define TYPE_B2U "QBBBB$"
+#define TYPE_B3U "QBBBBBB$"
+#define TYPE_B4U "QBBBBBBBB$"
+#define TYPE_B5U "QBBBBBBBBBB$"
+#define TYPE_P3U "QQQQQQQ$"
+#define TYPE_B4PU "QBBBBQBBBBQ$"
+#define TYPE_C2U "QBBBB$"
+#define TYPE_QBU "QQBQB$"
+
+#define UDF_U(shape, fn, id, args, help) DEF_##shape(fn)
+#include "udf_u_list.h"
+#undef UDF_U
+
 static int register_one(const XLOPER12 *module, const char *proc, const char *type, const char *name, const char *args,
                         const char *help)
 {
@@ -247,6 +377,10 @@ XLL_EXPORT int __stdcall xlAutoOpen(void)
     ok &= register_one(&module, "xll_" #fn, TYPE_##shape, "OUTDOORSOUND." #id, args, help);
 #include "udf_list.h"
 #undef UDF_X
+#define UDF_U(shape, fn, id, args, help) \
+    ok &= register_one(&module, "xll_" #fn "_u", TYPE_##shape, "OUTDOORSOUND." #id "_U", args, help);
+#include "udf_u_list.h"
+#undef UDF_U
     release(&module);
     return ok;
 }
