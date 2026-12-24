@@ -626,6 +626,19 @@ target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+step "C library: measured example of docs/c-api.md, output as in the document"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/measured.c \
+  target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/measured-example
+awk '
+  $0 == "<!-- expected output of capi/examples/measured.c -->" { marked = 1; next }
+  marked && $0 == "```text" { printing = 1; next }
+  printing && $0 == "```" { exit }
+  printing { print }
+' docs/c-api.md > target/capi/measured-expected.txt
+test -s target/capi/measured-expected.txt
+target/capi/measured-example > target/capi/measured-actual.txt
+diff -u target/capi/measured-expected.txt target/capi/measured-actual.txt
+
 step "Java: Java 22 FFM binding, strict lint, header coverage, replay, errors and four threads"
 require_tool javac
 require_tool java

@@ -2112,6 +2112,41 @@ ray radius f32: 3400 m
 error: code=769 kind=1 name=invalid_input position=2 field=relative_humidity reason=must be in the stated closed range
 ```
 
+## Numbers with an uncertainty
+
+The plain calls above do not change. This section is for a caller who knows the standard deviation of an input. Include `ricemath_outdoor_sound_uncertain.h` after the plain header. The plain header alone is enough for the plain calls. The release archive holds both headers in `include/`.
+
+**Side by side.** Each plain call has a measured call with `_u` (`double`) or `_f32_u` (`float`) after the name. Each real input becomes a pair `{ value, std_dev }` in the same order. The result is `{ value, std_dev, note, reserved }`.
+
+| Plain | Measured |
+| --- | --- |
+| `rm_outdoorsound_attenuation_coefficient(f, t, h, p, &out, NULL)` | `rm_outdoor_sound_attenuation_coefficient_u(f, t, h, p, &out, NULL)` |
+
+**Checked example.** The [C99 program](../capi/examples/measured.c) makes both calls and reads the `note`. The gate builds and runs it and compares its output with this block:
+
+<!-- expected output of capi/examples/measured.c -->
+```text
+plain: 0.00466473 dB/m
+measured: 0.00466473 dB/m, std_dev 7.98e-05
+note: 0 (none)
+```
+
+**Input units.** Units are the units of the plain call. Each `std_dev` has the unit of its own value and must be zero or more. A bad `std_dev` gives the status `RM_OUTDOORSOUND_BAD_STD_DEV` plus 256 times the one-based input, and the output memory is not changed.
+
+**Temperature differences.** A temperature in the measured call is an absolute temperature. Its `std_dev` is a difference of temperature in the same unit. The value of a difference is never an absolute temperature.
+
+**Exact inputs.** Give `std_dev` as 0 for an input that you know exactly. A call whose inputs are all exact gives the plain value with `std_dev` 0.
+
+**Warnings and unavailable outputs.** Always check the `note` of each result. A note of 0 has no warning. Kind 1 is `near_limit`: a corner or a limit of an input is within 2 standard deviations, the status is 0, and 256 times the one-based input is added when one input caused it. Kind 2 is `unavailable`: the output jumps within the range of the input, so its `std_dev` is not given. Only the outputs that jump have this note. Read a note with `rm_outdoor_sound_note_text`. An input outside its range, or a jump of the only output, is an error with its own status.
+
+### Lower-level propagation form
+
+Each function also has `rm_outdoorsound_<name>_propagate` and an `_f32` form. It takes arrays: the values, the standard deviations and an optional correlation matrix, and it writes the outputs and an optional gradient.
+
+- **Correlation.** Pass NULL for independent inputs. Otherwise pass a symmetric matrix of `n * n` numbers in row-major order, with 1 on the diagonal and every other number from -1 to 1. A bad matrix gives `RM_OUTDOORSOUND_BAD_CORRELATION`.
+- **Gradient.** Pass NULL when you do not need it. Otherwise pass `outputs * inputs` numbers in row-major order: row `i` holds the partial derivatives of output `i` for the inputs in call order.
+- **Outputs.** The outputs are an array of `rm_outdoorsound_uncertain` in the order of the plain results.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
