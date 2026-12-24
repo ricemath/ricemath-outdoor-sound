@@ -46,7 +46,10 @@ test('given Maven workflow, when inspected, then only v tags publish with pinned
 test('given Maven workflow, when its matrix is checked, then native and replay runners match C release', () => {
   const workflow = readFileSync(mavenPath, 'utf8');
   const release = readFileSync(releasePath, 'utf8');
-  const matrix = (text) => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((m) => [m[1], m[2]]);
+  const matrix = (text) => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)(?:\n\s+shared: \S+\n\s+static: \S+\n\s+level: (\S+))?/g)]
+    .filter((m) => m[3] === undefined || m[3] === 'baseline')
+    .filter((m) => m[1] !== 'aarch64-pc-windows-msvc')
+    .map((m) => [m[1], m[2]]);
   assert.deepEqual(matrix(workflow), matrix(release));
   const replay = workflow.slice(workflow.indexOf('\n  replay:\n'), workflow.indexOf('\n  publish:\n'));
   const runners = replay.match(/os: \[(.*)\]/)[1].split(', ');

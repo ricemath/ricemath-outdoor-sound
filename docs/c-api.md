@@ -59,13 +59,24 @@ platform's library suffixes, linker options and loader search rules.
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-outdoor-sound/releases).
 The C archive workflow builds these targets:
 
-| Target | Archive type |
-|---|---|
-| `x86_64-unknown-linux-gnu` | `.tar.gz` |
-| `aarch64-unknown-linux-gnu` | `.tar.gz` |
-| `x86_64-apple-darwin` | `.tar.gz` |
-| `aarch64-apple-darwin` | `.tar.gz` |
-| `x86_64-pc-windows-msvc` | `.zip` |
+| Target | Level | Archive type | Note |
+|---|---|---|---|
+| `x86_64-unknown-linux-gnu` | baseline | `.tar.gz` | normal, recommended |
+| `aarch64-unknown-linux-gnu` | baseline | `.tar.gz` | normal, recommended |
+| `x86_64-apple-darwin` | baseline | `.tar.gz` | normal, recommended |
+| `aarch64-apple-darwin` | baseline | `.tar.gz` | normal, recommended |
+| `x86_64-pc-windows-msvc` | baseline | `.zip` | normal, recommended |
+| `aarch64-pc-windows-msvc` | baseline | `.zip` | normal, recommended |
+| `x86_64-unknown-linux-gnu` | x86-64-v3 | `.tar.gz` | for a processor with AVX2 |
+| `x86_64-unknown-linux-gnu` | x86-64-v4 | `.tar.gz` | for a processor with AVX-512 |
+| `x86_64-pc-windows-msvc` | x86-64-v3 | `.zip` | for a processor with AVX2 |
+| `x86_64-pc-windows-msvc` | x86-64-v4 | `.zip` | for a processor with AVX-512 |
+
+Use the baseline archive unless you know the level of your processor. The level archives are named
+`ricemath-outdoor-sound-capi-<version>-<target>-<level>`. They are built with `-C target-feature=-fma`,
+so that no fused multiply-add changes a result bit. A program stops on a processor below the level of its archive.
+On Linux, `/lib64/ld-linux-x86-64.so.2 --help` lists the levels that the processor supports.
+A level archive that the build runner could not run has a line `<target> <level>: built and not run` in the release text.
 
 The name is `ricemath-outdoor-sound-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-outdoor-sound-capi-<version>-<target>.zip`.
@@ -76,7 +87,7 @@ Linux and macOS include shared and static libraries.
 Windows includes the DLL, its import library, and the static library.
 Each archive includes `LICENSE-MIT` and `NOTICE`.
 
-Download all five archives and `SHA256SUMS.txt` from the same release.
+Download all ten archives and `SHA256SUMS.txt` from the same release.
 Run this command in the download folder:
 
 ```sh
@@ -2083,7 +2094,7 @@ You supply every table value from the standards, for example band corrections an
 
 - The C library gives the 25 operations of the Rust library in double and single precision.
 - It adds three query functions: `rm_outdoorsound_error_kind`, `rm_outdoorsound_error_kind_name` and `rm_outdoorsound_version`.
-- Prebuilt archives are built for five targets. See the Install section.
+- Prebuilt archives are built for six targets and two processor levels. See the Install section.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/CHANGELOG.md).
 
