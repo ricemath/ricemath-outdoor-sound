@@ -527,7 +527,7 @@ test('Given the Ada crate, when units are counted, then the fixture support file
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath ?? entry.path, entry.name));
   const units = new Set(files.map((file) => file.replace(/\.ad[bs]$/, '.ada')));
-  assert.ok(units.size <= 17, `Ada logical files: ${units.size}`);
+  assert.ok(units.size <= 19, `Ada logical files: ${units.size}`);
 });
 ADA_GATE_TESTS
 

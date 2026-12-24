@@ -4,6 +4,7 @@
 
 - C: measured calls `rm_outdoor_sound_<name>_u` and `rm_outdoor_sound_<name>_f32_u` for every scoped function, in the optional header `ricemath_outdoor_sound_uncertain.h`. Each real input is a measured pair; a result carries a note that the caller must check. The plain header and the plain calls are unchanged.
 - `barrier_path_difference_u` and `barrier_path_difference_propagate` (Rust) and the C export `rm_outdoorsound_barrier_path_difference_propagate` (with its `_f32` form): uncertainty and exact gradient for the path difference over a barrier edge; corner at `cr = 0`.
+- Ada: `Measured` overloads of `Point_Source_Level`, `Divergence_Between` and `Line_Source_Level` with value, `Std_Dev`, gradient, a note and an `Image`; the plain calls are unchanged.
 - Tests pin the plain signatures and results (`tests/plain_api_unchanged.rs`). `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers. `docs/benchmarks.md` has the time per plain call.
 - `capi/`: C library with 50 numeric functions, three queries, tests and a checked example in `docs/c-api.md`.
 - `wasm/`: WebAssembly module and JavaScript wrapper for all 25 functions, with a guide and a checked example in `docs/wasm.md`.
