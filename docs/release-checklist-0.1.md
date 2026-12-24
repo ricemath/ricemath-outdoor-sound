@@ -62,8 +62,11 @@ and other languages; the platform matrix of the owner decision of 2026-11-28; a 
 - `LICENSE-APACHE` is in the `include` list and in the allowed paths, but the gate step does not
   require it: the file is not in the repository (owner decision 2026-12-06, licence MIT only). When
   the owner adds it back, add it to `REQUIRED` of the gate step.
-- `.github/workflows/release.yml` runs `cargo publish --dry-run --locked`, which fails while
-  `publish = false` is set in `Cargo.toml`. The owner removes that guard for the first publish.
+- `.github/workflows/release.yml` on a pushed `v*` tag runs a light check job (`cargo fetch`, `cargo test`,
+  tag-version match, `cargo package --locked`; it does not run `tools/gate.sh`), then the job
+  `publish-crate` in environment `crates-io` publishes by trusted publishing (OpenID Connect, no stored
+  token). It publishes nothing for a version already on crates.io. The owner removes the
+  `publish = false` guard in `Cargo.toml` for the first publish.
 - Owner steps for trusted publishing, after the first publish by hand:
   1. crates.io, the crate settings of `ricemath-outdoor-sound`, Trusted Publishing: add repository
      `ricemath/ricemath-outdoor-sound-rust`, workflow `release.yml`, environment `crates-io`.
