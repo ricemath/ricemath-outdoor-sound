@@ -40,7 +40,7 @@ def main() -> None:
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name not in functions:
             functions[node.name] = node
-    first = min(n.lineno for n in functions.values())
+    first = min(min([d.lineno for d in n.decorator_list] + [n.lineno]) for n in functions.values())
     head = [ln for ln in lines[: first - 1]]
     head_text = "\n".join(head)
     if "overload" not in head_text:
