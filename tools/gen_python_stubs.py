@@ -5,6 +5,8 @@ name), so running it twice gives the same file. Run: python3 -I tools/gen_python
 from __future__ import annotations
 
 import ast
+import subprocess
+import sys
 from pathlib import Path
 
 STUB = (
@@ -15,6 +17,18 @@ STUB = (
 )
 ARRAYS = {"attenuations", "band_levels", "a_corrections"}
 HEADER_END = "class OutdoorSoundError"
+
+
+def _format(source: str) -> str:
+    """Format the stub text like `ruff format`."""
+    done = subprocess.run(
+        ["ruff", "format", "--stdin-filename", str(STUB), "-"],
+        input=source,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return done.stdout
 
 
 def main() -> None:
@@ -86,7 +100,10 @@ def main() -> None:
                 for a in args
             )
             out.append(f"def {name}({unc}) -> Any: ...")
-    STUB.write_text("\n".join(out) + "\n", encoding="utf-8")
+    new = "\n".join(out) + "\n"
+    if "--check" in sys.argv:
+        raise SystemExit(0 if _format(new) == text else "stub is not generated")
+    STUB.write_text(_format(new), encoding="utf-8")
 
 
 if __name__ == "__main__":

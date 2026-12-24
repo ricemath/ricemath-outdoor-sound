@@ -38,7 +38,9 @@ class Lin:
 
     def covariance(self, other: Lin) -> float:
         """The covariance with another number."""
-        return sum(c * other.terms.get(k, 0.0) * _SD[k] ** 2 for k, c in self.terms.items())
+        return sum(
+            c * other.terms.get(k, 0.0) * _SD[k] ** 2 for k, c in self.terms.items()
+        )
 
     def _lin(self, other: object) -> Lin:
         return other if isinstance(other, Lin) else Lin(float(other), {})  # type: ignore[arg-type]
@@ -93,10 +95,18 @@ def test_plain_calls_unchanged() -> None:
     native = ods._native_pyo3
     for name in ods.__all__:
         function = getattr(ods, name)
-        if not callable(function) or not hasattr(native, name) or isinstance(function, type):
+        if (
+            not callable(function)
+            or not hasattr(native, name)
+            or isinstance(function, type)
+        ):
             continue
-        assert inspect.signature(function) == inspect.signature(getattr(native, name)), name
-    assert ods.point_source_level(100.0, 2.0, 50.0) == native.point_source_level(100.0, 2.0, 50.0)
+        assert inspect.signature(function) == inspect.signature(
+            getattr(native, name)
+        ), name
+    assert ods.point_source_level(100.0, 2.0, 50.0) == native.point_source_level(
+        100.0, 2.0, 50.0
+    )
     with pytest.raises(ods.InvalidInputError):
         ods.point_source_level(100.0, -1.0, 50.0)
     with pytest.raises(TypeError):
@@ -128,7 +138,10 @@ def test_mixed_inputs_match_reference(row: tuple) -> None:
     assert result.std_dev == pytest.approx(sd, rel=1e-9, abs=1e-12)
     # Mixed with plain numbers: each position in turn is uncertain and the others are plain.
     for i, g in enumerate(gradient):
-        mixed = [Lin.var(v, s) if j == i else v for j, (v, s) in enumerate(zip(values, sds, strict=True))]
+        mixed = [
+            Lin.var(v, s) if j == i else v
+            for j, (v, s) in enumerate(zip(values, sds, strict=True))
+        ]
         one = function(*mixed)
         assert one.nominal == plain
         assert one.std_dev == pytest.approx(abs(g) * sds[i], rel=1e-9, abs=1e-12)
@@ -139,7 +152,9 @@ def test_mixed_inputs_match_reference(row: tuple) -> None:
 
 def test_complex_results_and_inputs() -> None:
     """Given complex functions, then re and im uncertainty follow the reference rows."""
-    rows = {r[0]: r for r in reference_rows() if r[0].startswith("delany_bazley_impedance")}
+    rows = {
+        r[0]: r for r in reference_rows() if r[0].startswith("delany_bazley_impedance")
+    }
     re, im = rows["delany_bazley_impedance.re"], rows["delany_bazley_impedance.im"]
     f, s = Lin.var(re[1][0], re[2][0]), Lin.var(re[1][1], re[2][1])
     z = ods.delany_bazley_impedance(f, s)
@@ -210,12 +225,16 @@ def test_arrays_reject_uncertain_elements() -> None:
         ods.receiver_level(90.0, 0.0, [Lin.var(1.0, 0.1)])
     with pytest.raises(TypeError, match="band_levels"):
         ods.a_weighted_level([Lin.var(60.0, 1.0)], [0.0])
-    assert ods.a_weighted_level([60.0], [0.0]) == ods._native_pyo3.a_weighted_level([60.0], [0.0])
+    assert ods.a_weighted_level([60.0], [0.0]) == ods._native_pyo3.a_weighted_level(
+        [60.0], [0.0]
+    )
 
 
 def test_stub_overloads_plain_first() -> None:
     """Given the stub, then each function has the plain overload first and an uncertain one."""
-    text = (ROOT / "python" / "pyrmathoutdoorsound" / "__init__.pyi").read_text(encoding="utf-8")
+    text = (ROOT / "python" / "pyrmathoutdoorsound" / "__init__.pyi").read_text(
+        encoding="utf-8"
+    )
     by_name: dict[str, list[ast.FunctionDef]] = {}
     for node in ast.parse(text).body:
         if isinstance(node, ast.FunctionDef):
@@ -224,10 +243,13 @@ def test_stub_overloads_plain_first() -> None:
     for name, nodes in by_name.items():
         assert len(nodes) == 2, name
         assert all(
-            ast.unparse(a.annotation) in ("float", "complex", "Iterable[float]", "_PlainPoint")
+            ast.unparse(a.annotation)
+            in ("float", "complex", "Iterable[float]", "_PlainPoint")
             for a in nodes[0].args.args
         ), name
-        assert [a.arg for a in nodes[0].args.args] == [a.arg for a in nodes[1].args.args], name
+        assert [a.arg for a in nodes[0].args.args] == [
+            a.arg for a in nodes[1].args.args
+        ], name
     assert "NearLimitWarning" in text
 
 
