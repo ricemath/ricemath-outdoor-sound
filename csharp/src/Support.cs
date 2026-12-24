@@ -33,6 +33,15 @@ public enum ErrorKind
 
     /// <summary>The library gave a kind that this binding does not know.</summary>
     UnknownError = 5,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 6,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation = 7,
+
+    /// <summary>An output is unavailable at a jump of the formula.</summary>
+    Unavailable = 8,
 }
 
 [InlineArray(32)]
@@ -127,11 +136,18 @@ public sealed class OutdoorSoundException : Exception
     /// <summary>A number that was found.</summary>
     public double FoundValue { get; }
 
+    internal static OutdoorSoundException BadStdDev(int position) =>
+        new("BadStdDev: std_dev: must be finite and not negative", ErrorKind.BadStdDev, "std_dev",
+            "must be finite and not negative", position, 0, 0, 0, 0, 0, 0);
+
+    internal static OutdoorSoundException Unavailable(string reason) =>
+        new("Unavailable: " + reason, ErrorKind.Unavailable, string.Empty, reason, 0, 0, 0, 0, 0, 0, 0);
+
     internal static OutdoorSoundException From(int status, in ErrorDetail detail)
     {
         int code = detail.Code != 0 ? detail.Code : status;
         int low = code & 0xFF;
-        var kind = low >= 1 && low <= 5 ? (ErrorKind)low : ErrorKind.UnknownError;
+        var kind = low >= 1 && low <= 8 ? (ErrorKind)low : ErrorKind.UnknownError;
         string field = Text(detail.Field);
         string reason = Text(detail.Reason);
         string message = $"{kind}: {(field.Length > 0 ? field : "unknown input")}: {reason}";
