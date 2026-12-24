@@ -71,7 +71,9 @@ fn given_workflow_when_checked_then_all_targets_and_tag_only_release()
 fn given_workflow_when_read_then_ten_entries_levels_flags_and_count()
 -> Result<(), Box<dyn core::error::Error>> {
     let workflow = read(".github/workflows/c-release.yml")?;
-    let (build, release) = workflow.split_once("\n  release:\n").ok_or("no release job")?;
+    let (build, release) = workflow
+        .split_once("\n  release:\n")
+        .ok_or("no release job")?;
     assert_eq!(build.matches("\n          - target: ").count(), 10);
     assert_eq!(build.matches("level: baseline").count(), 6);
     for level in ["x86-64-v3", "x86-64-v4"] {
