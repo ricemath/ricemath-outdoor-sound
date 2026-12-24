@@ -8,6 +8,8 @@ function [result, err] = kurze_anderson_attenuation(fresnel_number)
 %   Inputs (real arrays, broadcast; the shape of the first array is kept;
 %   single input calls the single precision export and gives single):
 %     fresnel_number: scalar or array; unit: see docs/c-api.md.
+%   A scalar struct with fields value and std_dev may replace any number; the result
+%   is then a struct with value, std_dev and gradient (see docs/matlab.md).
 %   Output: array of the input shape.
 %   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.
 %

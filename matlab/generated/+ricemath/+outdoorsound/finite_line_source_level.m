@@ -11,6 +11,8 @@ function [result, err] = finite_line_source_level(sound_power_level, distance, s
 %     distance: scalar or array; unit: metres.
 %     start: scalar or array; unit: see docs/c-api.md.
 %     end_: scalar or array; unit: see docs/c-api.md.
+%   A scalar struct with fields value and std_dev may replace any number; the result
+%   is then a struct with value, std_dev and gradient (see docs/matlab.md).
 %   Output: array of the input shape.
 %   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.
 %
