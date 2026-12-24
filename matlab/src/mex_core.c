@@ -5,6 +5,7 @@
 
 #include "mex.h"
 #include "ricemath_outdoorsound.h"
+#include "ricemath_outdoor_sound_uncertain.h"
 #include "ricemath_outdoorsound_mex_table.h"
 
 #define RM_ID_PREFIX "ricemath:outdoorsound:"
@@ -223,9 +224,205 @@ static mxArray *finish(const rm_entry *e, mxArray *re, mxArray *im)
     return s;
 }
 
+/* The numeric check: true when every argument is a real numeric array. */
+static int all_numeric(const mxArray *const *args, int count)
+{
+    for (int i = 0; i < count; i++) {
+        if (!is_real_array(args[i])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Name i (0-based) of a comma list, copied into buf. */
+static const char *name_at(const char *list, int index, char *buf, size_t size)
+{
+    size_t len = 0U;
+    for (int k = 0; k < index && *list != '\0'; list++) {
+        if (*list == ',') {
+            k++;
+        }
+    }
+    while (list[len] != '\0' && list[len] != ',' && len + 1U < size) {
+        buf[len] = list[len];
+        len++;
+    }
+    buf[len] = '\0';
+    return buf;
+}
+
+static int is_real_scalar(const mxArray *a)
+{
+    return is_real_array(a) && mxGetNumberOfElements(a) == 1U;
+}
+
+/* One input of an uncertain call: a real scalar (std_dev 0) or a scalar struct. */
+static void read_measured(const mxArray *a, const char *name, double *value, double *dev)
+{
+    char text[160];
+    const mxArray *v;
+    const mxArray *s;
+    if (is_real_scalar(a)) {
+        *value = value_at(a, 0);
+        *dev = 0.0;
+        return;
+    }
+    if (!mxIsStruct(a)) {
+        (void)snprintf(text, sizeof text, "%s must be a real scalar or a struct with value and std_dev",
+                       name);
+        raise_input(text);
+    }
+    if (mxGetNumberOfElements(a) != 1U) {
+        (void)snprintf(text, sizeof text,
+                       "%s is a struct array; give one scalar struct with value and std_dev", name);
+        raise_input(text);
+    }
+    v = mxGetField(a, 0, "value");
+    s = mxGetField(a, 0, "std_dev");
+    if (v == NULL || s == NULL || mxGetNumberOfFields(a) != 2) {
+        (void)snprintf(text, sizeof text, "%s struct must have exactly the fields value and std_dev",
+                       name);
+        raise_input(text);
+    }
+    if (!is_real_scalar(v)) {
+        (void)snprintf(text, sizeof text, "value of %s must be a real scalar", name);
+        raise_input(text);
+    }
+    if (!is_real_scalar(s)) {
+        (void)snprintf(text, sizeof text, "std_dev of %s must be a real scalar", name);
+        raise_kind(6, "", text);
+    }
+    *value = value_at(v, 0);
+    *dev = value_at(s, 0);
+    if (!(*dev >= 0.0) || *dev - *dev != 0.0) {
+        (void)snprintf(text, sizeof text, "std_dev of %s must be finite and not negative", name);
+        raise_kind(6, "", text);
+    }
+}
+
+static void add_value(mxArray *s, const char *name, mxArray *v)
+{
+    mxAddField(s, name);
+    mxSetField(s, 0, name, v);
+}
+
+/* One output row as a struct: value, std_dev, gradient (1 x n), or NaN and a reason. */
+static mxArray *make_row(const rm_outdoorsound_uncertain *row, const double *grad, int n)
+{
+    int unavailable = (int)(row->note & 255U) == RM_OUTDOOR_SOUND_NOTE_UNAVAILABLE;
+    mxArray *s = mxCreateStructMatrix(1, 1, 0, NULL);
+    mxArray *g = mxCreateDoubleMatrix(1, (mwSize)n, mxREAL);
+    for (int k = 0; k < n; k++) {
+        mxGetPr(g)[k] = unavailable ? mxGetNaN() : grad[k];
+    }
+    add_value(s, "value", mxCreateDoubleScalar(unavailable ? mxGetNaN() : row->value));
+    add_value(s, "std_dev", mxCreateDoubleScalar(unavailable ? mxGetNaN() : row->std_dev));
+    add_value(s, "gradient", g);
+    if (unavailable) {
+        add_text(s, "unavailable", rm_outdoor_sound_note_text(row->note));
+    }
+    return s;
+}
+
+/* A struct input was found: gather values and deviations in the original order, then propagate. */
+static mxArray *call_uncertain(const rm_entry *e, const mxArray *const *args, int count, int soft)
+{
+    double values[RM_MAX_SLOTS];
+    double devs[RM_MAX_SLOTS];
+    rm_outdoorsound_uncertain out[2];
+    double grad[2 * RM_MAX_SLOTS];
+    rm_outdoorsound_error_detail detail;
+    char label[96];
+    int slot = 0;
+    int rows = e->outputs;
+    int available = 0;
+    int32_t status;
+    mxArray *res[2] = {NULL, NULL};
+    const char *warned = NULL;
+    char last[96] = {0};
+    if (e->prop == NULL) {
+        raise_input("this function does not accept uncertain inputs; see docs/uncertainty-scope.md");
+    }
+    if (count != (int)strlen(e->kinds)) {
+        raise_input("wrong number of input arguments");
+    }
+    for (int i = 0; i < count; i++) {
+        if (e->kinds[i] == 'p') {
+            const mxArray *part[2] = {NULL, NULL};
+            if (mxIsCell(args[i]) && mxGetNumberOfElements(args[i]) == 2U) {
+                part[0] = mxGetCell(args[i], 0);
+                part[1] = mxGetCell(args[i], 1);
+            } else if (is_real_array(args[i]) && mxGetNumberOfElements(args[i]) == 2U) {
+                part[0] = args[i];
+                part[1] = args[i];
+            } else {
+                raise_input("a point or pair argument needs exactly two elements");
+            }
+            for (int j = 0; j < 2; j++) {
+                (void)name_at(e->names, slot, label, sizeof label);
+                if (part[0] == part[1]) {
+                    values[slot] = value_at(part[0], (mwSize)j);
+                    devs[slot] = 0.0;
+                } else {
+                    read_measured(part[j], label, &values[slot], &devs[slot]);
+                }
+                slot++;
+            }
+        } else {
+            (void)name_at(e->names, slot, label, sizeof label);
+            read_measured(args[i], label, &values[slot], &devs[slot]);
+            slot++;
+        }
+    }
+    (void)memset(out, 0, sizeof out);
+    status = e->prop(values, devs, out, grad, &detail);
+    if (status != RM_OUTDOORSOUND_OK) {
+        if (soft) {
+            error_out = make_error(status, &detail);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
+        }
+        raise_detail(status, &detail);
+    }
+    for (int r = 0; r < rows; r++) {
+        int position = (int)((out[r].note >> 8) & 255U);
+        res[r] = make_row(&out[r], &grad[r * slot], slot);
+        if ((int)(out[r].note & 255U) != RM_OUTDOOR_SOUND_NOTE_UNAVAILABLE) {
+            available++;
+        }
+        if ((int)(out[r].note & 255U) == RM_OUTDOOR_SOUND_NOTE_NEAR_LIMIT) {
+            (void)name_at(e->names, position - 1, label, sizeof label);
+            if (position < 1 || position > slot) {
+                (void)snprintf(label, sizeof label, "corner");
+            }
+            if (warned == NULL || strcmp(last, label) != 0) {
+                mexWarnMsgIdAndTxt(RM_ID_PREFIX "near_limit", "near_limit: %s", label);
+                (void)snprintf(last, sizeof last, "%s", label);
+                warned = last;
+            }
+        }
+    }
+    if (available == 0) {
+        mxDestroyArray(res[0]);
+        if (rows == 2) {
+            mxDestroyArray(res[1]);
+        }
+        raise_kind(RM_OUTDOORSOUND_UNAVAILABLE, "", rm_outdoor_sound_note_text(RM_OUTDOOR_SOUND_NOTE_UNAVAILABLE));
+    }
+    return finish(e, res[0], res[1]);
+}
+
 static mxArray *call_entry(const rm_entry *e, const mxArray *const *args, int count, int soft)
 {
-    const mxArray *shape = check_args(e, args, count);
+    const mxArray *shape;
+    if (!all_numeric(args, count)) {
+        for (int i = 0; i < count; i++) {
+            if (mxIsStruct(args[i]) || mxIsCell(args[i])) {
+                return call_uncertain(e, args, count, soft);
+            }
+        }
+    }
+    shape = check_args(e, args, count);
     int single = any_single(args, count);
     mxClassID cls = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     mxArray *re = make_array(shape, cls);

@@ -10,6 +10,8 @@ function [result, err] = ray_radius_of_curvature(sound_speed, gradient, launch_a
 %     sound_speed: scalar or array; unit: see docs/c-api.md.
 %     gradient: scalar or array; unit: see docs/c-api.md.
 %     launch_angle: scalar or array; unit: see docs/c-api.md.
+%   A scalar struct with fields value and std_dev may replace any number; the result
+%   is then a struct with value, std_dev and gradient (see docs/matlab.md).
 %   Output: array of the input shape.
 %   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.
 %
