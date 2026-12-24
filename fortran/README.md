@@ -104,7 +104,6 @@ the order of the plain call, and an optional correlation matrix (n by n; the def
 inputs). A `measured` input holds `value` and `std_dev`; a `std_dev` of zero is an exact input.
 
 ```fortran
-type(measured) :: m
 type(uncertain_result) :: res
 ! Plain call.
 call line_source_level(100.0_real64, 50.0_real64, level, status)
