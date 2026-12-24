@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: every in-scope function accepts objects with `nominal` and `std_dev` (and an optional `covariance` method) under its current name; `NearLimitWarning` and `UncertainInputError` are new; the stub has a plain overload first. The plain call is unchanged.
 - C: measured calls `rm_outdoor_sound_<name>_u` and `rm_outdoor_sound_<name>_f32_u` for every scoped function, in the optional header `ricemath_outdoor_sound_uncertain.h`. Each real input is a measured pair; a result carries a note that the caller must check. The plain header and the plain calls are unchanged.
 - `barrier_path_difference_u` and `barrier_path_difference_propagate` (Rust) and the C export `rm_outdoorsound_barrier_path_difference_propagate` (with its `_f32` form): uncertainty and exact gradient for the path difference over a barrier edge; corner at `cr = 0`.
 - Tests pin the plain signatures and results (`tests/plain_api_unchanged.rs`). `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers. `docs/benchmarks.md` has the time per plain call.

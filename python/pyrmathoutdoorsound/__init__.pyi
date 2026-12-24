@@ -13,11 +13,11 @@ _PlainPoint: TypeAlias = Iterable[float]
 
 __version__: str
 __all__ = [
-    "NearLimitWarning",
-    "UncertainInputError",
     "InvalidInputError",
+    "NearLimitWarning",
     "NoValueError",
     "OutdoorSoundError",
+    "UncertainInputError",
     "__version__",
     "a_weighted_level",
     "a_weighted_level_f32",
@@ -160,16 +160,14 @@ def barrier_path_difference(
     source: _PlainPoint, edge: _PlainPoint, receiver: _PlainPoint
 ) -> float: ...
 @overload
-def barrier_path_difference(
-    source: _PlainPoint, edge: _PlainPoint, receiver: _PlainPoint
-) -> Any: ...
+def barrier_path_difference(source: _Point, edge: _Point, receiver: _Point) -> Any: ...
 @overload
 def barrier_path_difference_f32(
     source: _PlainPoint, edge: _PlainPoint, receiver: _PlainPoint
 ) -> float: ...
 @overload
 def barrier_path_difference_f32(
-    source: _PlainPoint, edge: _PlainPoint, receiver: _PlainPoint
+    source: _Point, edge: _Point, receiver: _Point
 ) -> Any: ...
 @overload
 def delany_bazley_impedance(frequency: float, flow_resistivity: float) -> complex: ...

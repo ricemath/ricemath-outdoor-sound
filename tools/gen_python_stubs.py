@@ -16,6 +16,7 @@ STUB = (
     / "__init__.pyi"
 )
 ARRAYS = {"attenuations", "band_levels", "a_corrections"}
+POINTS = {"_Point", "_PlainPoint"}
 HEADER_END = "class OutdoorSoundError"
 
 
@@ -40,7 +41,10 @@ def main() -> None:
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name not in functions:
             functions[node.name] = node
-    first = min(min([d.lineno for d in n.decorator_list] + [n.lineno]) for n in functions.values())
+    first = min(
+        min([d.lineno for d in n.decorator_list] + [n.lineno])
+        for n in functions.values()
+    )
     head = [ln for ln in lines[: first - 1]]
     head_text = "\n".join(head)
     if "overload" not in head_text:
@@ -81,7 +85,7 @@ def main() -> None:
         args = [a.arg for a in node.args.args]
         ann = {a.arg: ast.unparse(a.annotation) for a in node.args.args}
         plain = ", ".join(
-            f"{a}: {ann[a].replace('_Point', '_PlainPoint') if ann[a] == '_Point' else ann[a]}"
+            f"{a}: {'_PlainPoint' if ann[a] in POINTS else ann[a]}"
             for a in args
         )
         ret = ast.unparse(node.returns)
@@ -96,7 +100,7 @@ def main() -> None:
             out.append(f"def {name}({unc}) -> NoReturn: ...")
         else:
             unc = ", ".join(
-                f"{a}: {'_Point' if ann[a] == '_Point' else '_Number' if ann[a] == 'float' else ann[a].replace('complex', '_Number | complex')}"
+                f"{a}: {'_Point' if ann[a] in POINTS else '_Number' if ann[a] == 'float' else ann[a].replace('complex', '_Number | complex')}"
                 for a in args
             )
             out.append(f"def {name}({unc}) -> Any: ...")

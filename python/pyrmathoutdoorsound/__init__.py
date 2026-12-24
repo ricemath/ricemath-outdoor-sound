@@ -62,7 +62,8 @@ from ._native_pyo3 import (
     two_ray_excess_attenuation,
     two_ray_excess_attenuation_f32,
 )
-from ._uncertain import NearLimitWarning, UncertainInputError, wrap as _wrap
+from ._uncertain import NearLimitWarning, UncertainInputError
+from ._uncertain import wrap as _wrap
 
 for _name in (
     "a_weighted_level",
@@ -120,11 +121,11 @@ for _name in (
 del _name
 
 __all__ = [
-    "NearLimitWarning",
-    "UncertainInputError",
     "InvalidInputError",
+    "NearLimitWarning",
     "NoValueError",
     "OutdoorSoundError",
+    "UncertainInputError",
     "__version__",
     "a_weighted_level",
     "a_weighted_level_f32",
