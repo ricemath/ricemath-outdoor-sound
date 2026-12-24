@@ -82,12 +82,14 @@ def main() -> None:
     )
     for name, node in functions.items():
         args = [a.arg for a in node.args.args]
-        ann = {a.arg: ast.unparse(a.annotation or ast.Name('object')) for a in node.args.args}
+        ann = {
+            a.arg: ast.unparse(a.annotation or ast.Name("object"))
+            for a in node.args.args
+        }
         plain = ", ".join(
-            f"{a}: {'_PlainPoint' if ann[a] in POINTS else ann[a]}"
-            for a in args
+            f"{a}: {'_PlainPoint' if ann[a] in POINTS else ann[a]}" for a in args
         )
-        ret = ast.unparse(node.returns or ast.Name('object'))
+        ret = ast.unparse(node.returns or ast.Name("object"))
         out.append("@overload")
         out.append(f"def {name}({plain}) -> {ret}: ...")
         out.append("@overload")
