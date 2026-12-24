@@ -654,6 +654,8 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB"
   -cp target/java/classes com.ricemath.outdoorsound.BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
   -cp target/java/classes com.ricemath.outdoorsound.LoaderTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.PropagateTest
 javadoc --release 22 -quiet -Werror -Xdoclint:all -d target/java/javadoc \
   java/src/main/java/com/ricemath/outdoorsound/*.java
 
@@ -685,6 +687,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+node wasm/tests/uncertain.mjs target/wasm/ricemath_outdoor_sound_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 require_tool node

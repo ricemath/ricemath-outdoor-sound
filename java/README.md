@@ -109,6 +109,16 @@ A zero in an absent field carries no meaning.
 Java null arrays raise `NullPointerException`; points and complex inputs with a length other than two
 raise `IllegalArgumentException` before entering C.
 
+## Uncertainty
+
+`Measured(value, stdDev)` holds a value and a standard deviation (finite, not negative; `Measured.exact(x)` has 0).
+Each scoped function has a method ending in `Propagate`, for example
+`pointSourceLevelPropagate(double[] values, double[] stdDevs, double[] correlation)`. `correlation` is `null`
+(independent inputs) or the row-major n by n matrix. The method returns an `UncertainResult` with `value()`,
+`stdDev()` and `gradient()` (a `ComplexUncertainResult` for two outputs). When the C library marks an output
+unavailable, `isAvailable()` is false and reading it throws `OutdoorSoundException` with kind `UNAVAILABLE`.
+A bad standard deviation or correlation matrix gives the kinds `BAD_STD_DEV` and `BAD_CORRELATION`.
+
 ## Functions
 
 Import `com.ricemath.outdoorsound.OutdoorSound` and call its static methods.
