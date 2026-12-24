@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate python/pyrmathoutdoorsound/__init__.pyi: the plain signature first, then an overload for
 uncertain numbers. It reads the plain signatures from the stub itself (the first definition of each
 name), so running it twice gives the same file. Run: python3 -I tools/gen_python_stubs.py"""
