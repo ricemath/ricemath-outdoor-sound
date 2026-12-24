@@ -83,13 +83,14 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
         errors.append("missing Languages line")
     if not text.rstrip().endswith(FOOTER):
         errors.append("missing or changed footer")
-    special = Path(path).name in {"functions.md", "under-construction.md"}
+    guide = path.startswith("docs/guide/")
+    special = guide or Path(path).name in {"functions.md", "under-construction.md"}
     if not special and "## Release notes" not in text.splitlines():
         errors.append("missing Release notes section")
     main = re.split(r"^## Technical notes\s*$", text, maxsplit=1, flags=re.MULTILINE)
     checked = main[0] if len(main) == 2 and not re.search(r"^## ", main[1], re.MULTILINE) else text
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in checked.lower())
-    if Path(path).name != "under-construction.md":
+    if not guide and Path(path).name != "under-construction.md":
         errors.extend(check_functions(path, text, reference))
     return [f"{path}: {error}" for error in errors]
 
@@ -141,6 +142,11 @@ def check(root: Path) -> list[str]:
     paths.update(path for path in (root / "docs").glob("*.md")
                  if path.name != "excel-xll.md")
     paths.update((root / "docs/pages").glob("*.md"))
+    paths.update((root / "docs/guide").glob("*.md"))
+    errors.extend(f"docs/guide/numbers-with-an-uncertainty.md: missing link in {name}"
+                  for name in ("docs/guide/index.md", "docs/pages/functions.md", "README.md",
+                               "python/README.md", "wasm/js/README.md", "java/README.md")
+                  if "numbers-with-an-uncertainty.md" not in (root / name).read_text(encoding="utf-8"))
     for path in sorted(paths):
         if path.is_file():
             errors.extend(check_page(path.relative_to(root).as_posix(),

@@ -1041,6 +1041,8 @@ In Excel the form is a separate function with `_U` at the end of the name: the a
 
 No function of this part has a jump of the value, so no output is unavailable except at a point with an infinite slope (see `ray_height_u` and `shadow_zone_distance_u`). A negative, infinite or NaN standard deviation is an error.
 
+Functions that are not in scope take plain numbers only: `receiver_level` and `a_weighted_level` (they take arrays), the batch functions, the number-type helpers (`new`, `from_f64`, `abs`, `sqrt`, `ln` and the rest of that group) and the checks `is_nan` and `is_finite`. [The guide](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
