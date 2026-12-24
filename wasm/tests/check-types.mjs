@@ -13,7 +13,14 @@ assert.deepEqual(names(js), Object.keys(api).sort(), 'JavaScript value exports')
 assert.deepEqual(names(declarations), Object.keys(api).sort(), 'declared value exports');
 const body = declarations.match(/export interface Functions\s*\{([^}]+)\}/)?.[1];
 assert.ok(body, 'Functions interface exists');
-const members = [...body.matchAll(/^\s*(\w+)\s*\(/gm)].map((m) => m[1]).sort();
+// A member may have an overload for measured inputs; the plain signature comes first.
+const signatures = [...body.matchAll(/^\s*(\w+)\s*\(([^)]*)\)/gm)];
+const members = [...new Set(signatures.map((m) => m[1]))].sort();
+for (const name of members.filter((n) => n !== 'call' && n !== 'propagate')) {
+  const own = signatures.filter((m) => m[1] === name);
+  assert.ok(own.length <= 2, `${name}: at most a plain and an uncertain signature`);
+  assert.ok(!/Input|Measured|Uncertain/.test(own[0][2]), `${name}: plain signature first`);
+}
 const m = await api.load(await readFile(process.argv[2] ?? 'target/wasm/ricemath_outdoor_sound_wasm.wasm'));
 assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions members');
 assert.deepEqual(members, Object.keys(m.f32).sort(), 'f32 members');
