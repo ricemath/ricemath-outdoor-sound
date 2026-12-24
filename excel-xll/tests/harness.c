@@ -4,7 +4,9 @@
 #include <string.h>
 #include <windows.h>
 
+#include "ricemath_outdoor_sound_uncertain.h"
 #include "ricemath_outdoorsound.h"
+#include "udf_u_types.h"
 #include "xll_abi.h"
 
 #define MAX_REG 64u
@@ -116,6 +118,8 @@ static void check_registered(const char *proc, const char *type, const char *nam
     if (found != 1u) { fail("not registered exactly once", name); }
 }
 
+#include "replay_u.h"
+
 int main(int argc, char **argv)
 {
     wchar_t path[MAX_PATH];
@@ -145,7 +149,7 @@ int main(int argc, char **argv)
     }
     memcpy((void *)&auto_open, (const void *)&found, sizeof auto_open);
     if (auto_open() != 1) { fail("xlAutoOpen did not return 1", "xlAutoOpen"); }
-    if (g_reg_count != ROW_COUNT) { fail("registration count differs", "xlAutoOpen"); }
+    if (g_reg_count != ROW_COUNT + UROW_COUNT) { fail("registration count differs", "xlAutoOpen"); }
     check_exports();
     for (row_no = 0; row_no < ROW_COUNT; row_no++) {
         check_registered(ROWS[row_no].proc, ROWS[row_no].type, ROWS[row_no].excel);
@@ -160,5 +164,8 @@ int main(int argc, char **argv)
         if (diffs != 0) { g_failures++; }
     }
     if (docs_run(lib, "docs/excel-xll.md") != 0) { g_failures++; }
+    if (u_registration_run(lib, "docs/excel-xll.md") != 0) { g_failures++; }
+    if (u_reference_run(lib, "tests/data/uncertain_reference.tsv") != 0) { g_failures++; }
+    if (u_call_checks(lib) != 0) { g_failures++; }
     return g_failures == 0 ? 0 : 1;
 }

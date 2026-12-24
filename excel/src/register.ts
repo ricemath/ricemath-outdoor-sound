@@ -2,6 +2,7 @@
 import { load } from "../../wasm/js/outdoor-sound.js";
 import { ExcelErrorCode, setEngine, setErrorFactory } from "./engine.ts";
 import * as f from "./functions.ts";
+import * as u from "./functions_u.ts";
 
 // The few parts of the Office globals that this file uses (no typings package).
 declare const Office: { onReady(callback: () => Promise<void>): Promise<unknown> } | undefined;
@@ -38,6 +39,29 @@ export const associations: Readonly<Record<string, (...args: never[]) => unknown
   DIVERGENCE_BETWEEN: f.divergenceBetween,
   LINE_SOURCE_LEVEL: f.lineSourceLevel,
   FINITE_LINE_SOURCE_LEVEL: f.finiteLineSourceLevel,
+  SATURATION_PRESSURE_RATIO_U: u.saturationPressureRatioU,
+  MOLAR_CONCENTRATION_WATER_VAPOUR_U: u.molarConcentrationWaterVapourU,
+  RELAXATION_FREQUENCY_OXYGEN_U: u.relaxationFrequencyOxygenU,
+  RELAXATION_FREQUENCY_NITROGEN_U: u.relaxationFrequencyNitrogenU,
+  ATTENUATION_COEFFICIENT_U: u.attenuationCoefficientU,
+  BARRIER_PATH_DIFFERENCE_U: u.barrierPathDifferenceU,
+  FRESNEL_NUMBER_U: u.fresnelNumberU,
+  BARRIER_ATTENUATION_U: u.barrierAttenuationU,
+  KURZE_ANDERSON_ATTENUATION_U: u.kurzeAndersonAttenuationU,
+  METEOROLOGICAL_CORRECTION_U: u.meteorologicalCorrectionU,
+  GROUND_ATTENUATION_ALTERNATIVE_U: u.groundAttenuationAlternativeU,
+  PATH_LENGTH_DIFFERENCE_U: u.pathLengthDifferenceU,
+  SPECULAR_COS_ANGLE_U: u.specularCosAngleU,
+  TWO_RAY_EXCESS_ATTENUATION_U: u.twoRayExcessAttenuationU,
+  DELANY_BAZLEY_IMPEDANCE_U: u.delanyBazleyImpedanceU,
+  PLANE_WAVE_REFLECTION_COEFFICIENT_U: u.planeWaveReflectionCoefficientU,
+  RAY_RADIUS_OF_CURVATURE_U: u.rayRadiusOfCurvatureU,
+  RAY_HEIGHT_U: u.rayHeightU,
+  SHADOW_ZONE_DISTANCE_U: u.shadowZoneDistanceU,
+  POINT_SOURCE_LEVEL_U: u.pointSourceLevelU,
+  DIVERGENCE_BETWEEN_U: u.divergenceBetweenU,
+  LINE_SOURCE_LEVEL_U: u.lineSourceLevelU,
+  FINITE_LINE_SOURCE_LEVEL_U: u.finiteLineSourceLevelU,
 };
 
 async function start(): Promise<void> {

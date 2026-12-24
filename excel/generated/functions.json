@@ -706,6 +706,1063 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "SATURATION_PRESSURE_RATIO_U",
+      "name": "SATURATION_PRESSURE_RATIO_U",
+      "description": "Saturation vapour pressure divided by the reference pressure, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Air temperature in K, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperatureStdDev",
+          "description": "Standard deviation of temperature, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOLAR_CONCENTRATION_WATER_VAPOUR_U",
+      "name": "MOLAR_CONCENTRATION_WATER_VAPOUR_U",
+      "description": "Molar concentration of water vapour in air, in percent, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "relativeHumidity",
+          "description": "Relative humidity in percent, from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Air temperature in K, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Ambient pressure in Pa, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "relativeHumidityStdDev",
+          "description": "Standard deviation of relativeHumidity, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperatureStdDev",
+          "description": "Standard deviation of temperature, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressureStdDev",
+          "description": "Standard deviation of pressure, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELAXATION_FREQUENCY_OXYGEN_U",
+      "name": "RELAXATION_FREQUENCY_OXYGEN_U",
+      "description": "Relaxation frequency of oxygen, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "molarConcentration",
+          "description": "Molar concentration of water vapour in percent, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Ambient pressure in Pa, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "molarConcentrationStdDev",
+          "description": "Standard deviation of molarConcentration, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressureStdDev",
+          "description": "Standard deviation of pressure, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELAXATION_FREQUENCY_NITROGEN_U",
+      "name": "RELAXATION_FREQUENCY_NITROGEN_U",
+      "description": "Relaxation frequency of nitrogen, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "molarConcentration",
+          "description": "Molar concentration of water vapour in percent, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Air temperature in K, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Ambient pressure in Pa, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "molarConcentrationStdDev",
+          "description": "Standard deviation of molarConcentration, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperatureStdDev",
+          "description": "Standard deviation of temperature, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressureStdDev",
+          "description": "Standard deviation of pressure, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ATTENUATION_COEFFICIENT_U",
+      "name": "ATTENUATION_COEFFICIENT_U",
+      "description": "Atmospheric absorption coefficient of pure tones, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Air temperature in K, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "relativeHumidity",
+          "description": "Relative humidity in percent, from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Ambient pressure in Pa, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperatureStdDev",
+          "description": "Standard deviation of temperature, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "relativeHumidityStdDev",
+          "description": "Standard deviation of relativeHumidity, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressureStdDev",
+          "description": "Standard deviation of pressure, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BARRIER_PATH_DIFFERENCE_U",
+      "name": "BARRIER_PATH_DIFFERENCE_U",
+      "description": "Path difference over a barrier edge in a vertical plane, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "source",
+          "description": "Source point as a range of x and y in m.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edge",
+          "description": "Edge point as a range of x and y in m.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "receiver",
+          "description": "Receiver point as a range of x and y in m.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sourceStdDev",
+          "description": "Standard deviation of source, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edgeStdDev",
+          "description": "Standard deviation of edge, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "receiverStdDev",
+          "description": "Standard deviation of receiver, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRESNEL_NUMBER_U",
+      "name": "FRESNEL_NUMBER_U",
+      "description": "Fresnel number of a barrier path, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "pathDifference",
+          "description": "Path difference in m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pathDifferenceStdDev",
+          "description": "Standard deviation of pathDifference, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelengthStdDev",
+          "description": "Standard deviation of wavelength, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BARRIER_ATTENUATION_U",
+      "name": "BARRIER_ATTENUATION_U",
+      "description": "Barrier attenuation of a path, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "pathDifference",
+          "description": "Path difference in m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c2",
+          "description": "Coefficient C2, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c3",
+          "description": "Coefficient C3, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meteorologicalFactor",
+          "description": "Meteorological factor, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pathDifferenceStdDev",
+          "description": "Standard deviation of pathDifference, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelengthStdDev",
+          "description": "Standard deviation of wavelength, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c2StdDev",
+          "description": "Standard deviation of c2, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c3StdDev",
+          "description": "Standard deviation of c3, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meteorologicalFactorStdDev",
+          "description": "Standard deviation of meteorologicalFactor, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KURZE_ANDERSON_ATTENUATION_U",
+      "name": "KURZE_ANDERSON_ATTENUATION_U",
+      "description": "Barrier attenuation by the Kurze-Anderson formula, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "fresnelNumber",
+          "description": "Fresnel number, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fresnelNumberStdDev",
+          "description": "Standard deviation of fresnelNumber, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "METEOROLOGICAL_CORRECTION_U",
+      "name": "METEOROLOGICAL_CORRECTION_U",
+      "description": "Meteorological correction for a path, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "c0",
+          "description": "Coefficient C0 in dB, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c0StdDev",
+          "description": "Standard deviation of c0, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sourceHeightStdDev",
+          "description": "Standard deviation of sourceHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeightStdDev",
+          "description": "Standard deviation of receiverHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GROUND_ATTENUATION_ALTERNATIVE_U",
+      "name": "GROUND_ATTENUATION_ALTERNATIVE_U",
+      "description": "Alternative ground attenuation, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "meanHeight",
+          "description": "Mean height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meanHeightStdDev",
+          "description": "Standard deviation of meanHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PATH_LENGTH_DIFFERENCE_U",
+      "name": "PATH_LENGTH_DIFFERENCE_U",
+      "description": "Path length difference of the reflected and the direct ray, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sourceHeightStdDev",
+          "description": "Standard deviation of sourceHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeightStdDev",
+          "description": "Standard deviation of receiverHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPECULAR_COS_ANGLE_U",
+      "name": "SPECULAR_COS_ANGLE_U",
+      "description": "Cosine of the angle of the specular ray, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sourceHeightStdDev",
+          "description": "Standard deviation of sourceHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeightStdDev",
+          "description": "Standard deviation of receiverHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_RAY_EXCESS_ATTENUATION_U",
+      "name": "TWO_RAY_EXCESS_ATTENUATION_U",
+      "description": "Excess attenuation of the two-ray ground model, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavenumber",
+          "description": "Wavenumber in rad/m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reflection",
+          "description": "Reflection coefficient as a range of real and imaginary part.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sourceHeightStdDev",
+          "description": "Standard deviation of sourceHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeightStdDev",
+          "description": "Standard deviation of receiverHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavenumberStdDev",
+          "description": "Standard deviation of wavenumber, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reflectionStdDev",
+          "description": "Standard deviation of reflection, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DELANY_BAZLEY_IMPEDANCE_U",
+      "name": "DELANY_BAZLEY_IMPEDANCE_U",
+      "description": "Normalised surface impedance of the Delany-Bazley model, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flowResistivity",
+          "description": "Flow resistivity in Pa s/m2, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flowResistivityStdDev",
+          "description": "Standard deviation of flowResistivity, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PLANE_WAVE_REFLECTION_COEFFICIENT_U",
+      "name": "PLANE_WAVE_REFLECTION_COEFFICIENT_U",
+      "description": "Plane wave reflection coefficient of a surface, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "impedance",
+          "description": "Normalised impedance as a range of real and imaginary part.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cosAngle",
+          "description": "Cosine of the angle, from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "impedanceStdDev",
+          "description": "Standard deviation of impedance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cosAngleStdDev",
+          "description": "Standard deviation of cosAngle, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAY_RADIUS_OF_CURVATURE_U",
+      "name": "RAY_RADIUS_OF_CURVATURE_U",
+      "description": "Radius of curvature of a ray in a linear sound speed profile, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "soundSpeed",
+          "description": "Sound speed in m/s, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Sound speed gradient in 1/s, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "launchAngle",
+          "description": "Launch angle in rad, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soundSpeedStdDev",
+          "description": "Standard deviation of soundSpeed, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradientStdDev",
+          "description": "Standard deviation of gradient, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "launchAngleStdDev",
+          "description": "Standard deviation of launchAngle, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAY_HEIGHT_U",
+      "name": "RAY_HEIGHT_U",
+      "description": "Height of a ray at a distance, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "soundSpeed",
+          "description": "Sound speed in m/s, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Sound speed gradient in 1/s, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "launchAngle",
+          "description": "Launch angle in rad, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Horizontal distance in m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soundSpeedStdDev",
+          "description": "Standard deviation of soundSpeed, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradientStdDev",
+          "description": "Standard deviation of gradient, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "launchAngleStdDev",
+          "description": "Standard deviation of launchAngle, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHADOW_ZONE_DISTANCE_U",
+      "name": "SHADOW_ZONE_DISTANCE_U",
+      "description": "Distance to the start of the shadow zone, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "sourceHeight",
+          "description": "Source height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeight",
+          "description": "Receiver height in m, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soundSpeed",
+          "description": "Sound speed in m/s, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Sound speed gradient in 1/s, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sourceHeightStdDev",
+          "description": "Standard deviation of sourceHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "receiverHeightStdDev",
+          "description": "Standard deviation of receiverHeight, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soundSpeedStdDev",
+          "description": "Standard deviation of soundSpeed, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradientStdDev",
+          "description": "Standard deviation of gradient, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POINT_SOURCE_LEVEL_U",
+      "name": "POINT_SOURCE_LEVEL_U",
+      "description": "Level of a point source at a distance, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "soundPowerLevel",
+          "description": "Sound power level in dB, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "directivityFactor",
+          "description": "Directivity factor, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soundPowerLevelStdDev",
+          "description": "Standard deviation of soundPowerLevel, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "directivityFactorStdDev",
+          "description": "Standard deviation of directivityFactor, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIVERGENCE_BETWEEN_U",
+      "name": "DIVERGENCE_BETWEEN_U",
+      "description": "Level change from spherical spreading between two distances, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "referenceDistance",
+          "description": "Reference distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "referenceDistanceStdDev",
+          "description": "Standard deviation of referenceDistance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LINE_SOURCE_LEVEL_U",
+      "name": "LINE_SOURCE_LEVEL_U",
+      "description": "Level of an infinite line source at a distance, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "soundPowerLevel",
+          "description": "Sound power level per length in dB, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soundPowerLevelStdDev",
+          "description": "Standard deviation of soundPowerLevel, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FINITE_LINE_SOURCE_LEVEL_U",
+      "name": "FINITE_LINE_SOURCE_LEVEL_U",
+      "description": "Level of a finite line source at a distance, with standard deviations: one row of value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "soundPowerLevel",
+          "description": "Sound power level per length in dB, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m, finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Start of the line in m, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "end",
+          "description": "End of the line in m, finite and greater than start.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soundPowerLevelStdDev",
+          "description": "Standard deviation of soundPowerLevel, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "startStdDev",
+          "description": "Standard deviation of start, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "endStdDev",
+          "description": "Standard deviation of end, in its unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

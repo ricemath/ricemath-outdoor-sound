@@ -39,7 +39,8 @@ await test("functions.json matches the JSDoc and holds 25 functions", async (): 
   const run = await runSame(["functions-json", "--check"]);
   assert.equal(run.status, 0, run.stderr);
   const json = await readFile(join(excel, "generated/functions.json"), "utf8");
-  assert.equal((JSON.parse(json) as { functions: unknown[] }).functions.length, 25);
+  const list = (JSON.parse(json) as { functions: { id: string }[] }).functions;
+  assert.equal(list.filter((f) => !f.id.endsWith("_U")).length, 25);
   assert.ok(json.endsWith("}\n"));
 });
 

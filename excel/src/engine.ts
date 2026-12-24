@@ -14,6 +14,8 @@ export type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
 
 const STATUS_INVALID_INPUT = 1;
 const STATUS_NO_VALUE = 2;
+const STATUS_BAD_STD_DEV = 6;
+const STATUS_UNAVAILABLE = 8;
 
 let current: OutdoorSound | undefined;
 
@@ -30,6 +32,11 @@ export function engine(): OutdoorSound {
     throw new Error("engine not set: call setEngine first");
   }
   return current;
+}
+
+/** An error value for one cell of a result matrix, with the reason as text. */
+export function cellError(message: string, code: ExcelErrorCode = ExcelErrorCode.NA): Error {
+  return makeError(code, message);
 }
 
 /** Sets the error factory (the add-in passes `CustomFunctions.Error`). */
@@ -65,8 +72,16 @@ export function call<T>(fn: () => T): T {
     }
     // The low byte of the status is its kind; the higher bytes name the input.
     const kind = error.status & 0xff;
-    if (kind === STATUS_INVALID_INPUT || kind === STATUS_NO_VALUE) {
-      const named = error.input === "" ? error.reason : `${error.input}: ${error.reason}`;
+    if (kind === STATUS_UNAVAILABLE) {
+      throw makeError(ExcelErrorCode.NA, error.reason);
+    }
+    if (kind === STATUS_INVALID_INPUT || kind === STATUS_NO_VALUE || kind === STATUS_BAD_STD_DEV) {
+      const named =
+        kind === STATUS_BAD_STD_DEV
+          ? `std_dev of ${error.input}: ${error.reason}`
+          : error.input === ""
+            ? error.reason
+            : `${error.input}: ${error.reason}`;
       throw makeError(ExcelErrorCode.NUM, named);
     }
     throw makeError(ExcelErrorCode.VALUE, error.message);

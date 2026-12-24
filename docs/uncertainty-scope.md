@@ -118,6 +118,10 @@ symmetric input spread is skewed (see the slopes).
 | `finite_line_source_level_u` | in scope | One `Measured` for each real input; the value has the bits of `finite_line_source_level`; warning near_limit: `distance > 0`; `end > start` (near_limit within 2 `std_dev` of `end = start`). No jump. |
 | `finite_line_source_level_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
 
+## Excel functions with `_U`
+
+Excel has no overloads: a cell holds one number. Each in-scope function that Excel has gets a second function with `_U` at the end of the name, in the add-in (`excel/`) and in the XLL (`excel-xll/`). The arguments are the inputs, then one standard deviation for each input. The result is a row of value, std_dev and note for each output. `receiver_level` and `a_weighted_level` take arrays and are not in scope. `tests/data/uncertain_reference.tsv` is replayed by `excel/tests/uncertain.test.ts` and by the XLL harness.
+
 ## Java overloads
 
 Each in-scope Java method also has an overload of the same name that takes one `Measured` for each
