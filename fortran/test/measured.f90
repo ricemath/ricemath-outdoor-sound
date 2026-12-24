@@ -110,7 +110,7 @@ program measured_test
     call check(.not. status%ok() .and. status%reason /= '' .and. abs(res%value(1) + 7) <= 0, 'core error')
 
     ! Two standard deviations reach the limit: success with a near_limit note naming the input.
-    call line_source_level(measured(100.0_real64, 1.0_real64), measured(1.0_real64, 0.4_real64), &
+    call line_source_level(measured(100.0_real64, 1.0_real64), measured(1.0_real64, 0.6_real64), &
         res, status)
     call check(status%ok(), 'near limit succeeds')
     call check(iand(res%note(1), 255) == OUTDOORSOUND_NOTE_NEAR_LIMIT, 'near_limit kind')

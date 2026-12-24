@@ -1020,7 +1020,11 @@ contains
         status%position = status%code / 256
         call copy_text(detail%field, status%field)
         call copy_text(detail%reason, status%reason)
-        status%has_expected = iand(detail%set, 1_c_int32_t) /= 0
+        ! The reason of a bad deviation names the std_dev argument and the input.
+        if (status%kind == OUTDOORSOUND_BAD_STD_DEV) then
+            status%reason = 'std_dev of ' // trim(status%field) // ': ' // trim(status%reason)
+        end if
+        status%has_expected =iand(detail%set, 1_c_int32_t) /= 0
         status%has_found = iand(detail%set, 2_c_int32_t) /= 0
         status%has_index = iand(detail%set, 4_c_int32_t) /= 0
         status%has_expected_value = iand(detail%set, 8_c_int32_t) /= 0
