@@ -19,13 +19,25 @@ fn run_plain() -> String {
 
 fn run_uncertain() -> String {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let alpha = attenuation_coefficient_u(m(1000.0_f64, 0.0), m(293.15, 0.5), m(50.0, 2.0), m(101_325.0, 0.0)).unwrap();
+    let alpha = attenuation_coefficient_u(
+        m(1000.0_f64, 0.0),
+        m(293.15, 0.5),
+        m(50.0, 2.0),
+        m(101_325.0, 0.0),
+    )
+    .unwrap();
     format!("{:.5} +/- {:.5} dB/m", alpha.value, alpha.std_dev)
 }
 
 fn run_warning() -> String {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let alpha = attenuation_coefficient_u(m(1000.0_f64, 0.0), m(293.15, 0.0), m(99.0, 2.0), m(101_325.0, 0.0)).unwrap();
+    let alpha = attenuation_coefficient_u(
+        m(1000.0_f64, 0.0),
+        m(293.15, 0.0),
+        m(99.0, 2.0),
+        m(101_325.0, 0.0),
+    )
+    .unwrap();
     format!("{:?}", alpha.warning.map(|w| w.to_string()))
 }
 
@@ -35,7 +47,10 @@ fn guide_blocks() -> Vec<(String, String)> {
     let mut lines = GUIDE.lines();
     while let Some(line) = lines.next() {
         if let Some(lang) = line.trim_end().strip_prefix("```") {
-            let body: Vec<&str> = lines.by_ref().take_while(|l| l.trim_end() != "```").collect();
+            let body: Vec<&str> = lines
+                .by_ref()
+                .take_while(|l| l.trim_end() != "```")
+                .collect();
             fences.push((lang.to_string(), body.join("\n")));
         }
     }
@@ -49,11 +64,21 @@ fn guide_blocks() -> Vec<(String, String)> {
 #[test]
 fn each_guide_example_gives_the_printed_result() {
     let blocks = guide_blocks();
-    let known: [(&str, fn() -> String); 3] =
-        [(PLAIN_CODE, run_plain), (UNCERTAIN_CODE, run_uncertain), (WARNING_CODE, run_warning)];
-    assert_eq!(blocks.len(), known.len(), "guide examples and tested copies differ");
+    let known: [(&str, fn() -> String); 3] = [
+        (PLAIN_CODE, run_plain),
+        (UNCERTAIN_CODE, run_uncertain),
+        (WARNING_CODE, run_warning),
+    ];
+    assert_eq!(
+        blocks.len(),
+        known.len(),
+        "guide examples and tested copies differ"
+    );
     for (code, run) in known {
-        let hit = blocks.iter().find(|(c, _)| c == code).expect("guide lacks an example");
+        let hit = blocks
+            .iter()
+            .find(|(c, _)| c == code)
+            .expect("guide lacks an example");
         assert_eq!(run(), hit.1);
     }
 }
@@ -61,7 +86,13 @@ fn each_guide_example_gives_the_printed_result() {
 #[test]
 fn the_uncertain_value_has_the_bits_of_the_plain_result() {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let u = attenuation_coefficient_u(m(1000.0_f64, 0.0), m(293.15, 0.5), m(50.0, 2.0), m(101_325.0, 0.0)).unwrap();
+    let u = attenuation_coefficient_u(
+        m(1000.0_f64, 0.0),
+        m(293.15, 0.5),
+        m(50.0, 2.0),
+        m(101_325.0, 0.0),
+    )
+    .unwrap();
     let plain = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
     assert_eq!(u.value.to_bits(), plain.to_bits());
 }
@@ -69,14 +100,19 @@ fn the_uncertain_value_has_the_bits_of_the_plain_result() {
 #[test]
 fn the_second_section_says_nothing_changes() {
     let headings: Vec<&str> = GUIDE.lines().filter(|l| l.starts_with("## ")).collect();
-    assert_eq!(headings.get(1), Some(&"## Without uncertainty nothing changes"));
+    assert_eq!(
+        headings.get(1),
+        Some(&"## Without uncertainty nothing changes")
+    );
 }
 
 #[test]
 fn the_guide_is_linked_and_the_plain_call_comes_first() {
     assert!(INDEX.contains("numbers-with-an-uncertainty.md"));
     let plain = README.find("## Quick start").expect("quick start");
-    let later = README.find("## Numbers with an uncertainty").expect("readme section");
+    let later = README
+        .find("## Numbers with an uncertainty")
+        .expect("readme section");
     assert!(plain < later);
     assert!(!README[..later].to_lowercase().contains("uncertain"));
     assert!(README[later..].contains("docs/guide/numbers-with-an-uncertainty.md"));
