@@ -1168,6 +1168,8 @@ const c = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDe
 - A RiceMath `Uncertain` object throws an error: its correlations would be lost. Pass records and a `correlation` matrix.
 - Calls with plain numbers never inspect records.
 
+The guide [Numbers with an uncertainty](../../docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side. The inputs count as independent.
+
 ## Errors
 
 Every calculation error is an `OutdoorSoundError`. It extends the standard `Error` class. Use `try` and `catch`, and test the class with `instanceof`.

@@ -996,6 +996,10 @@ print(f"{value:.2f}")
 
 - **Method:** Uses the alternative ground attenuation equation of ISO 9613-2 with a zero lower limit.
 
+## Numbers with an uncertainty
+
+A function accepts a number with an uncertainty (an object with `nominal` and `std_dev`) in place of a plain number. The plain call does not change. See [the guide](../docs/guide/numbers-with-an-uncertainty.md) and [the notes](../docs/python-notes.md).
+
 ## Errors
 
 Every calculation error is an `OutdoorSoundError`. Two classes exist:
