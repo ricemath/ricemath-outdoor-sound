@@ -23,9 +23,13 @@ const shapes: Record<string, (a: number[]) => unknown[]> = {
 };
 const shape = (name: string, a: number[]): unknown[] => shapes[name]?.(a) ?? a;
 type Fn = (...a: unknown[]) => unknown;
-const plain = (name: string): Fn => (functions as unknown as Record<string, Fn>)[camel(name)]!;
-const withStd = (name: string): Fn =>
-  (uncertain as unknown as Record<string, Fn>)[`${camel(name)}U`]!;
+const pick = (table: object, key: string): Fn => {
+  const found = (table as Record<string, Fn | undefined>)[key];
+  if (found === undefined) throw new Error(`missing ${key}`);
+  return found;
+};
+const plain = (name: string): Fn => pick(functions, camel(name));
+const withStd = (name: string): Fn => pick(uncertain, `${camel(name)}U`);
 const same = (a: number, b: number): boolean => Object.is(a, b);
 
 await test("every row of the reference table agrees with the _U function", async (): Promise<void> => {
