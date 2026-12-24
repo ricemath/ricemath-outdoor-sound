@@ -17,7 +17,6 @@ STUB = (
 )
 ARRAYS = {"attenuations", "band_levels", "a_corrections"}
 POINTS = {"_Point", "_PlainPoint"}
-HEADER_END = "class OutdoorSoundError"
 
 
 def _format(source: str) -> str:
@@ -83,12 +82,12 @@ def main() -> None:
     )
     for name, node in functions.items():
         args = [a.arg for a in node.args.args]
-        ann = {a.arg: ast.unparse(a.annotation) for a in node.args.args}
+        ann = {a.arg: ast.unparse(a.annotation or ast.Name('object')) for a in node.args.args}
         plain = ", ".join(
             f"{a}: {'_PlainPoint' if ann[a] in POINTS else ann[a]}"
             for a in args
         )
-        ret = ast.unparse(node.returns)
+        ret = ast.unparse(node.returns or ast.Name('object'))
         out.append("@overload")
         out.append(f"def {name}({plain}) -> {ret}: ...")
         out.append("@overload")

@@ -13,7 +13,7 @@ import functools
 import inspect
 import warnings
 
-from . import _native_pyo3 as _native
+from . import _native_pyo3 as _native  # pyright: ignore[reportAttributeAccessIssue]
 
 _COMPLEX = frozenset({"impedance", "reflection"})
 _POINTS = ("source", "edge", "receiver")
@@ -89,8 +89,8 @@ def _correlation(inputs: list) -> list | None:
     return rows if nonzero else None
 
 
-def _call_uncertain(name, single, names, args, kwargs, error):
-    """Run the uncertain path; re-raise `error` when no argument is an uncertain number."""
+def _bind(names, args, kwargs, error) -> dict:
+    """Return the arguments by name; raise `error` when they do not fit the names."""
     if len(args) > len(names):
         raise error
     bound = dict(zip(names, args, strict=False))
@@ -100,37 +100,24 @@ def _call_uncertain(name, single, names, args, kwargs, error):
         bound[key] = value
     if set(bound) != set(names):
         raise error
-    inputs: list = []
-    labels: list = []
-    for argument in names:
-        value = bound[argument]
-        _flatten(argument, value, inputs, labels, error)
-    if not any(is_uncertain(x) for x in inputs):
-        raise error
-    nominals = [float(x.nominal) if is_uncertain(x) else x for x in inputs]
-    std_devs = [float(x.std_dev) if is_uncertain(x) else 0.0 for x in inputs]
-    try:
-        nominals = [float(v) for v in nominals]
-    except (TypeError, ValueError):
-        raise error from None
+    return bound
+
+
+def _check_std_devs(labels: list, std_devs: list) -> None:
+    """Raise the binding error for a negative, infinite or NaN standard deviation."""
     for label, sd in zip(labels, std_devs, strict=True):
         if not sd >= 0.0 or sd == float("inf"):
-            raise _native.InvalidInputError(
+            raise _native.InvalidInputError(  # type: ignore[attr-defined]
                 1,
                 "invalid_input",
                 label,
                 "std_dev is negative, infinite or NaN",
                 f"std_dev of input `{label}` is negative, infinite or NaN",
             )
-    outputs = _native.propagate_native(
-        name, single, nominals, std_devs, _correlation(inputs)
-    )
-    for output in outputs:
-        if output[3] is not None:
-            warnings.warn(
-                NearLimitWarning(f"near_limit: {output[3]}", output[3]), stacklevel=3
-            )
-            break
+
+
+def _build(outputs: list, inputs: list) -> object:
+    """Build the result with the arithmetic of the caller."""
     terms = [(x - x.nominal, i) for i, x in enumerate(inputs) if is_uncertain(x)]
     if len(outputs) == 2:  # complex output
         acc: object = complex(outputs[0][0], outputs[1][0])
@@ -141,6 +128,33 @@ def _call_uncertain(name, single, names, args, kwargs, error):
     for delta, i in terms:
         acc = acc + outputs[0][2][i] * delta
     return acc
+
+
+def _call_uncertain(name, single, names, args, kwargs, error):
+    """Run the uncertain path; re-raise `error` when no argument is an uncertain number."""
+    bound = _bind(names, args, kwargs, error)
+    inputs: list = []
+    labels: list = []
+    for argument in names:
+        _flatten(argument, bound[argument], inputs, labels, error)
+    if not any(is_uncertain(x) for x in inputs):
+        raise error
+    std_devs = [float(x.std_dev) if is_uncertain(x) else 0.0 for x in inputs]
+    try:
+        nominals = [float(x.nominal if is_uncertain(x) else x) for x in inputs]
+    except (TypeError, ValueError):
+        raise error from None
+    _check_std_devs(labels, std_devs)
+    outputs = _native.propagate_native(  # type: ignore[attr-defined]
+        name, single, nominals, std_devs, _correlation(inputs)
+    )
+    for output in outputs:
+        if output[3] is not None:
+            warnings.warn(
+                NearLimitWarning(f"near_limit: {output[3]}", output[3]), stacklevel=3
+            )
+            break
+    return _build(outputs, inputs)
 
 
 def wrap(native):

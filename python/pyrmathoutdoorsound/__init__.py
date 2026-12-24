@@ -5,7 +5,7 @@ The compiled module `pyrmathoutdoorsound._native_pyo3` holds the functions and t
 
 from __future__ import annotations
 
-from . import _native_pyo3 as _native
+from . import _native_pyo3 as _native  # pyright: ignore[reportAttributeAccessIssue]
 from ._native_pyo3 import (
     InvalidInputError,
     NoValueError,
