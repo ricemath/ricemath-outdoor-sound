@@ -213,6 +213,8 @@ sub propagate_inputs {
         my $item     = $given->[$index];
         my $kind     = Math::RiceMath::OutdoorSound::FFI::argument_kind($argument);
         croak "$function: $argument takes numbers only" if $kind == 1;
+        croak "$argument must be an array reference" if $kind && ref $item ne 'ARRAY';
+        croak "$argument must have two coordinates"  if $kind && @{$item} != 2;
         my @labels = $kind ? @{ $part_names{$argument} // [ $argument . '_re', $argument . '_im' ] } : ($argument);
         my @items = $kind ? @{$item} : ($item);
         for my $part ( 0 .. $#items ) {
@@ -225,8 +227,21 @@ sub propagate_inputs {
     return ( \@values, \@devs, \@names );
 }
 
+# The numeric check: a plain call has no reference, except a point or complex pair of numbers.
+sub has_record {
+    my ($given) = @_;
+    for my $item ( @{$given} ) {
+        next if !ref $item;
+        return 1 if ref $item ne 'ARRAY';
+        return 1 if @{$item} == 2 && ( ref $item->[0] || ref $item->[1] );
+    }
+    return 0;
+}
+
 sub propagate_call {
-    my ( $function, $c_name, $arguments, $single, $complex, $given ) = @_;
+    my ( $context, $given ) = @_;
+    my ( $function, $c_name, $arguments, $single, $complex )
+        = @{$context}{qw(name c_name arguments single complex)};
     croak "$function does not accept uncertain inputs. See docs/uncertainty-scope.md."
         if $no_uncertain{ $function =~ s/_f32\z//xmsr };
     my ( $values, $devs, $names ) = propagate_inputs( $function, $arguments, $given );
@@ -294,6 +309,13 @@ for my $row (@functions) {
     for my $single ( 0, 1 ) {
         my $name = $base . ( $single ? '_f32' : q{} );
         my $function;
+        my $context = {
+            name      => $name,
+            c_name    => $c_name,
+            arguments => $arguments,
+            single    => $single,
+            complex   => $complex
+        };
         push @EXPORT_OK, $name;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public API from one fixed table.
         no strict 'refs';
@@ -303,6 +325,7 @@ for my $row (@functions) {
                 //= Math::RiceMath::OutdoorSound::FFI::bind_function(
                 $c_name . ( $single ? '_f32' : q{} ),
                 $arguments, $single, $complex );
+            return propagate_call( $context, \@_ ) if has_record( \@_ );
             my @values;
             for my $index ( 0 .. $#{$arguments} ) {
                 my $value    = $_[$index];
@@ -316,13 +339,7 @@ for my $row (@functions) {
                     push @values, $length ? $value : [0];
                     push @values, $length if $kind == 1;
                 }
-                else {
-                    return propagate_call( $name, $c_name, $arguments, $single, $complex, \@_ )
-                        if ref $value;
-                    push @values, $value;
-                }
-                return propagate_call( $name, $c_name, $arguments, $single, $complex, \@_ )
-                    if $kind == 2 && ( ref $value->[0] || ref $value->[1] );
+                else { push @values, $value; }
             }
             my $detail = Math::RiceMath::OutdoorSound::FFI::Detail->new;
             my $class  = 'Math::RiceMath::OutdoorSound::FFI::Complex' . ( $single ? 'F32' : q{} );

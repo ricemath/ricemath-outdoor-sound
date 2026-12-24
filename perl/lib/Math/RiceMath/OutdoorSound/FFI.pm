@@ -72,7 +72,8 @@ sub bind_propagate {
 
 sub buffer_pointer {
     require FFI::Platypus::Buffer;
-    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $_[0] );
+    my ($buffer) = @_;
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer($buffer);
     return $pointer;
 }
 
