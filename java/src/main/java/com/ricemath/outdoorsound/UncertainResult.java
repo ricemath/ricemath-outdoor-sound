@@ -14,8 +14,9 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
  * @param stdDev the standard deviation of the output
  * @param note the C note: low byte is the kind, bits 8 to 15 hold the 1-based input of a near_limit note
  * @param gradient the partial derivatives of this output with respect to each input
+ * @param inputNames the names of the inputs in order; empty when not known
  */
-public record UncertainResult(double value, double stdDev, int note, double[] gradient) {
+public record UncertainResult(double value, double stdDev, int note, double[] gradient, List<String> inputNames) {
     private static final int NOTE_NEAR_LIMIT = 1;
     private static final int NOTE_UNAVAILABLE = 2;
 
@@ -24,6 +25,39 @@ public record UncertainResult(double value, double stdDev, int note, double[] gr
      */
     public UncertainResult {
         gradient = gradient.clone();
+        inputNames = List.copyOf(inputNames);
+    }
+
+    /** Makes a result with no input names.
+     * @param value the output value
+     * @param stdDev the standard deviation of the output
+     * @param note the C note
+     * @param gradient the partial derivatives
+     */
+    public UncertainResult(double value, double stdDev, int note, double[] gradient) {
+        this(value, stdDev, note, gradient, List.of());
+    }
+
+    UncertainResult withInputNames(String[] names) {
+        return new UncertainResult(value, stdDev, note, gradient, List.of(names));
+    }
+
+    /** Lists the warnings of this output.
+     * @return an empty list, or one text that names the input of a near_limit note
+     */
+    public List<String> warnings() {
+        if (!isNearLimit()) return List.of();
+        int at = nearLimitInput();
+        String who = at >= 1 && at <= inputNames.size() ? inputNames.get(at - 1) : at == 0 ? "" : "input " + at;
+        return List.of(who.isEmpty() ? "near_limit" : "near_limit: " + who);
+    }
+
+    /** Describes the output without throwing for an unavailable output.
+     * @return the value and standard deviation, or the unavailable note, and the warnings
+     */
+    @Override public String toString() {
+        String body = isAvailable() ? "value=" + value + ", stdDev=" + stdDev : "unavailable";
+        return "UncertainResult[" + body + ", warnings=" + warnings() + "]";
     }
 
     /** Tells whether the output has a valid value and standard deviation.
