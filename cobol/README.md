@@ -47,6 +47,12 @@ The result `rm-uncertain` holds `rm-u-value`, `rm-u-std-dev` and `rm-u-note`. An
 standard deviation of 0. A negative, infinite or NaN standard deviation gives the status
 `rm-outdoorsound-bad-std-dev` plus 256 times the input position, and the reason says so.
 
+## Tests
+
+`tools/gate.sh` builds each file of `cobol/tests/` with the command above plus `-Wall`, and runs it
+against `target/release/libricemath_outdoor_sound_capi.a`. `cobc` (GnuCOBOL 3 or later) is required; a
+missing `cobc` stops the gate. The replay test prints `cobol replay: 1915 fixture rows with equal bits`.
+
 ### Notes
 
 Always read the note of each result. The low byte of `rm-u-note` is the kind
