@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import ast
+import asyncio
+import importlib
 import inspect
 import math
-import subprocess
 import sys
 import warnings
 from itertools import starmap
@@ -36,14 +37,14 @@ class Lin:
         _SD[key] = std_dev
         made = cls(nominal, {key: 1.0})
         if not 0.0 <= std_dev < math.inf:
-            made.bad = std_dev  # pyright: ignore
+            made.bad = std_dev  # pyright: ignore[reportAttributeAccessIssue]
         return made
 
     @property
     def std_dev(self) -> float:
         """The standard deviation."""
         if hasattr(self, "bad"):
-            return self.bad  # pyright: ignore
+            return self.bad  # pyright: ignore[reportAttributeAccessIssue]
         return math.sqrt(sum(abs(c * _SD[k]) ** 2 for k, c in self.terms.items()))
 
     def covariance(self, other: Lin) -> float:
@@ -108,7 +109,7 @@ REAL_ROWS = [r for r in reference_rows() if "." not in r[0] and r[0] not in SPEC
 
 def test_plain_calls_unchanged() -> None:
     """Given plain inputs, then names, signatures and bits are those of the native module."""
-    native = ods._native_pyo3  # pyright: ignore
+    native = importlib.import_module("pyrmathoutdoorsound._native_pyo3")
     for name in ods.__all__:
         function = getattr(ods, name)
         if (
@@ -180,10 +181,10 @@ def test_points_and_complex_arguments() -> None:
         if name == "two_ray_excess_attenuation":
             xs = list(starmap(Lin.var, zip(values[:4], sds[:4], strict=True)))
             reflection = complex(values[4], values[5])
-            got = ods.two_ray_excess_attenuation(*xs, reflection)  # pyright: ignore
+            got = ods.two_ray_excess_attenuation(*xs, reflection)  # pyright: ignore[reportCallIssue]
             assert (
                 got.nominal
-                == ods.two_ray_excess_attenuation(  # pyright: ignore
+                == ods.two_ray_excess_attenuation(  # pyright: ignore[reportCallIssue]
                     *values[:4], reflection
                 )
             )
@@ -249,7 +250,7 @@ def test_near_limit_warning_and_unavailable() -> None:
     assert issubclass(ods.NearLimitWarning, UserWarning)
     with pytest.warns(ods.NearLimitWarning) as caught:
         ods.point_source_level(90.0, 1.0, Lin.var(0.15, 0.1))
-    assert caught[0].message.input == "distance"  # pyright: ignore
+    assert caught[0].message.input == "distance"  # pyright: ignore[reportAttributeAccessIssue]
     assert "distance" in str(caught[0].message)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
@@ -265,10 +266,10 @@ def test_arrays_reject_uncertain_elements() -> None:
     with pytest.raises(ods.UncertainInputError, match="attenuations"):
         ods.receiver_level(90.0, 0.0, [Lin.var(1.0, 0.1)])
     with pytest.raises(TypeError, match="band_levels"):
-        ods.a_weighted_level([Lin.var(60.0, 1.0)], [0.0])  # pyright: ignore
-    assert ods.a_weighted_level([60.0], [0.0]) == ods._native_pyo3.a_weighted_level(  # pyright: ignore
-        [60.0], [0.0]
-    )
+        ods.a_weighted_level([Lin.var(60.0, 1.0)], [0.0])  # pyright: ignore[reportArgumentType]
+    assert ods.a_weighted_level([60.0], [0.0]) == importlib.import_module(
+        "pyrmathoutdoorsound._native_pyo3"
+    ).a_weighted_level([60.0], [0.0])
 
 
 def test_stub_overloads_plain_first() -> None:
@@ -284,7 +285,7 @@ def test_stub_overloads_plain_first() -> None:
     for name, nodes in by_name.items():
         assert len(nodes) == 2, name
         assert all(
-            ast.unparse(a.annotation)  # pyright: ignore
+            ast.unparse(a.annotation)  # pyright: ignore[reportAttributeAccessIssue]
             in ("float", "complex", "Iterable[float]", "_PlainPoint")
             for a in nodes[0].args.args
         ), name
@@ -298,10 +299,19 @@ def test_stub_generator_is_idempotent() -> None:
     """Given the generator, when run on its own output, then the stub does not change."""
     stub = ROOT / "python" / "pyrmathoutdoorsound" / "__init__.pyi"
     before = stub.read_text(encoding="utf-8")
-    done = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "tools" / "gen_python_stubs.py"), "--check"],
-        check=False,
-        capture_output=True,
-    )
-    assert done.returncode == 0, done.stderr
+    script = str(ROOT / "tools" / "gen_python_stubs.py")
+
+    async def run() -> tuple[int | None, bytes]:
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-I",
+            script,
+            "--check",
+            stderr=asyncio.subprocess.PIPE,
+        )
+        _, err = await proc.communicate()
+        return proc.returncode, err
+
+    code, err = asyncio.run(run())
+    assert code == 0, err
     assert stub.read_text(encoding="utf-8") == before
