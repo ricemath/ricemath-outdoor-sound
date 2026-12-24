@@ -1,5 +1,6 @@
 """Workflow-only JDK provisioning and Central availability check; never run by the gate."""
 
+import contextlib
 import hashlib
 import http.client
 import json
@@ -13,13 +14,15 @@ import xml.parsers.expat
 from pathlib import Path
 
 
-def _open_https(url: str, timeout: int) -> http.client.HTTPResponse:
+def _open_https(
+    url: str, timeout: int
+) -> contextlib.AbstractContextManager[http.client.HTTPResponse]:
     """Open an https URL only; refuse every other scheme."""
     if not url.startswith("https://"):
         message = f"refusing non-https URL: {url}"
         raise ValueError(message)
-    opener = urllib.request.build_opener(urllib.request.HTTPSHandler)
-    return opener.open(url, timeout=timeout)
+    secure = f"https://{url.removeprefix('https://')}"
+    return urllib.request.urlopen(secure, timeout=timeout)
 
 
 def _pom_version(pom: Path) -> str:
@@ -46,7 +49,8 @@ def _pom_version(pom: Path) -> str:
     parser.StartElementHandler = start
     parser.EndElementHandler = end
     parser.CharacterDataHandler = text
-    parser.Parse(pom.read_bytes(), isfinal=True)
+    with pom.open("rb") as stream:
+        parser.ParseFile(stream)
     return "".join(found).strip()
 
 
