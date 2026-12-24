@@ -49,7 +49,19 @@ package body Ricemath_Outdoor_Sound.Uncertain is
    end Name_Of;
 
    function Failure (R : API.Result) return Measured_Result
-   is (R.Kind, 0, R.Name_Length, R.Reason_Length, R.Fault);
+   with Pre => R.Kind /= Success;
+   function Failure (R : API.Result) return Measured_Result is
+   begin
+      if R.Kind = Invalid_Input then
+         return
+           (Invalid_Input, 0, R.Name_Length, R.Reason_Length,
+            (Invalid_Input, R.Name_Length, R.Reason_Length,
+             R.Fault.Reason, R.Fault.Name));
+      end if;
+      return
+        (No_Value, 0, 0, R.Reason_Length,
+         (No_Value, 0, R.Reason_Length, R.Fault.Reason));
+   end Failure;
 
    function Invalid_Result (Name, Reason : String) return Measured_Result
    is (Failure (API.Invalid (Name, Reason)));
