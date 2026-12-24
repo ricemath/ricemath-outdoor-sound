@@ -5,8 +5,8 @@ from __future__ import annotations
 import ast
 import inspect
 import math
-from itertools import starmap
 import warnings
+from itertools import starmap
 from pathlib import Path
 
 import pyrmathoutdoorsound as ods
@@ -168,7 +168,7 @@ def test_points_and_complex_arguments() -> None:
             )
             assert got.std_dev == pytest.approx(sd, rel=1e-9, abs=1e-12)
         if name == "two_ray_excess_attenuation":
-            xs = [Lin.var(v, s) for v, s in zip(values[:4], sds[:4], strict=True)]
+            xs = list(starmap(Lin.var, zip(values[:4], sds[:4], strict=True)))
             reflection = complex(values[4], values[5])
             got = ods.two_ray_excess_attenuation(*xs, reflection)  # pyright: ignore
             assert (
