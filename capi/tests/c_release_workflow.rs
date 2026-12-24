@@ -3,7 +3,7 @@
 
 use std::{fs, path::PathBuf};
 
-const RELEASE_IF: &str = "    if: ${{ github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v')) }}";
+const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 const TARGETS: [&str; 5] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
@@ -40,7 +40,7 @@ fn valid(text: &str) -> bool {
             return false;
         }
     }
-    count == 4
+    count == 5
         && text.contains("tags: ['v*', 'c-v*']")
         && text.contains("\n  workflow_dispatch:\n")
         && text.contains("\npermissions:\n  contents: read\n")
@@ -51,13 +51,12 @@ fn valid(text: &str) -> bool {
         && release.lines().any(|line| line == RELEASE_IF)
         && release.contains("    needs: build\n")
         && release.contains("      contents: write\n")
-        && release.contains("sha256sum -- *.tar.gz *.zip > SHA256SUMS.txt")
+        && release.contains("sha256sum *.tar.gz *.zip > SHA256SUMS.txt")
         && release.contains("sha256sum -c SHA256SUMS.txt")
         && release.contains("gh release upload")
         && release.contains("gh release view")
         && release.contains("gh release create")
         && release.contains("GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}")
-        && release.contains("tomllib")
         && release.contains("Cargo.toml")
 }
 

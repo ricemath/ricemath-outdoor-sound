@@ -111,6 +111,26 @@ console.log(m.f64.saturationPressureRatio(293.15));
 console.log(m.f64.delanyBazleyImpedance(1000, 20000));
 ```
 
+## Numbers with an uncertainty
+
+The plain calls do not change. The module has two more exports, `rm_outdoorsound_wasm_propagate` and `rm_outdoorsound_wasm_propagate_f32`, and the queries `rm_outdoorsound_wasm_propagate_inputs` and `rm_outdoorsound_wasm_propagate_outputs`. They call the `_propagate` functions of the C API. The list holds N values, N standard deviations and, optionally, the N by N correlation matrix (row-major). Each output writes `value`, `std_dev`, the C note and N gradient numbers. `receiver_level` and `a_weighted_level` have no uncertainty form.
+
+In JavaScript, a plain call comes first and a call with `{ value, stdDev }` records follows:
+
+```js
+const plain = m.f64.divergenceBetween(1, 10);
+const u = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 });
+// u.value, u.stdDev, u.gradient, u.warnings, u.unavailable
+```
+
+The inputs are independent. The last argument `{ correlation }` gives the matrix, and the variance uses the gradient: the sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * correlation[i][j]`:
+
+```js
+const c = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 }, { correlation: [[1, 0.8], [0.8, 1]] });
+```
+
+The core decides the range, corner, jump and unavailable-output semantics. A near limit gives `warnings` and `console.warn`. A RiceMath `Uncertain` object is rejected because its correlations would be lost. `node wasm/tests/uncertain.mjs` checks the wrapper against `tests/data/uncertain_reference.tsv`.
+
 ## Tests and proof of equal bits
 
 `tools/gate.sh` requires Node and the `wasm32-unknown-unknown` target, builds the
@@ -132,9 +152,23 @@ It checks counts, row numbering and coverage of every function in both precision
 compares three named members with `call`. It prints at most 20 differences and fails on
 any mismatch. Run the scripts after producing the module and native results as the gate does.
 
+## Install from npm
+
+Run `npm install @ricemath/outdoor-sound` in your project. Use Node 22 or later.
+The package holds the wrapper, the types and the `.wasm` file. Call `load()` with no argument to load that file.
+The npm page is https://www.npmjs.com/package/@ricemath/outdoor-sound.
+The source is at https://github.com/ricemath/ricemath-outdoor-sound.
+
+```js
+import { load } from '@ricemath/outdoor-sound';
+
+const { f64 } = await load();
+console.log(f64.pointSourceLevel(100, 1, 50).toFixed(2));
+```
+
 ## Build
 
-An owner step, once per machine: `rustup target add wasm32-unknown-unknown`.
+To build from source instead, do these steps. Once per machine, run `rustup target add wasm32-unknown-unknown`.
 Then run `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm`.
 The output is `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm`.
 
@@ -159,7 +193,7 @@ A failed call throws `OutdoorSoundError` with `status`, `code`, `input` and `rea
 - `f32` functions round each input and the result to single precision. Results differ from `f64` by that rounding.
 - Every value must be a finite number inside the limit of the function. Other values give status `invalid_input`.
 - A panic in the module is a `WebAssembly.RuntimeError`. Make a new instance after it.
-- The package in `wasm/js/` is private. It is not published.
+- The package in `wasm/js/` is `@ricemath/outdoor-sound`. `wasm/build-npm.sh` builds the module into it. The `npm.yml` workflow publishes it on a tag `npm-v*` with trusted publishing.
 
 ## Example
 

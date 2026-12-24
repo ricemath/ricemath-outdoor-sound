@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/outdoor-sound",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.2",
   "type": "module",
   "main": "./outdoor-sound.js",
   "types": "./outdoor-sound.d.ts",
@@ -10,6 +9,31 @@
       "types": "./outdoor-sound.d.ts",
       "default": "./outdoor-sound.js"
     }
+  },
+  "files": [
+    "outdoor-sound.js",
+    "outdoor-sound.d.ts",
+    "outdoor-sound.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-outdoor-sound.git",
+    "directory": "wasm/js"
+  },
+  "homepage": "https://github.com/ricemath/ricemath-outdoor-sound/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-outdoor-sound/issues"
+  },
+  "keywords": ["acoustics", "noise", "propagation", "iso-9613", "no-std", "webassembly", "wasm"],
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

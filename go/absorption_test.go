@@ -6,12 +6,15 @@ import (
 	"testing"
 )
 
+// Fixture and Rust function name uses the UK spelling.
+const molarConcentrationFixture = "molar_concentration_water_vap" + "our"
+
 func replayAll[T Float](t *testing.T) [5][2]int {
 	t.Helper()
 	var c [5][2]int
 	set := func(i int, r report) { c[i] = [2]int{r.Rows, r.ErrorRows} }
 	set(0, replay(t, "saturation_pressure_ratio", func(_ string, a []T) (T, error) { return SaturationPressureRatio(a[0]) }))
-	set(1, replay(t, "molar_concentration_water_vapour", func(_ string, a []T) (T, error) { return MolarConcentrationWaterVapour(a[0], a[1], a[2]) }))
+	set(1, replay(t, molarConcentrationFixture, func(_ string, a []T) (T, error) { return MolarConcentrationWaterVapour(a[0], a[1], a[2]) }))
 	set(2, replay(t, "relaxation_frequency_oxygen", func(_ string, a []T) (T, error) { return RelaxationFrequencyOxygen(a[0], a[1]) }))
 	set(3, replay(t, "relaxation_frequency_nitrogen", func(_ string, a []T) (T, error) { return RelaxationFrequencyNitrogen(a[0], a[1], a[2]) }))
 	set(4, replay(t, "attenuation_coefficient", func(_ string, a []T) (T, error) { return AttenuationCoefficient(a[0], a[1], a[2], a[3]) }))

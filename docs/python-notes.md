@@ -103,3 +103,22 @@ A test runs the fixture calls on 8 threads and compares them with a serial run.
 
 A test replays the fixture rows and compares the 64 bits of each result with the Rust results.
 See [the Python documentation](python.md) for the list of functions.
+
+## Uncertain numbers
+
+Every function that is in scope in [the uncertainty scope](uncertainty-scope.md) accepts an object
+that has the attributes `nominal` and `std_dev`, in any argument, mixed with plain numbers. The
+plain call runs first and does not change. Only when it refuses an argument does the package look
+for `nominal` and `std_dev`. The package builds the result with the arithmetic of the object:
+`nominal_value + sum(g[i] * (x[i] - x[i].nominal))`, with the gradient `g` of the Rust `_propagate`
+function. When an object has a `covariance(other)` method, the package gives the correlation
+matrix to the Rust function. The package does not import any uncertainty package.
+
+- A bad `std_dev` or a value outside its range raises `InvalidInputError`; its `name` is the input.
+- An output without a slope raises `NoValueError` with the reason.
+- An input near a limit calls `warnings.warn` with `NearLimitWarning`; the attribute `input` is its name.
+- An uncertain element in an array argument raises `UncertainInputError` (a `TypeError`).
+- A complex argument (`impedance`, `reflection`) is plain; a real number that is uncertain is its real part.
+
+The stub `__init__.pyi` is generated: `python3 -I tools/gen_python_stubs.py`.
+

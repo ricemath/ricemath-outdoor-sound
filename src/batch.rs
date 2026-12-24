@@ -75,7 +75,12 @@ fn run3<T: Float>(
     Ok(())
 }
 
+/// Finds reflected-minus-direct path lengths for many geometries. Use it to fill a result slice in one call.
 /// [`path_length_difference`] for many inputs.
+///
+/// # How it fits
+/// Applies [`crate::path_length_difference`] separately to each lane.
+/// Read about [Wave interference](https://en.wikipedia.org/wiki/Wave_interference).
 ///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] if a length differs from `out.len()`; nothing is
@@ -104,7 +109,12 @@ pub fn path_length_difference_batch<F: Float>(
     )
 }
 
+/// Finds ground-reflection angle factors for many geometries. Use it to prepare a group of incidence angles.
 /// [`specular_cos_angle`] for many inputs.
+///
+/// # How it fits
+/// Applies [`crate::specular_cos_angle`] separately to each lane.
+/// Read about [Specular reflection](https://en.wikipedia.org/wiki/Specular_reflection).
 ///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] if a length differs from `out.len()`; nothing is
@@ -133,7 +143,12 @@ pub fn specular_cos_angle_batch<F: Float>(
     )
 }
 
+/// Compares extra paths with wavelengths for many cases. Use it to prepare a group of barrier estimates.
 /// [`fresnel_number`] for many inputs.
+///
+/// # How it fits
+/// Applies [`crate::fresnel_number`] separately to each lane.
+/// Read about [Fresnel number](https://en.wikipedia.org/wiki/Fresnel_number).
 ///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] if a length differs from `out.len()`; nothing is

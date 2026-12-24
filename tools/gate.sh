@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo clang-tidy cppcheck g++ gcc maturin node ruff rustup tsc; do
+for tool in c++ cargo clang-tidy cppcheck dotnet g++ gcc maturin node ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -31,7 +31,7 @@ cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is 
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs java/maven-workflow.test.mjs
 
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JS'
@@ -186,7 +186,7 @@ python3 -I - <<'PY_WHEELS'
 import re
 from pathlib import Path
 
-PIN = re.compile(r"^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-f]{40} # v\S+$")
+PIN = re.compile(r"^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-f]{40} # (?:v\S+|stable)$")
 
 
 def fail(message):
@@ -237,6 +237,9 @@ for line in text.splitlines():
 print("wheels.yml: publish job checked")
 PY_WHEELS
 
+step "npm: npm.yml publishes only on an npm-v tag from environment npm; a manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test && python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -244,7 +247,8 @@ step "each public function is in a spec, each spec names a function module (stan
 python3 -I tools/check_specs.py
 
 step "shared user pages and page-check regression tests"
-python3 -I tools/check_pages.py && python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+python3 -I tools/check_pages.py --self-test
 
 step "cargo fmt --check"
 cargo fmt --all --check
@@ -332,7 +336,7 @@ cargo run --offline --locked $J --quiet --example validation_report -- --fixture
   "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
   "$OLDPWD/python/tests")
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
+export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 skip_go_tool() { printf '%s: %s\n' SKIPPED "$*"; }
@@ -399,6 +403,9 @@ fi
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
+step "Python: type stub is generated"
+python3 -I tools/gen_python_stubs.py --check
+
 # Ada gate begin
 step "Ada: gate regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
@@ -424,7 +431,7 @@ function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
   const bin = join(root, 'bin');
   mkdirSync(bin);
   mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
-  writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "0.1.1"\n');
+  writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "0.1.2"\n');
   writeFileSync(join(root, 'target/ada/bin/ada_tests'), `#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\nexit ${testFailure ? 9 : 0}\n`, { mode: 0o755 });
   for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
   for (const tool of [...tools, 'gprls']) {
@@ -433,8 +440,17 @@ function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
     writeFileSync(join(bin, tool), `#!/bin/bash\n${probe}printf 'CALLED: ${tool} %s\\n' "$*"\nexit ${tool === failure ? 7 : 0}\n`, { mode: 0o755 });
   }
   return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${block}\nprintf 'GATE GREEN\\n'`], {
-    cwd: root, env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+    cwd: root, env: { PATH: bin }, encoding: 'utf8', timeout: 60000,
   });
+}
+// A limit is a guard against a hang, not a speed test: a loaded host may take minutes.
+const BUILD_LIMIT_MS = 600000;
+// Fails with the limit and the signal when a call was stopped by its time limit.
+function assertFinished(result, limitMs, label) {
+  if (result.status === null) {
+    assert.fail(`${label} stopped by the time limit of ${limitMs} ms (signal ${result.signal})\n${result.stdout}${result.stderr}`);
+  }
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 }
 
 test('Given no gprbuild, when Ada gate runs, then all five steps skip and end green', (t) => {
@@ -450,7 +466,7 @@ for (const tool of tools.slice(1)) {
     const result = run(t, { missing: tool });
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, new RegExp(`${skipped}${tool}`));
-    assert.match(result.stdout, /AUNIT: 0\.1\.1/);
+    assert.match(result.stdout, /AUNIT: 0\.1\.2/);
   });
 }
 for (const tool of tools) {
@@ -472,7 +488,7 @@ test('Given all Ada tools, when gate runs, then strict checks and AUnit run', (t
   assert.match(result.stdout, /gnatformat --check/);
   assert.match(result.stdout, /gnatcheck .* -rules -from=ada\/gnatcheck.rules/);
   assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver --warnings=error --checks-as-errors=on/);
-  assert.match(result.stdout, /AUNIT: 0\.1\.1/);
+  assert.match(result.stdout, /AUNIT: 0\.1\.2/);
 });
 test('Given gprbuild, when building Ada tests, then no file is left under ada', (t) => {
   if (spawnSync('gprbuild', ['--version']).error) return t.skip('gprbuild missing');
@@ -483,9 +499,9 @@ test('Given gprbuild, when building Ada tests, then no file is left under ada', 
   if (spawnSync('gprls', ['-P', 'ada/tests.gpr', '-s'], { env }).status !== 0) return t.skip('AUnit missing');
   const before = readdirSync('ada', { recursive: true }).sort();
   const result = spawnSync('nice', ['-n', '10', 'gprbuild', '-p', '-j2', '-P', 'ada/tests.gpr'], {
-    encoding: 'utf8', timeout: 30000, env,
+    encoding: 'utf8', timeout: BUILD_LIMIT_MS, env,
   });
-  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assertFinished(result, BUILD_LIMIT_MS, 'gprbuild of the Ada tests');
   assert.deepEqual(readdirSync('ada', { recursive: true }).sort(), before);
 });
 
@@ -503,12 +519,18 @@ test('Given a failing AUnit test, when gate runs, then it fails', (t) => {
   assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
 
+test('Given a call that its time limit stopped, when the test fails, then the message names the limit and the signal', () => {
+  const stopped = { status: null, signal: 'SIGTERM', stdout: '', stderr: '' };
+  assert.throws(() => assertFinished(stopped, 1234, 'probe'), (error) =>
+    /stopped by the time limit of 1234 ms/.test(error.message) && /SIGTERM/.test(error.message));
+});
+
 test('Given the Ada crate, when units are counted, then the fixture support file budget holds', () => {
   const files = readdirSync('ada', { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath ?? entry.path, entry.name));
   const units = new Set(files.map((file) => file.replace(/\.ad[bs]$/, '.ada')));
-  assert.ok(units.size <= 17, `Ada logical files: ${units.size}`);
+  assert.ok(units.size <= 19, `Ada logical files: ${units.size}`);
 });
 ADA_GATE_TESTS
 
@@ -561,8 +583,8 @@ mkdir -p target/capi
 step "C library: header names equal the exported symbols"
 require_tool nm
 nm -D --defined-only target/release/libricemath_outdoor_sound_capi.so > target/capi/symbols.txt
-awk '$3 ~ /^rm_outdoorsound_/ { print $3 }' target/capi/symbols.txt | LC_ALL=C sort > target/capi/exported.txt
-sed -n 's/^[^#]* \(rm_outdoorsound_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_outdoorsound.h | LC_ALL=C sort > target/capi/declared.txt
+awk '$3 ~ /^rm_outdoor_?sound_/ { print $3 }' target/capi/symbols.txt | LC_ALL=C sort > target/capi/exported.txt
+sed -n 's/^[^#]* \(rm_outdoor_\{0,1\}sound_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_outdoorsound.h capi/include/ricemath_outdoor_sound_uncertain.h | LC_ALL=C sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 
 step "C library: header is valid C99 and C++11"
@@ -571,10 +593,23 @@ require_tool c++
 printf '#include "ricemath_outdoorsound.h"\n' > target/capi/header.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-c.o
 c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-cpp.o
+printf '#include "ricemath_outdoor_sound_uncertain.h"\n' > target/capi/header_uncertain.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header_uncertain.c -o target/capi/header-uncertain-c.o
+c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header_uncertain.c -o target/capi/header-uncertain-cpp.o
 
 step "C library: C99 smoke test"
 require_tool cc
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+
+step "C library: C99 test of the measured _u and _f32_u exports"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/measured && target/capi/measured
+
+step "C library: C99 tests of the _propagate exports and the shared measured types"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_propagate.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/uncertain_propagate && target/capi/uncertain_propagate
+for order in -DORDER_FIRST_PLAIN -DORDER_SECOND_FIRST; do
+  cc -std=c99 -Wall -Wextra -Werror -pedantic "$order" -I capi/include capi/tests/uncertain_layout.c -o target/capi/uncertain_layout
+  c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic "$order" -I capi/include capi/tests/uncertain_layout.c -o target/capi/uncertain_layout
+done
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 require_tool cc
@@ -594,6 +629,58 @@ target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+step "C library: measured example of docs/c-api.md, output as in the document"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/measured.c \
+  target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/measured-example
+awk '
+  $0 == "<!-- expected output of capi/examples/measured.c -->" { marked = 1; next }
+  marked && $0 == "```text" { printing = 1; next }
+  printing && $0 == "```" { exit }
+  printing { print }
+' docs/c-api.md > target/capi/measured-expected.txt
+test -s target/capi/measured-expected.txt
+target/capi/measured-example > target/capi/measured-actual.txt
+diff -u target/capi/measured-expected.txt target/capi/measured-actual.txt
+
+step "Java: Java 22 FFM binding, strict lint, header coverage, replay, errors and four threads"
+require_tool javac
+require_tool java
+require_tool javadoc
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/classes \
+  java/src/main/java/com/ricemath/outdoorsound/*.java java/src/test/java/com/ricemath/outdoorsound/*.java
+JAVA_LIB="$PWD/target/release/libricemath_outdoor_sound_capi.so"
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.BindingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.LoaderTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.PropagateTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.OverloadTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.MeasuredExample
+javadoc --release 22 -quiet -Werror -Xdoclint:all -d target/java/javadoc \
+  java/src/main/java/com/ricemath/outdoorsound/*.java
+
+step "Java: Maven metadata and replay from the jar without library overrides"
+require_tool jar
+java -cp target/java/classes com.ricemath.outdoorsound.LoaderTest metadata
+JAVA_ARCH=$(uname -m)
+case "$JAVA_ARCH" in amd64) JAVA_ARCH=x86_64 ;; arm64) JAVA_ARCH=aarch64 ;; esac
+mkdir -p "target/java/resources/native/linux-$JAVA_ARCH" target/java/library-classes
+cp "$JAVA_LIB" "target/java/resources/native/linux-$JAVA_ARCH/"
+javac --release 22 -Xlint:all -Werror -d target/java/library-classes java/src/main/java/com/ricemath/outdoorsound/*.java
+jar --create --file target/java/ricemath-outdoor-sound.jar -C target/java/library-classes . -C target/java/resources .
+mkdir -p target/java/jar-tests
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-outdoor-sound.jar \
+  -d target/java/jar-tests java/src/test/java/com/ricemath/outdoorsound/*.java
+env -u RICEMATH_OUTDOOR_SOUND_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/java/ricemath-outdoor-sound.jar:target/java/jar-tests com.ricemath.outdoorsound.BindingTest
+
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 require_tool node
 require_target wasm32-unknown-unknown
@@ -603,6 +690,8 @@ cp target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm target
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
+node wasm/tests/uncertain.mjs target/wasm/ricemath_outdoor_sound_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 require_tool node
@@ -615,6 +704,35 @@ awk '
 ' docs/wasm.md > target/wasm/example-expected.txt
 test -s target/wasm/example-expected.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
+
+step "Fortran: fpm build, fixture replay, error tests and the README example (fortran/)"
+require_tool gfortran
+require_tool fpm
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+rm -rf target/fortran
+mkdir -p target/fortran/lib target/fortran/package
+# The static library alone, so the programs need no library path when they run.
+cp target/release/libricemath_outdoor_sound_capi.a target/fortran/lib/
+cp -R fortran/. target/fortran/package/
+rm -rf target/fortran/package/build
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/fortran/fixture_results.tsv
+(
+  cd target/fortran/package
+  export LIBRARY_PATH="$OLDPWD/target/fortran/lib"
+  export RICEMATH_OUTDOOR_SOUND_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv"
+  export RICEMATH_OUTDOOR_SOUND_REFERENCE="$OLDPWD/tests/data/uncertain_reference.tsv"
+  flags="-std=f2018 -Wall -Wextra -Werror -fcheck=all"
+  fpm test --flag "$flags"
+  fpm run --flag "$flags" --example traffic > ../example-actual.txt
+)
+awk '
+  $0 == "<!-- expected output of fortran/example/traffic.f90 -->" { marked = 1; next }
+  marked && $0 == "```text" { printing = 1; next }
+  printing && $0 == "```" { exit }
+  printing { print }
+' fortran/README.md > target/fortran/example-expected.txt
+test -s target/fortran/example-expected.txt
+diff -u target/fortran/example-expected.txt target/fortran/example-actual.txt
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
@@ -678,9 +796,9 @@ cp -R perl/. "$perl_dist_build/"
   make distcheck
   make dist
 )
-tar -xzf "$perl_dist_build/Math-RiceMath-OutdoorSound-v0.1.1.tar.gz" -C "$perl_dist_unpack"
+tar -xzf "$perl_dist_build/Math-RiceMath-OutdoorSound-v0.1.2.tar.gz" -C "$perl_dist_unpack"
 (
-  cd "$perl_dist_unpack/Math-RiceMath-OutdoorSound-v0.1.1"
+  cd "$perl_dist_unpack/Math-RiceMath-OutdoorSound-v0.1.2"
   perl Makefile.PL
   env -u RICEMATH_OUTDOOR_SOUND_RESULTS make test
 )
@@ -776,5 +894,83 @@ mkdir -p target/xll/wine target/xll/tmp
 env -u WAYLAND_DISPLAY -u DISPLAY XDG_RUNTIME_DIR="$PWD/target/xll/tmp" TMPDIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_outdoorsound.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps: $((SECONDS - xll_started)) s"
+
+step "R: package builds against the C library; testthat tests replay the native results (r/)"
+require_tool R
+require_tool Rscript
+Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' || fail "required R package testthat is not installed"
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+mkdir -p target/r/lib
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/r/fixture_results.tsv
+r_build=$(mktemp -d)
+cp -R r/. "$r_build/"
+rm -f "$r_build"/src/*.o "$r_build"/src/*.so
+PKG_CPPFLAGS="-I$PWD/capi/include" PKG_LIBS="$PWD/target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm" \
+  R CMD INSTALL --no-docs --library=target/r/lib "$r_build"
+R_LIBS="$PWD/target/r/lib" RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/r/fixture_results.tsv" \
+  Rscript -e 'library(testthat); library(ricemathoutdoorsound); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+
+step "C# binding: build, format and tests (no package source)"
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+dotnet build csharp/tests/RiceMath.OutdoorSound.Tests.csproj -c Release --nologo -o target/csharp/out
+dotnet format csharp/tests/RiceMath.OutdoorSound.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_OUTDOOR_SOUND_LIB="$PWD/target/release/libricemath_outdoor_sound_capi.so" dotnet target/csharp/out/RiceMath.OutdoorSound.Tests.dll
+
+step "C# package: pack for this platform, then replay against the package from the local folder"
+case "$(uname -m)" in
+  x86_64) csharp_rid=linux-x64 ;;
+  aarch64|arm64) csharp_rid=linux-arm64 ;;
+  *) fail "no C# runtime identifier for $(uname -m)" ;;
+esac
+cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+rm -rf target/csharp/stage target/csharp/pack target/csharp/pkgs target/csharp/package-out
+mkdir -p "target/csharp/stage/runtimes/$csharp_rid/native" target/csharp/pack
+cp target/release/libricemath_outdoor_sound_capi.so "target/csharp/stage/runtimes/$csharp_rid/native/"
+dotnet pack csharp/src/RiceMath.OutdoorSound.csproj -c Release --nologo -p:NativeStage="$PWD/target/csharp/stage" -o target/csharp/pack
+package_file="target/csharp/pack/RiceMath.OutdoorSound.${cargo_version}.nupkg"
+test -f "$package_file" || fail "the package version is not the Cargo.toml version $cargo_version"
+python3 -I - "$package_file" "$cargo_version" "$csharp_rid" <<'PYTHON'
+import re
+import sys
+import zipfile
+
+path, version, rid = sys.argv[1:4]
+archive = zipfile.ZipFile(path)
+names = archive.namelist()
+spec = archive.read([n for n in names if n.endswith(".nuspec")][0]).decode("utf-8")
+
+
+def field(tag):
+    match = re.search(r"<%s(?: [^>]*)?>(.*?)</%s>" % (tag, tag), spec, re.S)
+    return match.group(1) if match else None
+
+
+assert field("id") == "RiceMath.OutdoorSound", "package id"
+assert field("version") == version, "package version is not the version of Cargo.toml"
+assert field("license") == "MIT OR Apache-2.0", "package licence expression"
+assert field("readme") == "README.md" and "README.md" in names, "package readme"
+assert (field("projectUrl") or "").rstrip("/") == "https://ricemath.com", "package project url"
+assert re.search(r'<repository [^>]*url="https://github.com/ricemath/', spec), "package repository url"
+assert "<dependency " not in spec, "package must list no dependency"
+assert "runtimes/%s/native/libricemath_outdoor_sound_capi.so" % rid in names, "package native library"
+assert "lib/net10.0/RiceMath.OutdoorSound.xml" in names, "package XML documentation"
+PYTHON
+python3 -I <<'PYTHON'
+import re
+
+text = open(".github/workflows/nuget.yml", encoding="utf-8").read()
+assert "tags: ['v*']" in text and text.count("tags:") == 1, "nuget.yml: only a v* tag starts a publish"
+assert "if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')" in text, "nuget.yml: publish job needs a v tag"
+assert "environment: nuget" in text, "nuget.yml: publish uses the environment nuget"
+assert not re.search(r"uses:\s*ricemath/", text), "nuget.yml: no uses: line names a ricemath workflow"
+assert not re.search(r"uses:\s*\S+\.ya?ml", text), "nuget.yml: no reusable workflow"
+for line in text.splitlines():
+    if re.match(r"\s*(?:-\s+)?uses:", line):
+        assert re.search(r"@[0-9a-f]{40} # \S", line), "nuget.yml: action not pinned: " + line
+PYTHON
+env -u RICEMATH_OUTDOOR_SOUND_LIB NUGET_PACKAGES="$PWD/target/csharp/pkgs" \
+  dotnet build csharp/package-tests/RiceMath.OutdoorSound.PackageTests.csproj -c Release --nologo \
+    -p:PackageUnderTestVersion="$cargo_version" -p:RestoreSources="$PWD/target/csharp/pack" -o target/csharp/package-out
+env -u RICEMATH_OUTDOOR_SOUND_LIB dotnet target/csharp/package-out/RiceMath.OutdoorSound.Tests.dll
 
 printf '\nGATE GREEN\n'

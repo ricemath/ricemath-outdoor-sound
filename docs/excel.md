@@ -1,6 +1,6 @@
 # Excel add-in
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
 
 This add-in gives Excel the sound functions of the library. You can estimate how much sound reaches a place outdoors. You write a formula in a cell, for example `=OUTDOORSOUND.POINT_SOURCE_LEVEL(100, 1, 10)`, and Excel shows the result. The functions cover the loss in air, the effect of the ground, the effect of a wall, and the spread of sound from a source. All numbers come from the Rust library through a WebAssembly module. Excel does not do the calculation itself.
 
@@ -64,8 +64,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 | `OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL` | soundPowerLevel, distance, start, end | `finite_line_source_level` | Level of a finite line source at a distance |
 
 ### `OUTDOORSOUND.SATURATION_PRESSURE_RATIO`
-
-**In plain words:** Saturation vapour pressure divided by the reference pressure.
+**In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 **Call:** `=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(temperature)`
 
@@ -89,8 +88,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `saturation_pressure_ratio` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR`
-
-**In plain words:** Molar concentration of water vapour in air, in percent.
+**In plain words:** Tells you what share of the air molecules are water. Use it to turn a humidity reading into an input for the gas calculations.
 
 **Call:** `=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(relativeHumidity, temperature, pressure)`
 
@@ -116,8 +114,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `molar_concentration_water_vapour` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN`
-
-**In plain words:** Relaxation frequency of oxygen.
+**In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN(molarConcentration, pressure)`
 
@@ -142,8 +139,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `relaxation_frequency_oxygen` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN`
-
-**In plain words:** Relaxation frequency of nitrogen.
+**In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN(molarConcentration, temperature, pressure)`
 
@@ -169,8 +165,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `relaxation_frequency_nitrogen` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.ATTENUATION_COEFFICIENT`
-
-**In plain words:** Atmospheric absorption coefficient of pure tones.
+**In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
 **Call:** `=OUTDOORSOUND.ATTENUATION_COEFFICIENT(frequency, temperature, relativeHumidity, pressure)`
 
@@ -197,8 +192,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `attenuation_coefficient` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.BARRIER_PATH_DIFFERENCE`
-
-**In plain words:** Path difference over a barrier edge in a vertical plane.
+**In plain words:** Tells you how much farther sound must travel over a wall edge. Use it to describe the wall position before you calculate its effect.
 
 **Call:** `=OUTDOORSOUND.BARRIER_PATH_DIFFERENCE(source, edge, receiver)`
 
@@ -224,8 +218,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `barrier_path_difference` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.FRESNEL_NUMBER`
-
-**In plain words:** Fresnel number of a barrier path.
+**In plain words:** Tells you how large the detour over an edge is compared with a sound wave. Use it to prepare an input for a barrier estimate.
 
 **Call:** `=OUTDOORSOUND.FRESNEL_NUMBER(pathDifference, wavelength)`
 
@@ -250,8 +243,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `fresnel_number` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.BARRIER_ATTENUATION`
-
-**In plain words:** Barrier attenuation of a path.
+**In plain words:** Estimates how much a barrier reduces sound at the listener. Use it when you supply the barrier coefficients and the weather factor for your case.
 
 **Call:** `=OUTDOORSOUND.BARRIER_ATTENUATION(pathDifference, wavelength, c2, c3, meteorologicalFactor)`
 
@@ -279,8 +271,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `barrier_attenuation` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION`
-
-**In plain words:** Barrier attenuation by the Kurze-Anderson formula.
+**In plain words:** Estimates the sound reduction from a screen. Use it when you have a nonnegative Fresnel number and want the Kurze-Anderson estimate.
 
 **Call:** `=OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION(fresnelNumber)`
 
@@ -304,8 +295,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `kurze_anderson_attenuation` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.RECEIVER_LEVEL`
-
-**In plain words:** Sound level at the receiver from the power level and the attenuations.
+**In plain words:** Tells you the level left at the listener after the losses you supply. Use it to combine spreading, air loss, barriers, and other effects.
 
 **Call:** `=OUTDOORSOUND.RECEIVER_LEVEL(soundPowerLevel, directivityCorrection, attenuations)`
 
@@ -331,8 +321,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `receiver_level` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.METEOROLOGICAL_CORRECTION`
-
-**In plain words:** Meteorological correction for a path.
+**In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
 **Call:** `=OUTDOORSOUND.METEOROLOGICAL_CORRECTION(c0, sourceHeight, receiverHeight, distance)`
 
@@ -359,8 +348,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `meteorological_correction` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.A_WEIGHTED_LEVEL`
-
-**In plain words:** A-weighted level from band levels.
+**In plain words:** Combines sound levels from several frequency bands into one level adjusted for human hearing. Use it when you supply the hearing correction for each band.
 
 **Call:** `=OUTDOORSOUND.A_WEIGHTED_LEVEL(bandLevels, aCorrections)`
 
@@ -385,8 +373,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `a_weighted_level` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE`
-
-**In plain words:** Alternative ground attenuation.
+**In plain words:** Estimates the sound reduction due to ground with a simple height-and-distance model. Use it when the alternative ground method suits your case.
 
 **Call:** `=OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE(meanHeight, distance)`
 
@@ -411,8 +398,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `ground_attenuation_alternative` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.PATH_LENGTH_DIFFERENCE`
-
-**In plain words:** Path length difference of the reflected and the direct ray.
+**In plain words:** Tells you how much farther sound travels when it reflects from flat ground. Use it to compare the reflected path with the direct path.
 
 **Call:** `=OUTDOORSOUND.PATH_LENGTH_DIFFERENCE(sourceHeight, receiverHeight, distance)`
 
@@ -438,8 +424,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `path_length_difference` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.SPECULAR_COS_ANGLE`
-
-**In plain words:** Cosine of the angle of the specular ray.
+**In plain words:** Tells you the angle measure needed to calculate a flat ground reflection. Use it with the surface reflection function.
 
 **Call:** `=OUTDOORSOUND.SPECULAR_COS_ANGLE(sourceHeight, receiverHeight, distance)`
 
@@ -465,8 +450,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `specular_cos_angle` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION`
-
-**In plain words:** Excess attenuation of the two-ray ground model.
+**In plain words:** Tells you how a ground reflection changes the sound level at a listener. Use it when the direct and reflected sound can strengthen or cancel each other.
 
 **Call:** `=OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION(sourceHeight, receiverHeight, distance, wavenumber, reflection)`
 
@@ -494,8 +478,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `two_ray_excess_attenuation` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE`
-
-**In plain words:** Normalised surface impedance of the Delany-Bazley model.
+**In plain words:** Estimates how a porous ground surface responds to sound. Use it before you calculate how much sound the surface reflects.
 
 **Call:** `=OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE(frequency, flowResistivity)`
 
@@ -520,8 +503,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `delany_bazley_impedance` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT`
-
-**In plain words:** Plane wave reflection coefficient of a surface.
+**In plain words:** Tells you how much of a wave a ground surface reflects and how its timing changes. Use it when you know the ground response and the angle at which sound meets it.
 
 **Call:** `=OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT(impedance, cosAngle)`
 
@@ -546,8 +528,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `plane_wave_reflection_coefficient` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE`
-
-**In plain words:** Radius of curvature of a ray in a linear sound speed profile.
+**In plain words:** Tells you how tightly a sound path bends when sound speed changes steadily with height. Use it to describe the size of the circular path.
 
 **Call:** `=OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE(soundSpeed, gradient, launchAngle)`
 
@@ -573,8 +554,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `ray_radius_of_curvature` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.RAY_HEIGHT`
-
-**In plain words:** Height of a ray at a distance.
+**In plain words:** Tells you how far a sound path rises or falls at a chosen distance. Use it when sound speed changes steadily with height.
 
 **Call:** `=OUTDOORSOUND.RAY_HEIGHT(soundSpeed, gradient, launchAngle, distance)`
 
@@ -601,8 +581,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `ray_height` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.SHADOW_ZONE_DISTANCE`
-
-**In plain words:** Distance to the start of the shadow zone.
+**In plain words:** Tells you where direct sound stops reaching the ground-level region in the upward-bending model. Use it when sound speed decreases with height.
 
 **Call:** `=OUTDOORSOUND.SHADOW_ZONE_DISTANCE(sourceHeight, receiverHeight, soundSpeed, gradient)`
 
@@ -629,8 +608,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `shadow_zone_distance` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.POINT_SOURCE_LEVEL`
-
-**In plain words:** Level of a point source at a distance.
+**In plain words:** Tells you the sound level at a chosen distance from a small source. Use it for a source that is small compared with that distance.
 
 **Call:** `=OUTDOORSOUND.POINT_SOURCE_LEVEL(soundPowerLevel, directivityFactor, distance)`
 
@@ -656,8 +634,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `point_source_level` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.DIVERGENCE_BETWEEN`
-
-**In plain words:** Level change from spherical spreading between two distances.
+**In plain words:** Tells you how much the level from a small source drops when the listener moves. Use it to compare two distances.
 
 **Call:** `=OUTDOORSOUND.DIVERGENCE_BETWEEN(referenceDistance, distance)`
 
@@ -682,8 +659,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `divergence_between` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.LINE_SOURCE_LEVEL`
-
-**In plain words:** Level of an infinite line source at a distance.
+**In plain words:** Tells you the sound level beside a very long line of sources. Use it when the separate sources add sound energy without a fixed timing relation.
 
 **Call:** `=OUTDOORSOUND.LINE_SOURCE_LEVEL(soundPowerLevel, distance)`
 
@@ -708,8 +684,7 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `line_source_level` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL`
-
-**In plain words:** Level of a finite line source at a distance.
+**In plain words:** Tells you the sound level beside a line of sources with two ends. Use it when the length of the line matters.
 
 **Call:** `=OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL(soundPowerLevel, distance, start, end)`
 
@@ -745,13 +720,15 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 
 The low byte of the module status gives the kind. Kinds 1 (invalid input) and 2 (no value) give `#NUM!`. Other kinds give `#VALUE!`. The hover message holds the name of the input and the reason from the module, for example `temperature: must be greater than 0`.
 
+Not in this language: new, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, log10, exp10, powf, sin, cos, tanh, atan2, hypot, is_nan, is_finite
+
 ## Number types
 
 The add-in uses double precision (`f64`) only. It has no single precision functions. A cell with text or an empty cell is not a number: Excel itself shows `#VALUE!` before the add-in runs.
 
 ## Accuracy
 
-Each result is bit for bit the result of the Rust function in double precision. The tests of the add-in compare the add-in functions with the module. The module is checked with the fixtures of the library. The example below shows 12 significant digits.
+Each result is bit for bit the result of the Rust function in double precision. The tests of the add-in compare the add-in functions with the module. The module is checked with the reference values of the library. The example below shows 12 significant digits.
 
 ## Release notes
 
@@ -836,7 +813,8 @@ cell("=OUTDOORSOUND.UNKNOWN_CALL()", () => call(() => module.f64.call("unknown",
 ```
 
 ---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-https://justanyone.com
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).
 
 <!-- user-page -->

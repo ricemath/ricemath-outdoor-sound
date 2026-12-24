@@ -1,0 +1,70 @@
+name: npm
+# A tag npm-v<version> publishes @ricemath/outdoor-sound from environment npm.
+# A manual run (workflow_dispatch) builds, tests and runs npm publish --dry-run only.
+on:
+  push:
+    tags: ['npm-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Install npm 11.5.1 (trusted publishing needs 11.5.1 or later)
+        run: npm install -g npm@11.5.1
+      - run: bash wasm/build-npm.sh
+      - run: node --test wasm/tests/package.mjs
+      - name: Tag matches npm-v and the wasm/js/package.json version
+        if: github.ref_type == 'tag'
+        run: |
+          v="$(node -p "require('./wasm/js/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "npm-v${v}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} must be npm-v${v} (wasm/js/package.json version ${v})" >&2
+            exit 1
+          fi
+      - name: Dry run of the publish (manual run only)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: wasm/js
+        run: npm publish --dry-run --access public
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Install npm 11.5.1 (trusted publishing needs 11.5.1 or later)
+        run: npm install -g npm@11.5.1
+      - run: bash wasm/build-npm.sh
+      - run: node --test wasm/tests/package.mjs
+      - name: Tag matches npm-v and the wasm/js/package.json version
+        run: |
+          v="$(node -p "require('./wasm/js/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "npm-v${v}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} must be npm-v${v} (wasm/js/package.json version ${v})" >&2
+            exit 1
+          fi
+      - name: Publish to npm
+        working-directory: wasm/js
+        run: npm publish --provenance --access public

@@ -12,6 +12,8 @@ function [result, err] = two_ray_excess_attenuation(source_height, receiver_heig
 %     distance: scalar or array; unit: metres.
 %     wavenumber: scalar or array; unit: see docs/c-api.md.
 %     reflection: pair of two numbers, not broadcast; unit: see docs/c-api.md.
+%   A scalar struct with fields value and std_dev may replace any number; the result
+%   is then a struct with value, std_dev and gradient (see docs/matlab.md).
 %   Output: array of the input shape.
 %   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.
 %

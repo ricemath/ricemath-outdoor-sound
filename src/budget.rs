@@ -54,8 +54,13 @@
 use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, value};
 use crate::float::Float;
 
+/// Combines source power, directivity and sound losses into the level at a listener. Use it after calculating each loss for the path.
 /// Receiver level `Lw + Dc - sum(A)` in dB, from sound power level, directivity correction,
 /// and attenuation terms in dB. All inputs must be finite; the attenuation slice may be empty.
+///
+/// # How it fits
+/// Accepts losses such as those from [`crate::barrier_attenuation`] and [`crate::ground_attenuation_alternative`].
+/// Read about [Sound pressure](https://en.wikipedia.org/wiki/Sound_pressure).
 ///
 /// # Errors
 ///
@@ -86,9 +91,14 @@ pub fn receiver_level<T: Float>(
     value((sound_power_level + directivity_correction) - sum)
 }
 
+/// Finds the weather correction from path geometry and a caller-supplied coefficient. Use it to adjust a favourable-weather level toward a long-term estimate.
 /// Meteorological correction in dB: zero for `d <= 10 (hs + hr)`, otherwise
 /// `c0 (1 - 10 (hs + hr) / d)`. The caller supplies `c0` in dB; heights and distance
 /// are in metres. `c0` and heights must be finite and non-negative; distance finite and positive.
+///
+/// # How it fits
+/// Apply this correction to the favourable-weather level from [`crate::receiver_level`].
+/// Read about [Sound propagation](https://en.wikipedia.org/wiki/Sound_propagation).
 ///
 /// # Errors
 ///
@@ -120,10 +130,15 @@ pub fn meteorological_correction<T: Float>(
     })
 }
 
+/// Combines frequency-band levels into one level weighted for human hearing. Use it when the band levels and their A corrections are known.
 /// A-weighted level `10 log10(sum(10^((L_j + A_j) / 10)))` in dB.
 /// Band levels and caller-supplied A corrections are finite dB values. Bands must be
 /// nonempty and the slices must have equal lengths. The largest corrected level is
 /// removed before summing energies to avoid overflow at high levels.
+///
+/// # How it fits
+/// Can combine band levels computed with [`crate::receiver_level`].
+/// Read about [A-weighting](https://en.wikipedia.org/wiki/A-weighting).
 ///
 /// # Errors
 ///
@@ -165,9 +180,14 @@ pub fn a_weighted_level<T: Float>(band_levels: &[T], a_corrections: &[T]) -> Res
     value(m + T::TEN * sum.log10())
 }
 
+/// Estimates the ground loss from mean path height and distance. Use it when the alternative ground model applies.
 /// Alternative ground attenuation `max(0, 4.8 - (2 hm / d) (17 + 300 / d))` in dB.
 /// Mean height and distance are in metres. Mean height must be finite and non-negative;
 /// distance must be finite and positive.
+///
+/// # How it fits
+/// Supplies a ground loss for [`crate::receiver_level`]; [`crate::two_ray_excess_attenuation`] models reflection explicitly.
+/// Read about [Acoustic attenuation](https://en.wikipedia.org/wiki/Acoustic_attenuation).
 ///
 /// # Errors
 ///
@@ -187,4 +207,174 @@ pub fn ground_attenuation_alternative<T: Float>(mean_height: T, distance: T) -> 
     let g = T::from_f64(4.8)
         - ((T::TWO * mean_height) / distance) * (T::from_f64(17.0) + T::from_f64(300.0) / distance);
     value(if g > T::ZERO { g } else { T::ZERO })
+}
+
+use crate::uncertain::{
+    Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, corner, run,
+};
+
+/// Finds the meteorological correction and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`meteorological_correction`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`meteorological_correction_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::budget::meteorological_correction_propagate;
+/// let p = meteorological_correction_propagate(&[2.0, 2.0, 1.5, 100.0], &[0.0, 0.0, 0.0, 1.0], None).unwrap();
+/// assert_eq!(p.gradient.len(), 4);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn meteorological_correction_propagate<T: Float + Copy>(
+    values: &[T; 4],
+    std_devs: &[T; 4],
+    correlation: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    run(
+        ["c0", "source_height", "receiver_height", "distance"],
+        [NON_NEGATIVE, NON_NEGATIVE, NON_NEGATIVE, POSITIVE],
+        values,
+        std_devs,
+        correlation,
+        || meteorological_correction(values[0], values[1], values[2], values[3]),
+        |v, ctx| {
+            let [c0, hs, hr, d] = *v;
+            let m = 10.0 * (hs + hr);
+            let right = [
+                1.0 - m / d,
+                -10.0 * c0 / d,
+                -10.0 * c0 / d,
+                c0 * m / (d * d),
+            ];
+            let active = usize::from(d > m);
+            corner(
+                ctx,
+                [[0.0; 4], right],
+                active,
+                d - m,
+                &[0.0, -10.0, -10.0, 1.0],
+                0.0,
+            )
+        },
+    )
+}
+
+/// Finds the meteorological correction for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`meteorological_correction`].
+///
+/// # How it fits
+/// [`meteorological_correction`] is the plain call. [`meteorological_correction_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`meteorological_correction_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{budget::{meteorological_correction, meteorological_correction_u}, uncertain::Measured};
+/// let r = meteorological_correction_u(Measured::new(2.0_f64, 0.0).unwrap(), Measured::new(2.0, 0.0).unwrap(), Measured::new(1.5, 0.0).unwrap(), Measured::new(100.0, 1.0).unwrap()).unwrap();
+/// let plain = meteorological_correction(2.0_f64, 2.0, 1.5, 100.0).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn meteorological_correction_u<T: Float + Copy>(
+    c0: Measured<T>,
+    source_height: Measured<T>,
+    receiver_height: Measured<T>,
+    distance: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    meteorological_correction_propagate(
+        &[
+            c0.value(),
+            source_height.value(),
+            receiver_height.value(),
+            distance.value(),
+        ],
+        &[
+            c0.std_dev(),
+            source_height.std_dev(),
+            receiver_height.std_dev(),
+            distance.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// Finds the alternative ground attenuation and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
+///
+/// The arrays are in the order of the arguments of [`ground_attenuation_alternative`]. `correlation` is `None` for
+/// independent inputs, else a symmetric, positive semidefinite matrix with 1 on the diagonal.
+/// The gradient holds the exact partial derivative for every input, also an exact one.
+///
+/// # How it fits
+/// [`ground_attenuation_alternative_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::budget::ground_attenuation_alternative_propagate;
+/// let p = ground_attenuation_alternative_propagate(&[1.5, 100.0], &[0.1, 1.0], None).unwrap();
+/// assert_eq!(p.gradient.len(), 2);
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+pub fn ground_attenuation_alternative_propagate<T: Float + Copy>(
+    values: &[T; 2],
+    std_devs: &[T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    run(
+        ["mean_height", "distance"],
+        [NON_NEGATIVE, POSITIVE],
+        values,
+        std_devs,
+        correlation,
+        || ground_attenuation_alternative(values[0], values[1]),
+        |v, ctx| {
+            let [h, d] = *v;
+            let g = 4.8 - ((2.0 * h) / d) * (17.0 + 300.0 / d);
+            let gr = [
+                -(2.0 / d) * (17.0 + 300.0 / d),
+                34.0 * h / (d * d) + 1200.0 * h / (d * d * d),
+            ];
+            corner(ctx, [[0.0; 2], gr], usize::from(g > 0.0), g, &gr, 0.0)
+        },
+    )
+}
+
+/// Finds the alternative ground attenuation for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`ground_attenuation_alternative`].
+///
+/// # How it fits
+/// [`ground_attenuation_alternative`] is the plain call. [`ground_attenuation_alternative_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError`] as for [`ground_attenuation_alternative_propagate`].
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{budget::{ground_attenuation_alternative, ground_attenuation_alternative_u}, uncertain::Measured};
+/// let r = ground_attenuation_alternative_u(Measured::new(1.5_f64, 0.1).unwrap(), Measured::new(100.0, 1.0).unwrap()).unwrap();
+/// let plain = ground_attenuation_alternative(1.5_f64, 100.0).unwrap();
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// ```
+pub fn ground_attenuation_alternative_u<T: Float + Copy>(
+    mean_height: Measured<T>,
+    distance: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    ground_attenuation_alternative_propagate(
+        &[mean_height.value(), distance.value()],
+        &[mean_height.std_dev(), distance.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }

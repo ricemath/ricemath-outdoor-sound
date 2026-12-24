@@ -38,24 +38,82 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
     op->xltype = xltypeMulti;
     return op;
 }
-// NOLINTBEGIN(bugprone-macro-parentheses)
-#define RD_UC(fn, sig, ucargs) \
-    static XLOPER12 *uc_##fn(FARPROC p, const double *a, size_t n) \
-    { \
-        XLOPER12 *(*f) sig = NULL; \
-        (void)a; (void)n; \
-        memcpy((void *)&f, (const void *)&p, sizeof f); \
-        return f ucargs; \
-    }
-// NOLINTEND(bugprone-macro-parentheses)
-#define RD_NUM(fn, sig, cargs, ucargs) \
+static XLOPER12 *uc_B1(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(double) = NULL;
+    (void)n;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(a[0]);
+}
+static XLOPER12 *uc_B2(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(double, double) = NULL;
+    (void)n;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(a[0], a[1]);
+}
+static XLOPER12 *uc_B3(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(double, double, double) = NULL;
+    (void)n;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(a[0], a[1], a[2]);
+}
+static XLOPER12 *uc_B4(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(double, double, double, double) = NULL;
+    (void)n;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(a[0], a[1], a[2], a[3]);
+}
+static XLOPER12 *uc_B5(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(double, double, double, double, double) = NULL;
+    (void)n;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(a[0], a[1], a[2], a[3], a[4]);
+}
+static XLOPER12 *uc_P3(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(XLOPER12 *, XLOPER12 *, XLOPER12 *) = NULL;
+    (void)n;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(mk(0, &a[0], 2u), mk(1, &a[2], 2u), mk(2, &a[4], 2u));
+}
+static XLOPER12 *uc_BBS(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(double, double, XLOPER12 *) = NULL;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(a[0], a[1], mk(0, &a[2], n - 2u));
+}
+static XLOPER12 *uc_W2(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(XLOPER12 *, XLOPER12 *) = NULL;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(mk(0, a, n / 2u), mk(1, &a[n / 2u], n / 2u));
+}
+static XLOPER12 *uc_B4P(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(double, double, double, double, XLOPER12 *) = NULL;
+    (void)n;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(a[0], a[1], a[2], a[3], mk(0, &a[4], 2u));
+}
+static XLOPER12 *uc_C2(FARPROC p, const double *a, size_t n) { return uc_B2(p, a, n); }
+static XLOPER12 *uc_QB(FARPROC p, const double *a, size_t n)
+{
+    XLOPER12 *(*f)(XLOPER12 *, double) = NULL;
+    (void)n;
+    memcpy((void *)&f, (const void *)&p, sizeof f);
+    return f(mk(0, &a[0], 2u), a[2]);
+}
+#define RD_NUM(fn, cargs) \
     static int32_t cc_##fn(const double *a, size_t n, double *o, rm_outdoorsound_error_detail *d) \
     { \
         (void)a; (void)n; \
         return rm_outdoorsound_##fn cargs; \
-    } \
-    RD_UC(fn, sig, ucargs)
-#define RD_CPLX(fn, sig, cargs, ucargs) \
+    }
+#define RD_CPLX(fn, cargs) \
     static int32_t cc_##fn(const double *a, size_t n, double *o, rm_outdoorsound_error_detail *d) \
     { \
         rm_outdoorsound_complex c = {0.0, 0.0}; \
@@ -64,24 +122,23 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
         o[0] = c.re; \
         o[1] = c.im; \
         return status; \
-    } \
-    RD_UC(fn, sig, ucargs)
+    }
 #define A1 a[0]
 #define A2 A1, a[1]
 #define A3 A2, a[2]
 #define A4 A3, a[3]
 #define A5 A4, a[4]
-#define RD_B1(fn) RD_NUM(fn, (double), (A1, o, d), (A1))
-#define RD_B2(fn) RD_NUM(fn, (double, double), (A2, o, d), (A2))
-#define RD_B3(fn) RD_NUM(fn, (double, double, double), (A3, o, d), (A3))
-#define RD_B4(fn) RD_NUM(fn, (double, double, double, double), (A4, o, d), (A4))
-#define RD_B5(fn) RD_NUM(fn, (double, double, double, double, double), (A5, o, d), (A5))
-#define RD_P3(fn) RD_NUM(fn, (XLOPER12 *, XLOPER12 *, XLOPER12 *), (&a[0], &a[2], &a[4], o, d), (mk(0, &a[0], 2u), mk(1, &a[2], 2u), mk(2, &a[4], 2u)))
-#define RD_BBS(fn) RD_NUM(fn, (double, double, XLOPER12 *), (a[0], a[1], &a[2], n - 2u, o, d), (a[0], a[1], mk(0, &a[2], n - 2u)))
-#define RD_W2(fn) RD_NUM(fn, (XLOPER12 *, XLOPER12 *), (a, n / 2u, &a[n / 2u], n / 2u, o, d), (mk(0, a, n / 2u), mk(1, &a[n / 2u], n / 2u)))
-#define RD_B4P(fn) RD_NUM(fn, (double, double, double, double, XLOPER12 *), (a[0], a[1], a[2], a[3], &a[4], o, d), (a[0], a[1], a[2], a[3], mk(0, &a[4], 2u)))
-#define RD_C2(fn) RD_CPLX(fn, (double, double), (a[0], a[1], &c, d), (a[0], a[1]))
-#define RD_QB(fn) RD_CPLX(fn, (XLOPER12 *, double), (&a[0], a[2], &c, d), (mk(0, &a[0], 2u), a[2]))
+#define RD_B1(fn) RD_NUM(fn, (A1, o, d))
+#define RD_B2(fn) RD_NUM(fn, (A2, o, d))
+#define RD_B3(fn) RD_NUM(fn, (A3, o, d))
+#define RD_B4(fn) RD_NUM(fn, (A4, o, d))
+#define RD_B5(fn) RD_NUM(fn, (A5, o, d))
+#define RD_P3(fn) RD_NUM(fn, (&a[0], &a[2], &a[4], o, d))
+#define RD_BBS(fn) RD_NUM(fn, (a[0], a[1], &a[2], n - 2u, o, d))
+#define RD_W2(fn) RD_NUM(fn, (a, n / 2u, &a[n / 2u], n / 2u, o, d))
+#define RD_B4P(fn) RD_NUM(fn, (a[0], a[1], a[2], a[3], &a[4], o, d))
+#define RD_C2(fn) RD_CPLX(fn, (a[0], a[1], &c, d))
+#define RD_QB(fn) RD_CPLX(fn, (&a[0], a[2], &c, d))
 #define META_B1 "QB$", 1u, 0, 1
 #define META_B2 "QBB$", 2u, 0, 1
 #define META_B3 "QBBB$", 3u, 0, 1
@@ -98,7 +155,7 @@ static XLOPER12 *mk(size_t slot, const double *v, size_t len)
 #undef UDF_X
 static const row_t ROWS[] = {
 #define UDF_X(shape, fn, id, args, help) \
-    {#fn, "xll_" #fn, "OUTDOORSOUND." #id, cc_##fn, uc_##fn, META_##shape},
+    {#fn, "xll_" #fn, "OUTDOORSOUND." #id, cc_##fn, uc_##shape, META_##shape},
 #include "udf_list.h"
 #undef UDF_X
 };

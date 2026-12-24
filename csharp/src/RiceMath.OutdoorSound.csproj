@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.OutdoorSound</AssemblyName>
+    <RootNamespace>RiceMath.OutdoorSound</RootNamespace>
+    <PackageId>RiceMath.OutdoorSound</PackageId>
+    <Version>0.1.2</Version>
+    <Authors>Kevin J. Rice</Authors>
+    <Description>Outdoor sound propagation calculations over the ricemath C library. The package holds the C library for each platform that its readme names.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-outdoor-sound</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>acoustics;sound;outdoor;noise;propagation</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- NativeStage is a folder that holds runtimes/RID/native/LIBRARY-FILE. -->
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
+</Project>

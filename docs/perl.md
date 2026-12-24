@@ -1,6 +1,6 @@
 # Outdoor sound in Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
 
 `ricemath-outdoor-sound` helps you estimate how much sound reaches a place outdoors.
 It calculates how sound changes as it crosses air, passes over ground, or meets a wall.
@@ -1067,9 +1067,34 @@ Output:
 
 **Method:** Uses the alternative ground attenuation equation of ISO 9613-2 with a zero lower limit.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. Their names, argument order, errors, result and result bits stay the same.
+A function can also take a measurement record `{ value => ..., std_dev => ... }` in place of any number, with the same names and the same argument order. Plain numbers and records can be mixed. A plain number has no deviation. The module inspects records only when a plain number check fails, so a plain call has no extra work. `receiver_level` and `a_weighted_level` take no records.
+
+```perl
+my $plain = divergence_between( 10, 100 );
+my $result = divergence_between( { value => 10, std_dev => 0.5 }, { value => 100, std_dev => 5 } );
+# $result->{value}, $result->{std_dev}, $result->{gradient}
+```
+
+The `value` has the bits of the plain call. The inputs are independent: `std_dev` is the square root of the sum of `gradient[i]^2 * std_dev[i]^2`. For inputs that are correlated, use the `gradient` (one slope for each input, in argument order) and combine it yourself:
+
+```perl
+my @g = @{ $result->{gradient} };
+my $var = $g[0]**2 * $s0**2 + $g[1]**2 * $s1**2 + 2 * $rho * $g[0] * $g[1] * $s0 * $s1;
+```
+
+A function with a complex result gives `{ re => {...}, im => {...} }`. A point or a complex input holds a number or a record in each part, for example `[ { value => 1, std_dev => 0.1 }, 0 ]`.
+
+- A negative, infinite or NaN `std_dev` dies with `BadStdDev`; the field is `std_dev`.
+- A RiceMath `Uncertain` object dies with a plain error. It is rejected because the conversion would lose its correlations.
+- A nominal value in range with an interval of two `std_dev` that leaves its range, or a corner, gives the full result and a `carp` warning `near_limit: <input name>`.
+- A jump gives `undef` for each affected output, with the reason in its `unavailable` key. Other outputs stay. If no output remains the call dies with `Unavailable`.
+
 ## Errors
 
-A failed call dies with an object of a subclass of `Math::RiceMath::OutdoorSound::Error`. The subclasses are `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError` and `LibraryNotFound`.
+A failed call dies with an object of a subclass of `Math::RiceMath::OutdoorSound::Error`. The subclasses are `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, `BadStdDev`, `BadCorrelation`, `Unavailable` and `LibraryNotFound`.
 `LibraryNotFound` means that the C library file does not exist at the expected path.
 Catch an error with `eval`, then test the object with `->isa`.
 The accessors are `status`, `kind`, `kind_name`, `field`, `reason`, `position`, `expected`, `found`, `index`, `expected_value` and `found_value`.

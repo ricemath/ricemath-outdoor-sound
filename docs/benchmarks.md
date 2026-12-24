@@ -44,3 +44,19 @@ cargo bench --features simd --bench batch
 - The runs are short and the numbers move by some percent from run to run. Repeat the command on
   your own processor before you decide.
 - Results do not change with the kernel. Each lane has the same bits as the scalar function.
+
+## Plain calls
+
+The time of one call of the 3 most used scalar functions, with `f64` input, before any change for
+uncertain numbers. Method: a loop of 200,000 calls with inputs that change a little from call to call
+(`black_box` on each input), and the best of five runs. Compiler: `cargo bench` profile.
+
+```sh
+cargo bench --bench plain_calls
+```
+
+| function | ns per call |
+|---|---|
+| attenuation_coefficient | 222.54 |
+| point_source_level | 42.19 |
+| specular_cos_angle | 22.02 |

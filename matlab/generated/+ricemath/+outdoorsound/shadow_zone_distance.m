@@ -11,6 +11,8 @@ function [result, err] = shadow_zone_distance(source_height, receiver_height, so
 %     receiver_height: scalar or array; unit: metres.
 %     sound_speed: scalar or array; unit: see docs/c-api.md.
 %     gradient: scalar or array; unit: see docs/c-api.md.
+%   A scalar struct with fields value and std_dev may replace any number; the result
+%   is then a struct with value, std_dev and gradient (see docs/matlab.md).
 %   Output: array of the input shape.
 %   Errors: ricemath:outdoorsound:<kind name>, with the C detail text.
 %

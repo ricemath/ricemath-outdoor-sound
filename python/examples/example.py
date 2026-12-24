@@ -30,7 +30,9 @@ def main() -> None:
 
     path = ods.barrier_path_difference((0.0, 1.0), (40.0, 4.0), (DISTANCE, 1.5))
     number = ods.fresnel_number(path, wavelength)
-    print(f"barrier: {ods.kurze_anderson_attenuation(number):.4f} dB for N = {number:.4f}")
+    print(
+        f"barrier: {ods.kurze_anderson_attenuation(number):.4f} dB for N = {number:.4f}"
+    )
 
     try:
         ods.shadow_zone_distance(1.0, 1.5, SOUND_SPEED, 0.1)

@@ -9,6 +9,8 @@ fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
+mod uncertain;
+pub use uncertain::*;
 /// Success.
 pub const RM_OUTDOORSOUND_OK: i32 = 0;
 /// A core `Error::InvalidInput`.
@@ -281,6 +283,9 @@ pub extern "C" fn rm_outdoorsound_error_kind_name(code: i32) -> *const c_char {
         3 => c"null_pointer",
         4 => c"panic",
         5 => c"unknown_error",
+        6 => c"bad_std_dev",
+        7 => c"bad_correlation",
+        8 => c"unavailable",
         _ => c"unknown",
     }
     .as_ptr()

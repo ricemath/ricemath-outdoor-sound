@@ -32,7 +32,7 @@ for (const word of ['factory-progress', 'dev-0', 'plan.md', 'mutants', 'lint sta
 
 // Every public function of the declarations has its own section with the seven fields.
 const body = declarations.match(/export interface Functions\s*\{([^}]+)\}/)[1];
-const functions = [...body.matchAll(/^\s*(\w+)\s*\(/gm)].map((m) => m[1]).filter((n) => n !== 'call');
+const functions = [...new Set([...body.matchAll(/^\s*(\w+)\s*\(/gm)].map((m) => m[1]))].filter((n) => n !== 'call' && n !== 'propagate');
 assert.equal(functions.length, 25, 'function count');
 const parts = readme.split(/^### `(\w+)`\n/m);
 const sections = new Map();

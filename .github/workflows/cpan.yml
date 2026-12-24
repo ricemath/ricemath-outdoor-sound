@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/perl-dist"
           tar -xzf perl/Math-RiceMath-OutdoorSound-*.tar.gz -C "$RUNNER_TEMP/perl-dist"
-          cd "$RUNNER_TEMP/perl-dist/Math-RiceMath-OutdoorSound-v0.1.1"
+          cd "$RUNNER_TEMP/perl-dist/Math-RiceMath-OutdoorSound-v0.1.2"
           RICEMATH_OUTDOOR_SOUND_LIB="$GITHUB_WORKSPACE/target/release/libricemath_outdoor_sound_capi.so" \
             perl Makefile.PL
           RICEMATH_OUTDOOR_SOUND_LIB="$GITHUB_WORKSPACE/target/release/libricemath_outdoor_sound_capi.so" \

@@ -40,7 +40,9 @@ def output_of(code: str, folder: Path) -> str:
 BLOCKS = [
     (name, code)
     for name in RUNNABLE
-    for code in re.findall(r"^```python\n(.*?)^```$", text_of(name), re.MULTILINE | re.DOTALL)
+    for code in re.findall(
+        r"^```python\n(.*?)^```$", text_of(name), re.MULTILINE | re.DOTALL
+    )
 ]
 
 

@@ -10,14 +10,14 @@ LANGUAGES = (
     " | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md)"
     " | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md)"
     " | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md)"
-    " | [R (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#r)"
+    " | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md)"
     " | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl)"
-    " | [Java (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#java)"
+    " | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md)"
     " | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada)"
     " | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin)"
-    " | [Fortran (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#fortran)"
+    " | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md)"
     " | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab)"
-    " | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#csharp)"
+    " | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md)"
     " | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel)"
     " | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php)"
     " | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift)"
@@ -56,13 +56,14 @@ def public_names(root: Path) -> set[str]:
 
 def normalize(name: str, *, go: bool = False) -> str:
     """Match Rust, Go and camel-case spellings of a callable name."""
-    name = name.rsplit("::", 1)[-1].replace("_", "").lower().removeprefix("rmoutdoorsound")
+    name = name.rsplit(".", 1)[-1].rsplit("::", 1)[-1]
+    name = name.replace("_", "").lower().removeprefix("rmoutdoorsound")
     return name.removeprefix("new") if go and name != "new" else name
 
 
 def sections(text: str) -> list[tuple[str, str]]:
     """Read callable headings and their following text."""
-    parts = re.split(r"^### +`?([\w:]+)`?[^\n]*\n", text, flags=re.MULTILINE)
+    parts = re.split(r"^### +`?([\w:.]+)`?[^\n]*\n", text, flags=re.MULTILINE)
     return list(zip(parts[1::2], parts[2::2], strict=True))
 
 
@@ -133,8 +134,12 @@ def check(root: Path) -> list[str]:
                           for label in ("Inputs", "Result", "It fails when", "Method")
                           if f"**{label}:**" not in matches[0])
     paths = {root / name for name in ("README.md", "python/README.md", "wasm/js/README.md",
-                                     "go/README.md")}
-    paths.update((root / "docs").glob("*.md"))
+                                     "go/README.md", "fortran/README.md", "java/README.md",
+                                     "r/README.md")}
+    # The legacy XLL page has its own format; excel-xll/tests/docs.h checks
+    # its function coverage and executable examples in the gate's C harness.
+    paths.update(path for path in (root / "docs").glob("*.md")
+                 if path.name != "excel-xll.md")
     paths.update((root / "docs/pages").glob("*.md"))
     for path in sorted(paths):
         if path.is_file():
@@ -160,7 +165,7 @@ def self_test() -> None:
     for changed, fault in cases:
         errors = check_page("sample.md", changed, reference)
         assert any("sample.md:" in error and fault in error for error in errors), errors
-    for spelling in ("sound_level", "SoundLevel", "soundLevel"):
+    for spelling in ("sound_level", "SoundLevel", "soundLevel", "OUTDOORSOUND.SOUND_LEVEL"):
         assert not check_page("sample.md", page.replace("SoundLevel", spelling), reference)
     assert not check_page("go/README.md", page.replace("SoundLevel", "NewSoundLevel"), reference)
     missing = page.replace("### SoundLevel", "Not in this language: sound_level\n### Other")

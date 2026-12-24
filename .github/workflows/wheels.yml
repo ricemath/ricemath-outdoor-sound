@@ -1,62 +1,112 @@
-# Builds the platform wheels of the Python package pyrmathoutdoorsound (python/) with maturin. Each
-# wheel holds the compiled pyo3 module pyrmathoutdoorsound._native_pyo3 (abi3, CPython 3.11 or later)
-# and the Python files of the package. The Python tests run against each installed wheel.
-# On a `py-v*` tag the publish job uploads the wheels to PyPI by trusted publishing: no token, no secret.
-# A `v*` tag (the Rust release) does not start this workflow.
+# Builds the pyrmathoutdoorsound wheels and publishes them on a py-v* tag (PyPI trusted publishing).
+# The publish job needs no token and no secret: PyPI trusts this workflow, environment pypi.
+# Library-specific names: only the env block below (the publish job keeps its fixed text).
 name: wheels
+
 on:
   push:
     tags: ["py-v*"]
   workflow_dispatch:
+
 permissions:
   contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-outdoor-sound-capi
+  LIB_WASM_PACKAGE: ricemath-outdoor-sound-wasm
+  LIB_PYTHON_PACKAGE: pyrmathoutdoorsound
+  LIB_REPLAY_EXAMPLE: validation_report
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: "false"
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, arch: x86_64, target: x86_64-unknown-linux-gnu }
-          - { os: ubuntu-24.04-arm, arch: aarch64, target: aarch64-unknown-linux-gnu }
-          - { os: macos-15-intel, arch: x86_64, target: x86_64-apple-darwin }
-          - { os: macos-15, arch: arm64, target: aarch64-apple-darwin }
-          - { os: windows-2022, arch: AMD64, target: x86_64-pc-windows-msvc }
-    env:
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
+          - { name: linux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_x86_64", pre: "" }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/manylinux2014_aarch64", pre: "" }
+          - { name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686", pre: "linux32" }
+          - { name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: musllinux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/musllinux_1_2_aarch64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: macos-x86_64, os: macos-15-intel, arch: x64, deployment: "10.12" }
+          - { name: macos-arm64, os: macos-15, arch: arm64, deployment: "11.0" }
+          - { name: windows-x64, os: windows-2025, arch: x64 }
+          - { name: windows-arm64, os: windows-11-arm, arch: arm64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.11"
-      - name: Build the wheel with maturin
-        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
-        with:
-          command: build
-          working-directory: python
-          target: ${{ matrix.target }}
-          manylinux: auto
-          args: --release --locked --out ../wheelhouse
-      # The tests run from a folder outside the checkout, so they import the installed wheel.
-      - name: Install the wheel and run the Python tests on it
+      # Linux: build and test inside the manylinux or musllinux image, so the wheel tag is true.
+      - name: Build and test the wheel in the image
+        if: matrix.image != ''
         shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+          PRE: ${{ matrix.pre }}
+          IMAGE_RUSTFLAGS: ${{ matrix.rustflags }}
         run: |
-          cargo run --release --locked --quiet --example validation_report -- --fixture-results > "$RUNNER_TEMP/fixture_results.tsv"
-          python -m venv "$RUNNER_TEMP/venv"
-          if [ "$RUNNER_OS" = Windows ]; then py="$RUNNER_TEMP/venv/Scripts/python"; else py="$RUNNER_TEMP/venv/bin/python"; fi
-          "$py" -m pip install pytest
-          wheel=$(ls wheelhouse/*.whl)
-          "$py" -m pip install --no-deps --no-index "$wheel"
-          cd "$RUNNER_TEMP"
-          RICEMATH_OUTDOOR_SOUND_RESULTS="$RUNNER_TEMP/fixture_results.tsv" \
-            PYRMATHOUTDOORSOUND_WHEEL="$GITHUB_WORKSPACE/$wheel" \
-            "$py" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$GITHUB_WORKSPACE/python/tests"
+          script="$RUNNER_TEMP/wheel-in-image.sh"
+          cat > "$script" <<'SH'
+          set -euxo pipefail
+          py=/opt/python/cp312-cp312/bin
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          export RUSTUP_TOOLCHAIN=stable
+          export RUSTFLAGS="$IMAGE_RUSTFLAGS"
+          "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          "$py/python" -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo run --release --locked --quiet --example "$LIB_REPLAY_EXAMPLE" -- --fixture-results > fixture_results.tsv
+          mkdir -p wheel-run && cd wheel-run
+          RICEMATH_OUTDOOR_SOUND_RESULTS="/w/fixture_results.tsv" PYRMATHOUTDOORSOUND_WHEEL="$(ls /w/wheelhouse/*.whl)" "$py/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. /w/python/tests
+          SH
+          docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            "$IMAGE" $PRE bash /wheel-in-image.sh
+      # macOS and Windows: build on the runner with the maturin module, no maturin-action.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.image == ''
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.arch }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        if: matrix.image == ''
+        with:
+          toolchain: stable
+      - name: Build the wheel
+        if: matrix.image == ''
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+      - name: Test the wheel with the fixture replay
+        if: matrix.image == ''
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo run --release --locked --quiet --example "$LIB_REPLAY_EXAMPLE" -- --fixture-results > fixture_results.tsv
+          mkdir -p wheel-run && cd wheel-run
+          RICEMATH_OUTDOOR_SOUND_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" PYRMATHOUTDOORSOUND_WHEEL="$(ls "$GITHUB_WORKSPACE"/wheelhouse/*.whl)" python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$GITHUB_WORKSPACE/python/tests"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
-          if-no-files-found: error
+
   publish:
     name: publish to PyPI
     needs: wheels

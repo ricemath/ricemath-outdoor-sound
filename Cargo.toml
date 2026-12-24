@@ -8,7 +8,7 @@ license = "MIT"
 readme = "README.md"
 keywords = ["acoustics", "noise", "propagation", "iso-9613", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-outdoor-sound-rust"
+repository = "https://github.com/ricemath/ricemath-outdoor-sound"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
@@ -31,6 +31,10 @@ libm = "0.2"
 
 [[bench]]
 name = "batch"
+harness = false
+
+[[bench]]
+name = "plain_calls"
 harness = false
 
 [lints]

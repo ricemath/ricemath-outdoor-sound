@@ -64,14 +64,14 @@ func exceedsRadius[T Float](gradient, distance, speed T) bool {
 }
 
 // split gives the high part and the low part of v (Veltkamp split).
-func split[T Float](v, splitter T) (T, T) {
+func split[T Float](v, splitter T) (high, low T) {
 	s := T(splitter * v)
 	h := T(s - T(s-v))
 	return h, T(v - h)
 }
 
 // normalized gives the significand in [1, 2) and the binary exponent of a positive finite value.
-func normalized[T Float](v T) (T, int) {
+func normalized[T Float](v T) (significand T, exponent int) {
 	e := 0
 	for v >= 2 {
 		v = T(v * 0.5)

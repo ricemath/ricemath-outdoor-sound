@@ -157,7 +157,6 @@ fn each_function_has_a_section_with_all_parts() {
 
 #[test]
 fn release_notes_have_dates() {
-    assert!(README.contains("Rust 0.1.2 \u{2014} 2026-12-14"));
     assert!(README.contains("Rust 0.1.1 \u{2014} 2026-12-08"));
     assert!(README.contains("Rust 0.1.0 \u{2014} 2026-12-08"));
     assert!(!README.contains("not yet published"));

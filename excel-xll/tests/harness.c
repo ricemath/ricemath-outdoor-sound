@@ -75,10 +75,8 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
     return xlretInvXlfn;
 }
 
-// NOLINTNEXTLINE(bugprone-suspicious-include)
-#include "replay.c"
-// NOLINTNEXTLINE(bugprone-suspicious-include)
-#include "docs.c"
+#include "replay.h"
+#include "docs.h"
 
 /* The C exports in scope of the header (no callback): each needs a row. */
 static const char *const EXPORTS[] = {

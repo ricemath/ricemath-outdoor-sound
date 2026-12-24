@@ -4,6 +4,7 @@ package fixture
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -18,17 +19,17 @@ type Table struct {
 
 // Read reads a fixture file. Lines that start with # are skipped; the first other line
 // holds the column names. A row with another field count is an error.
-func Read(path string) (*Table, error) {
+func Read(path string) (table *Table, err error) {
 	root, err := os.OpenRoot(filepath.Dir(path))
 	if err != nil {
 		return nil, fmt.Errorf("fixture: %w", err)
 	}
-	defer func() { _ = root.Close() }()
+	defer func() { err = closeInto(root, err) }()
 	f, err := root.Open(filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("fixture: %w", err)
 	}
-	defer func() { _ = f.Close() }()
+	defer func() { err = closeInto(f, err) }()
 	t := &Table{}
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 0, 1<<20), 1<<24)
@@ -49,10 +50,18 @@ func Read(path string) (*Table, error) {
 		}
 		t.Rows = append(t.Rows, fields)
 	}
-	if err := sc.Err(); err != nil {
+	if err = sc.Err(); err != nil {
 		return nil, fmt.Errorf("fixture: %w", err)
 	}
 	return t, nil
+}
+
+// closeInto closes c and keeps the first error: err if set, else the close error.
+func closeInto(c io.Closer, err error) error {
+	if cerr := c.Close(); cerr != nil && err == nil {
+		return fmt.Errorf("fixture: %w", cerr)
+	}
+	return err
 }
 
 // Col gives the index of a column, or -1 if absent.

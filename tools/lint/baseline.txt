@@ -3,6 +3,4 @@
 # exception adds its line in the same change.
 src/float.rs 1
 src/lib.rs 1
-excel-xll/tests/harness.c 1
-excel-xll/tests/replay.c 2
-excel-xll/src/xll.c 1
+go/testdata/lib.rs 1

@@ -60,6 +60,7 @@ pub mod ground;
 pub mod reflection;
 pub mod refraction;
 pub mod spreading;
+pub mod uncertain;
 
 #[cfg(all(
     feature = "simd",
