@@ -990,4 +990,17 @@ addpath('matlab/src', 'matlab/generated', 'matlab/pkg', 'matlab/tests', 'target/
 failures = run_tests();
 if failures ~= 0, error('matlab tests failed: %d', failures); end"
 
+step "COBOL: compile every test of cobol/tests with cobc -x -Wall and run it against the C library"
+require_tool cobc
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+rm -rf target/cobol
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/cobol/fixture_results.tsv
+for cobol_test in cobol/tests/*.cob; do
+  cobol_name=$(basename "$cobol_test" .cob)
+  cobc -x -free -Wall -fstatic-call -I cobol/copy -A "-include cobol/include/rm_call.h" \
+    -o "target/cobol/$cobol_name" "$cobol_test" target/release/libricemath_outdoor_sound_capi.a -lm -ldl -lpthread
+  RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/cobol/fixture_results.tsv" "target/cobol/$cobol_name"
+done
+
 printf '\nGATE GREEN\n'

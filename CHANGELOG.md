@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- COBOL: `tools/gate.sh` compiles every test of `cobol/tests/` with `cobc -x -Wall` and runs it against the C library. A missing `cobc` is an error. The replay test now calls the exported `rm_outdoorsound_` names, and `cobol/include/rm_call.h` works with GCC 14 or later. No function changes.
 - MATLAB and Octave: `tools/gate.sh` builds the gateway with `mkoctfile --mex` and runs every test of `matlab/tests/` in Octave. A missing `octave` or `mkoctfile` is an error. No function changes.
 - C#: `Measured`, `UncertainValue`, `UncertainResult`, the error kinds BadStdDev, BadCorrelation and Unavailable, a `...Propagate` method (spans and a correlation matrix) and a same-name overload with `Measured` inputs for each scoped function. `csharp/README.md` shows the plain and the uncertain call. Plain calls do not change.
 
