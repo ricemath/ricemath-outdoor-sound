@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Generate python/pyrmathoutdoorsound/__init__.pyi: the plain signature first, then an overload for
+uncertain numbers. It reads the plain signatures from the stub itself (the first definition of each
+name), so running it twice gives the same file. Run: python3 -I tools/gen_python_stubs.py"""
+
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+STUB = (
+    Path(__file__).resolve().parents[1]
+    / "python"
+    / "pyrmathoutdoorsound"
+    / "__init__.pyi"
+)
+ARRAYS = {"attenuations", "band_levels", "a_corrections"}
+HEADER_END = "class OutdoorSoundError"
+
+
+def main() -> None:
+    """Rewrite the stub."""
+    text = STUB.read_text(encoding="utf-8")
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    functions: dict[str, ast.FunctionDef] = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name not in functions:
+            functions[node.name] = node
+    first = min(n.lineno for n in functions.values())
+    head = [ln for ln in lines[: first - 1]]
+    head_text = "\n".join(head)
+    if "overload" not in head_text:
+        head_text = head_text.replace(
+            "from typing import TypeAlias",
+            "from typing import Any, NoReturn, Protocol, TypeAlias, overload",
+        )
+        head_text = head_text.replace(
+            "_Point: TypeAlias = Iterable[float]",
+            "class _Uncertain(Protocol):\n"
+            "    @property\n    def nominal(self) -> Any: ...\n"
+            "    @property\n    def std_dev(self) -> Any: ...\n\n"
+            "_Number: TypeAlias = float | _Uncertain\n"
+            "_Point: TypeAlias = Iterable[_Number]\n"
+            "_PlainPoint: TypeAlias = Iterable[float]",
+        )
+        head_text = head_text.replace(
+            "__all__ = [\n",
+            '__all__ = [\n    "NearLimitWarning",\n    "UncertainInputError",\n',
+            1,
+        )
+        head_text = head_text.replace(
+            "class OutdoorSoundError",
+            "class OutdoorSoundError",
+        )
+    out = [head_text.rstrip(), ""]
+    out += (
+        [
+            "class NearLimitWarning(UserWarning):",
+            "    input: str",
+            "class UncertainInputError(TypeError): ...",
+            "",
+        ]
+        if "class NearLimitWarning" not in head_text
+        else [""]
+    )
+    for name, node in functions.items():
+        args = [a.arg for a in node.args.args]
+        ann = {a.arg: ast.unparse(a.annotation) for a in node.args.args}
+        plain = ", ".join(
+            f"{a}: {ann[a].replace('_Point', '_PlainPoint') if ann[a] == '_Point' else ann[a]}"
+            for a in args
+        )
+        ret = ast.unparse(node.returns)
+        out.append("@overload")
+        out.append(f"def {name}({plain}) -> {ret}: ...")
+        out.append("@overload")
+        if any(a in ARRAYS for a in args):
+            unc = ", ".join(
+                f"{a}: Iterable[_Uncertain]" if a in ARRAYS else f"{a}: _Number"
+                for a in args
+            )
+            out.append(f"def {name}({unc}) -> NoReturn: ...")
+        else:
+            unc = ", ".join(
+                f"{a}: {'_Point' if ann[a] == '_Point' else '_Number' if ann[a] == 'float' else ann[a].replace('complex', '_Number | complex')}"
+                for a in args
+            )
+            out.append(f"def {name}({unc}) -> Any: ...")
+    STUB.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

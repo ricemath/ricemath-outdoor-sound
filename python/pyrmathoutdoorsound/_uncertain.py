@@ -23,7 +23,7 @@ _ARRAYS = frozenset({"attenuations", "band_levels", "a_corrections"})
 class NearLimitWarning(UserWarning):
     """An input is within 2 standard deviations of its limit, or the point is near a corner."""
 
-    def __init__(self, message: str, input: str = "") -> None:  # noqa: A002
+    def __init__(self, message: str, input: str = "") -> None:
         super().__init__(message)
         self.input = input
 
@@ -39,10 +39,14 @@ def is_uncertain(x: object) -> bool:
 
 def unavailable(reasons: dict[str, str]) -> str:
     """Return a printable text for a mapping of unavailable fields to reasons."""
-    return "; ".join(f"{field}: unavailable ({reason})" for field, reason in reasons.items())
+    return "; ".join(
+        f"{field}: unavailable ({reason})" for field, reason in reasons.items()
+    )
 
 
-def _flatten(name: str, value: object, inputs: list, labels: list, error: Exception) -> None:
+def _flatten(
+    name: str, value: object, inputs: list, labels: list, error: Exception
+) -> None:
     """Append the real inputs of one argument."""
     if name in _ARRAYS:
         for item in value:  # type: ignore[attr-defined]
@@ -85,7 +89,7 @@ def _correlation(inputs: list) -> list | None:
     return rows if nonzero else None
 
 
-def _call_uncertain(name, single, names, args, kwargs, error):  # noqa: ANN001, ANN202
+def _call_uncertain(name, single, names, args, kwargs, error):
     """Run the uncertain path; re-raise `error` when no argument is an uncertain number."""
     if len(args) > len(names):
         raise error
@@ -112,7 +116,10 @@ def _call_uncertain(name, single, names, args, kwargs, error):  # noqa: ANN001, 
     for label, sd in zip(labels, std_devs, strict=True):
         if not sd >= 0.0 or sd == float("inf"):
             raise _native.InvalidInputError(
-                1, "invalid_input", label, "std_dev is negative, infinite or NaN",
+                1,
+                "invalid_input",
+                label,
+                "std_dev is negative, infinite or NaN",
                 f"std_dev of input `{label}` is negative, infinite or NaN",
             )
     outputs = _native.propagate_native(
@@ -124,9 +131,7 @@ def _call_uncertain(name, single, names, args, kwargs, error):  # noqa: ANN001, 
                 NearLimitWarning(f"near_limit: {output[3]}", output[3]), stacklevel=3
             )
             break
-    terms = [
-        (x - x.nominal, i) for i, x in enumerate(inputs) if is_uncertain(x)
-    ]
+    terms = [(x - x.nominal, i) for i, x in enumerate(inputs) if is_uncertain(x)]
     if len(outputs) == 2:  # complex output
         acc: object = complex(outputs[0][0], outputs[1][0])
         for delta, i in terms:
@@ -138,7 +143,7 @@ def _call_uncertain(name, single, names, args, kwargs, error):  # noqa: ANN001, 
     return acc
 
 
-def wrap(native):  # noqa: ANN001, ANN201
+def wrap(native):
     """Return the function `native` that also accepts uncertain numbers."""
     name = native.__name__
     single = name.endswith("_f32")
@@ -146,7 +151,7 @@ def wrap(native):  # noqa: ANN001, ANN201
     names = list(inspect.signature(native).parameters)
 
     @functools.wraps(native)
-    def function(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+    def function(*args, **kwargs):
         try:
             return native(*args, **kwargs)
         except TypeError as error:
