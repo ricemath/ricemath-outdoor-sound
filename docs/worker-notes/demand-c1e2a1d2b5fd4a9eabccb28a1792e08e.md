@@ -1,1 +1,2 @@
 Plan: gate fails on cargo fmt --check in capi/src/uncertain.rs; run cargo fmt, then gate.
+- 2026-12-24T00:01:23Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: capi/src/uncertain.rs, capi/tests/measured.c, docs/worker-notes/demand-c1e2a1d2b5fd4a9eabccb28a1792e08e.md.
