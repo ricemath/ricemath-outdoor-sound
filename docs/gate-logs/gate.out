@@ -2426,3 +2426,54 @@ Excel steps: 10 s
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/excel-xll/tests/harness.c.
+158761 warnings generated.
+
+== XLL: UDF harness under wine
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/target/xll/tmp/wayland-0" plus null terminator exceeds 108 bytes
+harness: 48 rows registered, 25 UDFs checked, 0 failures
+replay: 956 lines replayed, 957 f32 lines skipped, 0 lines of unregistered functions, 2 empty-slice lines skipped, 0 differences
+docs: 4 example lines and 25 function names checked, 0 failures
+uncertain: 23 UDFs registered and named in the document, 0 failures
+uncertain reference: 74 rows agree with the table, 0 failures
+XLL steps: 25 s
+
+== R: package builds against the C library; testthat tests replay the native results (r/)
+    Finished `release` profile [optimized] target(s) in 0.02s
+* installing *source* package ‘ricemathoutdoorsound’ ...
+** this is package ‘ricemathoutdoorsound’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG -I/home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/capi/include      -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c call.c -o call.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o ricemathoutdoorsound.so call.o /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -L/usr/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/target/r/lib/00LOCK-tmp.53lFKxnd6o/00new/ricemathoutdoorsound/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathoutdoorsound)
+api: .................
+replay: .....
+uncertain: ......................................................................................................................................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+== C# binding: build, format and tests (no package source)
+    Finished `release` profile [optimized] target(s) in 0.02s
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  RiceMath.OutdoorSound -> /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/target/csharp/out/RiceMath.OutdoorSound.dll
+  RiceMath.OutdoorSound.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/target/csharp/out/RiceMath.OutdoorSound.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.61
