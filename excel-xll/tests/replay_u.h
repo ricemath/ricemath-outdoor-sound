@@ -32,29 +32,37 @@ static XLOPER12 *mk2(size_t slot, double first, double second)
     return op;
 }
 
-#define UU_FN(shape, proto, args) \
-    static XLOPER12 *uu_##shape(FARPROC p, const double *v, const double *s) \
-    { \
-        XLOPER12 *(*f) proto = NULL; \
-        memcpy((void *)&f, (const void *)&p, sizeof f); \
-        return f args; \
-    }
 #define D1 double
 #define D2 double, double
 #define D3 double, double, double
 #define D4 double, double, double, double
 #define D5 double, double, double, double, double
-UU_FN(B1U, (D2), (v[0], s[0]))
-UU_FN(B2U, (D4), (v[0], v[1], s[0], s[1]))
-UU_FN(B3U, (D3, D3), (v[0], v[1], v[2], s[0], s[1], s[2]))
-UU_FN(B4U, (D4, D4), (v[0], v[1], v[2], v[3], s[0], s[1], s[2], s[3]))
-UU_FN(B5U, (D5, D5), (v[0], v[1], v[2], v[3], v[4], s[0], s[1], s[2], s[3], s[4]))
-UU_FN(P3U, (XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *),
-      (mk2(0, v[0], v[1]), mk2(1, v[2], v[3]), mk2(2, v[4], v[5]), mk2(3, s[0], s[1]), mk2(4, s[2], s[3]),
-       mk2(5, s[4], s[5])))
-UU_FN(B4PU, (D4, XLOPER12 *, D4, XLOPER12 *), (v[0], v[1], v[2], v[3], mk2(0, v[4], v[5]), s[0], s[1], s[2], s[3], mk2(1, s[4], s[5])))
-UU_FN(C2U, (D4), (v[0], v[1], s[0], s[1]))
-UU_FN(QBU, (XLOPER12 *, double, XLOPER12 *, double), (mk2(0, v[0], v[1]), v[2], mk2(1, s[0], s[1]), s[2]))
+typedef XLOPER12 *(*uf_B1U)(D2);
+typedef XLOPER12 *(*uf_B2U)(D4);
+typedef XLOPER12 *(*uf_B3U)(D3, D3);
+typedef XLOPER12 *(*uf_B4U)(D4, D4);
+typedef XLOPER12 *(*uf_B5U)(D5, D5);
+typedef XLOPER12 *(*uf_P3U)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 *(*uf_B4PU)(D4, XLOPER12 *, D4, XLOPER12 *);
+typedef XLOPER12 *(*uf_C2U)(D4);
+typedef XLOPER12 *(*uf_QBU)(XLOPER12 *, double, XLOPER12 *, double);
+#define UU_FN(shape, ...) \
+    static XLOPER12 *uu_##shape(FARPROC p, const double *v, const double *s) \
+    { \
+        uf_##shape f = NULL; \
+        memcpy((void *)&f, (const void *)&p, sizeof f); \
+        return f(__VA_ARGS__); \
+    }
+UU_FN(B1U, v[0], s[0])
+UU_FN(B2U, v[0], v[1], s[0], s[1])
+UU_FN(B3U, v[0], v[1], v[2], s[0], s[1], s[2])
+UU_FN(B4U, v[0], v[1], v[2], v[3], s[0], s[1], s[2], s[3])
+UU_FN(B5U, v[0], v[1], v[2], v[3], v[4], s[0], s[1], s[2], s[3], s[4])
+UU_FN(P3U, mk2(0, v[0], v[1]), mk2(1, v[2], v[3]), mk2(2, v[4], v[5]), mk2(3, s[0], s[1]), mk2(4, s[2], s[3]),
+       mk2(5, s[4], s[5]))
+UU_FN(B4PU, v[0], v[1], v[2], v[3], mk2(0, v[4], v[5]), s[0], s[1], s[2], s[3], mk2(1, s[4], s[5]))
+UU_FN(C2U, v[0], v[1], s[0], s[1])
+UU_FN(QBU, mk2(0, v[0], v[1]), v[2], mk2(1, s[0], s[1]), s[2])
 
 #define UMETA_B1U 1u
 #define UMETA_B2U 2u
