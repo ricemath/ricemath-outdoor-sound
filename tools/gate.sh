@@ -658,6 +658,8 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB"
   -cp target/java/classes com.ricemath.outdoorsound.PropagateTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
   -cp target/java/classes com.ricemath.outdoorsound.OverloadTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$JAVA_LIB" \
+  -cp target/java/classes com.ricemath.outdoorsound.MeasuredExample
 javadoc --release 22 -quiet -Werror -Xdoclint:all -d target/java/javadoc \
   java/src/main/java/com/ricemath/outdoorsound/*.java
 

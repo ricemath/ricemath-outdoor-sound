@@ -111,6 +111,26 @@ raise `IllegalArgumentException` before entering C.
 
 ## Uncertainty
 
+Plain calls do not change: `double` and `float` methods give the same bits as before.
+Each scoped method also has an overload of the same name that takes `Measured` inputs, so you can
+call both forms side by side. The plain call returns a number; the measured call returns an
+`UncertainResult` with `value()` (the same bits as the plain call), `stdDev()` and `gradient()`.
+
+| Plain call | Measured call |
+| --- | --- |
+| `double level = OutdoorSound.pointSourceLevel(100.0, 1.0, 50.0);` | `UncertainResult level = OutdoorSound.pointSourceLevel(new Measured(100.0, 1.0), Measured.exact(1.0), new Measured(50.0, 0.5));` |
+| `level` is a `double`. | `level.value()` equals the plain result; `level.stdDev()` is the standard deviation. |
+
+The complete program is `java/src/test/java/com/ricemath/outdoorsound/MeasuredExample.java`. Output:
+
+```text
+Plain: 55.029 dB
+Measured: 55.029 dB, standard deviation 1.004 dB
+```
+
+A measured call can throw `OutdoorSoundException` with the input or output named. Near a corner or
+input limit it returns the result with a near_limit warning in `warnings()`.
+
 `Measured(value, stdDev)` holds a value and a standard deviation (finite, not negative; `Measured.exact(x)` has 0).
 Each scoped function has a method ending in `Propagate`, for example
 `pointSourceLevelPropagate(double[] values, double[] stdDevs, double[] correlation)`. `correlation` is `null`
