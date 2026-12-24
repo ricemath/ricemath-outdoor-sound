@@ -1,6 +1,11 @@
-"""Generate python/pyrmathoutdoorsound/__init__.pyi: the plain signature first, then an overload for
-uncertain numbers. It reads the plain signatures from the stub itself (the first definition of each
-name), so running it twice gives the same file. Run: python3 -I tools/gen_python_stubs.py"""
+"""Generate the Python type stub with a plain overload first.
+
+The stub is python/pyrmathoutdoorsound/__init__.pyi. After each plain signature comes an overload
+for uncertain numbers. The tool reads the plain signatures from the stub itself (the first
+definition of each name), so running it twice gives the same file.
+
+Run: python3 -I tools/gen_python_stubs.py
+"""
 
 from __future__ import annotations
 
@@ -21,14 +26,23 @@ POINTS = {"_Point", "_PlainPoint"}
 
 def _format(source: str) -> str:
     """Format the stub text like `ruff format`."""
-    done = subprocess.run(
-        ["ruff", "format", "--stdin-filename", str(STUB), "-"],
+    done = subprocess.run(  # noqa: S603
+        ["ruff", "format", "--stdin-filename", str(STUB), "-"],  # noqa: S607
         input=source,
         capture_output=True,
         text=True,
         check=True,
     )
     return done.stdout
+
+
+def _uncertain_annotation(arg: str, ann: str) -> str:
+    """Return the parameter text of the uncertain overload."""
+    if ann in POINTS:
+        return f"{arg}: _Point"
+    if ann == "float":
+        return f"{arg}: _Number"
+    return f"{arg}: {ann.replace('complex', '_Number | complex')}"
 
 
 def main() -> None:
@@ -44,7 +58,7 @@ def main() -> None:
         min([d.lineno for d in n.decorator_list] + [n.lineno])
         for n in functions.values()
     )
-    head = [ln for ln in lines[: first - 1]]
+    head = list(lines[: first - 1])
     head_text = "\n".join(head)
     if "overload" not in head_text:
         head_text = head_text.replace(
@@ -99,10 +113,7 @@ def main() -> None:
             )
             out.append(f"def {name}({unc}) -> NoReturn: ...")
         else:
-            unc = ", ".join(
-                f"{a}: {'_Point' if ann[a] in POINTS else '_Number' if ann[a] == 'float' else ann[a].replace('complex', '_Number | complex')}"
-                for a in args
-            )
+            unc = ", ".join(_uncertain_annotation(a, ann[a]) for a in args)
             out.append(f"def {name}({unc}) -> Any: ...")
     new = "\n".join(out) + "\n"
     if "--check" in sys.argv:
