@@ -16,3 +16,4 @@ fixed wasm readme link; rerun gate
 - 2026-12-24T13:23:23Z launcher: no commit for 61 s; 933 s elapsed. Files changed so far: docs/planning/milestone_OUTSOUND-MS-RELEASE-3e076897.md, docs/worker-notes/demand-02c5eadc0bae47e89bb3fd0b8ea8671a.md, wasm/js/README.md.
 - 2026-12-24T13:24:25Z launcher: no commit for 60 s; 995 s elapsed. Files changed so far: docs/planning/milestone_OUTSOUND-MS-RELEASE-3e076897.md, docs/worker-notes/demand-02c5eadc0bae47e89bb3fd0b8ea8671a.md, wasm/js/README.md.
 - 2026-12-24T13:25:26Z launcher: no commit for 60 s; 1055 s elapsed. Files changed so far: docs/planning/milestone_OUTSOUND-MS-RELEASE-3e076897.md, docs/worker-notes/demand-02c5eadc0bae47e89bb3fd0b8ea8671a.md, wasm/js/README.md.
+gate green; done
