@@ -1,0 +1,155 @@
+with Ricemath_Outdoor_Sound.Float_Helpers;
+
+package body Ricemath_Outdoor_Sound.Uncertain is
+   package H is new Float_Helpers (Real);
+   use API;
+   Prefix : constant String := "near_limit: ";
+
+   function Identity (N : Positive) return Matrix is
+      M : Matrix (1 .. N, 1 .. N) := [others => [others => 0.0]];
+   begin
+      for I in 1 .. N loop
+         M (I, I) := 1.0;
+      end loop;
+      return M;
+   end Identity;
+
+   function Image (Item : Note) return String
+   is (if Item.Length = 0 then "" else Item.Text (1 .. Item.Length));
+   function Near_Limit (Item : Note) return Boolean
+   is (Item.Length > 0);
+
+   procedure Add (Item : in out Note; Name : String);
+   procedure Add (Item : in out Note; Name : String) is
+      Room : constant Natural := Text_Size - Item.Length;
+      Sep  : constant String := (if Item.Length = 0 then Prefix else ", ");
+      Full : constant String := Sep & Name;
+   begin
+      if Full'Length <= Room then
+         Item.Text (Item.Length + 1 .. Item.Length + Full'Length) := Full;
+         Item.Length := Item.Length + Full'Length;
+      end if;
+   end Add;
+
+   function Name_Of (Names : String; K : Positive) return String;
+   function Name_Of (Names : String; K : Positive) return String is
+      First : Positive := Names'First;
+      Count : Positive := 1;
+   begin
+      for I in Names'Range loop
+         if Names (I) = ',' then
+            if Count = K then
+               return Names (First .. I - 1);
+            end if;
+            Count := Count + 1;
+            First := I + 1;
+         end if;
+      end loop;
+      return Names (First .. Names'Last);
+   end Name_Of;
+
+   function Failure (R : API.Result) return Measured_Result
+   with Pre => R.Kind /= Success;
+   function Failure (R : API.Result) return Measured_Result is
+   begin
+      if R.Kind = Invalid_Input then
+         return
+           (Invalid_Input,
+            0,
+            R.Name_Length,
+            R.Reason_Length,
+            (Invalid_Input,
+             R.Name_Length,
+             R.Reason_Length,
+             R.Fault.Reason,
+             R.Fault.Name));
+      end if;
+      return
+        (No_Value,
+         0,
+         0,
+         R.Reason_Length,
+         (No_Value, 0, R.Reason_Length, R.Fault.Reason));
+   end Failure;
+
+   function Invalid_Result (Name, Reason : String) return Measured_Result
+   is (Failure (API.Invalid (Name, Reason)));
+
+   function Propagate
+     (Nominal       : API.Result;
+      Inputs        : Measured_Array;
+      Names         : String;
+      Grad          : Real_Array;
+      Positive_Only : Real_Array;
+      Correlation   : Matrix) return Measured_Result
+   is
+      N        : constant Natural := Inputs'Length;
+      Variance : Real := 0.0;
+      Remark   : Note;
+   begin
+      if Nominal.Kind /= Success then
+         return Failure (Nominal);
+      end if;
+      for I in 1 .. N loop
+         declare
+            Fault : constant API.Result :=
+              API.Check ("std_dev", Inputs (I).Std_Dev, API.Non_Negative);
+         begin
+            if Fault.Kind /= Success then
+               return Failure (Fault);
+            end if;
+         end;
+      end loop;
+      if Correlation'Length (1) /= N or else Correlation'Length (2) /= N then
+         return
+           Invalid_Result
+             ("correlation", "must have one row and column for each input");
+      end if;
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            declare
+               R : constant Real :=
+                 Correlation
+                   (Correlation'First (1) + I - 1,
+                    Correlation'First (2) + J - 1);
+               S : constant Real :=
+                 Correlation
+                   (Correlation'First (1) + J - 1,
+                    Correlation'First (2) + I - 1);
+            begin
+               if not (R >= -1.0 and then R <= 1.0) then
+                  return
+                    Invalid_Result
+                      ("correlation", "entries must be in [-1, 1]");
+               elsif I = J and then R /= 1.0 then
+                  return Invalid_Result ("correlation", "diagonal must be 1");
+               elsif R /= S then
+                  return Invalid_Result ("correlation", "must be symmetric");
+               end if;
+               Variance :=
+                 Variance
+                 + R
+                   * (Grad (I)
+                      * Inputs (I).Std_Dev
+                      * (Grad (J) * Inputs (J).Std_Dev));
+            end;
+         end loop;
+      end loop;
+      if Variance < 0.0 then
+         return
+           Invalid_Result ("correlation", "must be positive semidefinite");
+      elsif not H.Is_Finite (Variance) then
+         return Failure (API.Missing ("the std_dev is not a finite value"));
+      end if;
+      for I in 1 .. N loop
+         if Positive_Only (I) > 0.0
+           and then Inputs (I).Std_Dev > 0.0
+           and then Inputs (I).Value - 2.0 * Inputs (I).Std_Dev <= 0.0
+         then
+            Add (Remark, Name_Of (Names, I));
+         end if;
+      end loop;
+      return
+        (Success, N, 0, 0, Nominal.Value, H.Sqrt (Variance), Grad, Remark);
+   end Propagate;
+end Ricemath_Outdoor_Sound.Uncertain;

@@ -1,7 +1,11 @@
+with Ricemath_Outdoor_Sound.Uncertain;
+
 generic
    type Real is digits <>;
    with package API is new Numerics (Real);
 package Ricemath_Outdoor_Sound.Spreading with SPARK_Mode => Off is
+   --  Measured overloads use inputs with a std_dev (package U).
+   package U is new Ricemath_Outdoor_Sound.Uncertain (Real, API);
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  Levels: dB re 1 pW (line: /m) and 20 micropascal; 400 rayl air.
    --  Lengths: m; Invalid_Input: first bad input; No_Value: nonfinite output.
@@ -19,4 +23,18 @@ package Ricemath_Outdoor_Sound.Spreading with SPARK_Mode => Off is
    --  angle = atan2 (end - start, d + start (end / d)).
    function Finite_Line_Source_Level
      (Sound_Power_Level, Distance, Start, Endpoint : Real) return API.Result;
+   --  Measured overloads. The value has the bits of the plain call.
+   --  Gradient order: the arguments. Native derivatives; no jump, no seam.
+   function Point_Source_Level
+     (Sound_Power_Level, Directivity_Factor, Distance : U.Measured;
+      Correlation                                     : U.Matrix :=
+        U.Identity (3)) return U.Measured_Result;
+   function Divergence_Between
+     (Reference_Distance, Distance : U.Measured;
+      Correlation                  : U.Matrix := U.Identity (2))
+      return U.Measured_Result;
+   function Line_Source_Level
+     (Sound_Power_Level, Distance : U.Measured;
+      Correlation                 : U.Matrix := U.Identity (2))
+      return U.Measured_Result;
 end Ricemath_Outdoor_Sound.Spreading;
