@@ -60,6 +60,27 @@ sub bind_function {
         [ @types, $output, 'record(Math::RiceMath::OutdoorSound::FFI::Detail)*' ], 'sint32' );
 }
 
+my %propagators;
+
+# Bind one C propagate export: values, std_devs, correlation (null), outputs, gradient, detail.
+sub bind_propagate {
+    my ($c_name) = @_;
+    return $propagators{$c_name} //= library()->function(
+        $c_name,
+        [ ('opaque') x 5, 'record(Math::RiceMath::OutdoorSound::FFI::Detail)*' ], 'sint32' );
+}
+
+sub buffer_pointer {
+    require FFI::Platypus::Buffer;
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $_[0] );
+    return $pointer;
+}
+
+sub note_text {
+    my ($note) = @_;
+    return library()->function( 'rm_outdoor_sound_note_text', ['uint32'], 'string' )->call($note);
+}
+
 sub check {
     my ( $status, $detail ) = @_;
     return if !$status;
