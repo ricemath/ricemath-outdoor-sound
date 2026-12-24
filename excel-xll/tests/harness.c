@@ -4,6 +4,7 @@
 #include <string.h>
 #include <windows.h>
 
+#include "ricemath_outdoor_sound_uncertain.h"
 #include "ricemath_outdoorsound.h"
 #include "xll_abi.h"
 
@@ -77,6 +78,7 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
 
 #include "replay.h"
 #include "docs.h"
+#include "replay_u.h"
 
 /* The C exports in scope of the header (no callback): each needs a row. */
 static const char *const EXPORTS[] = {
@@ -145,7 +147,7 @@ int main(int argc, char **argv)
     }
     memcpy((void *)&auto_open, (const void *)&found, sizeof auto_open);
     if (auto_open() != 1) { fail("xlAutoOpen did not return 1", "xlAutoOpen"); }
-    if (g_reg_count != ROW_COUNT) { fail("registration count differs", "xlAutoOpen"); }
+    if (g_reg_count != ROW_COUNT + UROW_COUNT) { fail("registration count differs", "xlAutoOpen"); }
     check_exports();
     for (row_no = 0; row_no < ROW_COUNT; row_no++) {
         check_registered(ROWS[row_no].proc, ROWS[row_no].type, ROWS[row_no].excel);
@@ -160,5 +162,8 @@ int main(int argc, char **argv)
         if (diffs != 0) { g_failures++; }
     }
     if (docs_run(lib, "docs/excel-xll.md") != 0) { g_failures++; }
+    if (u_registration_run(lib, "docs/excel-xll.md") != 0) { g_failures++; }
+    if (u_reference_run(lib, "tests/data/uncertain_reference.tsv") != 0) { g_failures++; }
+    if (u_call_checks(lib) != 0) { g_failures++; }
     return g_failures == 0 ? 0 : 1;
 }
