@@ -29,12 +29,17 @@ class Lin:
         """Make an independent variable."""
         key = next(_COUNT)
         _SD[key] = std_dev
-        return cls(nominal, {key: 1.0})
+        made = cls(nominal, {key: 1.0})
+        if not 0.0 <= std_dev < math.inf:
+            made.bad = std_dev
+        return made
 
     @property
     def std_dev(self) -> float:
         """The standard deviation."""
-        return math.sqrt(sum((c * _SD[k]) ** 2 for k, c in self.terms.items()))
+        if hasattr(self, "bad"):
+            return self.bad
+        return math.sqrt(sum(abs(c * _SD[k]) ** 2 for k, c in self.terms.items()))
 
     def covariance(self, other: Lin) -> float:
         """The covariance with another number."""
@@ -43,7 +48,7 @@ class Lin:
         )
 
     def _lin(self, other: object) -> Lin:
-        return other if isinstance(other, Lin) else Lin(float(other), {})  # type: ignore[arg-type]
+        return other if isinstance(other, Lin) else Lin(other, {})  # type: ignore[arg-type]
 
     def __add__(self, other: object) -> Lin:
         o = self._lin(other)
@@ -87,7 +92,8 @@ def reference_rows() -> list[tuple[str, list[float], list[float], list[float], f
     return rows
 
 
-REAL_ROWS = [r for r in reference_rows() if "." not in r[0]]
+SPECIAL = {"barrier_path_difference", "two_ray_excess_attenuation"}
+REAL_ROWS = [r for r in reference_rows() if "." not in r[0] and r[0] not in SPECIAL]
 
 
 def test_plain_calls_unchanged() -> None:
@@ -148,6 +154,29 @@ def test_mixed_inputs_match_reference(row: tuple) -> None:
     # An exact input (std_dev 0) gives the same value and no uncertainty from that input.
     exact = [Lin.var(v, 0.0) for v in values]
     assert function(*exact).std_dev == 0.0
+
+
+def test_points_and_complex_arguments() -> None:
+    """Given points and a complex reflection, then each real part is an input."""
+    for name, values, sds, gradient, sd in reference_rows():
+        if name == "barrier_path_difference":
+            xs = [Lin.var(v, s) for v, s in zip(values, sds, strict=True)]
+            got = ods.barrier_path_difference(xs[0:2], xs[2:4], xs[4:6])
+            assert got.nominal == ods.barrier_path_difference(
+                values[0:2], values[2:4], values[4:6]
+            )
+            assert got.std_dev == pytest.approx(sd, rel=1e-9, abs=1e-12)
+        if name == "two_ray_excess_attenuation":
+            xs = [Lin.var(v, s) for v, s in zip(values[:4], sds[:4], strict=True)]
+            reflection = complex(values[4], values[5])
+            got = ods.two_ray_excess_attenuation(*xs, reflection)
+            assert got.nominal == ods.two_ray_excess_attenuation(
+                *values[:4], reflection
+            )
+            want = math.sqrt(
+                sum((g * s) ** 2 for g, s in zip(gradient[:4], sds[:4], strict=True))
+            )
+            assert got.std_dev == pytest.approx(want, rel=1e-9, abs=1e-12)
 
 
 def test_complex_results_and_inputs() -> None:

@@ -86,8 +86,6 @@ class NearLimitWarning(UserWarning):
 class UncertainInputError(TypeError): ...
 
 @overload
-@overload
-@overload
 def a_weighted_level(
     band_levels: Iterable[float], a_corrections: Iterable[float]
 ) -> float: ...
