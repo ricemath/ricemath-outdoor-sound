@@ -139,6 +139,8 @@ Each scoped function has a method ending in `Propagate`, for example
 unavailable, `isAvailable()` is false and reading it throws `OutdoorSoundException` with kind `UNAVAILABLE`.
 A bad standard deviation or correlation matrix gives the kinds `BAD_STD_DEV` and `BAD_CORRELATION`.
 
+See also [the guide](../docs/guide/numbers-with-an-uncertainty.md).
+
 ## Functions
 
 Import `com.ricemath.outdoorsound.OutdoorSound` and call its static methods.

@@ -1963,6 +1963,22 @@ true
 
 - **Method:** Tests the floating-point finite property.
 
+## Numbers with an uncertainty
+
+If you know how far each input can be wrong, give each input as a measured number (a value and a
+`std_dev`) and read the `std_dev` of the result. The value stays the same.
+
+```rust
+use ricemath_outdoor_sound::absorption::{attenuation_coefficient, attenuation_coefficient_u};
+use ricemath_outdoor_sound::uncertain::Measured;
+// plain:     attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0)
+// uncertain: one Measured (value, std_dev) for each input, in the same order
+let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
+let r = attenuation_coefficient_u(m(1000.0_f64, 0.0), m(293.15, 0.5), m(50.0, 2.0), m(101_325.0, 0.0));
+```
+
+See [the guide](docs/guide/numbers-with-an-uncertainty.md).
+
 ## Errors
 
 Each function that can fail returns `Result<T, Error>`. `Error` has two cases:

@@ -1029,7 +1029,7 @@ True
 a straight ray has no finite radius
 ```
 
-For more about the package, read [the Python documentation](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/python.md).
+For more about the package, read [the Python documentation](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/python.md). If you know how far each input can be wrong, read [numbers with an uncertainty](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Number types
 
