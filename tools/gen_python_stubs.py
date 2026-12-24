@@ -10,7 +10,8 @@ Run: python3 -I tools/gen_python_stubs.py
 from __future__ import annotations
 
 import ast
-import subprocess
+import asyncio
+import shutil
 import sys
 from pathlib import Path
 
@@ -24,16 +25,29 @@ ARRAYS = {"attenuations", "band_levels", "a_corrections"}
 POINTS = {"_Point", "_PlainPoint"}
 
 
+async def _run_ruff(source: str) -> str:
+    """Run `ruff format` on the text and return the result."""
+    exe = shutil.which("ruff")
+    if exe is None:
+        raise SystemExit("ruff is required")
+    proc = await asyncio.create_subprocess_exec(
+        exe,
+        "format",
+        "--stdin-filename",
+        str(STUB),
+        "-",
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+    )
+    out, _ = await proc.communicate(source.encode())
+    if proc.returncode:
+        raise SystemExit("ruff format failed")
+    return out.decode()
+
+
 def _format(source: str) -> str:
     """Format the stub text like `ruff format`."""
-    done = subprocess.run(
-        ["ruff", "format", "--stdin-filename", str(STUB), "-"],
-        input=source,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return done.stdout
+    return asyncio.run(_run_ruff(source))
 
 
 def _uncertain_annotation(arg: str, ann: str) -> str:
