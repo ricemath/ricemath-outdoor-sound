@@ -718,6 +718,7 @@ cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example
   cd target/fortran/package
   export LIBRARY_PATH="$OLDPWD/target/fortran/lib"
   export RICEMATH_OUTDOOR_SOUND_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv"
+  export RICEMATH_OUTDOOR_SOUND_REFERENCE="$OLDPWD/tests/data/uncertain_reference.tsv"
   flags="-std=f2018 -Wall -Wextra -Werror -fcheck=all"
   fpm test --flag "$flags"
   fpm run --flag "$flags" --example traffic > ../example-actual.txt
