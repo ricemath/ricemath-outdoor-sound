@@ -973,4 +973,18 @@ env -u RICEMATH_OUTDOOR_SOUND_LIB NUGET_PACKAGES="$PWD/target/csharp/pkgs" \
     -p:PackageUnderTestVersion="$cargo_version" -p:RestoreSources="$PWD/target/csharp/pack" -o target/csharp/package-out
 env -u RICEMATH_OUTDOOR_SOUND_LIB dotnet target/csharp/package-out/RiceMath.OutdoorSound.Tests.dll
 
+step "MATLAB and Octave: build the gateway with mkoctfile --mex and run every test in Octave (matlab/)"
+require_tool octave
+require_tool mkoctfile
+cargo build --offline --locked $J --release -p ricemath-outdoor-sound-capi
+rm -rf target/matlab
+mkdir -p target/matlab
+cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/matlab/fixture_results.tsv
+mkoctfile --mex -Icapi/include -Imatlab/generated -o target/matlab/ricemath_outdoorsound_mex.mex \
+  matlab/src/mex_core.c target/release/libricemath_outdoor_sound_capi.a -lpthread -ldl -lm
+RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --norc --quiet --eval "
+addpath('matlab/src', 'matlab/generated', 'matlab/pkg', 'matlab/tests', 'target/matlab');
+failures = run_tests();
+if failures ~= 0, error('matlab tests failed: %d', failures); end"
+
 printf '\nGATE GREEN\n'
