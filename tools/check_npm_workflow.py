@@ -3,7 +3,9 @@
 Rules (each failure prints FILE:LINE: RULE): tags are npm-v*; workflow_dispatch exists;
 each `npm publish` without --dry-run is in a job whose if: needs a tag with the npm-v
 prefix and whose environment is npm; the tag is compared with the package.json version;
-every `uses:` line pins a 40-character commit sha.
+every `uses:` line pins a 40-character commit sha; when a step runs
+`rustup toolchain install <version>`, the top-level env sets RUSTUP_TOOLCHAIN to the same version
+(it outranks rust-toolchain.toml).
 
 Usage: check_npm_workflow.py FILE | --self-test
 """
@@ -49,6 +51,29 @@ def parse_jobs(lines: list[str]) -> dict[str, Job]:
     return jobs
 
 
+def check_rust_toolchain(lines: list[str]) -> list[str]:
+    """Return problems when rustup installs a version that the top-level env does not set."""
+    problems = []
+    env_at = next((i for i, line in enumerate(lines) if line == "env:"), None)
+    env_items = {}
+    if env_at is not None:
+        for line in lines[env_at + 1:]:
+            if line and not line.startswith(" "):
+                break
+            match = re.match(r"^  ([A-Za-z_][A-Za-z0-9_]*):\s*(\S+)\s*$", line)
+            if match:
+                env_items[match.group(1)] = match.group(2)
+    for number, line in enumerate(lines, 1):
+        install = re.search(r"rustup toolchain install (\S+)", line)
+        if not install:
+            continue
+        wanted, found = install.group(1), env_items.get("RUSTUP_TOOLCHAIN")
+        if found != wanted:
+            problems.append(f"{number}: top-level env RUSTUP_TOOLCHAIN must be {wanted} "
+                            f"(found {found or 'none'}) so that it outranks rust-toolchain.toml")
+    return problems
+
+
 def check_text(text: str) -> list[str]:
     """Return 'LINE: RULE' strings for the workflow text. An empty list means pass."""
     lines, problems = text.splitlines(), []
@@ -71,6 +96,7 @@ def check_text(text: str) -> list[str]:
     if not any("npm-v" in line and "${" in line for line in lines) or "package.json" not in text:
         problems.append("1: tag/version check missing: no step compares the tag with "
                         "npm-v + the wasm/js/package.json version")
+    problems += check_rust_toolchain(lines)
     problems += [f"{number}: action is not pinned by a 40-character sha: {line.strip()}"
                  for number, line in enumerate(lines, 1)
                  if USES.match(line) and not PINNED.match(line)]
@@ -84,6 +110,8 @@ on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -92,6 +120,8 @@ jobs:
       - name: Tag matches the version
         if: github.ref_type == 'tag'
         run: test "${{GITHUB_REF_NAME}}" = "npm-v{VERSION}"
+      - name: Install Rust
+        run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
       - name: Dry run
         if: github.event_name == 'workflow_dispatch'
         run: npm publish --dry-run --access public
@@ -114,6 +144,10 @@ CASES = [
     ("tag pattern", GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), "tag pattern is not npm-v*"),
     ("no version check", GOOD.replace('"npm-v' + VERSION, '"release-' + VERSION),
      "tag/version check missing"),
+    ("no RUSTUP_TOOLCHAIN", GOOD.replace("env:\n  RUSTUP_TOOLCHAIN: 1.100.1\n", ""),
+     "RUSTUP_TOOLCHAIN must be 1.100.1"),
+    ("other RUSTUP_TOOLCHAIN", GOOD.replace("RUSTUP_TOOLCHAIN: 1.100.1", "RUSTUP_TOOLCHAIN: 1.99.0"),
+     "RUSTUP_TOOLCHAIN must be 1.100.1"),
     ("unpinned action", GOOD.replace(f"actions/checkout@{SHA}", "actions/checkout@v4"),
      "not pinned by a 40-character sha"),
 ]

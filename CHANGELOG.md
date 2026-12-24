@@ -16,6 +16,8 @@
 - `wasm/`: WebAssembly module and JavaScript wrapper for all 25 functions, with a guide and a checked example in `docs/wasm.md`.
 - `csharp/`: NuGet package `RiceMath.OutdoorSound` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64, and the workflow `.github/workflows/nuget.yml`. The gate packs it for this platform and runs the replay against it.
 
+- npm workflow: `.github/workflows/npm.yml` sets the top-level `RUSTUP_TOOLCHAIN: 1.100.1`, so the build uses the Rust version that the workflow installs (with the wasm32 target) and not `rust-toolchain.toml`. `tools/check_npm_workflow.py` fails when a `rustup toolchain install` version and `RUSTUP_TOOLCHAIN` differ.
+
 ## Python 0.1.1 — 2026-12-13
 
 - The `pyrmathoutdoorsound` package brings all 25 outdoor sound functions to Python.
