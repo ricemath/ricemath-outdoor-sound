@@ -228,6 +228,7 @@ static XLOPER12 *finish_complex(int32_t status, double re, double im)
 #define STATUS_BAD_STD_DEV 6
 #define STATUS_UNAVAILABLE 8
 #define NOTE_KIND_UNAVAILABLE 2u
+#define NOTE_KIND_NONE 0u
 #define U_COLUMNS 3
 #define U_OUTPUTS 2u
 
@@ -268,7 +269,7 @@ static XLOPER12 *finish_u(int32_t status, const rm_outdoorsound_uncertain *out, 
             cell[1].xltype = xltypeNum;
             available++;
         }
-        set_text(&cell[2], notes[row], text == NULL ? "" : text);
+        set_text(&cell[2], notes[row], (text == NULL || (out[row].note & 255u) == NOTE_KIND_NONE) ? "" : text);
     }
     if (available == 0u) {
         set_error_cell(&g_result, xlerrNA);
