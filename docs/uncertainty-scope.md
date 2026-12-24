@@ -117,3 +117,12 @@ symmetric input spread is skewed (see the slopes).
 | `line_source_level_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
 | `finite_line_source_level_u` | in scope | One `Measured` for each real input; the value has the bits of `finite_line_source_level`; warning near_limit: `distance > 0`; `end > start` (near_limit within 2 `std_dev` of `end = start`). No jump. |
 | `finite_line_source_level_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+
+## Java overloads
+
+Each in-scope Java method also has an overload of the same name that takes one `Measured` for each
+numeric input, in the order of the plain call (an array argument takes two `Measured` components).
+It calls the matching `...Propagate` method with no correlation. The result has `warnings()` and
+`toString()`; a near_limit note names the input, and the call logs one `System.Logger` WARNING.
+Plain `double` and `float` calls do not change. `java/src/test/java/com/ricemath/outdoorsound/OverloadTest.java`
+replays `tests/data/uncertain_reference.tsv` through these overloads.

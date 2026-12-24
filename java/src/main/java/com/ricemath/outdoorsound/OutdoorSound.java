@@ -1403,4 +1403,411 @@ public final class OutdoorSound {
         UncertainResult[] r = propagate("rm_outdoorsound_finite_line_source_level_propagate_f32", true, 4, 1, values, stdDevs, correlation);
         return r[0];
     }
+
+    private static final System.Logger LOG = System.getLogger("com.ricemath.outdoorsound");
+
+    private static Measured[] flatten(Object... parts) {
+        var list = new ArrayList<Measured>();
+        for (Object part : parts) {
+            if (part instanceof Measured one) list.add(Objects.requireNonNull(one));
+            else for (Measured m : (Measured[]) part) list.add(Objects.requireNonNull(m, "measured input"));
+        }
+        return list.toArray(new Measured[0]);
+    }
+
+    private static Measured[] pair(Measured[] array, String name) {
+        Objects.requireNonNull(array, name);
+        if (array.length != 2) throw new IllegalArgumentException(name + " must have exactly 2 components");
+        return array;
+    }
+
+    private static double[] values(Measured[] all) {
+        double[] out = new double[all.length];
+        for (int i = 0; i < out.length; i++) out[i] = all[i].value();
+        return out;
+    }
+
+    private static double[] deviations(Measured[] all) {
+        double[] out = new double[all.length];
+        for (int i = 0; i < out.length; i++) out[i] = all[i].stdDev();
+        return out;
+    }
+
+    // Adds the input names to the rows and logs one WARNING when any row has a near_limit note.
+    private static UncertainResult[] named(String function, String[] names, UncertainResult[] rows) {
+        var named = new UncertainResult[rows.length];
+        var warnings = new ArrayList<String>();
+        for (int i = 0; i < rows.length; i++) {
+            named[i] = rows[i].withInputNames(names);
+            for (String w : named[i].warnings()) if (!warnings.contains(w)) warnings.add(w);
+        }
+        if (!warnings.isEmpty()) LOG.log(System.Logger.Level.WARNING, function + ": " + String.join("; ", warnings));
+        return named;
+    }
+
+    /** Propagates uncertainty through {@code saturation_pressure_ratio}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param temperature measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult saturationPressureRatio(Measured temperature) {
+        Measured[] all = flatten(temperature);
+        UncertainResult[] rows = named("saturationPressureRatio", new String[] {"temperature"},
+                propagate("rm_outdoorsound_saturation_pressure_ratio_propagate", false, 1, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code molar_concentration_water_vapour}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param relativeHumidity measured input
+     * @param temperature measured input
+     * @param pressure measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult molarConcentrationWaterVapour(Measured relativeHumidity, Measured temperature, Measured pressure) {
+        Measured[] all = flatten(relativeHumidity, temperature, pressure);
+        UncertainResult[] rows = named("molarConcentrationWaterVapour", new String[] {"relative_humidity", "temperature", "pressure"},
+                propagate("rm_outdoorsound_molar_concentration_water_vapour_propagate", false, 3, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code relaxation_frequency_oxygen}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param molarConcentration measured input
+     * @param pressure measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult relaxationFrequencyOxygen(Measured molarConcentration, Measured pressure) {
+        Measured[] all = flatten(molarConcentration, pressure);
+        UncertainResult[] rows = named("relaxationFrequencyOxygen", new String[] {"molar_concentration", "pressure"},
+                propagate("rm_outdoorsound_relaxation_frequency_oxygen_propagate", false, 2, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code relaxation_frequency_nitrogen}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param molarConcentration measured input
+     * @param temperature measured input
+     * @param pressure measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult relaxationFrequencyNitrogen(Measured molarConcentration, Measured temperature, Measured pressure) {
+        Measured[] all = flatten(molarConcentration, temperature, pressure);
+        UncertainResult[] rows = named("relaxationFrequencyNitrogen", new String[] {"molar_concentration", "temperature", "pressure"},
+                propagate("rm_outdoorsound_relaxation_frequency_nitrogen_propagate", false, 3, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code attenuation_coefficient}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param frequency measured input
+     * @param temperature measured input
+     * @param relativeHumidity measured input
+     * @param pressure measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult attenuationCoefficient(Measured frequency, Measured temperature, Measured relativeHumidity, Measured pressure) {
+        Measured[] all = flatten(frequency, temperature, relativeHumidity, pressure);
+        UncertainResult[] rows = named("attenuationCoefficient", new String[] {"frequency", "temperature", "relative_humidity", "pressure"},
+                propagate("rm_outdoorsound_attenuation_coefficient_propagate", false, 4, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code fresnel_number}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param pathDifference measured input
+     * @param wavelength measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult fresnelNumber(Measured pathDifference, Measured wavelength) {
+        Measured[] all = flatten(pathDifference, wavelength);
+        UncertainResult[] rows = named("fresnelNumber", new String[] {"path_difference", "wavelength"},
+                propagate("rm_outdoorsound_fresnel_number_propagate", false, 2, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code barrier_attenuation}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param pathDifference measured input
+     * @param wavelength measured input
+     * @param c2 measured input
+     * @param c3 measured input
+     * @param meteorologicalFactor measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult barrierAttenuation(Measured pathDifference, Measured wavelength, Measured c2, Measured c3, Measured meteorologicalFactor) {
+        Measured[] all = flatten(pathDifference, wavelength, c2, c3, meteorologicalFactor);
+        UncertainResult[] rows = named("barrierAttenuation", new String[] {"path_difference", "wavelength", "c2", "c3", "meteorological_factor"},
+                propagate("rm_outdoorsound_barrier_attenuation_propagate", false, 5, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code barrier_path_difference}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param source measured input
+     * @param edge measured input
+     * @param receiver measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult barrierPathDifference(Measured[] source, Measured[] edge, Measured[] receiver) {
+        Measured[] all = flatten(pair(source, "source"), pair(edge, "edge"), pair(receiver, "receiver"));
+        UncertainResult[] rows = named("barrierPathDifference", new String[] {"source_x", "source_y", "edge_x", "edge_y", "receiver_x", "receiver_y"},
+                propagate("rm_outdoorsound_barrier_path_difference_propagate", false, 6, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code kurze_anderson_attenuation}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param fresnelNumber measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult kurzeAndersonAttenuation(Measured fresnelNumber) {
+        Measured[] all = flatten(fresnelNumber);
+        UncertainResult[] rows = named("kurzeAndersonAttenuation", new String[] {"fresnel_number"},
+                propagate("rm_outdoorsound_kurze_anderson_attenuation_propagate", false, 1, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code meteorological_correction}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param c0 measured input
+     * @param sourceHeight measured input
+     * @param receiverHeight measured input
+     * @param distance measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult meteorologicalCorrection(Measured c0, Measured sourceHeight, Measured receiverHeight, Measured distance) {
+        Measured[] all = flatten(c0, sourceHeight, receiverHeight, distance);
+        UncertainResult[] rows = named("meteorologicalCorrection", new String[] {"c0", "source_height", "receiver_height", "distance"},
+                propagate("rm_outdoorsound_meteorological_correction_propagate", false, 4, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code ground_attenuation_alternative}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param meanHeight measured input
+     * @param distance measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult groundAttenuationAlternative(Measured meanHeight, Measured distance) {
+        Measured[] all = flatten(meanHeight, distance);
+        UncertainResult[] rows = named("groundAttenuationAlternative", new String[] {"mean_height", "distance"},
+                propagate("rm_outdoorsound_ground_attenuation_alternative_propagate", false, 2, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code path_length_difference}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param sourceHeight measured input
+     * @param receiverHeight measured input
+     * @param distance measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult pathLengthDifference(Measured sourceHeight, Measured receiverHeight, Measured distance) {
+        Measured[] all = flatten(sourceHeight, receiverHeight, distance);
+        UncertainResult[] rows = named("pathLengthDifference", new String[] {"source_height", "receiver_height", "distance"},
+                propagate("rm_outdoorsound_path_length_difference_propagate", false, 3, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code specular_cos_angle}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param sourceHeight measured input
+     * @param receiverHeight measured input
+     * @param distance measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult specularCosAngle(Measured sourceHeight, Measured receiverHeight, Measured distance) {
+        Measured[] all = flatten(sourceHeight, receiverHeight, distance);
+        UncertainResult[] rows = named("specularCosAngle", new String[] {"source_height", "receiver_height", "distance"},
+                propagate("rm_outdoorsound_specular_cos_angle_propagate", false, 3, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code two_ray_excess_attenuation}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param sourceHeight measured input
+     * @param receiverHeight measured input
+     * @param distance measured input
+     * @param wavenumber measured input
+     * @param reflection measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult twoRayExcessAttenuation(Measured sourceHeight, Measured receiverHeight, Measured distance, Measured wavenumber, Measured[] reflection) {
+        Measured[] all = flatten(sourceHeight, receiverHeight, distance, wavenumber, pair(reflection, "reflection"));
+        UncertainResult[] rows = named("twoRayExcessAttenuation", new String[] {"source_height", "receiver_height", "distance", "wavenumber", "reflection_re", "reflection_im"},
+                propagate("rm_outdoorsound_two_ray_excess_attenuation_propagate", false, 6, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code delany_bazley_impedance}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param frequency measured input
+     * @param flowResistivity measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static ComplexUncertainResult delanyBazleyImpedance(Measured frequency, Measured flowResistivity) {
+        Measured[] all = flatten(frequency, flowResistivity);
+        UncertainResult[] rows = named("delanyBazleyImpedance", new String[] {"frequency", "flow_resistivity"},
+                propagate("rm_outdoorsound_delany_bazley_impedance_propagate", false, 2, 2, values(all), deviations(all), null));
+        return new ComplexUncertainResult(rows[0], rows[1]);
+    }
+
+    /** Propagates uncertainty through {@code plane_wave_reflection_coefficient}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param impedance measured input
+     * @param cosAngle measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static ComplexUncertainResult planeWaveReflectionCoefficient(Measured[] impedance, Measured cosAngle) {
+        Measured[] all = flatten(pair(impedance, "impedance"), cosAngle);
+        UncertainResult[] rows = named("planeWaveReflectionCoefficient", new String[] {"impedance_re", "impedance_im", "cos_angle"},
+                propagate("rm_outdoorsound_plane_wave_reflection_coefficient_propagate", false, 3, 2, values(all), deviations(all), null));
+        return new ComplexUncertainResult(rows[0], rows[1]);
+    }
+
+    /** Propagates uncertainty through {@code ray_radius_of_curvature}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param soundSpeed measured input
+     * @param gradient measured input
+     * @param launchAngle measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult rayRadiusOfCurvature(Measured soundSpeed, Measured gradient, Measured launchAngle) {
+        Measured[] all = flatten(soundSpeed, gradient, launchAngle);
+        UncertainResult[] rows = named("rayRadiusOfCurvature", new String[] {"sound_speed", "gradient", "launch_angle"},
+                propagate("rm_outdoorsound_ray_radius_of_curvature_propagate", false, 3, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code ray_height}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param soundSpeed measured input
+     * @param gradient measured input
+     * @param launchAngle measured input
+     * @param distance measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult rayHeight(Measured soundSpeed, Measured gradient, Measured launchAngle, Measured distance) {
+        Measured[] all = flatten(soundSpeed, gradient, launchAngle, distance);
+        UncertainResult[] rows = named("rayHeight", new String[] {"sound_speed", "gradient", "launch_angle", "distance"},
+                propagate("rm_outdoorsound_ray_height_propagate", false, 4, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code shadow_zone_distance}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param sourceHeight measured input
+     * @param receiverHeight measured input
+     * @param soundSpeed measured input
+     * @param gradient measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult shadowZoneDistance(Measured sourceHeight, Measured receiverHeight, Measured soundSpeed, Measured gradient) {
+        Measured[] all = flatten(sourceHeight, receiverHeight, soundSpeed, gradient);
+        UncertainResult[] rows = named("shadowZoneDistance", new String[] {"source_height", "receiver_height", "sound_speed", "gradient"},
+                propagate("rm_outdoorsound_shadow_zone_distance_propagate", false, 4, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code point_source_level}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param soundPowerLevel measured input
+     * @param directivityFactor measured input
+     * @param distance measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult pointSourceLevel(Measured soundPowerLevel, Measured directivityFactor, Measured distance) {
+        Measured[] all = flatten(soundPowerLevel, directivityFactor, distance);
+        UncertainResult[] rows = named("pointSourceLevel", new String[] {"sound_power_level", "directivity_factor", "distance"},
+                propagate("rm_outdoorsound_point_source_level_propagate", false, 3, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code divergence_between}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param referenceDistance measured input
+     * @param distance measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult divergenceBetween(Measured referenceDistance, Measured distance) {
+        Measured[] all = flatten(referenceDistance, distance);
+        UncertainResult[] rows = named("divergenceBetween", new String[] {"reference_distance", "distance"},
+                propagate("rm_outdoorsound_divergence_between_propagate", false, 2, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code line_source_level}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param soundPowerLevel measured input
+     * @param distance measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult lineSourceLevel(Measured soundPowerLevel, Measured distance) {
+        Measured[] all = flatten(soundPowerLevel, distance);
+        UncertainResult[] rows = named("lineSourceLevel", new String[] {"sound_power_level", "distance"},
+                propagate("rm_outdoorsound_line_source_level_propagate", false, 2, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
+
+    /** Propagates uncertainty through {@code finite_line_source_level}; same name and input order as the plain call.
+     * A near_limit note is exposed by {@code warnings()} and {@code toString()} of the result and logged once at WARNING.
+     * An array argument takes two measured components.
+     * @param soundPowerLevel measured input
+     * @param distance measured input
+     * @param start measured input
+     * @param end measured input
+     * @return the result with its gradient
+     * @throws OutdoorSoundException when the C library rejects the inputs or no output is available
+     */
+    public static UncertainResult finiteLineSourceLevel(Measured soundPowerLevel, Measured distance, Measured start, Measured end) {
+        Measured[] all = flatten(soundPowerLevel, distance, start, end);
+        UncertainResult[] rows = named("finiteLineSourceLevel", new String[] {"sound_power_level", "distance", "start", "end"},
+                propagate("rm_outdoorsound_finite_line_source_level_propagate", false, 4, 1, values(all), deviations(all), null));
+        return rows[0];
+    }
 }
