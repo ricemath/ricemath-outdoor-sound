@@ -56,11 +56,13 @@ def copybook() -> str:
     ]
     for name, n_in, n_out, inputs in functions():
         label = name.replace("_", "-")
-        out.append(f"      *> {name}: inputs {inputs}.")
-        out.append(f'       78 rm-{label}-u VALUE "rm_outdoorsound_{name}_propagate".')
-        out.append(f'       78 rm-{label}-f32-u VALUE "rm_outdoorsound_{name}_propagate_f32".')
-        out.append(f"       78 rm-{label}-n VALUE {n_in}.")
-        out.append(f"       78 rm-{label}-m VALUE {n_out}.")
+        out.extend((
+            f"      *> {name}: inputs {inputs}.",
+            f'       78 rm-{label}-u VALUE "rm_outdoorsound_{name}_propagate".',
+            f'       78 rm-{label}-f32-u VALUE "rm_outdoorsound_{name}_propagate_f32".',
+            f"       78 rm-{label}-n VALUE {n_in}.",
+            f"       78 rm-{label}-m VALUE {n_out}.",
+        ))
     return "\n".join(out) + "\n"
 
 
