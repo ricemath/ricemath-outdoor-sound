@@ -28,8 +28,8 @@ fn copybook_is_current_and_covers_every_function() -> Result<(), String> {
     let copy = std::fs::read_to_string(root().join("cobol/copy/rm-uncertain.cpy"))
         .map_err(|e| e.to_string())?;
     let count = header.matches("_propagate(").count();
-    assert_eq!(copy.matches("-u VALUE").count(), count);
-    assert_eq!(copy.matches("-f32-u VALUE").count() * 2, count);
+    assert_eq!(copy.matches("-u VALUE").count(), count * 2);
+    assert_eq!(copy.matches("-f32-u VALUE").count(), count);
     Ok(())
 }
 
