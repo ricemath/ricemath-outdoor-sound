@@ -4,6 +4,7 @@
 #include <R_ext/Rdynload.h>
 #include <string.h>
 #include "ricemath_outdoorsound.h"
+#include "ricemath_outdoor_sound_uncertain.h"
 
 #define NFUNC 25
 
@@ -97,6 +98,80 @@ SEXP rm_call(SEXP fnx, SEXP argx, SEXP singlex) {
   return res;
 }
 
+/* Uncertainty: one table row for each function; fn is NULL for the functions with batch arrays. */
+typedef int32_t (*propagate_fn)(const double *, const double *, const double *,
+                                rm_outdoorsound_uncertain *, double *, rm_outdoorsound_error_detail *);
+static const struct { propagate_fn fn; int nin; int nout; const char *names; } PROP[NFUNC] = {
+  {rm_outdoorsound_saturation_pressure_ratio_propagate, 1, 1, "temperature"},
+  {rm_outdoorsound_molar_concentration_water_vapour_propagate, 3, 1, "relative_humidity,temperature,pressure"},
+  {rm_outdoorsound_relaxation_frequency_oxygen_propagate, 2, 1, "molar_concentration,pressure"},
+  {rm_outdoorsound_relaxation_frequency_nitrogen_propagate, 3, 1, "molar_concentration,temperature,pressure"},
+  {rm_outdoorsound_attenuation_coefficient_propagate, 4, 1, "frequency,temperature,relative_humidity,pressure"},
+  {rm_outdoorsound_barrier_path_difference_propagate, 6, 1, "source_x,source_y,edge_x,edge_y,receiver_x,receiver_y"},
+  {rm_outdoorsound_fresnel_number_propagate, 2, 1, "path_difference,wavelength"},
+  {rm_outdoorsound_barrier_attenuation_propagate, 5, 1, "path_difference,wavelength,c2,c3,meteorological_factor"},
+  {rm_outdoorsound_kurze_anderson_attenuation_propagate, 1, 1, "fresnel_number"},
+  {NULL, 0, 0, ""},
+  {rm_outdoorsound_meteorological_correction_propagate, 4, 1, "c0,source_height,receiver_height,distance"},
+  {NULL, 0, 0, ""},
+  {rm_outdoorsound_ground_attenuation_alternative_propagate, 2, 1, "mean_height,distance"},
+  {rm_outdoorsound_path_length_difference_propagate, 3, 1, "source_height,receiver_height,distance"},
+  {rm_outdoorsound_specular_cos_angle_propagate, 3, 1, "source_height,receiver_height,distance"},
+  {rm_outdoorsound_two_ray_excess_attenuation_propagate, 6, 1, "source_height,receiver_height,distance,wavenumber,reflection_re,reflection_im"},
+  {rm_outdoorsound_delany_bazley_impedance_propagate, 2, 2, "frequency,flow_resistivity"},
+  {rm_outdoorsound_plane_wave_reflection_coefficient_propagate, 3, 2, "impedance_re,impedance_im,cos_angle"},
+  {rm_outdoorsound_ray_radius_of_curvature_propagate, 3, 1, "sound_speed,gradient,launch_angle"},
+  {rm_outdoorsound_ray_height_propagate, 4, 1, "sound_speed,gradient,launch_angle,distance"},
+  {rm_outdoorsound_shadow_zone_distance_propagate, 4, 1, "source_height,receiver_height,sound_speed,gradient"},
+  {rm_outdoorsound_point_source_level_propagate, 3, 1, "sound_power_level,directivity_factor,distance"},
+  {rm_outdoorsound_divergence_between_propagate, 2, 1, "reference_distance,distance"},
+  {rm_outdoorsound_line_source_level_propagate, 2, 1, "sound_power_level,distance"},
+  {rm_outdoorsound_finite_line_source_level_propagate, 4, 1, "sound_power_level,distance,start,end"}
+};
+
+/* values, std_devs: doubles; corr: NULL or n*n doubles (row-major).
+ * Returns list(status, outputs (nout x 3: value, std_dev, note), gradient (nout x nin), field, reason). */
+SEXP rm_propagate(SEXP fnx, SEXP valx, SEXP sdx, SEXP corx) {
+  int fn = asInteger(fnx), i, j;
+  rm_outdoorsound_error_detail d;
+  rm_outdoorsound_uncertain out[2];
+  double grad[12];
+  int32_t code;
+  SEXP res, o, g;
+  if (fn < 0 || fn >= NFUNC || PROP[fn].fn == NULL) error("function has no uncertainty entry");
+  if (TYPEOF(valx) != REALSXP || TYPEOF(sdx) != REALSXP || XLENGTH(valx) != PROP[fn].nin ||
+      XLENGTH(sdx) != PROP[fn].nin)
+    error("wrong number of values");
+  if (corx != R_NilValue && (TYPEOF(corx) != REALSXP || XLENGTH(corx) != (R_xlen_t)PROP[fn].nin * PROP[fn].nin))
+    error("wrong size of the correlation matrix");
+  memset(&d, 0, sizeof d);
+  memset(out, 0, sizeof out);
+  memset(grad, 0, sizeof grad);
+  code = PROP[fn].fn(REAL(valx), REAL(sdx), corx == R_NilValue ? NULL : REAL(corx), out, grad, &d);
+  d.field[sizeof d.field - 1] = 0;
+  d.reason[sizeof d.reason - 1] = 0;
+  PROTECT(res = allocVector(VECSXP, 5));
+  SET_VECTOR_ELT(res, 0, ScalarInteger((int)code));
+  o = allocMatrix(REALSXP, PROP[fn].nout, 3);
+  SET_VECTOR_ELT(res, 1, o);
+  g = allocMatrix(REALSXP, PROP[fn].nout, PROP[fn].nin);
+  SET_VECTOR_ELT(res, 2, g);
+  for (i = 0; i < PROP[fn].nout; i++) {
+    REAL(o)[i] = out[i].value;
+    REAL(o)[i + PROP[fn].nout] = out[i].std_dev;
+    REAL(o)[i + 2 * PROP[fn].nout] = (double)out[i].note;
+    for (j = 0; j < PROP[fn].nin; j++) REAL(g)[i + j * PROP[fn].nout] = grad[i * PROP[fn].nin + j];
+  }
+  SET_VECTOR_ELT(res, 3, mkString(d.field));
+  SET_VECTOR_ELT(res, 4, mkString(d.reason));
+  UNPROTECT(1);
+  return res;
+}
+
+SEXP rm_note_text(SEXP notex) {
+  return mkString(rm_outdoor_sound_note_text((uint32_t)asInteger(notex)));
+}
+
 SEXP rm_text(SEXP codex) {
   return mkString(rm_outdoorsound_error_kind_name(asInteger(codex)));
 }
@@ -107,6 +182,8 @@ SEXP rm_version(void) {
 
 static const R_CallMethodDef CALLS[] = {
   {"rm_call", (DL_FUNC)&rm_call, 3},
+  {"rm_propagate", (DL_FUNC)&rm_propagate, 4},
+  {"rm_note_text", (DL_FUNC)&rm_note_text, 1},
   {"rm_text", (DL_FUNC)&rm_text, 1},
   {"rm_version", (DL_FUNC)&rm_version, 0},
   {NULL, NULL, 0}
