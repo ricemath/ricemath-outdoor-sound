@@ -46,9 +46,13 @@ def _pom_version(pom: Path) -> str:
             found.append(data)
 
     parser = xml.parsers.expat.ParserCreate(namespace_separator="}")
-    parser.StartElementHandler = start
-    parser.EndElementHandler = end
-    parser.CharacterDataHandler = text
+    handlers = {
+        "StartElementHandler": start,
+        "EndElementHandler": end,
+        "CharacterDataHandler": text,
+    }
+    for attribute, handler in handlers.items():
+        setattr(parser, attribute, handler)
     with pom.open("rb") as stream:
         parser.ParseFile(stream)
     return "".join(found).strip()
