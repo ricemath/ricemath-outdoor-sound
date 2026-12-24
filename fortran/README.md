@@ -96,6 +96,30 @@ Check `status%ok()` after the call. When it is false, the result argument keeps 
 
 Three more functions help: `error_kind(code)` gives the kind of a code, `error_kind_name(code)` gives its name, and `version()` gives the version of the C library.
 
+## Measured inputs and uncertainty
+
+Plain calls do not change: the plain example above gives the same results, types and errors as before.
+Each calculation also has a call of the same name that takes one `measured` value for each input, in
+the order of the plain call, and an optional correlation matrix (n by n; the default is independent
+inputs). A `measured` input holds `value` and `std_dev`; a `std_dev` of zero is an exact input.
+
+```fortran
+type(uncertain_result) :: res
+! Plain call.
+call line_source_level(100.0_real64, 50.0_real64, level, status)
+! Measured call: the same inputs with a standard deviation.
+call line_source_level(measured(100.0_real64, 1.0_real64), measured(50.0_real64, 0.5_real64), res, status)
+print *, res%value(1), res%std_dev(1), res%gradient(1, :)
+print *, note_text(res, 1)
+```
+
+`res%value`, `res%std_dev` and `res%gradient(output, input)` hold the results; a complex result has the
+real part in output 1 and the imaginary part in output 2. `res%note(k)` is the note of output k, and
+`note_text(res, k)` (or `note_text(note)`) gives its text: a near_limit note names the input that is
+within two standard deviations of its limit. An invalid `std_dev` (negative, infinite or NaN) gives a
+status of kind `OUTDOORSOUND_BAD_STD_DEV` that names `std_dev`. When no single slope exists, the call
+gives kind `OUTDOORSOUND_UNAVAILABLE`. Only the real64 type has measured calls.
+
 ## Functions
 
 Give all real numbers of one call in the same precision: `real(real64)` or `real(real32)`.
