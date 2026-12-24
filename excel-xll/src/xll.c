@@ -6,6 +6,7 @@
 
 #include "ricemath_outdoor_sound_uncertain.h"
 #include "ricemath_outdoorsound.h"
+#include "udf_u_types.h"
 #include "xll_abi.h"
 
 #define XLL_EXPORT __declspec(dllexport)
@@ -325,15 +326,6 @@ static XLOPER12 *finish_u(int32_t status, const rm_outdoorsound_uncertain *out, 
 #define DEF_QBU(fn) \
     DEF_UNC(fn, (XLOPER12 * a, double b, XLOPER12 * sa, double sb), 3, 2u, v[2] = b; s[2] = sb; \
             if (!read_slice(a, &v[0], 2u, &len) || !read_std_slice(sa, &s[0], 2u, &len)) { return fail_value(); })
-#define TYPE_B1U "QBB$"
-#define TYPE_B2U "QBBBB$"
-#define TYPE_B3U "QBBBBBB$"
-#define TYPE_B4U "QBBBBBBBB$"
-#define TYPE_B5U "QBBBBBBBBBB$"
-#define TYPE_P3U "QQQQQQQ$"
-#define TYPE_B4PU "QBBBBQBBBBQ$"
-#define TYPE_C2U "QBBBB$"
-#define TYPE_QBU "QQBQB$"
 
 #define UDF_U(shape, fn, id, args, help) DEF_##shape(fn)
 #include "udf_u_list.h"

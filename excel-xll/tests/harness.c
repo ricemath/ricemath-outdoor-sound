@@ -6,6 +6,7 @@
 
 #include "ricemath_outdoor_sound_uncertain.h"
 #include "ricemath_outdoorsound.h"
+#include "udf_u_types.h"
 #include "xll_abi.h"
 
 #define MAX_REG 64u
@@ -78,7 +79,6 @@ __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 *
 
 #include "replay.h"
 #include "docs.h"
-#include "replay_u.h"
 
 /* The C exports in scope of the header (no callback): each needs a row. */
 static const char *const EXPORTS[] = {
@@ -117,6 +117,8 @@ static void check_registered(const char *proc, const char *type, const char *nam
     }
     if (found != 1u) { fail("not registered exactly once", name); }
 }
+
+#include "replay_u.h"
 
 int main(int argc, char **argv)
 {
