@@ -18,7 +18,10 @@ public final class OutdoorSoundException extends RuntimeException {
         /** Valid inputs yielded no finite result. */ NO_VALUE,
         /** A C pointer was null. */ NULL_POINTER,
         /** The C boundary caught a panic. */ PANIC,
-        /** Unrecognized failure. */ UNKNOWN_ERROR;
+        /** Unrecognized failure. */ UNKNOWN_ERROR,
+        /** A standard deviation is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** The correlation matrix is not valid. */ BAD_CORRELATION,
+        /** The uncertainty of an output is not available. */ UNAVAILABLE;
 
         static Kind fromCode(int code) {
             return code >= 0 && code < values().length ? values()[code] : UNKNOWN_ERROR;
@@ -60,6 +63,20 @@ public final class OutdoorSoundException extends RuntimeException {
         foundValue = detail.get(JAVA_DOUBLE, 40);
         field = detail.asSlice(48, 32).getString(0);
         reason = detail.asSlice(80, 128).getString(0);
+    }
+
+    OutdoorSoundException(Kind kind, int parameterPosition, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        this.parameterPosition = parameterPosition;
+        this.field = field;
+        this.reason = reason;
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0;
+        foundValue = 0;
     }
 
     /** Returns the C failure kind.
