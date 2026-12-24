@@ -12,7 +12,7 @@ from __future__ import annotations
 import functools
 import inspect
 import warnings
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -27,9 +27,9 @@ _ARRAYS = frozenset({"attenuations", "band_levels", "a_corrections"})
 class NearLimitWarning(UserWarning):
     """An input is within 2 standard deviations of its limit, or the point is near a corner."""
 
-    def __init__(self, message: str, input: str = "") -> None:
+    def __init__(self, message: str, name: str = "") -> None:
         super().__init__(message)
-        self.input = input
+        self.input = name
 
 
 class UncertainInputError(TypeError):
@@ -95,10 +95,10 @@ def _correlation(inputs: list) -> list | None:
 
 def _bind(
     names: Sequence[str],
-    args: tuple[Any, ...],
-    kwargs: dict[str, Any],
+    args: tuple[object, ...],
+    kwargs: dict[str, object],
     error: TypeError,
-) -> dict[str, Any]:
+) -> dict[str, object]:
     """Return the arguments by name; raise `error` when they do not fit the names."""
     if len(args) > len(names):
         raise error
@@ -140,14 +140,14 @@ def _build(outputs: list, inputs: list) -> object:
 
 
 def _call_uncertain(
-    name: str,
-    single: bool,
+    key: tuple[str, bool],
     names: Sequence[str],
-    args: tuple[Any, ...],
-    kwargs: dict[str, Any],
+    args: tuple[object, ...],
+    kwargs: dict[str, object],
     error: TypeError,
-) -> Any:
+) -> object:
     """Run the uncertain path; re-raise `error` when no argument is an uncertain number."""
+    name, single = key
     bound = _bind(names, args, kwargs, error)
     inputs: list = []
     labels: list = []
@@ -173,7 +173,7 @@ def _call_uncertain(
     return _build(outputs, inputs)
 
 
-def wrap(native: Callable[..., Any]) -> Callable[..., Any]:
+def wrap(native: Callable[..., object]) -> Callable[..., object]:
     """Return the function `native` that also accepts uncertain numbers."""
     name = native.__name__
     single = name.endswith("_f32")
@@ -181,10 +181,10 @@ def wrap(native: Callable[..., Any]) -> Callable[..., Any]:
     names = list(inspect.signature(native).parameters)
 
     @functools.wraps(native)
-    def function(*args: Any, **kwargs: Any) -> Any:
+    def function(*args: object, **kwargs: object) -> object:
         try:
             return native(*args, **kwargs)
         except TypeError as error:
-            return _call_uncertain(base, single, names, args, kwargs, error)
+            return _call_uncertain((base, single), names, args, kwargs, error)
 
     return function
