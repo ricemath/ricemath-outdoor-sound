@@ -84,7 +84,7 @@ COPY "rm-complex.cpy".
 01 low-nibble PIC 9(2).
 01 byte-value PIC 9(3).
 01 one-char PIC X.
-01 cursor PIC 9(4) VALUE 1.
+01 src-pos PIC 9(4) VALUE 1.
 01 col-1 PIC X(8).
 01 col-2 PIC X(8).
 01 col-3 PIC X(8).
@@ -207,7 +207,7 @@ parse-and-call.
                WHEN 0
                    IF is-f64 = 1
                    MOVE arg-d(1) TO scalar-1
-                   CALL "saturation_pressure_ratio"
+                   CALL "rm_outdoorsound_saturation_pressure_ratio"
                        USING BY VALUE scalar-1
                              BY REFERENCE result-d
                              BY REFERENCE rm-error-detail
@@ -217,7 +217,7 @@ parse-and-call.
                    MOVE 1 TO got-count
                    ELSE
                    MOVE arg-d(1) TO single-1
-                   CALL "saturation_pressure_ratio_f32"
+                   CALL "rm_outdoorsound_saturation_pressure_ratio_f32"
                        USING BY VALUE single-1
                              BY REFERENCE result-f
                              BY REFERENCE rm-error-detail
@@ -231,7 +231,7 @@ parse-and-call.
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
-                   CALL "molar_concentration_water_vapour"
+                   CALL "rm_outdoorsound_molar_concentration_water_vapour"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -245,7 +245,7 @@ parse-and-call.
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
-                   CALL "molar_concentration_water_vapour_f32"
+                   CALL "rm_outdoorsound_molar_concentration_water_vapour_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -260,7 +260,7 @@ parse-and-call.
                    IF is-f64 = 1
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
-                   CALL "relaxation_frequency_oxygen"
+                   CALL "rm_outdoorsound_relaxation_frequency_oxygen"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY REFERENCE result-d
@@ -272,7 +272,7 @@ parse-and-call.
                    ELSE
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
-                   CALL "relaxation_frequency_oxygen_f32"
+                   CALL "rm_outdoorsound_relaxation_frequency_oxygen_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY REFERENCE result-f
@@ -287,7 +287,7 @@ parse-and-call.
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
-                   CALL "relaxation_frequency_nitrogen"
+                   CALL "rm_outdoorsound_relaxation_frequency_nitrogen"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -301,7 +301,7 @@ parse-and-call.
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
-                   CALL "relaxation_frequency_nitrogen_f32"
+                   CALL "rm_outdoorsound_relaxation_frequency_nitrogen_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -318,7 +318,7 @@ parse-and-call.
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
                    MOVE arg-d(4) TO scalar-4
-                   CALL "attenuation_coefficient"
+                   CALL "rm_outdoorsound_attenuation_coefficient"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -334,7 +334,7 @@ parse-and-call.
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
                    MOVE arg-d(4) TO single-4
-                   CALL "attenuation_coefficient_f32"
+                   CALL "rm_outdoorsound_attenuation_coefficient_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -354,7 +354,7 @@ parse-and-call.
                    MOVE arg-d(4) TO point-2-y
                    MOVE arg-d(5) TO point-3-x
                    MOVE arg-d(6) TO point-3-y
-                   CALL "barrier_path_difference"
+                   CALL "rm_outdoorsound_barrier_path_difference"
                        USING BY REFERENCE point-1
                              BY REFERENCE point-2
                              BY REFERENCE point-3
@@ -371,7 +371,7 @@ parse-and-call.
                    MOVE arg-d(4) TO point-f2-y
                    MOVE arg-d(5) TO point-f3-x
                    MOVE arg-d(6) TO point-f3-y
-                   CALL "barrier_path_difference_f32"
+                   CALL "rm_outdoorsound_barrier_path_difference_f32"
                        USING BY REFERENCE point-f1
                              BY REFERENCE point-f2
                              BY REFERENCE point-f3
@@ -386,7 +386,7 @@ parse-and-call.
                    IF is-f64 = 1
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
-                   CALL "fresnel_number"
+                   CALL "rm_outdoorsound_fresnel_number"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY REFERENCE result-d
@@ -398,7 +398,7 @@ parse-and-call.
                    ELSE
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
-                   CALL "fresnel_number_f32"
+                   CALL "rm_outdoorsound_fresnel_number_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY REFERENCE result-f
@@ -415,7 +415,7 @@ parse-and-call.
                    MOVE arg-d(3) TO scalar-3
                    MOVE arg-d(4) TO scalar-4
                    MOVE arg-d(5) TO scalar-5
-                   CALL "barrier_attenuation"
+                   CALL "rm_outdoorsound_barrier_attenuation"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -433,7 +433,7 @@ parse-and-call.
                    MOVE arg-d(3) TO single-3
                    MOVE arg-d(4) TO single-4
                    MOVE arg-d(5) TO single-5
-                   CALL "barrier_attenuation_f32"
+                   CALL "rm_outdoorsound_barrier_attenuation_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -449,7 +449,7 @@ parse-and-call.
                WHEN 8
                    IF is-f64 = 1
                    MOVE arg-d(1) TO scalar-1
-                   CALL "kurze_anderson_attenuation"
+                   CALL "rm_outdoorsound_kurze_anderson_attenuation"
                        USING BY VALUE scalar-1
                              BY REFERENCE result-d
                              BY REFERENCE rm-error-detail
@@ -459,7 +459,7 @@ parse-and-call.
                    MOVE 1 TO got-count
                    ELSE
                    MOVE arg-d(1) TO single-1
-                   CALL "kurze_anderson_attenuation_f32"
+                   CALL "rm_outdoorsound_kurze_anderson_attenuation_f32"
                        USING BY VALUE single-1
                              BY REFERENCE result-f
                              BY REFERENCE rm-error-detail
@@ -473,7 +473,7 @@ parse-and-call.
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
                    COMPUTE slice-len = arg-count - 2
-                   CALL "receiver_level"
+                   CALL "rm_outdoorsound_receiver_level"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY REFERENCE arg-d(3)
@@ -488,7 +488,7 @@ parse-and-call.
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
                    COMPUTE slice-len = arg-count - 2
-                   CALL "receiver_level_f32"
+                   CALL "rm_outdoorsound_receiver_level_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY REFERENCE arg-f(3)
@@ -506,7 +506,7 @@ parse-and-call.
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
                    MOVE arg-d(4) TO scalar-4
-                   CALL "meteorological_correction"
+                   CALL "rm_outdoorsound_meteorological_correction"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -522,7 +522,7 @@ parse-and-call.
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
                    MOVE arg-d(4) TO single-4
-                   CALL "meteorological_correction_f32"
+                   CALL "rm_outdoorsound_meteorological_correction_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -539,7 +539,7 @@ parse-and-call.
                    COMPUTE band-count = arg-d(1)
                    COMPUTE corr-start = band-count + 2
                    COMPUTE corr-len = arg-count - band-count - 1
-                   CALL "a_weighted_level"
+                   CALL "rm_outdoorsound_a_weighted_level"
                        USING BY REFERENCE arg-d(2)
                              BY VALUE band-count
                              BY REFERENCE arg-d(corr-start)
@@ -554,7 +554,7 @@ parse-and-call.
                    COMPUTE band-count = arg-d(1)
                    COMPUTE corr-start = band-count + 2
                    COMPUTE corr-len = arg-count - band-count - 1
-                   CALL "a_weighted_level_f32"
+                   CALL "rm_outdoorsound_a_weighted_level_f32"
                        USING BY REFERENCE arg-f(2)
                              BY VALUE band-count
                              BY REFERENCE arg-f(corr-start)
@@ -570,7 +570,7 @@ parse-and-call.
                    IF is-f64 = 1
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
-                   CALL "ground_attenuation_alternative"
+                   CALL "rm_outdoorsound_ground_attenuation_alternative"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY REFERENCE result-d
@@ -582,7 +582,7 @@ parse-and-call.
                    ELSE
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
-                   CALL "ground_attenuation_alternative_f32"
+                   CALL "rm_outdoorsound_ground_attenuation_alternative_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY REFERENCE result-f
@@ -597,7 +597,7 @@ parse-and-call.
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
-                   CALL "path_length_difference"
+                   CALL "rm_outdoorsound_path_length_difference"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -611,7 +611,7 @@ parse-and-call.
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
-                   CALL "path_length_difference_f32"
+                   CALL "rm_outdoorsound_path_length_difference_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -627,7 +627,7 @@ parse-and-call.
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
-                   CALL "specular_cos_angle"
+                   CALL "rm_outdoorsound_specular_cos_angle"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -641,7 +641,7 @@ parse-and-call.
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
-                   CALL "specular_cos_angle_f32"
+                   CALL "rm_outdoorsound_specular_cos_angle_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -660,7 +660,7 @@ parse-and-call.
                    MOVE arg-d(4) TO scalar-4
                    MOVE arg-d(5) TO rm-complex-re
                    MOVE arg-d(6) TO rm-complex-im
-                   CALL "two_ray_excess_attenuation"
+                   CALL "rm_outdoorsound_two_ray_excess_attenuation"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -679,7 +679,7 @@ parse-and-call.
                    MOVE arg-d(4) TO single-4
                    MOVE arg-d(5) TO rm-complex-re-f32
                    MOVE arg-d(6) TO rm-complex-im-f32
-                   CALL "two_ray_excess_attenuation_f32"
+                   CALL "rm_outdoorsound_two_ray_excess_attenuation_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -696,7 +696,7 @@ parse-and-call.
                    IF is-f64 = 1
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
-                   CALL "delany_bazley_impedance"
+                   CALL "rm_outdoorsound_delany_bazley_impedance"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY REFERENCE rm-outdoorsound-complex
@@ -709,7 +709,7 @@ parse-and-call.
                    ELSE
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
-                   CALL "delany_bazley_impedance_f32"
+                   CALL "rm_outdoorsound_delany_bazley_impedance_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY REFERENCE rm-outdoorsound-complex-f32
@@ -725,7 +725,7 @@ parse-and-call.
                    MOVE arg-d(1) TO rm-complex-re
                    MOVE arg-d(2) TO rm-complex-im
                    MOVE arg-d(3) TO scalar-1
-                   CALL "plane_wave_reflection_coefficient"
+                   CALL "rm_outdoorsound_plane_wave_reflection_coefficient"
                        USING BY REFERENCE rm-outdoorsound-complex
                              BY VALUE scalar-1
                              BY REFERENCE rm-outdoorsound-complex
@@ -739,7 +739,7 @@ parse-and-call.
                    MOVE arg-d(1) TO rm-complex-re-f32
                    MOVE arg-d(2) TO rm-complex-im-f32
                    MOVE arg-d(3) TO single-1
-                   CALL "plane_wave_reflection_coefficient_f32"
+                   CALL "rm_outdoorsound_plane_wave_reflection_coefficient_f32"
                        USING BY REFERENCE rm-outdoorsound-complex-f32
                              BY VALUE single-1
                              BY REFERENCE rm-outdoorsound-complex-f32
@@ -755,7 +755,7 @@ parse-and-call.
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
-                   CALL "ray_radius_of_curvature"
+                   CALL "rm_outdoorsound_ray_radius_of_curvature"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -769,7 +769,7 @@ parse-and-call.
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
-                   CALL "ray_radius_of_curvature_f32"
+                   CALL "rm_outdoorsound_ray_radius_of_curvature_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -786,7 +786,7 @@ parse-and-call.
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
                    MOVE arg-d(4) TO scalar-4
-                   CALL "ray_height"
+                   CALL "rm_outdoorsound_ray_height"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -802,7 +802,7 @@ parse-and-call.
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
                    MOVE arg-d(4) TO single-4
-                   CALL "ray_height_f32"
+                   CALL "rm_outdoorsound_ray_height_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -820,7 +820,7 @@ parse-and-call.
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
                    MOVE arg-d(4) TO scalar-4
-                   CALL "shadow_zone_distance"
+                   CALL "rm_outdoorsound_shadow_zone_distance"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -836,7 +836,7 @@ parse-and-call.
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
                    MOVE arg-d(4) TO single-4
-                   CALL "shadow_zone_distance_f32"
+                   CALL "rm_outdoorsound_shadow_zone_distance_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -853,7 +853,7 @@ parse-and-call.
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
-                   CALL "point_source_level"
+                   CALL "rm_outdoorsound_point_source_level"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -867,7 +867,7 @@ parse-and-call.
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
-                   CALL "point_source_level_f32"
+                   CALL "rm_outdoorsound_point_source_level_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -882,7 +882,7 @@ parse-and-call.
                    IF is-f64 = 1
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
-                   CALL "divergence_between"
+                   CALL "rm_outdoorsound_divergence_between"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY REFERENCE result-d
@@ -894,7 +894,7 @@ parse-and-call.
                    ELSE
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
-                   CALL "divergence_between_f32"
+                   CALL "rm_outdoorsound_divergence_between_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY REFERENCE result-f
@@ -908,7 +908,7 @@ parse-and-call.
                    IF is-f64 = 1
                    MOVE arg-d(1) TO scalar-1
                    MOVE arg-d(2) TO scalar-2
-                   CALL "line_source_level"
+                   CALL "rm_outdoorsound_line_source_level"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY REFERENCE result-d
@@ -920,7 +920,7 @@ parse-and-call.
                    ELSE
                    MOVE arg-d(1) TO single-1
                    MOVE arg-d(2) TO single-2
-                   CALL "line_source_level_f32"
+                   CALL "rm_outdoorsound_line_source_level_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY REFERENCE result-f
@@ -936,7 +936,7 @@ parse-and-call.
                    MOVE arg-d(2) TO scalar-2
                    MOVE arg-d(3) TO scalar-3
                    MOVE arg-d(4) TO scalar-4
-                   CALL "finite_line_source_level"
+                   CALL "rm_outdoorsound_finite_line_source_level"
                        USING BY VALUE scalar-1
                              BY VALUE scalar-2
                              BY VALUE scalar-3
@@ -952,7 +952,7 @@ parse-and-call.
                    MOVE arg-d(2) TO single-2
                    MOVE arg-d(3) TO single-3
                    MOVE arg-d(4) TO single-4
-                   CALL "finite_line_source_level_f32"
+                   CALL "rm_outdoorsound_finite_line_source_level_f32"
                        USING BY VALUE single-1
                              BY VALUE single-2
                              BY VALUE single-3
@@ -1012,16 +1012,16 @@ parse-and-call.
 
 load-numbers.
     MOVE 0 TO loaded-count.
-    MOVE 1 TO cursor.
-    PERFORM UNTIL source-text(cursor:1) = SPACE
-        IF source-text(cursor:1) = "-" AND cursor = 1
+    MOVE 1 TO src-pos.
+    PERFORM UNTIL source-text(src-pos:1) = SPACE
+        IF source-text(src-pos:1) = "-" AND src-pos = 1
             EXIT PERFORM
         END-IF
-        MOVE FUNCTION LOWER-CASE(source-text(cursor:16)) TO hex-token
+        MOVE FUNCTION LOWER-CASE(source-text(src-pos:16)) TO hex-token
         PERFORM decode-hex
         ADD 1 TO loaded-count
         MOVE decoded-value TO loaded-d(loaded-count)
-        ADD 17 TO cursor
+        ADD 17 TO src-pos
     END-PERFORM.
 
 decode-hex.
