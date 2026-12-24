@@ -10,7 +10,7 @@ import "math"
 // corner is the corner handling at a seam: sides are the full gradients of the two sides, active the
 // side of the plain call, q the quantity that decides the branch, gq its gradient and step the step of
 // the value across the seam. It gives the gradient and, near the seam, the input that moves q most.
-func (c *ctx) corner(sides [2][]float64, active int, q float64, gq []float64, step float64) ([]float64, int, error) {
+func (c *ctx) corner(sides [2][]float64, active int, q float64, gq []float64, step float64) (grad []float64, near int, err error) {
 	sdQ := c.std(gq)
 	if !(sdQ > 0 && math.Abs(q) <= 2*sdQ) {
 		if active < 0 || active > 1 {

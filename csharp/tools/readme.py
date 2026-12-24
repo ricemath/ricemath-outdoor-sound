@@ -197,7 +197,8 @@ Supply table coefficients and limits yourself. The equations do not replace engi
 Every C function has a C# method, except the function below.
 The header declares no callback or solver function, so this API needs no callback interface.
 
-Excluded C function: `rm_outdoorsound_error_kind` — it takes a raw status code, and a status code never reaches the caller; \
+Excluded C function: `rm_outdoorsound_error_kind` — it takes a raw status code, \
+and a status code never reaches the caller; \
 the `Kind` property of the exception gives the kind as an `ErrorKind`.
 
 The Rust float trait and its constructor have no corresponding C functions:

@@ -39,7 +39,7 @@ type barrierTerm struct {
 	d []float64
 }
 
-func barrierPathDifferenceModel(v []float64, c *ctx) ([]float64, int, error) {
+func barrierPathDifferenceModel(v []float64, c *ctx) (grad []float64, side int, err error) {
 	sx, sy, ex, ey, rx, ry := v[0], v[1], v[2], v[3], v[4], v[5]
 	ux, uy := ex-sx, ey-sy
 	vx, vy := rx-ex, ry-ey

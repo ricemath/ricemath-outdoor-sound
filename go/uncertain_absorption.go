@@ -11,20 +11,20 @@ import "math"
 
 const ln10f = 2.302585092994046
 
-func psatD(t float64) (float64, float64) {
+func psatD(t float64) (p, dp float64) {
 	x := math.Pow(TriplePointTemperature/t, 1.261)
-	p := math.Pow(10, 4.6151-6.8346*x)
+	p = math.Pow(10, 4.6151-6.8346*x)
 	return p, ln10f * p * 6.8346 * 1.261 * x / t
 }
 
-func molarD(rh, t, p float64) (float64, [3]float64) {
+func molarD(rh, t, p float64) (h float64, g [3]float64) {
 	ps, dps := psatD(t)
 	k := ReferencePressure / p
-	h := rh * ps * k
+	h = rh * ps * k
 	return h, [3]float64{ps * k, rh * dps * k, -h / p}
 }
 
-func oxygenD(h, p float64) (float64, [2]float64) {
+func oxygenD(h, p float64) (v float64, g [2]float64) {
 	a, b := 0.02+h, 0.391+h
 	q := 40400.0 * h * a / b
 	dq := 40400.0 * ((0.02+2.0*h)*b - h*a) / (b * b)
@@ -32,7 +32,7 @@ func oxygenD(h, p float64) (float64, [2]float64) {
 	return k * (24.0 + q), [2]float64{k * dq, (24.0 + q) / ReferencePressure}
 }
 
-func nitrogenD(h, t, p float64) (float64, [3]float64) {
+func nitrogenD(h, t, p float64) (v float64, g [3]float64) {
 	tau := t / ReferenceTemperature
 	e := math.Exp(-4.17 * (math.Pow(tau, -1.0/3.0) - 1.0))
 	de := e * (4.17 / 3.0) * math.Pow(tau, -4.0/3.0) / ReferenceTemperature
