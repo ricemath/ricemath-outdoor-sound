@@ -84,7 +84,7 @@ static const urow_t UROWS[] = {
 static size_t u_numbers(char *text, double *out, size_t cap)
 {
     size_t n = 0;
-    char *p = text;
+    const char *p = text;
     while (n < cap && *p != '\0') {
         char *end = NULL;
         out[n++] = strtod(p, &end);
@@ -159,7 +159,7 @@ static int u_reference_line(HMODULE lib, char *line, unsigned long *checked)
     if (row == NULL || n != row->count || m != n) { return 1; }
     {
         FARPROC proc = GetProcAddress(lib, row->proc);
-        XLOPER12 *res;
+        const XLOPER12 *res;
         if (proc == NULL) { return 1; }
         if (!u_plain(lib, row, v, part, &plain)) { return 1; }
         res = row->call(proc, v, s);
