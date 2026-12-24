@@ -1037,6 +1037,8 @@ Each function below has a form `_u` for measured inputs. It takes one `Measured`
 - `point_source_level_u`, `divergence_between_u`, `line_source_level_u`: warning near_limit near 0 of `directivity_factor` or of a distance.
 - `finite_line_source_level_u`: warning near_limit near 0 of `distance` and where `end` is within 2 standard deviations of `start`.
 
+In Excel the form is a separate function with `_U` at the end of the name: the arguments are the inputs, then one standard deviation for each input, and the result is a row of value, standard deviation and note for each output.
+
 No function of this part has a jump of the value, so no output is unavailable except at a point with an infinite slope (see `ray_height_u` and `shadow_zone_distance_u`). A negative, infinite or NaN standard deviation is an error.
 
 ---

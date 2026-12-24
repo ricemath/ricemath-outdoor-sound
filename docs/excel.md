@@ -730,9 +730,29 @@ The add-in uses double precision (`f64`) only. It has no single precision functi
 
 Each result is bit for bit the result of the Rust function in double precision. The tests of the add-in compare the add-in functions with the module. The module is checked with the reference values of the library. The example below shows 12 significant digits.
 
+## Numbers with an uncertainty
+
+Add `_U` to the name of a function to give each input a standard deviation. The plain formula does not change. The same name cannot take both forms: a cell holds one number, and a result with a standard deviation has more than one cell, so the name with `_U` is a separate function.
+
+| Plain formula | Result | Formula with a standard deviation | Result |
+|---|---|---|---|
+| `=OUTDOORSOUND.POINT_SOURCE_LEVEL(100, 1, 10)` | 69.0079013598 | `=OUTDOORSOUND.POINT_SOURCE_LEVEL_U(100, 1, 10, 1, 0, 0.5)` | one row: 69.0079013598, 1.0902346981, and an empty note |
+
+The arguments of a `_U` function are the inputs in the order of the plain function, then one standard deviation for each input in the same order. A standard deviation has the unit of its input. For a temperature it is a difference. An empty standard deviation cell counts as 0, which is an exact input. An input that is a range of cells (a point, or a complex number as two cells) has a range of the same shape for its standard deviations.
+
+The result is a row of three cells: the value, the standard deviation of the value, and a note. The value has the same bits as the plain function. The note is empty, or it holds the text `near_limit:` and the name of the input when the input, plus or minus 2 standard deviations, leaves its range. The result is then complete: the warning is not a failure. A function with a complex result gives two rows, the real part and then the imaginary part. An output that is not available at the point has `#N/A` in the first two cells and the reason in the note cell. When no output is available, the formula shows `#N/A`.
+
+A standard deviation that is negative, infinite or not a number, and a nominal value outside its range, are errors of bad input. The existing formulas do not change: no name, argument or result of a plain function is different.
+
+The functions are: `OUTDOORSOUND.SATURATION_PRESSURE_RATIO_U`, `OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR_U`, `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN_U`, `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN_U`, `OUTDOORSOUND.ATTENUATION_COEFFICIENT_U`, `OUTDOORSOUND.BARRIER_PATH_DIFFERENCE_U`, `OUTDOORSOUND.FRESNEL_NUMBER_U`, `OUTDOORSOUND.BARRIER_ATTENUATION_U`, `OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION_U`, `OUTDOORSOUND.METEOROLOGICAL_CORRECTION_U`, `OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE_U`, `OUTDOORSOUND.PATH_LENGTH_DIFFERENCE_U`, `OUTDOORSOUND.SPECULAR_COS_ANGLE_U`, `OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION_U`, `OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE_U`, `OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT_U`, `OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE_U`, `OUTDOORSOUND.RAY_HEIGHT_U`, `OUTDOORSOUND.SHADOW_ZONE_DISTANCE_U`, `OUTDOORSOUND.POINT_SOURCE_LEVEL_U`, `OUTDOORSOUND.DIVERGENCE_BETWEEN_U`, `OUTDOORSOUND.LINE_SOURCE_LEVEL_U`, `OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL_U`.
+
+In this add-in the functions `OUTDOORSOUND.RECEIVER_LEVEL` and `OUTDOORSOUND.A_WEIGHTED_LEVEL` have no `_U` function: they take arrays of samples, which are not in scope of the uncertain calls (see `docs/uncertainty-scope.md`). The batch functions and the helpers of the Rust crate are not in Excel today, so they have no `_U` function either.
+
+The add-in shows the reason of an error in the text of the error, where Excel can show it.
+
 ## Release notes
 
-Release 0.1: the first version. 25 functions. Not published.
+Release 0.1: the first version. 25 functions and 23 functions with `_U` at the end. Not published.
 
 ## Help
 
