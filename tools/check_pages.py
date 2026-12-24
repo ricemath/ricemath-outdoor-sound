@@ -143,10 +143,11 @@ def check(root: Path) -> list[str]:
                  if path.name != "excel-xll.md")
     paths.update((root / "docs/pages").glob("*.md"))
     paths.update((root / "docs/guide").glob("*.md"))
-    errors.extend(f"docs/guide/numbers-with-an-uncertainty.md: missing link in {name}"
-                  for name in ("docs/guide/index.md", "docs/pages/functions.md", "README.md",
-                               "python/README.md", "wasm/js/README.md", "java/README.md")
-                  if "numbers-with-an-uncertainty.md" not in (root / name).read_text(encoding="utf-8"))
+    for name in ("docs/guide/index.md", "docs/pages/functions.md", "README.md",
+                 "python/README.md", "wasm/js/README.md", "java/README.md"):
+        linked = (root / name).read_text(encoding="utf-8")
+        if "numbers-with-an-uncertainty.md" not in linked:
+            errors.append(f"{name}: missing link to the uncertainty guide")
     for path in sorted(paths):
         if path.is_file():
             errors.extend(check_page(path.relative_to(root).as_posix(),
