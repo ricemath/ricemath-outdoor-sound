@@ -111,9 +111,6 @@ function hasRecord(args, count) {
   return false;
 }
 
-/** @param {string} s */
-const camel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
-
 /**
  * Split one argument into [value, stdDev, name] items.
  * @param {unknown} v @param {string} label @returns {[number, number, string][]}
