@@ -58,7 +58,7 @@ def main() -> None:
         min([d.lineno for d in n.decorator_list] + [n.lineno])
         for n in functions.values()
     )
-    head = list(lines[: first - 1])
+    head = lines[: first - 1].copy()
     head_text = "\n".join(head)
     if "overload" not in head_text:
         head_text = head_text.replace(
