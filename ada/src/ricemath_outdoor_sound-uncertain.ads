@@ -1,0 +1,69 @@
+generic
+   type Real is digits <>;
+   with package API is new Numerics (Real);
+package Ricemath_Outdoor_Sound.Uncertain with SPARK_Mode => Off is
+   --  IEEE arithmetic is outside SPARK proof.
+   --  A measured number is a value and a standard deviation (std_dev).
+   --  A result holds the value, the std_dev, the gradient of the output
+   --  for each input (in argument order) and a note.
+   Max_Inputs : constant := 6;
+   type Measured is record
+      Value   : Real;
+      Std_Dev : Real := 0.0;
+   end record;
+   function Exact (Value : Real) return Measured
+   is (Value => Value, Std_Dev => 0.0);
+   type Measured_Array is array (Positive range <>) of Measured;
+   type Real_Array is array (Positive range <>) of Real;
+   type Matrix is array (Positive range <>, Positive range <>) of Real;
+   function Identity (N : Positive) return Matrix;
+   --  The note lists the inputs that are near a limit of their range.
+   type Note is private;
+   function Image (Item : Note) return String;
+   function Near_Limit (Item : Note) return Boolean;
+   type Measured_Result
+     (Kind          : Status_Kind;
+      Count         : Natural;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
+   is record
+      case Kind is
+         when Success =>
+            Value    : Real;
+            Std_Dev  : Real;
+            Gradient : Real_Array (1 .. Count);
+            Remark   : Note;
+
+         when Invalid_Input | No_Value =>
+            Fault : Status (Kind, Name_Length, Reason_Length);
+      end case;
+   end record;
+   --  Reading Value, Std_Dev, Gradient or Remark of a failed result raises
+   --  Constraint_Error.
+   --  Build a result. Nominal is the plain result at the values; Grad holds
+   --  the partial derivatives in argument order. Names are the input names
+   --  separated by commas. Positive_Only (I) > 0 marks an input that must be
+   --  greater than 0: it is near_limit when 2 std_dev reach 0.
+   --  Variance = sum g(i) g(j) r(i,j) s(i) s(j); r is the identity by default.
+   function Propagate
+     (Nominal       : API.Result;
+      Inputs        : Measured_Array;
+      Names         : String;
+      Grad          : Real_Array;
+      Positive_Only : Real_Array;
+      Correlation   : Matrix) return Measured_Result
+   with
+     Pre =>
+       Inputs'First = 1
+       and then Grad'First = 1
+       and then Positive_Only'First = 1
+       and then Inputs'Length <= Max_Inputs
+       and then Grad'Length = Inputs'Length
+       and then Positive_Only'Length = Inputs'Length;
+private
+   Text_Size : constant := 192;
+   type Note is record
+      Length : Natural := 0;
+      Text   : String (1 .. Text_Size) := [others => ' '];
+   end record;
+end Ricemath_Outdoor_Sound.Uncertain;
