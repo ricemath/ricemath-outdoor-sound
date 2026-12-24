@@ -1803,3 +1803,206 @@ All checks passed!
 📦 Including files matching "pyrmathoutdoorsound/py.typed"
 📦 Including files matching "pyrmathoutdoorsound/__init__.pyi"
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathoutdoorsound-0.1.2-cp311-abi3-linux_x86_64.whl
+........................................................................ [ 46%]
+........................................................................ [ 92%]
+............                                                             [100%]
+=============================== warnings summary ===============================
+test_uncertain.py::test_mixed_inputs_match_reference[barrier_attenuation-3.0]
+  /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/python/tests/test_uncertain.py:154: NearLimitWarning: near_limit: meteorological_factor
+    result = function(*args)
+
+test_uncertain.py::test_mixed_inputs_match_reference[barrier_attenuation-3.0]
+  /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/python/tests/test_uncertain.py:163: NearLimitWarning: near_limit: meteorological_factor
+    one = function(*mixed)
+
+test_uncertain.py::test_mixed_inputs_match_reference[specular_cos_angle-0.0]
+  /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/python/tests/test_uncertain.py:154: NearLimitWarning: near_limit: source_height
+    result = function(*args)
+
+test_uncertain.py::test_mixed_inputs_match_reference[specular_cos_angle-0.0]
+  /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/python/tests/test_uncertain.py:163: NearLimitWarning: near_limit: source_height
+    one = function(*mixed)
+
+test_uncertain.py::test_points_and_complex_arguments
+  /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/python/tests/test_uncertain.py:184: NearLimitWarning: near_limit: source_height
+    got = ods.two_ray_excess_attenuation(*xs, reflection)  # pyright: ignore[reportCallIssue]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+156 passed, 5 warnings in 0.77s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/outdoor-sound	1.616s
+?   	ricemath.com/outdoor-sound/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/outdoor-sound	0.011s
+?   	ricemath.com/outdoor-sound/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== Python: type stub is generated
+
+== Ada: gate regression tests
+TAP version 13
+# Subtest: Given no gprbuild, when Ada gate runs, then all five steps skip and end green
+ok 1 - Given no gprbuild, when Ada gate runs, then all five steps skip and end green
+  ---
+  duration_ms: 18.981198
+  type: 'test'
+  ...
+# Subtest: Given no gnatformat, when Ada gate runs, then only that step skips
+ok 2 - Given no gnatformat, when Ada gate runs, then only that step skips
+  ---
+  duration_ms: 58.231059
+  type: 'test'
+  ...
+# Subtest: Given no gnatcheck, when Ada gate runs, then only that step skips
+ok 3 - Given no gnatcheck, when Ada gate runs, then only that step skips
+  ---
+  duration_ms: 44.702759
+  type: 'test'
+  ...
+# Subtest: Given no gnatprove, when Ada gate runs, then only that step skips
+ok 4 - Given no gnatprove, when Ada gate runs, then only that step skips
+  ---
+  duration_ms: 65.010517
+  type: 'test'
+  ...
+# Subtest: Given failing gprbuild, when Ada gate runs, then it fails
+ok 5 - Given failing gprbuild, when Ada gate runs, then it fails
+  ---
+  duration_ms: 15.946627
+  type: 'test'
+  ...
+# Subtest: Given failing gnatformat, when Ada gate runs, then it fails
+ok 6 - Given failing gnatformat, when Ada gate runs, then it fails
+  ---
+  duration_ms: 22.095561
+  type: 'test'
+  ...
+# Subtest: Given failing gnatcheck, when Ada gate runs, then it fails
+ok 7 - Given failing gnatcheck, when Ada gate runs, then it fails
+  ---
+  duration_ms: 23.838169
+  type: 'test'
+  ...
+# Subtest: Given failing gnatprove, when Ada gate runs, then it fails
+ok 8 - Given failing gnatprove, when Ada gate runs, then it fails
+  ---
+  duration_ms: 30.859888
+  type: 'test'
+  ...
+# Subtest: Given missing AUnit, when Ada gate runs, then tests skip
+ok 9 - Given missing AUnit, when Ada gate runs, then tests skip
+  ---
+  duration_ms: 36.061438
+  type: 'test'
+  ...
+# Subtest: Given all Ada tools, when gate runs, then strict checks and AUnit run
+ok 10 - Given all Ada tools, when gate runs, then strict checks and AUnit run
+  ---
+  duration_ms: 52.449787
+  type: 'test'
+  ...
+# Subtest: Given gprbuild, when building Ada tests, then no file is left under ada
+ok 11 - Given gprbuild, when building Ada tests, then no file is left under ada
+  ---
+  duration_ms: 12369.990836
+  type: 'test'
+  ...
+# Subtest: Given Cargo version, when Alire metadata is read, then versions agree
+ok 12 - Given Cargo version, when Alire metadata is read, then versions agree
+  ---
+  duration_ms: 1.012688
+  type: 'test'
+  ...
+# Subtest: Given a failing AUnit test, when gate runs, then it fails
+ok 13 - Given a failing AUnit test, when gate runs, then it fails
+  ---
+  duration_ms: 69.2208
+  type: 'test'
+  ...
+# Subtest: Given a call that its time limit stopped, when the test fails, then the message names the limit and the signal
+ok 14 - Given a call that its time limit stopped, when the test fails, then the message names the limit and the signal
+  ---
+  duration_ms: 2.962147
+  type: 'test'
+  ...
+# Subtest: Given the Ada crate, when units are counted, then the fixture support file budget holds
+ok 15 - Given the Ada crate, when units are counted, then the fixture support file budget holds
+  ---
+  duration_ms: 1.870378
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12843.868741
+
+== Ada: build with warnings as errors
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: SPARK silver proof at level 2
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (14 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-157152-0fbe34e8ad424ea08fd492259dec4c64/demand-226712f7062d45b79a9586d955d47b2b-20261224-024626/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+gprbuild: "ada_tests" up to date
+gprbuild: "example_main" up to date
+gprbuild: "measured_spreading_test" up to date
+
+OK Given Rust API, when Ada values are read, then they agree
+OK Given fixtures and helpers, when replayed, then bounds hold
+OK Given absorption fixtures, when replayed, then both types pass
+OK Given propagation fixtures, when replayed, then both types pass
+OK Given ground and reflection, when checked, then properties hold
+OK Given rays and spreading, when replayed, then both types pass
+OK Given docs/ada.md, when the example runs, then page agrees
+
+Total Tests Run:   7
+Successful Tests:  7
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 155, failed: 0
+
+== C library: C99 test of the measured _u and _f32_u exports
+measured: ok (74 rows)
+
+== C library: C99 tests of the _propagate exports and the shared measured types
+uncertain_propagate: ok (74 rows)
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== C library: measured example of docs/c-api.md, output as in the document
+
+== Java: Java 22 FFM binding, strict lint, header coverage, replay, errors and four threads
+coverage: 53 C exports accounted for
