@@ -156,6 +156,79 @@ macro_rules! export {
         pub extern "C" fn $name($($arg: $ty),*) -> $result $body
     };
 }
+type PropagateFn<T> = unsafe extern "C" fn(*const T, *const T, *const T, *mut capi::RmOutdoorsoundUncertain<T>, *mut T, *mut Detail) -> i32;
+/// Layout of the argument list: `N` values, `N` standard deviations, then (optional) an `N * N`
+/// row-major correlation matrix. Each output writes `value, std_dev, note, gradient (N)`.
+/// The note is the C note: bits 0 to 7 the kind, bits 8 to 15 the 1-based input of a near limit.
+fn run_propagate<T: Float + Copy, const N: usize, const K: usize>(args: &[f64], f: PropagateFn<T>, out: &mut Vec<f64>, detail: &mut Detail) -> i32 {
+    let plain = 2 * N;
+    if args.len() != plain && args.len() != plain + N * N {
+        *detail = Fault::BadCall("wrong argument count").detail();
+        return detail.code;
+    }
+    let values: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
+    let correlation: *const T = if values.len() > plain { values[plain..].as_ptr() } else { core::ptr::null() };
+    let mut rows = vec![capi::RmOutdoorsoundUncertain { value: T::ZERO, std_dev: T::ZERO, note: 0, reserved: 0 }; K];
+    let mut gradient = vec![T::ZERO; K * N];
+    *detail = Detail::default();
+    // SAFETY: the pointers address `N` values, `N` deviations, a null or `N * N` correlation floats,
+    // `K` output rows and `K * N` gradient floats, none overlapping; `detail` is writable.
+    let status = unsafe { f(values.as_ptr(), values[N..].as_ptr(), correlation, rows.as_mut_ptr(), gradient.as_mut_ptr(), detail) };
+    if status == 0 {
+        for (k, row) in rows.iter().enumerate() {
+            out.extend([row.value.to_f64(), row.std_dev.to_f64(), f64::from(row.note)]);
+            out.extend(gradient[k * N..(k + 1) * N].iter().map(|g| g.to_f64()));
+        }
+    }
+    status
+}
+macro_rules! propagate_table {
+    ($(($number:literal, $n:literal, $k:literal, $f64:ident, $f32:ident)),* $(,)?) => {
+        /// Propagate uncertainty through function `function` in f64 or f32 precision.
+        fn propagate(function: u32, single: bool, args: &[f64], out: &mut Vec<f64>, detail: &mut Detail) -> i32 {
+            out.clear();
+            match function {
+                $($number => if single { run_propagate::<f32, $n, $k>(args, capi::$f32, out, detail) } else { run_propagate::<f64, $n, $k>(args, capi::$f64, out, detail) },)*
+                _ => { *detail = Fault::BadCall("function has no uncertainty form").detail(); detail.code }
+            }
+        }
+        /// Input count and output count of each function with an uncertainty form.
+        pub const fn propagate_shape(function: u32) -> Option<(u32, u32)> {
+            match function { $($number => Some(($n, $k)),)* _ => None }
+        }
+    };
+}
+propagate_table!(
+    (0, 1, 1, rm_outdoorsound_saturation_pressure_ratio_propagate, rm_outdoorsound_saturation_pressure_ratio_propagate_f32),
+    (1, 3, 1, rm_outdoorsound_molar_concentration_water_vapour_propagate, rm_outdoorsound_molar_concentration_water_vapour_propagate_f32),
+    (2, 2, 1, rm_outdoorsound_relaxation_frequency_oxygen_propagate, rm_outdoorsound_relaxation_frequency_oxygen_propagate_f32),
+    (3, 3, 1, rm_outdoorsound_relaxation_frequency_nitrogen_propagate, rm_outdoorsound_relaxation_frequency_nitrogen_propagate_f32),
+    (4, 4, 1, rm_outdoorsound_attenuation_coefficient_propagate, rm_outdoorsound_attenuation_coefficient_propagate_f32),
+    (5, 6, 1, rm_outdoorsound_barrier_path_difference_propagate, rm_outdoorsound_barrier_path_difference_propagate_f32),
+    (6, 2, 1, rm_outdoorsound_fresnel_number_propagate, rm_outdoorsound_fresnel_number_propagate_f32),
+    (7, 5, 1, rm_outdoorsound_barrier_attenuation_propagate, rm_outdoorsound_barrier_attenuation_propagate_f32),
+    (8, 1, 1, rm_outdoorsound_kurze_anderson_attenuation_propagate, rm_outdoorsound_kurze_anderson_attenuation_propagate_f32),
+    (10, 4, 1, rm_outdoorsound_meteorological_correction_propagate, rm_outdoorsound_meteorological_correction_propagate_f32),
+    (12, 2, 1, rm_outdoorsound_ground_attenuation_alternative_propagate, rm_outdoorsound_ground_attenuation_alternative_propagate_f32),
+    (13, 3, 1, rm_outdoorsound_path_length_difference_propagate, rm_outdoorsound_path_length_difference_propagate_f32),
+    (14, 3, 1, rm_outdoorsound_specular_cos_angle_propagate, rm_outdoorsound_specular_cos_angle_propagate_f32),
+    (15, 6, 1, rm_outdoorsound_two_ray_excess_attenuation_propagate, rm_outdoorsound_two_ray_excess_attenuation_propagate_f32),
+    (16, 2, 2, rm_outdoorsound_delany_bazley_impedance_propagate, rm_outdoorsound_delany_bazley_impedance_propagate_f32),
+    (17, 3, 2, rm_outdoorsound_plane_wave_reflection_coefficient_propagate, rm_outdoorsound_plane_wave_reflection_coefficient_propagate_f32),
+    (18, 3, 1, rm_outdoorsound_ray_radius_of_curvature_propagate, rm_outdoorsound_ray_radius_of_curvature_propagate_f32),
+    (19, 4, 1, rm_outdoorsound_ray_height_propagate, rm_outdoorsound_ray_height_propagate_f32),
+    (20, 4, 1, rm_outdoorsound_shadow_zone_distance_propagate, rm_outdoorsound_shadow_zone_distance_propagate_f32),
+    (21, 3, 1, rm_outdoorsound_point_source_level_propagate, rm_outdoorsound_point_source_level_propagate_f32),
+    (22, 2, 1, rm_outdoorsound_divergence_between_propagate, rm_outdoorsound_divergence_between_propagate_f32),
+    (23, 2, 1, rm_outdoorsound_line_source_level_propagate, rm_outdoorsound_line_source_level_propagate_f32),
+    (24, 4, 1, rm_outdoorsound_finite_line_source_level_propagate, rm_outdoorsound_finite_line_source_level_propagate_f32),
+);
+fn run_uncertain(function: u32, single: bool) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        let State { args, out, detail } = s;
+        propagate(function, single, args, out, detail)
+    })
+}
 export!("Allocate a writable f64 argument list; zero means an invalid count.", rm_outdoorsound_wasm_args(count: u32) -> u32 {
     STATE.with_borrow_mut(|s| {
         s.out.clear();
@@ -167,6 +240,10 @@ export!("Allocate a writable f64 argument list; zero means an invalid count.", r
 });
 export!("Evaluate arguments in f64 precision.", rm_outdoorsound_wasm_call(function: u32) -> i32 { run::<f64>(function) });
 export!("Round float arguments to f32, evaluate, and widen results to f64.", rm_outdoorsound_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) });
+export!("Propagate uncertainty in f64 precision; the list holds values, deviations and an optional correlation matrix.", rm_outdoorsound_wasm_propagate(function: u32) -> i32 { run_uncertain(function, false) });
+export!("Propagate uncertainty in f32 precision; results are widened to f64.", rm_outdoorsound_wasm_propagate_f32(function: u32) -> i32 { run_uncertain(function, true) });
+export!("Number of inputs of a function with an uncertainty form, or zero.", rm_outdoorsound_wasm_propagate_inputs(function: u32) -> u32 { propagate_shape(function).map_or(0, |s| s.0) });
+export!("Number of outputs of a function with an uncertainty form, or zero.", rm_outdoorsound_wasm_propagate_outputs(function: u32) -> u32 { propagate_shape(function).map_or(0, |s| s.1) });
 export!("Address of the result list, valid until the next allocation or call.", rm_outdoorsound_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.out.as_ptr())) });
 export!("Number of f64 results.", rm_outdoorsound_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)) });
 export!("Address of the C error detail record, overwritten by allocation or call.", rm_outdoorsound_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(core::ptr::from_ref(&s.detail))) });
