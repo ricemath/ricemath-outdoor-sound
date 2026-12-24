@@ -52,7 +52,7 @@ await test("the document names every function and has its sections", async (): P
   const doc = await readFile(`${root}docs/excel.md`, "utf8");
   const json = await readFile(`${root}excel/generated/functions.json`, "utf8");
   const ids = (JSON.parse(json) as { functions: { id: string }[] }).functions.map((f) => f.id);
-  assert.equal(ids.length, 25);
+  assert.equal(ids.filter((id) => !id.endsWith("_U")).length, 25);
   for (const id of ids) {
     assert.ok(doc.includes(`### \`OUTDOORSOUND.${id}\``), `docs/excel.md lacks ${id}`);
   }
