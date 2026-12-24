@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: every in-scope function accepts objects with `nominal` and `std_dev` (and an optional `covariance` method) under its current name; `NearLimitWarning` and `UncertainInputError` are new; the stub has a plain overload first. The plain call is unchanged.
 - Java: `Measured` (with `Measured.exact`), `UncertainResult`, `ComplexUncertainResult`, the exception kinds BAD_STD_DEV, BAD_CORRELATION and UNAVAILABLE, and a `...Propagate` method for each scoped function (double and float arrays, optional row-major correlation). The plain methods are unchanged.
 
 - C: measured calls `rm_outdoor_sound_<name>_u` and `rm_outdoor_sound_<name>_f32_u` for every scoped function, in the optional header `ricemath_outdoor_sound_uncertain.h`. Each real input is a measured pair; a result carries a note that the caller must check. The plain header and the plain calls are unchanged.

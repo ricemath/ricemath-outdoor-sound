@@ -14,6 +14,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 ERRORS = {"OutdoorSoundError", "InvalidInputError", "NoValueError"}
+EXTRA = {"NearLimitWarning", "UncertainInputError"}
 
 
 def rust_functions() -> dict[str, list[str]]:
@@ -33,7 +34,7 @@ def test_every_rust_function_has_both_forms() -> None:
     functions = rust_functions()
     assert len(functions) == 25
     names = {name + suffix for name in functions for suffix in ("", "_f32")}
-    assert set(ods.__all__) == names | ERRORS | {"__version__"}
+    assert set(ods.__all__) == names | ERRORS | EXTRA | {"__version__"}
     for name, args in functions.items():
         for suffix in ("", "_f32"):
             function = getattr(ods, name + suffix)
@@ -43,9 +44,11 @@ def test_every_rust_function_has_both_forms() -> None:
 
 def test_stub_matches_the_module() -> None:
     """Given the type stub, when parsed, then it has the functions and arguments of the module."""
-    text = (ROOT / "python" / "pyrmathoutdoorsound" / "__init__.pyi").read_text(encoding="utf-8")
+    text = (ROOT / "python" / "pyrmathoutdoorsound" / "__init__.pyi").read_text(
+        encoding="utf-8"
+    )
     stub = {n.name: n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)}
-    assert set(stub) == set(ods.__all__) - ERRORS - {"__version__"}
+    assert set(stub) == set(ods.__all__) - ERRORS - EXTRA - {"__version__"}
     for name, node in stub.items():
         want = list(inspect.signature(getattr(ods, name)).parameters)
         assert [a.arg for a in node.args.args] == want, name
@@ -59,9 +62,9 @@ def test_argument_types() -> None:
     levels = [60.0, 62.5]
     want = ods.a_weighted_level(levels, (0.0, -1.0))
     assert ods.a_weighted_level(array("d", levels), iter([0.0, -1.0])) == want
-    assert ods.barrier_path_difference([0, 1], [5, 3], [9, 1]) == ods.barrier_path_difference(
-        (0.0, 1.0), (5.0, 3.0), (9.0, 1.0)
-    )
+    assert ods.barrier_path_difference(
+        [0, 1], [5, 3], [9, 1]
+    ) == ods.barrier_path_difference((0.0, 1.0), (5.0, 3.0), (9.0, 1.0))
     real = ods.plane_wave_reflection_coefficient(3, 1.0)
     assert real == ods.plane_wave_reflection_coefficient(3 + 0j, 1.0) == 0.5 + 0j
 
@@ -84,7 +87,11 @@ def test_invalid_input_error() -> None:
     error = caught.value
     assert isinstance(error, ods.OutdoorSoundError)
     assert isinstance(error, ValueError)
-    assert (error.kind, error.kind_name, error.name) == (1, "invalid_input", "relative_humidity")
+    assert (error.kind, error.kind_name, error.name) == (
+        1,
+        "invalid_input",
+        "relative_humidity",
+    )
     assert str(error) == f"invalid input relative_humidity: {error.reason}"
     assert type(error).__module__ == "pyrmathoutdoorsound"
 

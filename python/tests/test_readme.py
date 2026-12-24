@@ -28,7 +28,9 @@ LABELS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Me
 # Each python block with the text block that follows it.
 PAIRS = re.findall(r"```python\n([^`]*)```\n\n```text\n([^`]*)```", README)
 FUNCTIONS = [
-    n for n in ods.__all__ if n.islower() and n != "__version__" and not n.endswith("_f32")
+    n
+    for n in ods.__all__
+    if n.islower() and n != "__version__" and not n.endswith("_f32")
 ]
 
 
@@ -70,7 +72,9 @@ def test_example_output(index: int, tmp_path: Path) -> None:
 @pytest.mark.parametrize("name", FUNCTIONS)
 def test_function_section(name: str) -> None:
     """Given a function, when the page is read, then it has a section with each label."""
-    found = re.search(rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.MULTILINE | re.DOTALL)
+    found = re.search(
+        rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.MULTILINE | re.DOTALL
+    )
     assert found, name
     body = found.group(1)
     assert [label for label in LABELS if f"**{label}:**" not in body] == []

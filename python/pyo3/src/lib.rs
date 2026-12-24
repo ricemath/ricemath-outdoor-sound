@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod functions;
+mod propagate;
 
 use pyo3::prelude::*;
 use ricemath_outdoor_sound::Error;
@@ -56,5 +57,6 @@ pub(crate) fn rust_error(module: &Bound<'_, PyModule>, error: &Error) -> PyErr {
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.py().run(ERRORS, Some(&module.dict()), None)?;
     module.add("__version__", ricemath_outdoor_sound::VERSION)?;
+    module.add_function(wrap_pyfunction!(propagate::propagate_native, module)?)?;
     functions::register(module)
 }
