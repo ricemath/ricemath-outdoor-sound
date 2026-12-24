@@ -71,9 +71,9 @@ sub bind_propagate {
 }
 
 sub buffer_pointer {
+    my ($reference) = @_;    # a reference keeps the pointer on the caller's own string
     require FFI::Platypus::Buffer;
-    my ($buffer) = @_;
-    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer($buffer);
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( ${$reference} );
     return $pointer;
 }
 

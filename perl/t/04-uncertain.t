@@ -75,11 +75,7 @@ for my $bad ( -1, 9**9**9, -9**9**9, 9**9**9 / 9**9**9 ) {
     isa_ok $error, ['Math::RiceMath::OutdoorSound::Error::BadStdDev'], "bad std_dev $bad";
     is $error->field, 'std_dev', 'field is std_dev';
 }
-{
-    package Math::RiceMath::Uncertain;
-    sub new { return bless {}, shift }
-}
-like dies { fresnel_number( Math::RiceMath::Uncertain->new, 0.34 ) }, qr/correlations/xms,
+like dies { fresnel_number( bless( {}, 'Math::RiceMath::Uncertain' ), 0.34 ) }, qr/correlations/xms,
     'Uncertain object rejected with the reason';
 like dies { receiver_level( rec( 1, 0 ), 0, [1] ) }, qr/does not accept uncertain/xms,
     'out of scope function rejects records';
@@ -106,3 +102,4 @@ isa_ok dies { divergence_between( rec( -1, 0.1 ), 10 ) },
 }
 
 done_testing;
+1;

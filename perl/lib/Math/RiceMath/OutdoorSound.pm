@@ -257,11 +257,11 @@ sub propagate_call {
     my $grad_buffer   = "\0" x ( $size * $count * $rows );
     my $detail        = Math::RiceMath::OutdoorSound::FFI::Detail->new;
     my $status        = $call->call(
-        Math::RiceMath::OutdoorSound::FFI::buffer_pointer($value_buffer),
-        Math::RiceMath::OutdoorSound::FFI::buffer_pointer($dev_buffer),
+        Math::RiceMath::OutdoorSound::FFI::buffer_pointer( \$value_buffer ),
+        Math::RiceMath::OutdoorSound::FFI::buffer_pointer( \$dev_buffer ),
         undef,
-        Math::RiceMath::OutdoorSound::FFI::buffer_pointer($out_buffer),
-        Math::RiceMath::OutdoorSound::FFI::buffer_pointer($grad_buffer),
+        Math::RiceMath::OutdoorSound::FFI::buffer_pointer( \$out_buffer ),
+        Math::RiceMath::OutdoorSound::FFI::buffer_pointer( \$grad_buffer ),
         $detail
     );
     Math::RiceMath::OutdoorSound::FFI::check( $status, $detail );
