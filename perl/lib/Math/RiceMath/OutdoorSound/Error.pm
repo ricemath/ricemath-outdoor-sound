@@ -5,7 +5,8 @@ use warnings;
 use Carp qw(croak);
 use overload q{""} => 'message', fallback => 1;
 
-our @KINDS = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError BadStdDev BadCorrelation Unavailable);
+our @KINDS
+    = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError BadStdDev BadCorrelation Unavailable);
 for my $kind ( @KINDS, 'LibraryNotFound' ) {
     my $class = __PACKAGE__ . "::$kind";
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed subclass inheritance table.

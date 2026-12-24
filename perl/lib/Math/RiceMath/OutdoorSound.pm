@@ -165,8 +165,8 @@ my @functions = (
 # Uncertain inputs: reached only after the numeric check fails (a record where a number is expected).
 my %no_uncertain = map { $_ => 1 } qw(receiver_level a_weighted_level);
 my %part_names   = (
-    source => [qw(source_x source_y)],
-    edge   => [qw(edge_x edge_y)],
+    source   => [qw(source_x source_y)],
+    edge     => [qw(edge_x edge_y)],
     receiver => [qw(receiver_x receiver_y)],
 );
 
@@ -188,7 +188,8 @@ sub record_slot {
     croak "$function: $label is an object. Uncertain objects are rejected because converting "
         . 'them would lose correlations. Pass { value => ..., std_dev => ... } records.'
         if blessed $item;
-    croak "$function: $label must be a number or a { value, std_dev } record" if ref $item ne 'HASH';
+    croak "$function: $label must be a number or a { value, std_dev } record"
+        if ref $item ne 'HASH';
     my @unknown = grep { $_ ne 'value' && $_ ne 'std_dev' } keys %{$item};
     croak "$function: $label record has unknown key $unknown[0]" if @unknown;
     croak "$function: $label record needs value and std_dev"
@@ -213,10 +214,14 @@ sub propagate_inputs {
         my $item     = $given->[$index];
         my $kind     = Math::RiceMath::OutdoorSound::FFI::argument_kind($argument);
         croak "$function: $argument takes numbers only" if $kind == 1;
-        croak "$argument must be an array reference" if $kind && ref $item ne 'ARRAY';
-        croak "$argument must have two coordinates"  if $kind && @{$item} != 2;
-        my @labels = $kind ? @{ $part_names{$argument} // [ $argument . '_re', $argument . '_im' ] } : ($argument);
+        croak "$argument must be an array reference"    if $kind && ref $item ne 'ARRAY';
+        croak "$argument must have two coordinates"     if $kind && @{$item} != 2;
+        my @labels
+            = $kind
+            ? @{ $part_names{$argument} // [ $argument . '_re', $argument . '_im' ] }
+            : ($argument);
         my @items = $kind ? @{$item} : ($item);
+
         for my $part ( 0 .. $#items ) {
             my ( $value, $std_dev ) = record_slot( $function, $labels[$part], $items[$part] );
             push @values, $value;
@@ -231,7 +236,7 @@ sub propagate_inputs {
 sub has_record {
     my ($given) = @_;
     for my $item ( @{$given} ) {
-        next if !ref $item;
+        next     if !ref $item;
         return 1 if ref $item ne 'ARRAY';
         return 1 if @{$item} == 2 && ( ref $item->[0] || ref $item->[1] );
     }
@@ -245,18 +250,19 @@ sub propagate_call {
     croak "$function does not accept uncertain inputs. See docs/uncertainty-scope.md."
         if $no_uncertain{ $function =~ s/_f32\z//xmsr };
     my ( $values, $devs, $names ) = propagate_inputs( $function, $arguments, $given );
-    my $call = Math::RiceMath::OutdoorSound::FFI::bind_propagate( $c_name . '_propagate' . ( $single ? '_f32' : q{} ) );
-    my $type  = $single ? 'f' : 'd';
-    my $size  = $single ? 4   : 8;
-    my $width = 2 * $size + 8;
-    my $rows  = $complex ? 2 : 1;
-    my $count = @{$values};
-    my $value_buffer  = pack "$type*", @{$values};
-    my $dev_buffer    = pack "$type*", @{$devs};
-    my $out_buffer    = "\0" x ( $width * $rows );
-    my $grad_buffer   = "\0" x ( $size * $count * $rows );
-    my $detail        = Math::RiceMath::OutdoorSound::FFI::Detail->new;
-    my $status        = $call->call(
+    my $call = Math::RiceMath::OutdoorSound::FFI::bind_propagate(
+        $c_name . '_propagate' . ( $single ? '_f32' : q{} ) );
+    my $type         = $single ? 'f' : 'd';
+    my $size         = $single ? 4   : 8;
+    my $width        = 2 * $size + 8;
+    my $rows         = $complex ? 2 : 1;
+    my $count        = @{$values};
+    my $value_buffer = pack "$type*", @{$values};
+    my $dev_buffer   = pack "$type*", @{$devs};
+    my $out_buffer   = "\0" x ( $width * $rows );
+    my $grad_buffer  = "\0" x ( $size * $count * $rows );
+    my $detail       = Math::RiceMath::OutdoorSound::FFI::Detail->new;
+    my $status       = $call->call(
         Math::RiceMath::OutdoorSound::FFI::buffer_pointer( \$value_buffer ),
         Math::RiceMath::OutdoorSound::FFI::buffer_pointer( \$dev_buffer ),
         undef,
@@ -267,8 +273,10 @@ sub propagate_call {
     Math::RiceMath::OutdoorSound::FFI::check( $status, $detail );
     my @gradient = unpack "$type*", $grad_buffer;
     my ( @results, %warned );
+
     for my $row ( 0 .. $rows - 1 ) {
-        my ( $value, $std_dev, $note ) = unpack "$type $type L", substr $out_buffer, $row * $width, $width;
+        my ( $value, $std_dev, $note ) = unpack "$type $type L", substr $out_buffer, $row * $width,
+            $width;
         my %result;
         my $kind = $note & 255;
         if ( $kind == 2 ) {
@@ -288,7 +296,8 @@ sub propagate_call {
         }
         if ( $kind == 1 ) {
             my $position = ( $note >> 8 ) & 255;
-            my $label = $position >= 1 && $position <= $count ? $names->[ $position - 1 ] : 'corner';
+            my $label
+                = $position >= 1 && $position <= $count ? $names->[ $position - 1 ] : 'corner';
             carp "near_limit: $label" if !$warned{$label}++;
         }
         push @results, \%result;

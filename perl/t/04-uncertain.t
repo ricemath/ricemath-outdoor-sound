@@ -13,7 +13,8 @@ use Math::RiceMath::OutdoorSound qw(
     delany_bazley_impedance fresnel_number divergence_between kurze_anderson_attenuation
     meteorological_correction receiver_level
 );
-my %api = map { $_ => Math::RiceMath::OutdoorSound->can($_) } @Math::RiceMath::OutdoorSound::EXPORT_OK;
+my %api
+    = map { $_ => Math::RiceMath::OutdoorSound->can($_) } @Math::RiceMath::OutdoorSound::EXPORT_OK;
 
 plan skip_all => 'repository checkout required' if !-e "$Bin/../../.git";
 
@@ -25,9 +26,10 @@ sub rec {
 # Build the arguments in the original order from flat items (a point or complex number takes two).
 sub build {
     my ( $function, @i ) = @_;
-    return ( [ @i[ 0, 1 ] ], [ @i[ 2, 3 ] ], [ @i[ 4, 5 ] ] ) if $function eq 'barrier_path_difference';
-    return ( @i[ 0 .. 3 ], [ @i[ 4, 5 ] ] ) if $function eq 'two_ray_excess_attenuation';
-    return ( [ @i[ 0, 1 ] ], $i[2] ) if $function eq 'plane_wave_reflection_coefficient';
+    return ( [ @i[ 0, 1 ] ], [ @i[ 2, 3 ] ], [ @i[ 4, 5 ] ] )
+        if $function eq 'barrier_path_difference';
+    return ( @i[ 0 .. 3 ],   [ @i[ 4, 5 ] ] ) if $function eq 'two_ray_excess_attenuation';
+    return ( [ @i[ 0, 1 ] ], $i[2] )          if $function eq 'plane_wave_reflection_coefficient';
     return @i;
 }
 
@@ -49,25 +51,27 @@ for my $line (@reference) {
     my ( $function, $part ) = split /[.]/xms, $label;
     my @values = split /,/xms, $vs;
     my @stds   = split /,/xms, $ss;
-    my @items  = map { $stds[$_] == 0 && $_ == 0 ? $values[$_] : rec( $values[$_], $stds[$_] ) } 0 .. $#values;
+    my @items  = map { $stds[$_] == 0 && $_ == 0 ? $values[$_] : rec( $values[$_], $stds[$_] ) }
+        0 .. $#values;
     my $result = $api{$function}->( build( $function, @items ) );
     my $plain  = $api{$function}->( build( $function, @values ) );
-    my $out    = $part ? $result->{$part} : $result;
+    my $out    = $part ? $result->{$part}                  : $result;
     my $want   = $part ? $plain->[ $part eq 're' ? 0 : 1 ] : $plain;
     is pack( 'd', $out->{value} ), pack( 'd', $want ), "$label value bits";
     ok close_to( $out->{std_dev}, $sd ), "$label std_dev";
     my @g = split /,/xms, $gs;
     ok close_to( $out->{gradient}[$_], $g[$_] ), "$label gradient $_" for 0 .. $#g;
     my $exact = $api{$function}->( build( $function, map { rec( $_, 0 ) } @values ) );
-    is +( $part ? $exact->{$part} : $exact )->{std_dev}, 0, "$label exact input gives zero std_dev";
+    is + ( $part ? $exact->{$part} : $exact )->{std_dev}, 0,
+        "$label exact input gives zero std_dev";
     $checked++;
 }
 ok $checked >= 60, "rows checked: $checked";
 
 # Given plain numbers, when called, then the result is a plain number or pair (Plain Perl calls stay unchanged).
-is ref \fresnel_number( 0.5, 0.34 ), 'SCALAR', 'plain result is a scalar';
-is ref delany_bazley_impedance( 1000, 20000 ), 'ARRAY', 'plain complex result is a pair';
-like dies { fresnel_number( 0.5 ) }, qr/expects 2 arguments/xms, 'argument count error unchanged';
+is ref \fresnel_number( 0.5, 0.34 ),           'SCALAR', 'plain result is a scalar';
+is ref delany_bazley_impedance( 1000, 20000 ), 'ARRAY',  'plain complex result is a pair';
+like dies { fresnel_number(0.5) }, qr/expects 2 arguments/xms, 'argument count error unchanged';
 
 # Given invalid inputs, when called, then the error names the reason (Perl rejects invalid inputs).
 for my $bad ( -1, 9**9**9, -9**9**9, 9**9**9 / 9**9**9 ) {
@@ -97,7 +101,7 @@ isa_ok dies { divergence_between( rec( -1, 0.1 ), 10 ) },
     my @warnings;
     local $SIG{__WARN__} = sub { push @warnings, @_ };
     my $result = meteorological_correction( 2, rec( 2, 0.1 ), 1.5, rec( 35, 0.1 ) );
-    ok defined $result->{std_dev}, 'corner keeps std_dev';
+    ok defined $result->{std_dev},     'corner keeps std_dev';
     ok !exists $result->{unavailable}, 'no unavailable key for a corner';
 }
 

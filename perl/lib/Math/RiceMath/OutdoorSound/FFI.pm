@@ -65,8 +65,9 @@ my %propagators;
 # Bind one C propagate export: values, std_devs, correlation (null), outputs, gradient, detail.
 sub bind_propagate {
     my ($c_name) = @_;
-    return $propagators{$c_name} //= library()->function(
-        $c_name,
+    return $propagators{$c_name}
+        //= library()
+        ->function( $c_name,
         [ ('opaque') x 5, 'record(Math::RiceMath::OutdoorSound::FFI::Detail)*' ], 'sint32' );
 }
 
