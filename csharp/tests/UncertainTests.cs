@@ -19,6 +19,7 @@ internal static class UncertainTests
         Bits();
         Warnings();
         Errors();
+        ReadmeExample(root);
         Console.WriteLine("uncertain: checked");
     }
 
@@ -96,6 +97,32 @@ internal static class UncertainTests
         Program.Check(r.Warnings.Count > 0 && r.Warnings[0].Contains("near_limit") && r.Warnings[0].Contains("relative_humidity"),
             "near_limit warning names the input: " + text);
         Program.Check(text.Contains("near_limit", StringComparison.Ordinal) && double.IsFinite(r.Value), "ToString shows it");
+    }
+
+    // The program of the README section, run here; its output must equal the page.
+    private static string ReadmeProgram()
+    {
+        var writer = new StringWriter(CultureInfo.InvariantCulture);
+        double plain = OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 99.0, 101325.0);
+        writer.WriteLine($"Plain: {plain:F6} dB per metre");
+        var result = OutdoorSound.AttenuationCoefficient(Measured.Exact(1000.0), Measured.Exact(293.15),
+            new Measured(99.0, 2.0), Measured.Exact(101325.0));
+        writer.WriteLine($"Uncertain: {result.Value:F6} +/- {result.StdDev:F6} dB per metre");
+        foreach (string warning in result.Warnings)
+        {
+            writer.WriteLine(warning);
+        }
+
+        return writer.ToString().ReplaceLineEndings("\n");
+    }
+
+    private static void ReadmeExample(string root)
+    {
+        string readme = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
+        string actual = ReadmeProgram();
+        Console.WriteLine(actual);
+        Program.Check(readme.Contains("```text\n" + actual + "```", StringComparison.Ordinal),
+            "README uncertain output equals the program output");
     }
 
     private static void Errors()
