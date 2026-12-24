@@ -192,73 +192,82 @@ static int u_reference_run(HMODULE lib, const char *path)
     return failures + (checked == 74ul ? 0 : 1);
 }
 
+static int u_is_num(const XLOPER12 *cell) { return cell != NULL && cell->xltype == xltypeNum; }
+
+static int u_is_str(const XLOPER12 *cell, int want_empty)
+{
+    if (cell == NULL || cell->xltype != xltypeStr) { return 0; }
+    return (cell->val.str[0] == 0) == (want_empty != 0);
+}
+
+static int u_is_num_error(const XLOPER12 *res)
+{
+    return res != NULL && res->xltype == xltypeErr && res->val.err == xlerrNum;
+}
+
+static int u_is_complex_shape(const XLOPER12 *res)
+{
+    return res != NULL && res->xltype == xltypeMulti && res->val.array.rows == 2 && res->val.array.columns == 3;
+}
+
+/* Counts one failed check. */
+static int u_expect(int ok, const char *what, const char *name)
+{
+    if (ok) { return 0; }
+    fail(what, name);
+    return 1;
+}
+
+/* A standard deviation of 0 is an exact input: std_dev 0 and an empty note. */
+static int u_exact_check(HMODULE lib, const urow_t *row)
+{
+    double v[2] = {0.5, 0.25};
+    double none[2] = {0.0, 0.0};
+    FARPROC proc = GetProcAddress(lib, row->proc);
+    XLOPER12 *res = proc == NULL ? NULL : row->call(proc, v, none);
+    const XLOPER12 *sd = u_cell(res, 0u, 1u);
+    int failures = u_expect(u_is_num(sd) && replay_bits(sd->val.num) == replay_bits(0.0),
+                            "exact input does not give std_dev 0", row->excel);
+    failures += u_expect(u_is_str(u_cell(res, 0u, 2u), 1), "note of an exact input is not empty", row->excel);
+    return failures;
+}
+
+/* near_limit: 1 K with 0.6 K leaves the range; bad std_dev and bad value are #NUM!. */
+static int u_limit_check(HMODULE lib, const urow_t *row)
+{
+    double v1[1] = {1.0};
+    double s1[1] = {0.6};
+    FARPROC proc = GetProcAddress(lib, row->proc);
+    XLOPER12 *res = proc == NULL ? NULL : row->call(proc, v1, s1);
+    int failures = u_expect(u_is_num(u_cell(res, 0u, 0u)), "near_limit call gave no value", row->excel);
+    failures += u_expect(u_is_str(u_cell(res, 0u, 2u), 0), "near_limit call gave no note", row->excel);
+    s1[0] = -1.0;
+    v1[0] = 293.15;
+    res = proc == NULL ? NULL : row->call(proc, v1, s1);
+    failures += u_expect(u_is_num_error(res), "negative std_dev is not #NUM!", row->excel);
+    s1[0] = 0.0;
+    v1[0] = -5.0;
+    res = proc == NULL ? NULL : row->call(proc, v1, s1);
+    failures += u_expect(u_is_num_error(res), "value out of range is not #NUM!", row->excel);
+    return failures;
+}
+
 /* Registration, the empty standard deviation, notes and errors of single calls. */
 static int u_call_checks(HMODULE lib)
 {
-    int failures = 0;
     const urow_t *fresnel = u_find("fresnel_number", strlen("fresnel_number"));
     const urow_t *sat = u_find("saturation_pressure_ratio", strlen("saturation_pressure_ratio"));
     const urow_t *delany = u_find("delany_bazley_impedance", strlen("delany_bazley_impedance"));
+    double dv[2] = {1000.0, 1000000.0};
+    double ds[2] = {10.0, 10000.0};
     FARPROC proc;
-    const XLOPER12 *cell;
-    XLOPER12 *res;
-    double v[2] = {0.5, 0.25};
-    double none[2] = {0.0, 0.0};
-    double v1[1] = {1.0};
-    double s1[1] = {0.6};
+    int failures;
     if (fresnel == NULL || sat == NULL || delany == NULL) { return 1; }
-    /* A standard deviation of 0 is an exact input: std_dev 0 and an empty note. */
-    proc = GetProcAddress(lib, fresnel->proc);
-    res = proc == NULL ? NULL : fresnel->call(proc, v, none);
-    cell = u_cell(res, 0u, 1u);
-    if (cell == NULL || cell->xltype != xltypeNum || replay_bits(cell->val.num) != replay_bits(0.0)) {
-        fail("exact input does not give std_dev 0", fresnel->excel);
-        failures++;
-    }
-    cell = u_cell(res, 0u, 2u);
-    if (cell == NULL || cell->xltype != xltypeStr || cell->val.str[0] != 0) {
-        fail("note of an exact input is not empty", fresnel->excel);
-        failures++;
-    }
-    /* near_limit: 1 K with 0.6 K leaves the range: the result is given and the note is text. */
-    proc = GetProcAddress(lib, sat->proc);
-    res = proc == NULL ? NULL : sat->call(proc, v1, s1);
-    cell = u_cell(res, 0u, 0u);
-    if (cell == NULL || cell->xltype != xltypeNum) {
-        fail("near_limit call gave no value", sat->excel);
-        failures++;
-    }
-    cell = u_cell(res, 0u, 2u);
-    if (cell == NULL || cell->xltype != xltypeStr || cell->val.str[0] == 0) {
-        fail("near_limit call gave no note", sat->excel);
-        failures++;
-    }
-    /* A bad standard deviation and a bad value are the error of bad input. */
-    s1[0] = -1.0;
-    v1[0] = 293.15;
-    res = proc == NULL ? NULL : sat->call(proc, v1, s1);
-    if (res == NULL || res->xltype != xltypeErr || res->val.err != xlerrNum) {
-        fail("negative std_dev is not #NUM!", sat->excel);
-        failures++;
-    }
-    s1[0] = 0.0;
-    v1[0] = -5.0;
-    res = proc == NULL ? NULL : sat->call(proc, v1, s1);
-    if (res == NULL || res->xltype != xltypeErr || res->val.err != xlerrNum) {
-        fail("value out of range is not #NUM!", sat->excel);
-        failures++;
-    }
+    failures = u_exact_check(lib, fresnel) + u_limit_check(lib, sat);
     /* A complex result has two rows. */
-    {
-        double dv[2] = {1000.0, 1000000.0};
-        double ds[2] = {10.0, 10000.0};
-        proc = GetProcAddress(lib, delany->proc);
-        res = proc == NULL ? NULL : delany->call(proc, dv, ds);
-        if (res == NULL || res->xltype != xltypeMulti || res->val.array.rows != 2 || res->val.array.columns != 3) {
-            fail("complex result is not two rows of three cells", delany->excel);
-            failures++;
-        }
-    }
+    proc = GetProcAddress(lib, delany->proc);
+    failures += u_expect(proc != NULL && u_is_complex_shape(delany->call(proc, dv, ds)),
+                         "complex result is not two rows of three cells", delany->excel);
     return failures;
 }
 
