@@ -153,6 +153,7 @@ public static partial class OutdoorSound
             string text = Marshal.PtrToStringUTF8(Native.NoteText(note)) ?? string.Empty;
             if ((note & 0xFF) == 1)
             {
+                text = text.StartsWith("near_limit: ", StringComparison.Ordinal) ? text["near_limit: ".Length..] : text;
                 int at = (int)((note >> 8) & 0xFF);
                 string who = at >= 1 && at <= names.Length ? $" (input {names[at - 1]})" : string.Empty;
                 warnings.Add("near_limit" + who + ": " + text);
