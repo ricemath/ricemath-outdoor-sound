@@ -11,7 +11,7 @@ use Test2::V0;
 use Math::RiceMath::OutdoorSound qw(
     barrier_path_difference two_ray_excess_attenuation plane_wave_reflection_coefficient
     delany_bazley_impedance fresnel_number divergence_between kurze_anderson_attenuation
-    meteorological_correction receiver_level
+    receiver_level
 );
 my %api
     = map { $_ => Math::RiceMath::OutdoorSound->can($_) } @Math::RiceMath::OutdoorSound::EXPORT_OK;
@@ -105,7 +105,7 @@ isa_ok dies { divergence_between( rec( -1, 0.1 ), 10 ) },
 {
     my @warnings;
     local $SIG{__WARN__} = sub { push @warnings, @_ };
-    my $result = meteorological_correction( 2, rec( 2, 0.1 ), 1.5, rec( 35, 0.1 ) );
+    my $result = kurze_anderson_attenuation( rec( 0, 0.1 ) );
     ok defined $result->{std_dev},     'corner keeps std_dev';
     ok !exists $result->{unavailable}, 'no unavailable key for a corner';
     like "@warnings", qr/near_limit/xms, 'corner issues near_limit through carp';
