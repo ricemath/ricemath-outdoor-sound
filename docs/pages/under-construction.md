@@ -2,45 +2,12 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/cobol/README.md)
 
-<a id="go"></a>
-
-## Go
-
-Under construction.
-The package will let Go users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-The [Go user page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md) already shows every function.
-For now, you can also use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
-
-<a id="perl"></a>
-
-## Perl
-
-Under construction.
-The package will let Perl users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
-
 <a id="kotlin"></a>
 
 ## Kotlin
 
 Under construction.
 The package will let Kotlin users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
-
-<a id="matlab"></a>
-
-## MATLAB and Octave
-
-Under construction.
-The package will let MATLAB and Octave users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
-For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
-
-<a id="excel"></a>
-
-## Excel
-
-Under construction.
-The package will let Excel users estimate outdoor sound levels, air loss, ground effects, and barrier effects.
 For now, use the [Rust page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) or the [Python page](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md).
 
 <a id="php"></a>

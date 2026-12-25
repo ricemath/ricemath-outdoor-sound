@@ -9,7 +9,41 @@ Use Java 22 or later. No JNI or extra Java package is needed.
 
 ## Install and run
 
-Add the bundled jar from Maven Central (after the owner publishes this version):
+The package is not on Maven Central yet. Until then, build it from the source. Use a copy of the repository.
+For Linux:
+
+1. Install Rust and build the C library:
+
+   ```sh
+   cargo build --release -p ricemath-outdoor-sound-capi
+   ```
+
+2. Compile the Java classes:
+
+   ```sh
+   javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/outdoorsound/*.java
+   ```
+
+3. Make a jar:
+
+   ```sh
+   jar --create --file target/java/ricemath-outdoor-sound.jar -C target/java/classes .
+   ```
+
+4. Run your program with the jar on the class path. Set the system property `ricemath.outdoor-sound.lib` to the full path of the C library (or set the environment variable `RICEMATH_OUTDOOR_SOUND_LIB`):
+
+   ```sh
+   java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$PWD/target/release/libricemath_outdoor_sound_capi.so" -cp target/java/ricemath-outdoor-sound.jar:. YourProgram
+   ```
+
+To run the example of this page from the classes:
+
+```sh
+javac --release 22 -cp target/java/classes -d target/java/classes java/src/test/java/com/ricemath/outdoorsound/Example.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$PWD/target/release/libricemath_outdoor_sound_capi.so" -cp target/java/classes com.ricemath.outdoorsound.Example
+```
+
+When the package is on Maven Central, this command installs it:
 
 ```xml
 <dependency>
@@ -25,28 +59,10 @@ For Gradle:
 implementation 'com.ricemath:ricemath-outdoor-sound:0.1.2'
 ```
 
-Run with `--enable-native-access=ALL-UNNAMED`. The jar includes Linux x86_64 and aarch64,
+The jar from the package includes Linux x86_64 and aarch64,
 macOS x86_64 and aarch64, and Windows x86_64. No separate C installation is needed
 on these platforms. Windows aarch64 is not bundled.
-
-To compile from source instead:
-
-Get the Java source and C library for the same release from the
-[Java directory](https://github.com/ricemath/ricemath-outdoor-sound/tree/main/java).
-Compile the Java classes and use the C shared library for your operating system and processor.
-For Linux, with the C library in `target/release`:
-
-```sh
-javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/outdoorsound/*.java
-javac --release 22 -cp target/java/classes -d target/java/classes java/src/test/java/com/ricemath/outdoorsound/Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$PWD/target/release/libricemath_outdoor_sound_capi.so" -cp target/java/classes com.ricemath.outdoorsound.Example
-```
-
-To build the C library from source, install Rust and run:
-
-```sh
-cargo build --offline --locked --release -j 2 -p ricemath-outdoor-sound-capi
-```
+Run with `--enable-native-access=ALL-UNNAMED`.
 
 The loader checks, in order:
 
