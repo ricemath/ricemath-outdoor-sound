@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.util
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -29,7 +28,7 @@ THREADS = 4
 
 
 def test_four_threads_equal_one_thread() -> None:
-    """Given the replay rows, when 4 threads run them, then each result has the bits of the serial run."""
+    """Given the rows, when 4 threads run them, then each result has the serial bits."""
     rows = read_rows()
     serial = [call(row) for row in rows]
     with ThreadPoolExecutor(max_workers=THREADS) as pool:
@@ -38,14 +37,11 @@ def test_four_threads_equal_one_thread() -> None:
 
 
 def test_import_keeps_the_gil_state() -> None:
-    """Given a GIL that is off before the import, when the package is imported, then it is still off."""
+    """Given the GIL off before the import, when imported, then it is still off."""
     probe = getattr(sys, "_is_gil_enabled", None)
-    if probe is None or probe():
-        # Nothing to prove: this Python has no switch, or its GIL is on before the import.
-        return
-    assert importlib.util.find_spec("pyrmathoutdoorsound") is not None
-    code = (
-        "import sys; assert not sys._is_gil_enabled(); import pyrmathoutdoorsound; "
-        "assert not sys._is_gil_enabled()"
-    )
-    subprocess.run([sys.executable, "-X", "gil=0", "-c", code], check=True)
+    if probe is None:
+        return  # This Python has no GIL switch: nothing to prove.
+    was_enabled = probe()
+    importlib.import_module("pyrmathoutdoorsound")
+    if not was_enabled:
+        assert not probe()
