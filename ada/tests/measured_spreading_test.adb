@@ -2,6 +2,7 @@ with Ada.Command_Line;
 with Ada.Text_IO;
 with Fixtures;
 with Ricemath_Outdoor_Sound;
+with Ricemath_Outdoor_Sound.Barrier;
 with Ricemath_Outdoor_Sound.Spreading;
 
 --  Checks the measured overloads of the spreading functions against
@@ -11,6 +12,7 @@ with Ricemath_Outdoor_Sound.Spreading;
 procedure Measured_Spreading_Test with SPARK_Mode => Off is
    use Ricemath_Outdoor_Sound;
    package S is new Spreading (Long_Float, Double);
+   package B is new Barrier (Long_Float, Double);
    use S.U;
    Failures : Natural := 0;
 
@@ -83,10 +85,27 @@ procedure Measured_Spreading_Test with SPARK_Mode => Off is
             elsif Name = "line_source_level" then
                Seen := Seen + 1;
                Compare (Name, S.Line_Source_Level (M (1), M (2)), G, Sd);
+            elsif Name = "finite_line_source_level" then
+               Seen := Seen + 1;
+               Compare
+                 (Name, S.Finite_Line_Source_Level (M (1), M (2), M (3), M (4)),
+                  G, Sd);
+               Check
+                 (S.Finite_Line_Source_Level (M (1), M (2), M (3), M (4)).Value
+                  = S.Finite_Line_Source_Level
+                      (X (1), X (2), X (3), X (4)).Value,
+                  Name & " nominal bits");
+            elsif Name = "fresnel_number" then
+               Seen := Seen + 1;
+               Compare (Name, B.Fresnel_Number (M (1), M (2)), G, Sd);
+               Check
+                 (B.Fresnel_Number (M (1), M (2)).Value
+                  = B.Fresnel_Number (X (1), X (2)).Value,
+                  Name & " nominal bits");
             end if;
          end;
       end loop;
-      Check (Seen >= 9, "reference rows seen");
+      Check (Seen >= 15, "reference rows seen");
    end Reference;
 
    procedure Rules;

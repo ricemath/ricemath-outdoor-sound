@@ -117,4 +117,34 @@ package body Ricemath_Outdoor_Sound.Spreading is
           [1.0, -10.0 * Log10_E / Distance.Value],
           [0.0, 1.0],
           Correlation));
+   --  angle = atan2 (y, x), y = end - start, x = d + start end / d.
+   function Finite_Line_Source_Level
+     (Sound_Power_Level, Distance, Start, Endpoint : U.Measured;
+      Correlation                                  : U.Matrix :=
+        U.Identity (4)) return U.Measured_Result
+   is
+      D     : constant Real := Distance.Value;
+      A     : constant Real := Start.Value;
+      B     : constant Real := Endpoint.Value;
+      Y     : constant Real := B - A;
+      X     : constant Real := D + A * (B / D);
+      N2    : constant Real := X * X + Y * Y;
+      K     : constant Real := Real (10.0) * Log10_E;
+      Angle : constant Real := H.Atan2 (Y, X);
+      function Dangle (Dy, Dx : Real) return Real
+      is ((X * Dy - Y * Dx) / N2);
+   begin
+      return
+        U.Propagate
+          (Finite_Line_Source_Level
+             (Sound_Power_Level.Value, D, A, B),
+           [Sound_Power_Level, Distance, Start, Endpoint],
+           "sound_power_level,distance,start,end",
+           [1.0,
+            Dangle (0.0, 1.0 - A * B / (D * D)) * K / Angle - K / D,
+            Dangle (-1.0, B / D) * K / Angle,
+            Dangle (1.0, A / D) * K / Angle],
+           [0.0, 1.0, 0.0, 0.0],
+           Correlation);
+   end Finite_Line_Source_Level;
 end Ricemath_Outdoor_Sound.Spreading;
