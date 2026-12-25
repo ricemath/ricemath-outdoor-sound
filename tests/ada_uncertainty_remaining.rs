@@ -8,7 +8,12 @@ use std::process::Command;
 #[test]
 fn no_form_is_missing_without_a_reason() {
     let out = Command::new("python3")
-        .args(["-I", "tools/ada_uncertainty_coverage.py", "capi/include", "ada"])
+        .args([
+            "-I",
+            "tools/ada_uncertainty_coverage.py",
+            "capi/include",
+            "ada",
+        ])
         .output()
         .expect("python3 runs the inventory tool");
     assert!(out.status.success());
