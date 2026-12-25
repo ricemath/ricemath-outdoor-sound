@@ -143,7 +143,8 @@ import tempfile
 
 FIXED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
          "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "benches/", "tests/", "examples/")
+# benches/ is in the package: the Cargo.toml declares two benches, and the source package must parse it.
 # Extra paths of the Cargo.toml include list that a test or the build reads: none.
 EXTRA = ()
 # LICENSE-APACHE is allowed but not required: the crate is MIT only (owner 2026-12-06).
@@ -320,7 +321,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 
 step "Python: wheel (maturin, pyo3 abi3) build, install in a new venv, tests with the fixture replay"
-cmp LICENSE-MIT python/LICENSE-MIT
+cmp LICENSE-MIT python/LICENSE-PYTHON
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheel-run
 (cd python && maturin build --release --offline --locked $J --compatibility linux --quiet -o ../target/wheels)
@@ -338,6 +339,35 @@ cargo run --offline --locked $J --quiet --example validation_report -- --fixture
   RICEMATH_OUTDOOR_SOUND_RESULTS="$OLDPWD/target/wheel-run/fixture_results.tsv" \
   "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
   "$OLDPWD/python/tests")
+
+step "Python: source package (tarfile check, install with no built C library) and the free-threaded feature"
+python3 -I tools/gen_keep.py --check
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
+rm -rf target/sdist target/sdist-run
+mkdir -p target/sdist
+(cd python && maturin sdist --out ../target/sdist)
+python3 -I - target/sdist <<'PY_SDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"sdist: want exactly one .tar.gz, got {archives}")
+with tarfile.open(archives[0]) as archive:
+    names = [member.name.split("/", 1)[1] for member in archive.getmembers() if "/" in member.name]
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    raise SystemExit(f"sdist: built files in the source package: {bad}")
+want = ["Cargo.toml", "Cargo.lock", "LICENSE-MIT", "NOTICE", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+        "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs"]
+missing = [n for n in want if n not in names]
+if missing:
+    raise SystemExit(f"sdist: missing in the source package: {missing}")
+print("sdist: contents checked")
+PY_SDIST
+cargo run --offline --locked $J --quiet --example validation_report -- --fixture-results > target/sdist/fixture_results.tsv
+bash tools/python/sdist_install_check.sh target/sdist target/sdist/fixture_results.tsv
 
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=

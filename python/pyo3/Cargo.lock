@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-outdoor-sound",
+ "ricemath-outdoor-sound-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-outdoor-sound"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-outdoor-sound-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-outdoor-sound",
 ]
 
 [[package]]
