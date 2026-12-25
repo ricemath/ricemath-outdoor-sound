@@ -260,6 +260,25 @@ static int u_limit_check(HMODULE lib, const urow_t *row)
     return failures;
 }
 
+/* Seam case: kurze_anderson_attenuation at the corner N = 0 (docs/uncertainty-scope.md, not a jump). The value has
+ * the bits of the plain call and the std_dev is a finite number that is not negative. */
+static int u_seam_check(HMODULE lib, const urow_t *row)
+{
+    double v[1] = {0.0};
+    double s[1] = {0.1};
+    double plain = 0.0;
+    FARPROC proc = GetProcAddress(lib, row->proc);
+    const XLOPER12 *res = proc == NULL ? NULL : row->call(proc, v, s);
+    const XLOPER12 *value = u_cell(res, 0u, 0u);
+    const XLOPER12 *spread = u_cell(res, 0u, 1u);
+    int failures = u_expect(u_plain(lib, row, v, 0u, &plain), "seam: plain call failed", row->excel);
+    failures += u_expect(u_is_num(value) && replay_bits(value->val.num) == replay_bits(plain),
+                         "seam: value differs from the plain bits", row->excel);
+    failures += u_expect(u_is_num(spread) && spread->val.num >= 0.0 && spread->val.num < 1e300,
+                         "seam: std_dev is not a finite number >= 0", row->excel);
+    return failures;
+}
+
 /* Registration, the empty standard deviation, notes and errors of single calls. */
 static int u_call_checks(HMODULE lib)
 {
@@ -272,6 +291,10 @@ static int u_call_checks(HMODULE lib)
     int failures;
     if (fresnel == NULL || sat == NULL || delany == NULL) { return 1; }
     failures = u_exact_check(lib, fresnel) + u_limit_check(lib, sat);
+    {
+        const urow_t *kurze = u_find("kurze_anderson_attenuation", strlen("kurze_anderson_attenuation"));
+        failures += kurze == NULL ? 1 : u_seam_check(lib, kurze);
+    }
     /* A complex result has two rows. */
     proc = GetProcAddress(lib, delany->proc);
     failures += u_expect(proc != NULL && u_is_complex_shape(delany->call(proc, dv, ds)),
