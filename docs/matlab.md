@@ -51,8 +51,8 @@ This script has successful calls of several functions and one error.
 % Example calls of the outdoor sound functions.
 % Copyright (c) 2026 Kevin J. Rice
 
-loss = ricemath.outdoorsound.attenuation_coefficient(1000, 293.15, 50, 101325);
-fprintf('air absorption at 1 kHz: %.12g dB per metre\n', loss);
+vapour = ricemath.outdoorsound.molar_concentration_water_vapour(50, 293.15, 101325);
+fprintf('water vapour at 50 percent humidity: %.12g\n', vapour);
 
 level = ricemath.outdoorsound.point_source_level(100, 1, [10 20]);
 fprintf('point source at 10 m and 20 m: %.12g dB, %.12g dB\n', level);
@@ -64,7 +64,7 @@ fprintf('barrier: N = %.12g, %.12g dB\n', number, screen);
 ground = ricemath.outdoorsound.delany_bazley_impedance(500, 200000);
 fprintf('ground impedance: %.12g + %.12g i\n', ground.re, ground.im);
 
-[result, err] = ricemath.outdoorsound.saturation_pressure_ratio(-1);
+[result, err] = ricemath.outdoorsound.molar_concentration_water_vapour(-1, 293.15, 101325);
 fprintf('error: %s (result is empty: %d)\n', err.message, isempty(result));
 ```
 
@@ -72,11 +72,11 @@ It prints these lines.
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-air absorption at 1 kHz: 0.00466473187382 dB per metre
+water vapour at 50 percent humidity: 1.15303747988
 point source at 10 m and 20 m: 69.0079013598 dB, 62.9873014465 dB
 barrier: N = 4, 19.0031666389 dB
 ground impedance: 5.56699821661 + -6.09608136669 i
-error: invalid input temperature: must be greater than 0 (result is empty: 1)
+error: invalid input relative_humidity: must be in the stated closed range (result is empty: 1)
 ```
 
 ## Functions

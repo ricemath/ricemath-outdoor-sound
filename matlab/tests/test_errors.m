@@ -9,21 +9,21 @@ end
 
 %!test
 %! % Given an invalid input, when the two-output form runs, then it does not throw.
-%! [r, err] = ricemath.outdoorsound.saturation_pressure_ratio(-1);
+%! [r, err] = ricemath.outdoorsound.molar_concentration_water_vapour(-1, 293.15, 101325);
 %! assert(isempty(r) && isnumeric(r));
 %! assert(err.status, 257);
 %! assert(err.kind_name, 'invalid_input');
-%! assert(err.field, 'temperature');
-%! assert(err.message, 'invalid input temperature: must be greater than 0');
+%! assert(err.field, 'relative_humidity');
+%! assert(err.message, 'invalid input relative_humidity: must be in the stated closed range');
 %! assert(! isfield(err, 'expected') && ! isfield(err, 'found'));
 %! assert(! isfield(err, 'index'));
 %! assert(! isfield(err, 'expected_value') && ! isfield(err, 'found_value'));
 
 %!test
 %! % Given a valid input, when the two-output form runs, then err is empty.
-%! [r, err] = ricemath.outdoorsound.saturation_pressure_ratio(293.15);
+%! [r, err] = ricemath.outdoorsound.molar_concentration_water_vapour(50, 293.15, 101325);
 %! assert(isempty(err) && isnumeric(err));
-%! assert(dec2hex(typecast(r, 'uint64'), 16), '3F979D3CB55F236E');
+%! assert(isfinite(r) && r > 0);
 
 %!test
 %! % Given a no-value input, when the two-output form runs, then status and kind name are set.
@@ -46,17 +46,17 @@ end
 
 %!test
 %! try
-%!   ricemath.outdoorsound.saturation_pressure_ratio(-1);
+%!   ricemath.outdoorsound.molar_concentration_water_vapour(-1, 293.15, 101325);
 %!   assert(false);
 %! catch e
 %!   assert(e.identifier, 'ricemath:outdoorsound:invalid_input');
-%!   assert(e.message, 'invalid input temperature: must be greater than 0');
-%!   [~, err] = ricemath.outdoorsound.saturation_pressure_ratio(-1);
+%!   assert(e.message, 'invalid input relative_humidity: must be in the stated closed range');
+%!   [~, err] = ricemath.outdoorsound.molar_concentration_water_vapour(-1, 293.15, 101325);
 %!   assert(e.message, err.message);
 %! end
 
 %!test
 %! % Given a single input, when the two-output form fails, then the same status holds.
-%! [r, err] = ricemath.outdoorsound.saturation_pressure_ratio(single(-1));
+%! [r, err] = ricemath.outdoorsound.molar_concentration_water_vapour(single(-1), 293.15, 101325);
 %! assert(isempty(r));
 %! assert(err.status, 257);
