@@ -1,4 +1,4 @@
-"""Check that the output blocks of the Examples section of cobol/README.md equal the program output."""
+"""Check that the output blocks of the Examples section of cobol/README.md equal the output."""
 import re
 import sys
 from pathlib import Path
