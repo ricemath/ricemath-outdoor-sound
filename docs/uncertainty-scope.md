@@ -118,6 +118,16 @@ symmetric input spread is skewed (see the slopes).
 | `finite_line_source_level_u` | in scope | One `Measured` for each real input; the value has the bits of `finite_line_source_level`; warning near_limit: `distance > 0`; `end > start` (near_limit within 2 `std_dev` of `end = start`). No jump. |
 | `finite_line_source_level_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
 
+## Ada overloads
+
+Every in-scope function that has a `_u` or `_propagate` form in C has a same-name Ada overload that takes
+`Measured` inputs (`python3 -I tools/ada_uncertainty_coverage.py capi/include ada` prints no name). No function
+is without an Ada form. A function with a complex output (`delany_bazley_impedance`,
+`plane_wave_reflection_coefficient`) returns a `Complex_Measured_Result` with a `Re` and an `Im` part, each with a
+value, a `std_dev`, a gradient and a note. A complex input (the reflection coefficient of `two_ray_excess_attenuation`,
+the impedance of `plane_wave_reflection_coefficient`) is two `Measured` arguments (`_Re`, `_Im`).
+`ada/tests/measured_remaining_test.adb` replays `tests/data/uncertain_reference.tsv` through these overloads.
+
 ## Excel functions with `_U`
 
 Excel has no overloads: a cell holds one number. Each in-scope function that Excel has gets a second function with `_U` at the end of the name, in the add-in (`excel/`) and in the XLL (`excel-xll/`). The arguments are the inputs, then one standard deviation for each input. The result is a row of value, std_dev and note for each output. `receiver_level` and `a_weighted_level` take arrays and are not in scope. `tests/data/uncertain_reference.tsv` is replayed by `excel/tests/uncertain.test.ts` and by the XLL harness.

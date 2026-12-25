@@ -1,7 +1,11 @@
+with Ricemath_Outdoor_Sound.Uncertain;
+
 generic
    type Real is digits <>;
    with package API is new Numerics (Real);
 package Ricemath_Outdoor_Sound.Budget with SPARK_Mode => Off is
+   --  Measured overloads use inputs with a std_dev (package U).
+   package U is new Ricemath_Outdoor_Sound.Uncertain (Real, API);
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  L = Lw + Dc - sum (A), dB. All inputs finite; the list may be empty.
    --  Errors in order: sound_power_level, directivity_correction,
@@ -24,4 +28,15 @@ package Ricemath_Outdoor_Sound.Budget with SPARK_Mode => Off is
    --  Errors in order: mean_height < 0, distance <= 0.
    function Ground_Attenuation_Alternative
      (Mean_Height, Distance : Real) return API.Result;
+   --  Measured overloads. The value has the bits of the plain call.
+   --  Gradient order: the arguments. The seam rule applies at
+   --  distance = 10 (hs + hr) and at the clamp at 0.
+   function Meteorological_Correction
+     (C0, Source_Height, Receiver_Height, Distance : U.Measured;
+      Correlation                                  : U.Matrix :=
+        U.Identity (4)) return U.Measured_Result;
+   function Ground_Attenuation_Alternative
+     (Mean_Height, Distance : U.Measured;
+      Correlation           : U.Matrix := U.Identity (2))
+      return U.Measured_Result;
 end Ricemath_Outdoor_Sound.Budget;

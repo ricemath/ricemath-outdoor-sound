@@ -87,4 +87,140 @@ package body Ricemath_Outdoor_Sound.Ground is
       M := (1.0 + Wr) * (1.0 + Wr) + Wi * Wi;
       return Value (-10.0 * H.Log10 (M));
    end Two_Ray_Excess_Attenuation;
+
+   function Path_Length_Difference
+     (Source_Height, Receiver_Height, Distance : U.Measured;
+      Correlation                              : U.Matrix := U.Identity (3))
+      return U.Measured_Result
+   is
+      Hs : constant Real := Source_Height.Value;
+      Hr : constant Real := Receiver_Height.Value;
+      D  : constant Real := Distance.Value;
+      A  : constant Real := Hs - Hr;
+      B  : constant Real := Hs + Hr;
+      R1 : constant Real := H.Hypot (D, A);
+      R2 : constant Real := H.Hypot (D, B);
+      S  : constant Real := R1 + R2;
+      K  : constant Real := 4.0 * Hs * Hr / (S * S);
+   begin
+      return
+        U.Propagate
+          (Path_Length_Difference (Hs, Hr, D),
+           [Source_Height, Receiver_Height, Distance],
+           "source_height,receiver_height,distance",
+           [4.0 * Hr / S - K * (A / R1 + B / R2),
+            4.0 * Hs / S - K * (-A / R1 + B / R2),
+            -K * D * (1.0 / R1 + 1.0 / R2)],
+           [2.0, 2.0, 1.0],
+           Correlation);
+   end Path_Length_Difference;
+
+   function Specular_Cos_Angle
+     (Source_Height, Receiver_Height, Distance : U.Measured;
+      Correlation                              : U.Matrix := U.Identity (3))
+      return U.Measured_Result
+   is
+      Sum : constant Real := Source_Height.Value + Receiver_Height.Value;
+      D   : constant Real := Distance.Value;
+      R   : constant Real := H.Hypot (D, Sum);
+      R3  : constant Real := R * R * R;
+   begin
+      return
+        U.Propagate
+          (Specular_Cos_Angle (Source_Height.Value, Receiver_Height.Value, D),
+           [Source_Height, Receiver_Height, Distance],
+           "source_height,receiver_height,distance",
+           [D * D / R3, D * D / R3, -Sum * D / R3],
+           [2.0, 2.0, 1.0],
+           Correlation);
+   end Specular_Cos_Angle;
+
+   --  The derivative of the excess attenuation along the unit tangent of
+   --  input K; V holds the six values.
+   function Two_Ray_Dual (V : U.Real_Array; K : Natural) return Real;
+   function Two_Ray_Dual (V : U.Real_Array; K : Natural) return Real is
+      Hs    : constant Real := V (1);
+      Hr    : constant Real := V (2);
+      D     : constant Real := V (3);
+      Wn    : constant Real := V (4);
+      Qr    : constant Real := V (5);
+      Qi    : constant Real := V (6);
+      Dhs   : constant Real := (if K = 1 then 1.0 else 0.0);
+      Dhr   : constant Real := (if K = 2 then 1.0 else 0.0);
+      Dd    : constant Real := (if K = 3 then 1.0 else 0.0);
+      Dk    : constant Real := (if K = 4 then 1.0 else 0.0);
+      Dqr   : constant Real := (if K = 5 then 1.0 else 0.0);
+      Dqi   : constant Real := (if K = 6 then 1.0 else 0.0);
+      A     : constant Real := Hs - Hr;
+      B     : constant Real := Hs + Hr;
+      R1    : constant Real := H.Hypot (D, A);
+      R2    : constant Real := H.Hypot (D, B);
+      Dr1   : constant Real := (A * (Dhs - Dhr) + D * Dd) / R1;
+      Dr2   : constant Real := (B * (Dhs + Dhr) + D * Dd) / R2;
+      Rho   : constant Real := R1 / R2;
+      Drho  : constant Real := (Dr1 - Rho * Dr2) / R2;
+      Dlt   : constant Real := 4.0 * Hs * (Hr / (R1 + R2));
+      Phi   : constant Real := Wn * Dlt;
+      Slope : constant Real := Dlt * Dk + Wn * (Dr2 - Dr1);
+      C     : constant Real := H.Cos (Phi);
+      S     : constant Real := H.Sin (Phi);
+      Aa    : constant Real := Qr * C + Qi * S;
+      Bb    : constant Real := Qi * C - Qr * S;
+      Daa   : constant Real := C * Dqr + S * Dqi + Bb * Slope;
+      Dbb   : constant Real := C * Dqi - S * Dqr - Aa * Slope;
+      Wr    : constant Real := Rho * Aa;
+      Wi    : constant Real := Rho * Bb;
+      Dwr   : constant Real := Drho * Aa + Rho * Daa;
+      Dwi   : constant Real := Drho * Bb + Rho * Dbb;
+      M     : constant Real := (1.0 + Wr) * (1.0 + Wr) + Wi * Wi;
+   begin
+      return -(10.0 / H.Ln_10) * (2.0 * (1.0 + Wr) * Dwr + 2.0 * Wi * Dwi) / M;
+   end Two_Ray_Dual;
+
+   function Two_Ray_Excess_Attenuation
+     (Source_Height, Receiver_Height, Distance, Wavenumber : U.Measured;
+      Reflection_Re, Reflection_Im                         : U.Measured;
+      Correlation                                          : U.Matrix :=
+        U.Identity (6)) return U.Measured_Result
+   is
+      Plain  : constant Result :=
+        Two_Ray_Excess_Attenuation
+          (Source_Height.Value,
+           Receiver_Height.Value,
+           Distance.Value,
+           Wavenumber.Value,
+           (Reflection_Re.Value, Reflection_Im.Value));
+      Inputs : constant U.Measured_Array :=
+        [Source_Height,
+         Receiver_Height,
+         Distance,
+         Wavenumber,
+         Reflection_Re,
+         Reflection_Im];
+      Names  : constant String :=
+        "source_height,receiver_height,distance,wavenumber,"
+        & "reflection_re,reflection_im";
+      Limits : constant U.Real_Array := [2.0, 2.0, 1.0, 1.0, 0.0, 0.0];
+      Grad   : U.Real_Array (1 .. 6) := [others => 0.0];
+   begin
+      if Plain.Kind = Success
+        and then Correlation'Length (1) = 6
+        and then Correlation'Length (2) = 6
+      then
+         declare
+            V : constant U.Real_Array :=
+              [Source_Height.Value,
+               Receiver_Height.Value,
+               Distance.Value,
+               Wavenumber.Value,
+               Reflection_Re.Value,
+               Reflection_Im.Value];
+         begin
+            for K in 1 .. 6 loop
+               Grad (K) := Two_Ray_Dual (V, K);
+            end loop;
+         end;
+      end if;
+      return U.Propagate (Plain, Inputs, Names, Grad, Limits, Correlation);
+   end Two_Ray_Excess_Attenuation;
 end Ricemath_Outdoor_Sound.Ground;

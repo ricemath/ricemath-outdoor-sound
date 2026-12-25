@@ -30,9 +30,13 @@ def ada_names(ada_dir: str) -> set[str]:
         text = re.sub(
             r"--[^\n]*", "", path.read_text(encoding="utf-8", errors="replace")
         )
+        # A C name is the Ada package name (the file suffix) plus the
+        # function name, or the function name alone.
+        package = path.stem.rsplit("-", 1)[-1].lower()
         for m in ADA_FUNC.finditer(text):
             if "Measured" in m.group(2):
                 names.add(m.group(1).lower())
+                names.add(f"{package}_{m.group(1).lower()}")
     return names
 
 

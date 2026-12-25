@@ -73,4 +73,90 @@ package body Ricemath_Outdoor_Sound.Reflection is
       T := C * R + B;
       return Pair ((P * R + B) / T, (B * R - P) / T);
    end Plane_Wave_Reflection_Coefficient;
+
+   function Delany_Bazley_Impedance
+     (Frequency, Flow_Resistivity : U.Measured;
+      Correlation                 : U.Matrix := U.Identity (2))
+      return U.Complex_Measured_Result
+   is
+      Plain  : constant API.Complex_Result :=
+        Delany_Bazley_Impedance (Frequency.Value, Flow_Resistivity.Value);
+      Inputs : constant U.Measured_Array := [Frequency, Flow_Resistivity];
+      Names  : constant String := "frequency,flow_resistivity";
+      Limits : constant U.Real_Array := [1.0, 1.0];
+      X      : constant Real :=
+        1000.0 * (Frequency.Value / Flow_Resistivity.Value);
+      Pr     : constant Real :=
+        H.From_F64 (9.08) * H.Powf (X, H.From_F64 (-0.75));
+      Pi     : constant Real :=
+        -(H.From_F64 (11.9) * H.Powf (X, H.From_F64 (-0.73)));
+      F      : constant Real := Frequency.Value;
+      S      : constant Real := Flow_Resistivity.Value;
+   begin
+      return
+        U.Combine
+          (U.Propagate
+             (U.Part_Of (Plain, False),
+              Inputs,
+              Names,
+              [-0.75 * Pr / F, 0.75 * Pr / S],
+              Limits,
+              Correlation),
+           U.Propagate
+             (U.Part_Of (Plain, True),
+              Inputs,
+              Names,
+              [-0.73 * Pi / F, 0.73 * Pi / S],
+              Limits,
+              Correlation));
+   end Delany_Bazley_Impedance;
+
+   function Plane_Wave_Reflection_Coefficient
+     (Impedance_Re, Impedance_Im, Cos_Angle : U.Measured;
+      Correlation                           : U.Matrix := U.Identity (3))
+      return U.Complex_Measured_Result
+   is
+      Zr     : constant Real := Impedance_Re.Value;
+      Zi     : constant Real := Impedance_Im.Value;
+      A      : constant Real := Cos_Angle.Value;
+      Plain  : constant API.Complex_Result :=
+        Plane_Wave_Reflection_Coefficient ((Zr, Zi), A);
+      Inputs : constant U.Measured_Array :=
+        [Impedance_Re, Impedance_Im, Cos_Angle];
+      Names  : constant String := "impedance_re,impedance_im,cos_angle";
+      Limits : constant U.Real_Array := [2.0, 0.0, 8.0];
+      Dr     : constant Real := Zr * A + 1.0;
+      Di     : constant Real := Zi * A;
+      D2r    : constant Real := Dr * Dr - Di * Di;
+      D2i    : constant Real := 2.0 * Dr * Di;
+      N2     : constant Real := D2r * D2r + D2i * D2i;
+      Inv_R  : constant Real := 2.0 * D2r / N2;
+      Inv_I  : constant Real := -2.0 * D2i / N2;
+      Tr     : constant U.Real_Array := [A, 0.0, Zr];
+      Ti     : constant U.Real_Array := [0.0, A, Zi];
+      Gr, Gi : U.Real_Array (1 .. 3) := [others => 0.0];
+   begin
+      if Plain.Kind = Success then
+         for K in 1 .. 3 loop
+            Gr (K) := Tr (K) * Inv_R - Ti (K) * Inv_I;
+            Gi (K) := Tr (K) * Inv_I + Ti (K) * Inv_R;
+         end loop;
+      end if;
+      return
+        U.Combine
+          (U.Propagate
+             (U.Part_Of (Plain, False),
+              Inputs,
+              Names,
+              Gr,
+              Limits,
+              Correlation),
+           U.Propagate
+             (U.Part_Of (Plain, True),
+              Inputs,
+              Names,
+              Gi,
+              Limits,
+              Correlation));
+   end Plane_Wave_Reflection_Coefficient;
 end Ricemath_Outdoor_Sound.Reflection;
