@@ -50,6 +50,28 @@ procedure Measured_Spreading_Test with SPARK_Mode => Off is
       end if;
    end Compare;
 
+   procedure Compare_B
+     (Name : String;
+      Got  : B.U.Measured_Result;
+      G    : Fixtures.Fields.Vector;
+      Sd   : Long_Float);
+   procedure Compare_B
+     (Name : String;
+      Got  : B.U.Measured_Result;
+      G    : Fixtures.Fields.Vector;
+      Sd   : Long_Float) is
+   begin
+      Check (Got.Kind = Success, Name);
+      if Got.Kind = Success then
+         Check (Close (Got.Std_Dev, Sd), Name & " std_dev");
+         for I in 1 .. Got.Count loop
+            Check
+              (Close (Got.Gradient (I), Fixtures.Number (G (I))),
+               Name & " gradient");
+         end loop;
+      end if;
+   end Compare_B;
+
    procedure Reference;
    procedure Reference is
       T    : constant Fixtures.Table :=
@@ -67,6 +89,8 @@ procedure Measured_Spreading_Test with SPARK_Mode => Off is
               Fixtures.Split (Row (4), ',');
             Sd   : constant Long_Float := Fixtures.Number (Row (5));
             function M (K : Positive) return Measured
+            is ((Fixtures.Number (V (K)), Fixtures.Number (D (K))));
+            function MB (K : Positive) return B.U.Measured
             is ((Fixtures.Number (V (K)), Fixtures.Number (D (K))));
             function X (K : Positive) return Long_Float
             is (Fixtures.Number (V (K)));
@@ -88,18 +112,21 @@ procedure Measured_Spreading_Test with SPARK_Mode => Off is
             elsif Name = "finite_line_source_level" then
                Seen := Seen + 1;
                Compare
-                 (Name, S.Finite_Line_Source_Level (M (1), M (2), M (3), M (4)),
-                  G, Sd);
+                 (Name,
+                  S.Finite_Line_Source_Level (M (1), M (2), M (3), M (4)),
+                  G,
+                  Sd);
                Check
-                 (S.Finite_Line_Source_Level (M (1), M (2), M (3), M (4)).Value
+                 (S.Finite_Line_Source_Level
+                    (M (1), M (2), M (3), M (4)).Value
                   = S.Finite_Line_Source_Level
                       (X (1), X (2), X (3), X (4)).Value,
                   Name & " nominal bits");
             elsif Name = "fresnel_number" then
                Seen := Seen + 1;
-               Compare (Name, B.Fresnel_Number (M (1), M (2)), G, Sd);
+               Compare_B (Name, B.Fresnel_Number (MB (1), MB (2)), G, Sd);
                Check
-                 (B.Fresnel_Number (M (1), M (2)).Value
+                 (B.Fresnel_Number (MB (1), MB (2)).Value
                   = B.Fresnel_Number (X (1), X (2)).Value,
                   Name & " nominal bits");
             end if;
