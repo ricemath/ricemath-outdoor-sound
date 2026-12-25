@@ -119,7 +119,9 @@ pub fn meteorological_correction<T: Float>(
 ) -> Result<T, Error> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (c0, source_height, receiver_height, distance);
-    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
+    Err(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    })
 }
 
 /// Combines frequency-band levels into one level weighted for human hearing. Use it when the band levels and their A corrections are known.
@@ -233,7 +235,9 @@ pub fn meteorological_correction_propagate<T: Float + Copy>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (values, std_devs, correlation);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 /// Withdrawn: the only free source has an unclear copyright status; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -263,7 +267,9 @@ pub fn meteorological_correction_u<T: Float + Copy>(
 ) -> Result<Uncertain<T>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (c0, source_height, receiver_height, distance);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 /// Finds the alternative ground attenuation and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.

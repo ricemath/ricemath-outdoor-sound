@@ -56,7 +56,9 @@ fn molar<T: Float>(relative_humidity: T, temperature: T, pressure: T) -> T {
 pub fn saturation_pressure_ratio<T: Float>(temperature: T) -> Result<T, Error> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (temperature,);
-    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
+    Err(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    })
 }
 
 /// Finds the share of water vapour in air. Use it to prepare humidity for the gas relaxation calculations.
@@ -122,7 +124,9 @@ pub fn relaxation_frequency_oxygen<T: Float>(
 ) -> Result<T, Error> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (molar_concentration, pressure);
-    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
+    Err(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    })
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -153,7 +157,9 @@ pub fn relaxation_frequency_nitrogen<T: Float>(
 ) -> Result<T, Error> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (molar_concentration, temperature, pressure);
-    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
+    Err(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    })
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -186,12 +192,12 @@ pub fn attenuation_coefficient<T: Float>(
 ) -> Result<T, Error> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (frequency, temperature, relative_humidity, pressure);
-    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
+    Err(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    })
 }
 
-use crate::uncertain::{
-    Measured, PERCENT, POSITIVE, Propagated, Uncertain, UncertainError, run,
-};
+use crate::uncertain::{Measured, PERCENT, POSITIVE, Propagated, Uncertain, UncertainError, run};
 
 fn psat_d(t: f64) -> (f64, f64) {
     let x = libm::pow(TRIPLE_POINT_TEMPERATURE / t, 1.261);
@@ -234,7 +240,9 @@ pub fn saturation_pressure_ratio_propagate<T: Float + Copy>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (values, std_devs, correlation);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -261,7 +269,9 @@ pub fn saturation_pressure_ratio_u<T: Float + Copy>(
 ) -> Result<Uncertain<T>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (temperature,);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 /// Finds the molar concentration of water vapour and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
@@ -368,7 +378,9 @@ pub fn relaxation_frequency_oxygen_propagate<T: Float + Copy>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (values, std_devs, correlation);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -396,7 +408,9 @@ pub fn relaxation_frequency_oxygen_u<T: Float + Copy>(
 ) -> Result<Uncertain<T>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (molar_concentration, pressure);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -427,7 +441,9 @@ pub fn relaxation_frequency_nitrogen_propagate<T: Float + Copy>(
 ) -> Result<Propagated<T, 3>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (values, std_devs, correlation);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -456,7 +472,9 @@ pub fn relaxation_frequency_nitrogen_u<T: Float + Copy>(
 ) -> Result<Uncertain<T>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (molar_concentration, temperature, pressure);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -487,7 +505,9 @@ pub fn attenuation_coefficient_propagate<T: Float + Copy>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (values, std_devs, correlation);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -517,7 +537,9 @@ pub fn attenuation_coefficient_u<T: Float + Copy>(
 ) -> Result<Uncertain<T>, UncertainError> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (frequency, temperature, relative_humidity, pressure);
-    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
+    Err(UncertainError::Plain(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    }))
 }
 
 #[cfg(test)]
