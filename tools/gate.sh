@@ -143,7 +143,8 @@ import tempfile
 
 FIXED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
          "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "benches/", "tests/", "examples/")
+# benches/ is in the package: the Cargo.toml declares two benches, and the source package must parse it.
 # Extra paths of the Cargo.toml include list that a test or the build reads: none.
 EXTRA = ()
 # LICENSE-APACHE is allowed but not required: the crate is MIT only (owner 2026-12-06).
