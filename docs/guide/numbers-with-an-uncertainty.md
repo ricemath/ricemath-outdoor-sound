@@ -52,14 +52,18 @@ use ricemath_outdoor_sound::uncertain::Measured;
 
 fn main() {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let alpha = molar_concentration_water_vapour_u(m(50.0_f64, 2.0), m(293.15, 0.5), m(101_325.0, 0.0))
+    let alpha = molar_concentration_water_vapour_u(
+        m(50.0_f64, 2.0),
+        m(293.15, 0.5),
+        m(101_325.0, 0.0),
+    )
     .unwrap();
     println!("{:.5} +/- {:.5}", alpha.value, alpha.std_dev);
 }
 ```
 
 ```text
-0.00466 +/- 0.00008
+1.15304 +/- 0.05832
 ```
 
 ### Java
@@ -119,7 +123,11 @@ use ricemath_outdoor_sound::uncertain::Measured;
 
 fn main() {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let alpha = molar_concentration_water_vapour_u(m(99.0_f64, 2.0), m(293.15, 0.0), m(101_325.0, 0.0))
+    let alpha = molar_concentration_water_vapour_u(
+        m(99.0_f64, 2.0),
+        m(293.15, 0.0),
+        m(101_325.0, 0.0),
+    )
     .unwrap();
     println!("{:?}", alpha.warning.map(|w| w.to_string()));
 }

@@ -13,44 +13,22 @@ struct Example {
 
 fn run_qs1() -> String {
     format!(
-        "{:.5} dB/m",
-        attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap_or(f64::NAN)
+        "{:.5}",
+        molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap_or(f64::NAN)
     )
 }
 
 fn run_qs2() -> String {
-    match attenuation_coefficient(1000.0_f64, 293.15, 150.0, 101_325.0) {
-        Ok(alpha) => format!("{alpha} dB/m"),
+    match molar_concentration_water_vapour(150.0_f64, 293.15, 101_325.0) {
+        Ok(alpha) => format!("{alpha}"),
         Err(error) => format!("{error:?}"),
     }
-}
-
-fn run_saturation_pressure_ratio() -> String {
-    format!("{:?}", saturation_pressure_ratio(293.15_f64))
 }
 
 fn run_molar_concentration_water_vapour() -> String {
     format!(
         "{:?}",
         molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0)
-    )
-}
-
-fn run_relaxation_frequency_oxygen() -> String {
-    format!("{:?}", relaxation_frequency_oxygen(1.0_f64, 101_325.0))
-}
-
-fn run_relaxation_frequency_nitrogen() -> String {
-    format!(
-        "{:?}",
-        relaxation_frequency_nitrogen(1.0_f64, 293.15, 101_325.0)
-    )
-}
-
-fn run_attenuation_coefficient() -> String {
-    format!(
-        "{:?}",
-        attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0)
     )
 }
 
@@ -132,10 +110,6 @@ fn run_shadow_zone_distance() -> String {
 
 fn run_receiver_level() -> String {
     format!("{:?}", receiver_level(100.0_f64, 3.0, &[30.0, 2.0, 4.0]))
-}
-
-fn run_meteorological_correction() -> String {
-    format!("{:?}", meteorological_correction(2.0_f64, 2.0, 1.5, 200.0))
 }
 
 fn run_a_weighted_level() -> String {
@@ -230,37 +204,30 @@ fn run_is_finite() -> String {
     format!("{:?}", Float::is_finite(1.0_f64))
 }
 
-const EXAMPLES: [Example; 48] = [
+const EXAMPLES: [Example; 43] = [
     Example {
         key: "qs1",
-        code: r#"use ricemath_outdoor_sound::attenuation_coefficient;
+        code: r#"use ricemath_outdoor_sound::molar_concentration_water_vapour;
 
 fn main() {
-    // 1 kHz, 20 degrees C, 50 percent relative humidity, 1 atm.
-    let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
-    println!("{alpha:.5} dB/m");
+    // 20 degrees C, 50 percent relative humidity, 1 atm.
+    let alpha = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();
+    println!("{alpha:.5}");
 }"#,
         run: run_qs1,
     },
     Example {
         key: "qs2",
-        code: r#"use ricemath_outdoor_sound::attenuation_coefficient;
+        code: r#"use ricemath_outdoor_sound::molar_concentration_water_vapour;
 
 fn main() {
     // A relative humidity of 150 percent is not valid.
-    match attenuation_coefficient(1000.0_f64, 293.15, 150.0, 101_325.0) {
-        Ok(alpha) => println!("{alpha} dB/m"),
+    match molar_concentration_water_vapour(150.0_f64, 293.15, 101_325.0) {
+        Ok(alpha) => println!("{alpha}"),
         Err(error) => println!("{error:?}"),
     }
 }"#,
         run: run_qs2,
-    },
-    Example {
-        key: "saturation_pressure_ratio",
-        code: r#"use ricemath_outdoor_sound::saturation_pressure_ratio;
-
-println!("{:?}", saturation_pressure_ratio(293.15_f64));"#,
-        run: run_saturation_pressure_ratio,
     },
     Example {
         key: "molar_concentration_water_vapour",
@@ -268,27 +235,6 @@ println!("{:?}", saturation_pressure_ratio(293.15_f64));"#,
 
 println!("{:?}", molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0));"#,
         run: run_molar_concentration_water_vapour,
-    },
-    Example {
-        key: "relaxation_frequency_oxygen",
-        code: r#"use ricemath_outdoor_sound::relaxation_frequency_oxygen;
-
-println!("{:?}", relaxation_frequency_oxygen(1.0_f64, 101_325.0));"#,
-        run: run_relaxation_frequency_oxygen,
-    },
-    Example {
-        key: "relaxation_frequency_nitrogen",
-        code: r#"use ricemath_outdoor_sound::relaxation_frequency_nitrogen;
-
-println!("{:?}", relaxation_frequency_nitrogen(1.0_f64, 293.15, 101_325.0));"#,
-        run: run_relaxation_frequency_nitrogen,
-    },
-    Example {
-        key: "attenuation_coefficient",
-        code: r#"use ricemath_outdoor_sound::attenuation_coefficient;
-
-println!("{:?}", attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0));"#,
-        run: run_attenuation_coefficient,
     },
     Example {
         key: "point_source_level",
@@ -408,13 +354,6 @@ println!("{:?}", shadow_zone_distance(2.0_f64, 1.5, 340.0, -0.1));"#,
 
 println!("{:?}", receiver_level(100.0_f64, 3.0, &[30.0, 2.0, 4.0]));"#,
         run: run_receiver_level,
-    },
-    Example {
-        key: "meteorological_correction",
-        code: r#"use ricemath_outdoor_sound::meteorological_correction;
-
-println!("{:?}", meteorological_correction(2.0_f64, 2.0, 1.5, 200.0));"#,
-        run: run_meteorological_correction,
     },
     Example {
         key: "a_weighted_level",

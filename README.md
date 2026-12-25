@@ -58,13 +58,13 @@ cargo add ricemath-outdoor-sound --features simd
 
 ## Quick start
 
-This program gets a result. It finds how much air absorbs a 1 kHz tone, in decibels per metre:
+This program gets a result. It finds the molar concentration of water vapour in air, in percent:
 
 ```rust
 use ricemath_outdoor_sound::molar_concentration_water_vapour;
 
 fn main() {
-    // 1 kHz, 20 degrees C, 50 percent relative humidity, 1 atm.
+    // 20 degrees C, 50 percent relative humidity, 1 atm.
     let alpha = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();
     println!("{alpha:.5}");
 }
