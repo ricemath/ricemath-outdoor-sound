@@ -22,7 +22,7 @@ env:
   GIT_CONFIG_VALUE_0: "false"
   GIT_CONFIG_KEY_1: core.eol
   GIT_CONFIG_VALUE_1: lf
-  # python/LICENSE-MIT is a link to the licence of the repository root.
+  # python/LICENSE-PYTHON is a copy of the licence of the repository root (the gate compares them).
   GIT_CONFIG_KEY_2: core.symlinks
   GIT_CONFIG_VALUE_2: "true"
 
@@ -127,7 +127,7 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
-          cmp LICENSE-MIT python/LICENSE-MIT
+          cmp LICENSE-MIT python/LICENSE-PYTHON
           (cd python && python -m maturin sdist --out ../sdist-out)
           cargo run --release --locked --quiet --example "$LIB_REPLAY_EXAMPLE" -- --fixture-results > fixture_results.tsv
           CARGO_NET_OFFLINE=false bash tools/python/sdist_install_check.sh sdist-out fixture_results.tsv

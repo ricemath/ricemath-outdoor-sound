@@ -321,7 +321,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 
 step "Python: wheel (maturin, pyo3 abi3) build, install in a new venv, tests with the fixture replay"
-cmp LICENSE-MIT python/LICENSE-MIT
+cmp LICENSE-MIT python/LICENSE-PYTHON
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheel-run
 (cd python && maturin build --release --offline --locked $J --compatibility linux --quiet -o ../target/wheels)
