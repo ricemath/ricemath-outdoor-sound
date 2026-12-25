@@ -17,12 +17,11 @@ fn header_names(dir: &Path) -> BTreeSet<String> {
         if p.extension().is_some_and(|e| e == "h") {
             let text = fs::read_to_string(&p).unwrap();
             for tok in text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
-                let rest = match tok
+                let Some(rest) = tok
                     .strip_prefix("rm_outdoorsound_")
                     .or_else(|| tok.strip_prefix("rm_outdoor_sound_"))
-                {
-                    Some(r) => r,
-                    None => continue,
+                else {
+                    continue;
                 };
                 let rest = rest.strip_suffix("_f32").unwrap_or(rest);
                 for suffix in ["_u", "_propagate"] {
@@ -149,7 +148,6 @@ fn bad_exception_entry_fails_the_check() {
     ] {
         let msgs = check(&h, &x, &[(name, reason)]);
         assert!(msgs.iter().any(|m| m.contains(name)), "{name}: {msgs:?}");
-        assert!(!msgs.is_empty());
     }
     // A function with a form in excel-xll, listed with a good reason, still fails.
     let msgs = check(&h, &x, &[("ray_height", "technical reason")]);
