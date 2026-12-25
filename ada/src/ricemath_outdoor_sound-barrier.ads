@@ -1,7 +1,11 @@
+with Ricemath_Outdoor_Sound.Uncertain;
+
 generic
    type Real is digits <>;
    with package API is new Numerics (Real);
 package Ricemath_Outdoor_Sound.Barrier with SPARK_Mode => Off is
+   --  Measured overloads use inputs with a std_dev (package U).
+   package U is new Ricemath_Outdoor_Sound.Uncertain (Real, API);
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  z = +-(|SE|+|ER|-|SR|) over a thin edge, points (x, y), y up, in one
    --  length unit; + above the source-receiver line. Errors in order:
@@ -21,4 +25,10 @@ package Ricemath_Outdoor_Sound.Barrier with SPARK_Mode => Off is
    --  N finite and at least 0. Error: fresnel_number.
    function Kurze_Anderson_Attenuation
      (Fresnel_Number : Real) return API.Result;
+   --  Measured overload. The value has the bits of the plain call.
+   --  Gradient order: the arguments. Wavelength must be greater than 0.
+   function Fresnel_Number
+     (Path_Difference, Wavelength : U.Measured;
+      Correlation                 : U.Matrix := U.Identity (2))
+      return U.Measured_Result;
 end Ricemath_Outdoor_Sound.Barrier;
