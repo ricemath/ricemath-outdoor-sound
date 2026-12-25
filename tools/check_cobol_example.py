@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the output blocks of the Examples section of cobol/README.md equal the program output."""
 import re
 import sys
