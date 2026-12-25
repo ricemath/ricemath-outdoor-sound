@@ -19,8 +19,7 @@ def c_names(header_dir: str) -> set[str]:
     names = set()
     for path in sorted(pathlib.Path(header_dir).glob("*.h")):
         text = path.read_text(encoding="utf-8", errors="replace")
-        for m in C_FORM.finditer(text):
-            names.add(m.group(1))
+        names.update(m.group(1) for m in C_FORM.finditer(text))
     return names
 
 
