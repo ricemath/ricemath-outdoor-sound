@@ -58,7 +58,7 @@ def test_licence_is_mit_only() -> None:
     """Given the metadata of the wheel, when read, then the licence is MIT and no other."""
     metadata = importlib.metadata.metadata(PACKAGE)
     assert metadata["License-Expression"] == "MIT"
-    assert metadata.get_all("License-File") == ["LICENSE-MIT"]
+    assert metadata.get_all("License-File") == ["LICENSE-PYTHON"]
     with zipfile.ZipFile(wheel_file()) as wheel:
         licences = [name for name in wheel.namelist() if "LICENSE" in name]
         assert len(licences) == 1, licences
