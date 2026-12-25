@@ -2,6 +2,8 @@
 //! The header gives the names at run time; `excel-xll/src/udf_u_list.h` gives the forms.
 //! The paths are arguments of `check`, so a scenario can use a temporary copy.
 
+mod tool_present;
+
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -177,7 +179,11 @@ fn user_page_shows_the_uncertain_functions() {
 
 /// Scenario: Generated files are current.
 #[test]
+#[cfg(unix)]
 fn generated_files_are_current() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/gen_xll_uncertain.py", "--check"])
         .output()

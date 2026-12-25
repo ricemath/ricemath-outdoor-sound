@@ -3,6 +3,8 @@
 //! prints no name (every function with a `_u` or `_propagate` form in C has a Measured overload
 //! in Ada).
 
+#![cfg(unix)]
+
 mod tool_present;
 
 use std::process::Command;

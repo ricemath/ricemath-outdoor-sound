@@ -12,6 +12,8 @@
 //! test reads it, Then each function is on the page and the example program of the page, with
 //! one plain call and one call with an uncertainty, builds and prints the output of the page.
 
+mod tool_present;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -19,8 +21,10 @@ use std::process::Command;
 /// Functions that cannot have an Ada form, each with its reason (docs/uncertainty-scope.md).
 /// Empty: `receiver_level` and `a_weighted_level` take arrays and have no uncertainty form in C,
 /// so they are not in the header inventory; every function of the inventory has an Ada form.
+#[cfg(unix)]
 const REASONED: &[(&str, &str)] = &[];
 
+#[cfg(unix)]
 fn tool(extra: &[&str]) -> Vec<String> {
     let out = Command::new("python3")
         .arg("-I")
@@ -36,6 +40,7 @@ fn tool(extra: &[&str]) -> Vec<String> {
 }
 
 /// The check of the gate. `missing` is the tool output, `all` the names in the C header.
+#[cfg(unix)]
 fn verdict(missing: &[String], all: &[String], list: &[(&str, &str)]) -> Result<(), String> {
     let mut errors = Vec::new();
     for (name, reason) in list {
@@ -71,7 +76,11 @@ fn temp_dir(name: &str) -> PathBuf {
 }
 
 #[test]
+#[cfg(unix)]
 fn each_c_uncertainty_form_has_an_ada_form() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let missing = tool(&["capi/include", "ada"]);
     let all = tool(&["--all", "capi/include", "ada"]);
     assert!(all.len() >= 23, "the inventory is too short: {all:?}");
@@ -82,7 +91,11 @@ fn each_c_uncertainty_form_has_an_ada_form() {
 }
 
 #[test]
+#[cfg(unix)]
 fn a_removed_form_fails_the_check() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let dir = temp_dir("ada-removed-form");
     let copy = dir.join("ada");
     fs::create_dir_all(&copy).unwrap();
@@ -110,7 +123,11 @@ fn a_removed_form_fails_the_check() {
 }
 
 #[test]
+#[cfg(unix)]
 fn a_bad_exception_entry_fails_the_check() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let all = tool(&["--all", "capi/include", "ada"]);
     let first = all[0].as_str();
     let cases: [(&[(&str, &str)], &str); 4] = [
@@ -126,6 +143,7 @@ fn a_bad_exception_entry_fails_the_check() {
 }
 
 /// The CamelCase Ada names that a C base name can have.
+#[cfg(unix)]
 fn ada_candidates(name: &str) -> Vec<String> {
     let camel = |s: &str| {
         s.split('_')
@@ -145,7 +163,11 @@ fn page() -> String {
 }
 
 #[test]
+#[cfg(unix)]
 fn the_user_page_shows_the_functions() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let text = page();
     let start = text.find("## Uncertain numbers").expect("section");
     let end = start + text[start..].find("## Functions").unwrap();
@@ -170,7 +192,7 @@ fn the_page_example_equals_the_program_and_runs() {
     let marker = "<!-- expected output of ada/examples/example_main.adb -->\n\n```text\n";
     let from = text.find(marker).expect("expected output") + marker.len();
     let expected = &text[from..from + text[from..].find("```").unwrap()];
-    if Command::new("gprbuild").arg("--version").output().is_err() {
+    if !tool_present::tool_present("gprbuild", "--version") {
         eprintln!("gprbuild is missing: the example is not built here");
         return;
     }
