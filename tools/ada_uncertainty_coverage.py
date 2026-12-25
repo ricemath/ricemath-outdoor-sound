@@ -49,7 +49,7 @@ def missing(header_dir: str, ada_dir: str) -> list[str]:
 def main(argv: list[str]) -> int:
     """Print the missing names."""
     args = [a for a in argv[1:] if a != "--all"]
-    header_dir = args[0] if len(args) > 0 else "capi/include"
+    header_dir = args[0] if args else "capi/include"
     ada_dir = args[1] if len(args) > 1 else "ada"
     names = (
         sorted(c_names(header_dir)) if "--all" in argv else missing(header_dir, ada_dir)
