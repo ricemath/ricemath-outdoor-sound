@@ -38,18 +38,74 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
    function Close (X, Y : Long_Float) return Boolean
    is (abs (X - Y) <= 1.0E-9 * (1.0 + abs Y));
 
+   type Vec is array (Positive range <>) of Long_Float;
+   function To_Vec (X : A.U.Real_Array) return Vec;
+   function To_Vec (X : A.U.Real_Array) return Vec is
+      Out_V : Vec (1 .. X'Length);
+   begin
+      for I in Out_V'Range loop
+         Out_V (I) := X (X'First + I - 1);
+      end loop;
+      return Out_V;
+   end To_Vec;
+   function To_Vec (X : B.U.Real_Array) return Vec;
+   function To_Vec (X : B.U.Real_Array) return Vec is
+      Out_V : Vec (1 .. X'Length);
+   begin
+      for I in Out_V'Range loop
+         Out_V (I) := X (X'First + I - 1);
+      end loop;
+      return Out_V;
+   end To_Vec;
+   function To_Vec (X : G.U.Real_Array) return Vec;
+   function To_Vec (X : G.U.Real_Array) return Vec is
+      Out_V : Vec (1 .. X'Length);
+   begin
+      for I in Out_V'Range loop
+         Out_V (I) := X (X'First + I - 1);
+      end loop;
+      return Out_V;
+   end To_Vec;
+   function To_Vec (X : T.U.Real_Array) return Vec;
+   function To_Vec (X : T.U.Real_Array) return Vec is
+      Out_V : Vec (1 .. X'Length);
+   begin
+      for I in Out_V'Range loop
+         Out_V (I) := X (X'First + I - 1);
+      end loop;
+      return Out_V;
+   end To_Vec;
+   function To_Vec (X : R.U.Real_Array) return Vec;
+   function To_Vec (X : R.U.Real_Array) return Vec is
+      Out_V : Vec (1 .. X'Length);
+   begin
+      for I in Out_V'Range loop
+         Out_V (I) := X (X'First + I - 1);
+      end loop;
+      return Out_V;
+   end To_Vec;
+   function To_Vec (X : F.U.Real_Array) return Vec;
+   function To_Vec (X : F.U.Real_Array) return Vec is
+      Out_V : Vec (1 .. X'Length);
+   begin
+      for I in Out_V'Range loop
+         Out_V (I) := X (X'First + I - 1);
+      end loop;
+      return Out_V;
+   end To_Vec;
+
    procedure Compare
      (Name : String;
       Ok   : Boolean;
       Std  : Long_Float;
-      Grad : A.U.Real_Array;
+      Grad : Vec;
       Row  : Fixtures.Fields.Vector;
       Sd   : Long_Float);
    procedure Compare
      (Name : String;
       Ok   : Boolean;
       Std  : Long_Float;
-      Grad : A.U.Real_Array;
+      Grad : Vec;
       Row  : Fixtures.Fields.Vector;
       Sd   : Long_Float) is
    begin
@@ -103,7 +159,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     A.Attenuation_Coefficient (MA (1), MA (2), MA (3), MA (4));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -117,7 +173,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     B.Attenuation (MB (1), MB (2), MB (3), MB (4), MB (5));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -132,7 +188,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                       (MB (1), MB (2), MB (3), MB (4), MB (5), MB (6));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -144,10 +200,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
             elsif Name = "meteorological_correction" then
                declare
                   Res : constant G.U.Measured_Result :=
-                    G.Meteorological_Correction (MG (1), MG (2), MG (3), MG (4));
+                    G.Meteorological_Correction
+                      (MG (1), MG (2), MG (3), MG (4));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -161,7 +218,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     G.Ground_Attenuation_Alternative (MG (1), MG (2));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -175,7 +232,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                       (MT (1), MT (2), MT (3), MT (4), MT (5), MT (6));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -190,7 +247,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     F.Ray_Radius_Of_Curvature (MF (1), MF (2), MF (3));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -203,7 +260,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     F.Ray_Height (MF (1), MF (2), MF (3), MF (4));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -216,7 +273,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     F.Shadow_Zone_Distance (MF (1), MF (2), MF (3), MF (4));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -236,7 +293,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                   if Res.Kind = Success then
                      if Re then
                         Compare
-                          (Name, True, Res.Re.Std_Dev, Res.Re.Gradient, Gr,
+                          (Name, True, Res.Re.Std_Dev, To_Vec (Res.Re.Gradient), Gr,
                            Sd);
                         Check
                           (Res.Re.Value
@@ -244,7 +301,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                            Name & " bits");
                      else
                         Compare
-                          (Name, True, Res.Im.Std_Dev, Res.Im.Gradient, Gr,
+                          (Name, True, Res.Im.Std_Dev, To_Vec (Res.Im.Gradient), Gr,
                            Sd);
                         Check
                           (Res.Im.Value
@@ -269,12 +326,12 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                   if Res.Kind = Success then
                      if Re then
                         Compare
-                          (Name, True, Res.Re.Std_Dev, Res.Re.Gradient, Gr,
+                          (Name, True, Res.Re.Std_Dev, To_Vec (Res.Re.Gradient), Gr,
                            Sd);
                         Check (Res.Re.Value = Plain.Value.Re, Name & " bits");
                      else
                         Compare
-                          (Name, True, Res.Im.Std_Dev, Res.Im.Gradient, Gr,
+                          (Name, True, Res.Im.Std_Dev, To_Vec (Res.Im.Gradient), Gr,
                            Sd);
                         Check (Res.Im.Value = Plain.Value.Im, Name & " bits");
                      end if;
