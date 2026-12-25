@@ -138,7 +138,8 @@ package body Ricemath_Outdoor_Sound.Barrier is
           [Path_Difference, Wavelength],
           "path_difference,wavelength",
           [2.0 / Wavelength.Value,
-           -2.0 * Path_Difference.Value
+           -2.0
+           * Path_Difference.Value
            / (Wavelength.Value * Wavelength.Value)],
           [0.0, 1.0],
           Correlation));

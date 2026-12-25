@@ -136,8 +136,7 @@ package body Ricemath_Outdoor_Sound.Spreading is
    begin
       return
         U.Propagate
-          (Finite_Line_Source_Level
-             (Sound_Power_Level.Value, D, A, B),
+          (Finite_Line_Source_Level (Sound_Power_Level.Value, D, A, B),
            [Sound_Power_Level, Distance, Start, Endpoint],
            "sound_power_level,distance,start,end",
            [1.0,
