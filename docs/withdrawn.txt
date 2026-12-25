@@ -1,0 +1,15 @@
+attenuation_coefficient	a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+attenuation_coefficient_propagate	depends on attenuation_coefficient: a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+attenuation_coefficient_u	depends on attenuation_coefficient: a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+meteorological_correction	the only free source has an unclear copyright status
+meteorological_correction_propagate	depends on meteorological_correction: the only free source has an unclear copyright status
+meteorological_correction_u	depends on meteorological_correction: the only free source has an unclear copyright status
+relaxation_frequency_nitrogen	a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+relaxation_frequency_nitrogen_propagate	depends on relaxation_frequency_nitrogen: a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+relaxation_frequency_nitrogen_u	depends on relaxation_frequency_nitrogen: a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+relaxation_frequency_oxygen	a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+relaxation_frequency_oxygen_propagate	depends on relaxation_frequency_oxygen: a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+relaxation_frequency_oxygen_u	depends on relaxation_frequency_oxygen: a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+saturation_pressure_ratio	a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+saturation_pressure_ratio_propagate	depends on saturation_pressure_ratio: a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
+saturation_pressure_ratio_u	depends on saturation_pressure_ratio: a paid standard fitted the numbers; the free reports repeat them and the original papers were not read
