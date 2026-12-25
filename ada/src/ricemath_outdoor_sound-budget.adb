@@ -139,4 +139,85 @@ package body Ricemath_Outdoor_Sound.Budget is
         - ((2.0 * Mean_Height) / Distance) * (17.0 + 300.0 / Distance);
       return Value (if G > 0.0 then G else 0.0);
    end Ground_Attenuation_Alternative;
+
+   function Meteorological_Correction
+     (C0, Source_Height, Receiver_Height, Distance : U.Measured;
+      Correlation                                  : U.Matrix :=
+        U.Identity (4)) return U.Measured_Result
+   is
+      Plain  : constant API.Result :=
+        Meteorological_Correction
+          (C0.Value, Source_Height.Value, Receiver_Height.Value,
+           Distance.Value);
+      Inputs : constant U.Measured_Array :=
+        [C0, Source_Height, Receiver_Height, Distance];
+      Names  : constant String := "c0,source_height,receiver_height,distance";
+      Limits : constant U.Real_Array := [2.0, 2.0, 2.0, 1.0];
+      Grad   : U.Real_Array (1 .. 4) := [others => 0.0];
+      Seam   : Natural;
+      Failed : Boolean;
+   begin
+      if Plain.Kind /= Success or else Correlation'Length (1) /= 4
+        or else Correlation'Length (2) /= 4
+      then
+         return U.Propagate (Plain, Inputs, Names, Grad, Limits, Correlation);
+      end if;
+      declare
+         D     : constant Real := Distance.Value;
+         Cc    : constant Real := C0.Value;
+         M     : constant Real :=
+           10.0 * (Source_Height.Value + Receiver_Height.Value);
+         Right : constant U.Real_Array :=
+           [1.0 - M / D, -10.0 * Cc / D, -10.0 * Cc / D, Cc * M / (D * D)];
+      begin
+         U.Corner
+           (Inputs, Correlation, [others => 0.0], Right, D > M, D - M,
+            [0.0, -10.0, -10.0, 1.0], 0.0, Grad, Seam, Failed);
+         if Failed then
+            return U.Unavailable ("the value jumps at the seam");
+         end if;
+         return
+           U.Propagate
+             (Plain, Inputs, Names, Grad, Limits, Correlation, Seam);
+      end;
+   end Meteorological_Correction;
+
+   function Ground_Attenuation_Alternative
+     (Mean_Height, Distance : U.Measured;
+      Correlation           : U.Matrix := U.Identity (2))
+      return U.Measured_Result
+   is
+      Plain  : constant API.Result :=
+        Ground_Attenuation_Alternative (Mean_Height.Value, Distance.Value);
+      Inputs : constant U.Measured_Array := [Mean_Height, Distance];
+      Names  : constant String := "mean_height,distance";
+      Limits : constant U.Real_Array := [2.0, 1.0];
+      Grad   : U.Real_Array (1 .. 2) := [others => 0.0];
+      Seam   : Natural;
+      Failed : Boolean;
+   begin
+      if Plain.Kind /= Success or else Correlation'Length (1) /= 2
+        or else Correlation'Length (2) /= 2
+      then
+         return U.Propagate (Plain, Inputs, Names, Grad, Limits, Correlation);
+      end if;
+      declare
+         Hm : constant Real := Mean_Height.Value;
+         D  : constant Real := Distance.Value;
+         G  : constant Real := 4.8 - ((2.0 * Hm) / D) * (17.0 + 300.0 / D);
+         Gr : constant U.Real_Array :=
+           [-(2.0 / D) * (17.0 + 300.0 / D),
+            34.0 * Hm / (D * D) + 1200.0 * Hm / (D * D * D)];
+      begin
+         U.Corner
+           (Inputs, Correlation, [others => 0.0], Gr, G > 0.0, G, Gr, 0.0,
+            Grad, Seam, Failed);
+         if Failed then
+            return U.Unavailable ("the value jumps at the seam");
+         end if;
+         return
+           U.Propagate
+             (Plain, Inputs, Names, Grad, Limits, Correlation, Seam);
+      end;
+   end Ground_Attenuation_Alternative;
 end Ricemath_Outdoor_Sound.Budget;
