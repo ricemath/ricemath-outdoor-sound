@@ -18,6 +18,11 @@ from pyrmathoutdoorsound._uncertain import unavailable
 
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "tests" / "data" / "uncertain_reference.tsv"
+WITHDRAWN = {
+    line.split("\t")[0]
+    for line in (ROOT / "docs" / "withdrawn.txt").read_text(encoding="utf-8").splitlines()
+    if line.strip()
+}
 _SD: dict[int, float] = {}
 _COUNT = iter(range(10**9))
 
@@ -91,6 +96,8 @@ def reference_rows() -> list[tuple[str, list[float], list[float], list[float], f
         if line.startswith("#") or not line.strip():
             continue
         name, values, sds, grad, sd = line.split("\t")
+        if name in WITHDRAWN:
+            continue  # withdrawn: docs/WITHDRAWN.md
         rows.append(
             (
                 name,
