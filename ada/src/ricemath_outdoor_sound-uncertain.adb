@@ -64,6 +64,8 @@ package body Ricemath_Outdoor_Sound.Uncertain is
        then Low <= -H.Pi * 0.5 or else High >= H.Pi * 0.5
        elsif Code = 7.0
        then High >= 0.0
+       elsif Code = 8.0
+       then Low < 0.0 or else High > 1.0
        else False);
 
    function Failure (R : API.Result) return Measured_Result
@@ -92,6 +94,60 @@ package body Ricemath_Outdoor_Sound.Uncertain is
 
    function Invalid_Result (Name, Reason : String) return Measured_Result
    is (Failure (API.Invalid (Name, Reason)));
+
+   function Part_Of (R : API.Complex_Result; Imag : Boolean) return API.Result
+   is
+   begin
+      case R.Kind is
+         when Success =>
+            return (Success, 0, 0, (if Imag then R.Value.Im else R.Value.Re));
+
+         when Invalid_Input =>
+            return
+              (Invalid_Input,
+               R.Name_Length,
+               R.Reason_Length,
+               (Invalid_Input,
+                R.Name_Length,
+                R.Reason_Length,
+                R.Fault.Reason,
+                R.Fault.Name));
+
+         when No_Value =>
+            return
+              (No_Value,
+               0,
+               R.Reason_Length,
+               (No_Value, 0, R.Reason_Length, R.Fault.Reason));
+      end case;
+   end Part_Of;
+
+   function Combine (Re, Im : Measured_Result) return Complex_Measured_Result
+   is
+      Bad : constant Measured_Result := (if Re.Kind /= Success then Re else Im);
+   begin
+      case Bad.Kind is
+         when Success =>
+            return
+              (Success,
+               Re.Count,
+               0,
+               0,
+               (Re.Count, Re.Value, Re.Std_Dev, Re.Gradient, Re.Remark),
+               (Re.Count, Im.Value, Im.Std_Dev, Im.Gradient, Im.Remark));
+
+         when Invalid_Input =>
+            return
+              (Invalid_Input,
+               0,
+               Bad.Name_Length,
+               Bad.Reason_Length,
+               Bad.Fault);
+
+         when No_Value =>
+            return (No_Value, 0, 0, Bad.Reason_Length, Bad.Fault);
+      end case;
+   end Combine;
 
    function Std
      (Grad : Real_Array; Inputs : Measured_Array; Correlation : Matrix)

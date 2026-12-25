@@ -48,6 +48,7 @@ package Ricemath_Outdoor_Sound.Uncertain with SPARK_Mode => Off is
    --  5 = at least 0 with a seam at 0 (also near_limit when the value is
    --  within 2 std_dev of 0, ends included).
    --  6 = in the open range (-pi/2, pi/2), 7 = below 0 (open), 0 = free.
+   --  8 = in [0, 1].
    --  Variance = sum g(i) g(j) r(i,j) s(i) s(j); r is the identity by default.
    function Propagate
      (Nominal       : API.Result;
@@ -65,6 +66,33 @@ package Ricemath_Outdoor_Sound.Uncertain with SPARK_Mode => Off is
        and then Inputs'Length <= Max_Inputs
        and then Grad'Length = Inputs'Length
        and then Positive_Only'Length = Inputs'Length;
+   --  A complex output has a real and an imaginary part; each has a value,
+   --  a std_dev, a gradient (same inputs) and a note.
+   type Part (Count : Natural) is record
+      Value    : Real;
+      Std_Dev  : Real;
+      Gradient : Real_Array (1 .. Count);
+      Remark   : Note;
+   end record;
+   type Complex_Measured_Result
+     (Kind          : Status_Kind;
+      Count         : Natural;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
+   is record
+      case Kind is
+         when Success =>
+            Re : Part (Count);
+            Im : Part (Count);
+
+         when Invalid_Input | No_Value =>
+            Fault : Status (Kind, Name_Length, Reason_Length);
+      end case;
+   end record;
+   --  Join the results of the two parts; the first failure wins.
+   function Combine (Re, Im : Measured_Result) return Complex_Measured_Result;
+   --  The real or imaginary part of a plain complex result, as a result.
+   function Part_Of (R : API.Complex_Result; Imag : Boolean) return API.Result;
    --  Seam_Input > 0 names the input that is near a seam; it gives the note
    --  when no input is near a limit.
    --  Std is the std_dev of the linear form with gradient Grad.
