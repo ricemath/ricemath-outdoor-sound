@@ -251,6 +251,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "withdrawn functions: docs/withdrawn.txt matches src/ (standard-library check)"
+python3 -I tools/check_withdrawn.py --self-test
+python3 -I tools/check_withdrawn.py
+
 step "shared user pages and page-check regression tests"
 python3 -I tools/check_pages.py
 python3 -I tools/check_pages.py --self-test

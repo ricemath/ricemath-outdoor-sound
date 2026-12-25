@@ -6,10 +6,10 @@
 
 1. Read only the sources in `PROVENANCE.md` (today: mpmath, numpy and the Python package acoustics as value
    sources for the oracle; no text source was read for the formulas). To add a source: check its licence,
-   then add a row to `PROVENANCE.md` first. Standards (ISO 9613-1, ISO 9613-2): equations only; never
-   copy text, a table or a figure of a standard; a value of a table is a caller input.
+   then add a row to `PROVENANCE.md` first. Do not read a paid standard (see rule 6).
+   Never copy text, a table or a figure of any source; a value of a table is a caller input.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code. Free papers, reports and books may be read (rule 6).
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The Python package `acoustics` (BSD-3-Clause, archived) was called for route X values only; its code
    was not read or copied, and a row does not write `acoustics` code from memory. The sibling crate
@@ -18,6 +18,7 @@
    dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
+6. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures. Functions in docs/withdrawn.txt are closed: do not implement, repair, extend, test for values or port them, and do not add them to a language.
 
 ## 2. Fixture rule
 
