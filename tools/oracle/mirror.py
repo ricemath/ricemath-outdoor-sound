@@ -31,39 +31,6 @@ def molar(d: type, rh: Scalar, t: Scalar, p: Scalar) -> Scalar:
     return (rh * saturation(d, t)) * (d(P_REF) / p)
 
 
-def oxygen(d: type, h: Scalar, p: Scalar) -> Scalar:
-    """Return frO by the method of the crate."""
-    q = d(40400) * h * ((d(0.02) + h) / (d(0.391) + h))
-    return (p / d(P_REF)) * (d(24) + q)
-
-
-def nitrogen(d: type, h: Scalar, t: Scalar, p: Scalar) -> Scalar:
-    """Return frN by the method of the crate."""
-    tau = t / d(T_REF)
-    e = np.exp(d(-4.17) * (np.power(tau, d(-1.0 / 3.0)) - d(1)))
-    return (p / d(P_REF)) * (d(9) + d(280) * h * e) / np.sqrt(tau)
-
-
-def _debye(d: type, x: Scalar, fr: Scalar, f: Scalar) -> Scalar:
-    r = f / fr
-    if r >= d(1):
-        u = d(1) / r
-        return (x * fr) / (d(1) + u * u)
-    return (x * f * r) / (d(1) + r * r)
-
-
-def attenuation(d: type, f: Scalar, t: Scalar, rh: Scalar, p: Scalar) -> Scalar:
-    """Return alpha in dB/m by the method of the crate."""
-    h = molar(d, rh, t, p)
-    fro, frn = oxygen(d, h, p), nitrogen(d, h, t, p)
-    tau = t / d(T_REF)
-    classical = d(1.84e-11) * (d(P_REF) / p) * np.sqrt(tau)
-    xo = d(0.01275) * np.exp(d(-2239.1) / t)
-    xn = d(0.1068) * np.exp(d(-3352.0) / t)
-    relax = np.power(tau, d(-2.5)) * (_debye(d, xo, fro, f) + _debye(d, xn, frn, f))
-    return d(8.686) * (f * (f * classical) + relax)
-
-
 # ---- spreading -------------------------------------------------------------------------------
 
 
@@ -224,14 +191,6 @@ def _receiver(d: type, _v: str, a: list[Scalar]) -> Scalar:
     return (a[0] + a[1]) - s
 
 
-def _cmet(d: type, _v: str, a: list[Scalar]) -> Scalar:
-    c0, hs, hr, dp = a
-    m = d(10) * (hs + hr)
-    if dp <= m:
-        return d(0)
-    return c0 * (d(1) - m / dp)
-
-
 def _a_weighted(d: type, _v: str, a: list[Scalar]) -> Scalar:
     n = len(a) // 2
     v = [a[i] + a[n + i] for i in range(n)]
@@ -249,11 +208,7 @@ def _ground_alt(d: type, _v: str, a: list[Scalar]) -> Scalar:
 
 
 METHODS: dict[str, Method] = {
-    "saturation_pressure_ratio": lambda d, _v, a: saturation(d, a[0]),
     "molar_concentration_water_vapour": lambda d, _v, a: molar(d, a[0], a[1], a[2]),
-    "relaxation_frequency_oxygen": lambda d, _v, a: oxygen(d, a[0], a[1]),
-    "relaxation_frequency_nitrogen": lambda d, _v, a: nitrogen(d, a[0], a[1], a[2]),
-    "attenuation_coefficient": lambda d, _v, a: attenuation(d, a[0], a[1], a[2], a[3]),
     "point_source_level": _point,
     "divergence_between": _divergence,
     "line_source_level": _line,
@@ -271,7 +226,6 @@ METHODS: dict[str, Method] = {
     "ray_height": _height,
     "shadow_zone_distance": _shadow,
     "receiver_level": _receiver,
-    "meteorological_correction": _cmet,
     "a_weighted_level": _a_weighted,
     "ground_attenuation_alternative": _ground_alt,
 }
