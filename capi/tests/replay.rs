@@ -7,6 +7,14 @@ use ricemath_outdoor_sound_capi::*;
 
 const F64_ROWS: &str = include_str!("../../tests/fixtures/values.tsv");
 const F32_ROWS: &str = include_str!("../../tests/fixtures/values_f32.tsv");
+/// Names of docs/withdrawn.txt: rows of these functions are not replayed.
+const WITHDRAWN: &str = include_str!("../../docs/withdrawn.txt");
+
+fn is_withdrawn(name: &str) -> bool {
+    WITHDRAWN
+        .lines()
+        .any(|l| l.split('\t').next() == Some(name))
+}
 
 trait Parts<T> {
     fn parts(self) -> [T; 2];
@@ -233,6 +241,9 @@ fn replay<T: Fl>(text: &str) {
     let (mut used, mut skipped, mut errors) = (0_usize, 0_usize, 0_usize);
     let mut diffs = Vec::new();
     for row in rows::<T>(text) {
+        if is_withdrawn(&row.name) {
+            continue;
+        }
         let Some(run) = T::call(&row.name, &row.args) else {
             skipped += 1;
             continue;

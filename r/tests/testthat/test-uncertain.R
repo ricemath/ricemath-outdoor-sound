@@ -35,7 +35,14 @@ ref <- function() {
   skip_if_not(file.exists(path))
   lines <- readLines(path)
   lines <- lines[!startsWith(lines, "#")]
-  strsplit(lines, "\t")
+  rows <- strsplit(lines, "\t")
+  # Withdrawn functions (docs/withdrawn.txt) have no rows to check.
+  gone <- file.path(dirname(dirname(dirname(path))), "docs", "withdrawn.txt")
+  if (file.exists(gone)) {
+    names_gone <- sub("\t.*$", "", readLines(gone))
+    rows <- Filter(function(r) !(sub("[.].*$", "", r[[1L]]) %in% names_gone), rows)
+  }
+  rows
 }
 
 # Given the reference table, when each function runs with uncertain inputs, then the
@@ -73,8 +80,8 @@ test_that("mixed uncertain inputs match the reference table", {
 
 # Given a plain call, when it runs, then it returns the same bits as before and no new import exists.
 test_that("plain calls are unchanged", {
-  expect_identical(attenuation_coefficient(1000, 293.15, 50, 101325),
-                   attenuation_coefficient(1000, 293.15, 50, 101325))
+  expect_identical(molar_concentration_water_vapour(50, 293.15, 101325),
+                   molar_concentration_water_vapour(50, 293.15, 101325))
   expect_false("pyrmathuncertain" %in% loadedNamespaces())
   imports <- read.dcf(system.file("DESCRIPTION", package = "ricemathoutdoorsound"), "Imports")
   expect_true(is.na(imports[1L, 1L]))
@@ -110,11 +117,11 @@ test_that("diagnostics are translated", {
   err <- tryCatch(fresnel_number(bad, 0.5), error = function(e) e)
   expect_s3_class(err, "ricemath_outdoorsound_error")
   expect_equal(err$input, "path_difference")
-  err2 <- tryCatch(attenuation_coefficient(src(-1, 1, "f"), 293.15, 50, 101325), error = function(e) e)
+  err2 <- tryCatch(molar_concentration_water_vapour(src(-1, 1, "h"), 293.15, 101325), error = function(e) e)
   expect_s3_class(err2, "ricemath_outdoorsound_error")
-  expect_equal(err2$input, "frequency")
-  w <- tryCatch(attenuation_coefficient(src(1000, 1, "f"), src(293.15, 0.5, "t"),
-                                       src(99.5, 2, "h"), 101325), warning = function(w) w)
+  expect_equal(err2$input, "relative_humidity")
+  w <- tryCatch(molar_concentration_water_vapour(src(99.5, 2, "h"), src(293.15, 0.5, "t"),
+                                       101325), warning = function(w) w)
   if (inherits(w, "ricemath_near_limit")) expect_true(nzchar(w$input))
   u <- ricemathoutdoorsound:::.rm_unavailable("no slope")
   expect_true(is.na(u))

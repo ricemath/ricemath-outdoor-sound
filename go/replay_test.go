@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -19,6 +21,20 @@ func ensure(t testing.TB, ok bool, format string, a ...any) {
 	if !ok {
 		t.Fatalf(format, a...)
 	}
+}
+
+// withdrawn reads the names of docs/withdrawn.txt; a replay skips each of them.
+func withdrawn(t testing.TB) map[string]bool {
+	t.Helper()
+	text, err := os.ReadFile(filepath.Join("..", "docs", "withdrawn.txt"))
+	ensure(t, err == nil, "read docs/withdrawn.txt: %v", err)
+	names := map[string]bool{}
+	for _, line := range strings.Split(string(text), "\n") {
+		if name, _, ok := strings.Cut(line, "\t"); ok {
+			names[name] = true
+		}
+	}
+	return names
 }
 
 type table struct {
@@ -110,6 +126,9 @@ func errorOK(want string, err error) bool {
 
 func replayRows[T Float](t testing.TB, function string, f func(variant string, a []T) (T, error)) (summary report, lines []string) {
 	t.Helper()
+	if withdrawn(t)[function] {
+		return report{}, nil // the function is closed: docs/WITHDRAWN.md
+	}
 	tb := readTable[T](t)
 	c := func(name string) int { return tb.col(t, name) }
 	cf, cv, ca, ce := c("function"), c("variant"), c("args"), c("error")
@@ -177,9 +196,9 @@ func TestReplayHelpers(t *testing.T) {
 
 func TestReplayRejectsWrongResults(t *testing.T) {
 	wrong := func(_ string, a []float64) (float64, error) {
-		y, err := SaturationPressureRatio(a[0])
+		y, err := MolarConcentrationWaterVapour(a[0], a[1], a[2])
 		return y * (1 + 1e-6), err
 	}
-	rep, failures := replayRows(t, "saturation_pressure_ratio", wrong)
+	rep, failures := replayRows(t, molarConcentrationFixture, wrong)
 	ensure(t, len(failures) > 0 && strings.HasPrefix(failureText("f", failures), "failed rows"), "a wrong function passed: %+v", rep)
 }

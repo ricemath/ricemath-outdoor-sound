@@ -114,9 +114,14 @@ public final class BindingTest {
         Path path = Path.of("tests/fixtures/" + (single ? "values_f32.tsv" : "values.tsv"));
         int rows = 0;
         Set<String> seen = new HashSet<>();
+        Set<String> withdrawn = new HashSet<>();
+        for (String gone : Files.readAllLines(Path.of("docs/withdrawn.txt"))) {
+            if (!gone.isBlank()) withdrawn.add(gone.split("\t", -1)[0]);
+        }
         for (String line : Files.readAllLines(path)) {
             if (line.startsWith("#") || line.startsWith("function\t") || line.isBlank()) continue;
             String[] c = line.split("\t", -1);
+            if (withdrawn.contains(c[0])) continue; // withdrawn: docs/WITHDRAWN.md
             String name = camel(c[0]);
             Declaration d = declarations.stream().filter(x -> x.name().equals(name)
                     && x.single() == single).findFirst().orElseThrow();
@@ -151,17 +156,17 @@ public final class BindingTest {
             rows++;
             seen.add(d.name());
         }
-        check(seen.size() == 25 && rows > 900, "incomplete replay " + path);
-        System.out.println("replay: " + path + " " + rows + " rows, 25 functions");
+        check(seen.size() == 20 && rows > 700, "incomplete replay " + path);
+        System.out.println("replay: " + path + " " + rows + " rows, 20 functions");
     }
 
     private static void errors() {
         try {
-            OutdoorSound.attenuationCoefficient(1000, 293.15, 150, 101325);
+            OutdoorSound.kurzeAndersonAttenuation(-1);
             throw new AssertionError("missing invalid humidity error");
         } catch (OutdoorSoundException error) {
             check(error.kind() == OutdoorSoundException.Kind.INVALID_INPUT, "kind");
-            check(error.field().equals("relative_humidity") && !error.reason().isBlank(), "texts");
+            check(error.field().equals("fresnel_number") && !error.reason().isBlank(), "texts");
             check(error.getMessage().contains("INVALID_INPUT") && error.getMessage().contains(error.field()), "message");
         }
         try {

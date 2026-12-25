@@ -26,11 +26,11 @@ You can pass each argument by position or by name. No argument has a default.
 
 | Python functions | Arguments | Result | Meaning |
 |---|---|---|---|
-| `saturation_pressure_ratio`, `saturation_pressure_ratio_f32` | `temperature` | `float` | saturation vapour pressure of water divided by the reference pressure |
+| `saturation_pressure_ratio`, `saturation_pressure_ratio_f32` | `temperature` | `float` | saturation vapour pressure of water divided by the reference pressure Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `molar_concentration_water_vapour`, `molar_concentration_water_vapour_f32` | `relative_humidity`, `temperature`, `pressure` | `float` | molar concentration of water vapour, in percent |
-| `relaxation_frequency_oxygen`, `relaxation_frequency_oxygen_f32` | `molar_concentration`, `pressure` | `float` | relaxation frequency of oxygen, in hertz |
-| `relaxation_frequency_nitrogen`, `relaxation_frequency_nitrogen_f32` | `molar_concentration`, `temperature`, `pressure` | `float` | relaxation frequency of nitrogen, in hertz |
-| `attenuation_coefficient`, `attenuation_coefficient_f32` | `frequency`, `temperature`, `relative_humidity`, `pressure` | `float` | pure-tone atmospheric attenuation coefficient, in decibels per metre |
+| `relaxation_frequency_oxygen`, `relaxation_frequency_oxygen_f32` | `molar_concentration`, `pressure` | `float` | relaxation frequency of oxygen, in hertz Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `relaxation_frequency_nitrogen`, `relaxation_frequency_nitrogen_f32` | `molar_concentration`, `temperature`, `pressure` | `float` | relaxation frequency of nitrogen, in hertz Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `attenuation_coefficient`, `attenuation_coefficient_f32` | `frequency`, `temperature`, `relative_humidity`, `pressure` | `float` | pure-tone atmospheric attenuation coefficient, in decibels per metre Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `point_source_level`, `point_source_level_f32` | `sound_power_level`, `directivity_factor`, `distance` | `float` | sound pressure level of a point source, in decibels |
 | `divergence_between`, `divergence_between_f32` | `reference_distance`, `distance` | `float` | spreading difference between two distances, in decibels |
 | `line_source_level`, `line_source_level_f32` | `sound_power_level`, `distance` | `float` | sound pressure level of an infinite incoherent line source, in decibels |
@@ -43,7 +43,7 @@ You can pass each argument by position or by name. No argument has a default.
 | `ray_radius_of_curvature`, `ray_radius_of_curvature_f32` | `sound_speed`, `gradient`, `launch_angle` | `float` | radius of a ray in a linear sound speed profile, in metres |
 | `ray_height`, `ray_height_f32` | `sound_speed`, `gradient`, `launch_angle`, `distance` | `float` | height of a ray above its launch point, in metres |
 | `shadow_zone_distance`, `shadow_zone_distance_f32` | `source_height`, `receiver_height`, `sound_speed`, `gradient` | `float` | distance to the shadow zone for upward refraction, in metres |
-| `meteorological_correction`, `meteorological_correction_f32` | `c0`, `source_height`, `receiver_height`, `distance` | `float` | meteorological correction, in decibels |
+| `meteorological_correction`, `meteorological_correction_f32` | `c0`, `source_height`, `receiver_height`, `distance` | `float` | meteorological correction, in decibels Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `ground_attenuation_alternative`, `ground_attenuation_alternative_f32` | `mean_height`, `distance` | `float` | ground attenuation of the alternative method, in decibels |
 | `delany_bazley_impedance`, `delany_bazley_impedance_f32` | `frequency`, `flow_resistivity` | `complex` | normalized Delany-Bazley impedance of porous ground |
 | `plane_wave_reflection_coefficient`, `plane_wave_reflection_coefficient_f32` | `impedance`, `cos_angle` | `complex` | plane-wave reflection coefficient of a locally reacting surface |
@@ -72,7 +72,7 @@ Run [python/examples/example.py](../python/examples/example.py). It prints these
 
 <!-- expected output of python/examples/example.py -->
 ```text
-absorption: 0.2791 dB over 100 m
+water vapour: 1.6143 percent molar
 point source: 49.0079 dB
 reflection: 0.7607 at -2.8335 rad
 ground effect: 12.3483 dB

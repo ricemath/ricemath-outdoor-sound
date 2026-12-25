@@ -344,13 +344,13 @@ mod tests {
             #[test]
             fn $test() {
                 let row = include_str!($fixtures).lines()
-                    .find(|line| line.starts_with("saturation_pressure_ratio\t-\t"))
-                    .expect("saturation fixture");
+                    .find(|line| line.starts_with("kurze_anderson_attenuation\t-\t"))
+                    .expect("kurze fixture");
                 let temperature: $float = row.split('\t').nth(2).expect("input")
                     .parse().expect("number");
                 let mut out: $float = -9.0;
                 let mut detail = Fault { code: 99, field: "old", reason: "old" }.detail();
-                let expected = ricemath_outdoor_sound::saturation_pressure_ratio(temperature)
+                let expected = ricemath_outdoor_sound::kurze_anderson_attenuation(temperature)
                     .expect("core").to_bits();
                 // SAFETY: both output pointers refer to writable, separate objects.
                 let code = unsafe { $call(temperature, &raw mut out, &raw mut detail) };
@@ -363,16 +363,16 @@ mod tests {
                 let values = (detail.expected_value.to_bits(), detail.found_value.to_bits());
                 assert_eq!(values, (0, 0));
                 // SAFETY: both output pointers refer to writable, separate objects.
-                let code = unsafe { $call(0.0, &raw mut out, &raw mut detail) };
+                let code = unsafe { $call(-1.0, &raw mut out, &raw mut detail) };
                 assert_eq!(code, 257);
                 assert_eq!(detail.code, code);
-                assert_eq!(detail.field, text("temperature"));
-                assert_eq!(detail.reason, text("must be greater than 0"));
+                assert_eq!(detail.field, text("fresnel_number"));
+                assert_eq!(detail.reason, text("must be at least 0"));
                 assert_eq!(out.to_bits(), expected);
                 // SAFETY: null is permitted for detail; out is writable.
-                assert_eq!(unsafe { $call(0.0, &raw mut out, ptr::null_mut()) }, code);
+                assert_eq!(unsafe { $call(-1.0, &raw mut out, ptr::null_mut()) }, code);
                 // SAFETY: null outputs are checked before use; detail is writable.
-                assert_eq!(unsafe { $call(0.0, ptr::null_mut(), &raw mut detail) }, 515);
+                assert_eq!(unsafe { $call(-1.0, ptr::null_mut(), &raw mut detail) }, 515);
                 assert_eq!(detail.field, text("out"));
                 assert_eq!(detail.reason, text("the pointer is null"));
                 // SAFETY: both null pointers are handled by the boundary.
@@ -380,9 +380,9 @@ mod tests {
             }
         };
     }
-    boundary_test!(boundary_f64, f64, rm_outdoorsound_saturation_pressure_ratio,
+    boundary_test!(boundary_f64, f64, rm_outdoorsound_kurze_anderson_attenuation,
         "../../tests/fixtures/values.tsv");
-    boundary_test!(boundary_f32, f32, rm_outdoorsound_saturation_pressure_ratio_f32,
+    boundary_test!(boundary_f32, f32, rm_outdoorsound_kurze_anderson_attenuation_f32,
         "../../tests/fixtures/values_f32.tsv");
     #[test]
     fn shared_errors_and_text() {
@@ -493,15 +493,6 @@ mod tests {
         (@valid $v:ident, molar_concentration_water_vapour, $ffi:ident) => {
             $v!(molar_concentration_water_vapour, $ffi, [relative_humidity, temperature, pressure], (*relative_humidity, *temperature, *pressure), (*relative_humidity, *temperature, *pressure));
         };
-        (@valid $v:ident, relaxation_frequency_oxygen, $ffi:ident) => {
-            $v!(relaxation_frequency_oxygen, $ffi, [molar_concentration, pressure], (*molar_concentration, *pressure), (*molar_concentration, *pressure));
-        };
-        (@valid $v:ident, relaxation_frequency_nitrogen, $ffi:ident) => {
-            $v!(relaxation_frequency_nitrogen, $ffi, [molar_concentration, temperature, pressure], (*molar_concentration, *temperature, *pressure), (*molar_concentration, *temperature, *pressure));
-        };
-        (@valid $v:ident, attenuation_coefficient, $ffi:ident) => {
-            $v!(attenuation_coefficient, $ffi, [frequency, temperature, relative_humidity, pressure], (*frequency, *temperature, *relative_humidity, *pressure), (*frequency, *temperature, *relative_humidity, *pressure));
-        };
         (@valid $v:ident, barrier_path_difference, $ffi:ident) => {
             $v!(barrier_path_difference, $ffi, [sx, sy, ex, ey, rx, ry], ([*sx, *sy], [*ex, *ey], [*rx, *ry]), ([*sx, *sy].as_ptr(), [*ex, *ey].as_ptr(), [*rx, *ry].as_ptr()));
         };
@@ -516,9 +507,6 @@ mod tests {
         };
         (@valid $v:ident, receiver_level, $ffi:ident) => {
             $v!(receiver_level, $ffi, [sound_power_level, directivity_correction, attenuations @ ..], (*sound_power_level, *directivity_correction, attenuations), (*sound_power_level, *directivity_correction, attenuations.as_ptr(), attenuations.len()));
-        };
-        (@valid $v:ident, meteorological_correction, $ffi:ident) => {
-            $v!(meteorological_correction, $ffi, [c0, source_height, receiver_height, distance], (*c0, *source_height, *receiver_height, *distance), (*c0, *source_height, *receiver_height, *distance));
         };
         (@valid $v:ident, a_weighted_level, $ffi:ident) => {
             $v!(a_weighted_level, $ffi, values,
@@ -564,9 +552,6 @@ mod tests {
         (@error $e:ident, point_source_level, $ffi:ident, $float:ty) => {
             $e!($ffi, (0.0, 0.0, 1.0), 513, "directivity_factor", "must be greater than 0");
         };
-        (@error $e:ident, relaxation_frequency_oxygen, $ffi:ident, $float:ty) => {
-            $e!($ffi, (0.0, 0.0), 513, "pressure", "must be greater than 0");
-        };
         (@error $e:ident, barrier_attenuation, $ffi:ident, $float:ty) => {
             $e!($ffi, (0.0, 1.0, 1.0, 0.0, 1.0), 1025, "c3", "must be greater than 0");
             $e!($ffi, (-9.0, 1.0, 1.0, 1.0, 1.0), 2, "", "the logarithm argument must be positive");
@@ -610,15 +595,11 @@ mod tests {
     }
     module_tests!(modules_f64, f64, "../../tests/fixtures/values.tsv", $;
         molar_concentration_water_vapour => rm_outdoorsound_molar_concentration_water_vapour,
-        relaxation_frequency_oxygen => rm_outdoorsound_relaxation_frequency_oxygen,
-        relaxation_frequency_nitrogen => rm_outdoorsound_relaxation_frequency_nitrogen,
-        attenuation_coefficient => rm_outdoorsound_attenuation_coefficient,
         barrier_path_difference => rm_outdoorsound_barrier_path_difference,
         fresnel_number => rm_outdoorsound_fresnel_number,
         barrier_attenuation => rm_outdoorsound_barrier_attenuation,
         kurze_anderson_attenuation => rm_outdoorsound_kurze_anderson_attenuation,
         receiver_level => rm_outdoorsound_receiver_level,
-        meteorological_correction => rm_outdoorsound_meteorological_correction,
         a_weighted_level => rm_outdoorsound_a_weighted_level,
         ground_attenuation_alternative => rm_outdoorsound_ground_attenuation_alternative,
         path_length_difference => rm_outdoorsound_path_length_difference,
@@ -633,15 +614,11 @@ mod tests {
     );
     module_tests!(modules_f32, f32, "../../tests/fixtures/values_f32.tsv", $;
         molar_concentration_water_vapour => rm_outdoorsound_molar_concentration_water_vapour_f32,
-        relaxation_frequency_oxygen => rm_outdoorsound_relaxation_frequency_oxygen_f32,
-        relaxation_frequency_nitrogen => rm_outdoorsound_relaxation_frequency_nitrogen_f32,
-        attenuation_coefficient => rm_outdoorsound_attenuation_coefficient_f32,
         barrier_path_difference => rm_outdoorsound_barrier_path_difference_f32,
         fresnel_number => rm_outdoorsound_fresnel_number_f32,
         barrier_attenuation => rm_outdoorsound_barrier_attenuation_f32,
         kurze_anderson_attenuation => rm_outdoorsound_kurze_anderson_attenuation_f32,
         receiver_level => rm_outdoorsound_receiver_level_f32,
-        meteorological_correction => rm_outdoorsound_meteorological_correction_f32,
         a_weighted_level => rm_outdoorsound_a_weighted_level_f32,
         ground_attenuation_alternative => rm_outdoorsound_ground_attenuation_alternative_f32,
         path_length_difference => rm_outdoorsound_path_length_difference_f32,

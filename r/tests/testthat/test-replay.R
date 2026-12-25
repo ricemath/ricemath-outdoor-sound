@@ -8,6 +8,9 @@ bits_of <- function(x) {
   paste(as.character(writeBin(x, raw(), endian = "big")), collapse = "")
 }
 
+# Function numbers of the names in docs/withdrawn.txt (docs/WITHDRAWN.md); their lines are skipped.
+withdrawn_numbers <- c(0L, 2L, 3L, 4L, 10L)
+
 test_that("every result line of the C library is reproduced", {
   path <- Sys.getenv("RICEMATH_OUTDOOR_SOUND_RESULTS")
   skip_if(path == "", "RICEMATH_OUTDOOR_SOUND_RESULTS is not set")
@@ -15,13 +18,13 @@ test_that("every result line of the C library is reproduced", {
   end <- lines[length(lines)]
   lines <- lines[-length(lines)]
   expect_equal(end, paste("END", length(lines)))
-  expect_equal(length(lines), 1915L)
   differences <- character()
   seen <- list(f64 = integer(), f32 = integer())
   for (line in lines) {
     col <- strsplit(line, "\t", fixed = TRUE)[[1L]]
     precision <- col[2L]
     fn <- as.integer(col[3L])
+    if (fn %in% withdrawn_numbers) next
     args <- numeric()
     if (col[5L] != "-") {
       args <- vapply(strsplit(col[5L], ";", fixed = TRUE)[[1L]], hex_to_double, 0)
@@ -38,6 +41,7 @@ test_that("every result line of the C library is reproduced", {
     }
   }
   expect_equal(differences, character())
-  expect_equal(sort(seen$f64), 0:24)
-  expect_equal(sort(seen$f32), 0:24)
+  stays <- setdiff(0:24, withdrawn_numbers)
+  expect_equal(sort(seen$f64), stays)
+  expect_equal(sort(seen$f32), stays)
 })

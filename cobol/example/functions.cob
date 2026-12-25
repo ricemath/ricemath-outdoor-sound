@@ -82,14 +82,9 @@ show-result.
     DISPLAY FUNCTION TRIM(label-text) " " FUNCTION TRIM(shown).
 
 air-group.
-    MOVE "saturation ratio" TO label-text.
-    CALL "rm_outdoorsound_saturation_pressure_ratio"
-        USING BY VALUE temperature BY REFERENCE result rm-error-detail
-        RETURNING call-status END-CALL.
-    PERFORM show-result.
-    MOVE "air loss dB/m" TO label-text.
-    CALL "rm_outdoorsound_attenuation_coefficient"
-        USING BY VALUE frequency temperature humidity pressure
+    MOVE "water vapour percent" TO label-text.
+    CALL "rm_outdoorsound_molar_concentration_water_vapour"
+        USING BY VALUE humidity temperature pressure
               BY REFERENCE result rm-error-detail
         RETURNING call-status END-CALL.
     PERFORM show-result.
@@ -200,12 +195,6 @@ ray-group.
     MOVE "shadow zone m" TO label-text.
     CALL "rm_outdoorsound_shadow_zone_distance"
         USING BY VALUE source-height receiver-height sound-speed gradient
-              BY REFERENCE result rm-error-detail
-        RETURNING call-status END-CALL.
-    PERFORM show-result.
-    MOVE "weather correction dB" TO label-text.
-    CALL "rm_outdoorsound_meteorological_correction"
-        USING BY VALUE kurze-input source-height receiver-height far-distance
               BY REFERENCE result rm-error-detail
         RETURNING call-status END-CALL.
     PERFORM show-result.

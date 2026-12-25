@@ -96,7 +96,7 @@ public final class Example {
         double level = OutdoorSound.pointSourceLevel(100.0, 1.0, 50.0);
         System.out.printf(Locale.ROOT, "Receiver: %.3f dB%n", level);
         try {
-            OutdoorSound.attenuationCoefficient(1000.0, 293.15, 150.0, 101325.0);
+            OutdoorSound.kurzeAndersonAttenuation(-1.0);
         } catch (OutdoorSoundException error) {
             System.out.println(error.kind() + ": " + error.field());
         }
@@ -108,7 +108,7 @@ Output:
 
 ```text
 Receiver: 55.029 dB
-INVALID_INPUT: relative_humidity
+INVALID_INPUT: fresnel_number
 ```
 
 ## Read an error
@@ -179,6 +179,8 @@ Supply table coefficients and limits yourself. The equations do not replace engi
 
 ### saturationPressureRatio
 
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 **Inputs:**
@@ -205,6 +207,8 @@ Supply table coefficients and limits yourself. The equations do not replace engi
 
 ### relaxationFrequencyOxygen
 
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Inputs:**
@@ -217,6 +221,8 @@ Supply table coefficients and limits yourself. The equations do not replace engi
 **It fails when:** An input breaks a limit above, or the result is not finite.
 
 ### relaxationFrequencyNitrogen
+
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -231,6 +237,8 @@ Supply table coefficients and limits yourself. The equations do not replace engi
 **It fails when:** An input breaks a limit above, or the result is not finite.
 
 ### attenuationCoefficient
+
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -484,6 +492,8 @@ Supply table coefficients and limits yourself. The equations do not replace engi
 **It fails when:** An input breaks a limit above, or the result is not finite.
 
 ### meteorologicalCorrection
+
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 

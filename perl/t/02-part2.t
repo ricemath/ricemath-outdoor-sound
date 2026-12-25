@@ -7,6 +7,8 @@ use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::OutdoorSound qw(fresnel_number);
+use lib "$Bin/lib";
+use Replay qw(withdrawn_names);
 
 plan skip_all => 'repository checkout required' if !-e "$Bin/../../.git";
 
@@ -38,13 +40,16 @@ missing_override();
 my $path = $ENV{RICEMATH_OUTDOOR_SOUND_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $input, '<', $path or croak "Cannot open $path: $OS_ERROR";
 my %counts;
-my @rows = <$input>;
+
+# A withdrawn function (docs/withdrawn.txt) is closed: no row of it is replayed (docs/WITHDRAWN.md).
+my %withdrawn = withdrawn_names("$Bin/../..");
+my @rows      = <$input>;
 close $input or croak "Cannot close $path: $OS_ERROR";
 for my $line (@rows) {
     chomp $line;
     my ( $tag, $precision, $number, $variant, $arguments, $expected, $status, $field )
         = split /\t/xms, $line;
-    next if $tag ne 'R' || $number > $#names;
+    next if $tag ne 'R' || $number > $#names || $withdrawn{ $names[$number] };
     my $name = $names[$number] . ( $precision eq 'f32' ? '_f32' : q{} );
     my @args = map { unpack 'd>', pack 'H*', $_ } split /;/xms, $arguments;
     if ( $number == 5 ) {
@@ -72,13 +77,21 @@ for my $line (@rows) {
         is $error->field,  $field eq '-' ? q{} : $field, "$name C field";
     }
 }
-for my $name (@exports) { cmp_ok $counts{$name} // 0, '>=', 2, "$name two valid inputs"; }
+
+sub check_counts {
+    my ( $closed, $seen ) = @_;
+    for my $name ( grep { !$closed->{s/_f32\z//xmsr} } @exports ) {
+        cmp_ok $seen->{$name} // 0, '>=', 2, "$name two valid inputs";
+    }
+    return;
+}
+check_counts( \%withdrawn, \%counts );
 
 # Given invalid inputs in each module, when called, then typed errors retain C detail.
 for my $case (
-    [ saturation_pressure_ratio      => [0], 'temperature' ],
-    [ fresnel_number                 => [ 1, 0 ], 'wavelength' ],
-    [ ground_attenuation_alternative => [ 0, 0 ], 'distance' ]
+    [ molar_concentration_water_vapour => [ 50, 293.15, 0 ], 'pressure' ],
+    [ fresnel_number                   => [ 1, 0 ], 'wavelength' ],
+    [ ground_attenuation_alternative   => [ 0, 0 ], 'distance' ]
     )
 {
     my $error = dies { Math::RiceMath::OutdoorSound->can( $case->[0] )->( @{ $case->[1] } ); };

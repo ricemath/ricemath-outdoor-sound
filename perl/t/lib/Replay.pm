@@ -4,7 +4,8 @@ use strict;
 use warnings;
 use Carp     qw(croak);
 use Exporter qw(import);
-our @EXPORT_OK = qw(results_path read_results hex_to_double bits_of call_row function_name @NAMES);
+our @EXPORT_OK
+    = qw(withdrawn_names results_path read_results hex_to_double bits_of call_row function_name @NAMES);
 
 # Function numbers follow the native results file. The second item is the position of the
 # integer argument that the file carries but the public sub does not take (or undef).
@@ -35,6 +36,19 @@ our @NAMES = (
     [ line_source_level                 => undef ],
     [ finite_line_source_level          => undef ],
 );
+
+# A withdrawn function (docs/withdrawn.txt) is closed: its rows are not replayed (docs/WITHDRAWN.md).
+sub withdrawn_names {
+    my ($root) = @_;
+    my %closed;
+    open my $in, '<', "$root/docs/withdrawn.txt" or croak "Cannot open withdrawn.txt: $!";
+    while ( my $line = <$in> ) {
+        my ($name) = split /\t/xms, $line;
+        $closed{$name} = 1 if defined $name && length $name;
+    }
+    close $in or croak "Cannot close withdrawn.txt: $!";
+    return %closed;
+}
 
 # Argument shapes: the file carries flat numbers; some public subs take points or slices.
 my %SHAPE = (

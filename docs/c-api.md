@@ -118,11 +118,8 @@ int main(void)
     double level = 0.0;
     double total_loss[3];
 
-    /* Air loss for 1000 Hz, 20 degrees C, 50 % humidity, 101325 Pa (dB per metre). */
-    if (rm_outdoorsound_attenuation_coefficient(1000.0, 293.15, 50.0, 101325.0, &air, NULL)
-        != RM_OUTDOORSOUND_OK) {
-        return EXIT_FAILURE;
-    }
+    /* Air loss in dB per metre. You give this number; here it is 0.005. */
+    air = 0.005;
     /* Level of a 100 dB source with no directivity, 50 m away. */
     if (rm_outdoorsound_point_source_level(100.0, 1.0, 50.0, &spread, NULL) != RM_OUTDOORSOUND_OK) {
         return EXIT_FAILURE;
@@ -166,8 +163,8 @@ int main(void)
 {
     double value = 0.0;
     rm_outdoorsound_error_detail detail;
-    int32_t code = rm_outdoorsound_attenuation_coefficient(1000.0, 293.15, 150.0, 101325.0,
-                                                           &value, &detail);
+    int32_t code = rm_outdoorsound_molar_concentration_water_vapour(150.0, 293.15, 101325.0,
+                                                                      &value, &detail);
 
     if (code != RM_OUTDOORSOUND_OK) {
         (void)printf("kind=%d name=%s field=%s reason=%s\n",
@@ -190,17 +187,17 @@ kind=1 name=invalid_input field=relative_humidity reason=must be in the stated c
 
 | Function | What it does |
 |---|---|
-| [`rm_outdoorsound_saturation_pressure_ratio`](#rm_outdoorsound_saturation_pressure_ratio) | Tells you how much water vapour the air can hold at a given temperature. |
+| [`rm_outdoorsound_saturation_pressure_ratio`](#rm_outdoorsound_saturation_pressure_ratio) | Tells you how much water vapour the air can hold at a given temperature. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`rm_outdoorsound_molar_concentration_water_vapour`](#rm_outdoorsound_molar_concentration_water_vapour) | Tells you what share of the air molecules are water. |
-| [`rm_outdoorsound_relaxation_frequency_oxygen`](#rm_outdoorsound_relaxation_frequency_oxygen) | Tells you the frequency that describes how oxygen takes up sound energy. |
-| [`rm_outdoorsound_relaxation_frequency_nitrogen`](#rm_outdoorsound_relaxation_frequency_nitrogen) | Tells you the frequency that describes how nitrogen takes up sound energy. |
-| [`rm_outdoorsound_attenuation_coefficient`](#rm_outdoorsound_attenuation_coefficient) | Tells you how much sound the air removes per metre at one frequency. |
+| [`rm_outdoorsound_relaxation_frequency_oxygen`](#rm_outdoorsound_relaxation_frequency_oxygen) | Tells you the frequency that describes how oxygen takes up sound energy. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`rm_outdoorsound_relaxation_frequency_nitrogen`](#rm_outdoorsound_relaxation_frequency_nitrogen) | Tells you the frequency that describes how nitrogen takes up sound energy. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`rm_outdoorsound_attenuation_coefficient`](#rm_outdoorsound_attenuation_coefficient) | Tells you how much sound the air removes per metre at one frequency. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`rm_outdoorsound_barrier_path_difference`](#rm_outdoorsound_barrier_path_difference) | Tells you how much farther sound must travel over a wall edge. |
 | [`rm_outdoorsound_fresnel_number`](#rm_outdoorsound_fresnel_number) | Tells you how large the detour over an edge is compared with a sound wave. |
 | [`rm_outdoorsound_barrier_attenuation`](#rm_outdoorsound_barrier_attenuation) | Estimates how much a barrier reduces sound at the listener. |
 | [`rm_outdoorsound_kurze_anderson_attenuation`](#rm_outdoorsound_kurze_anderson_attenuation) | Estimates the sound reduction from a screen. |
 | [`rm_outdoorsound_receiver_level`](#rm_outdoorsound_receiver_level) | Tells you the level left at the listener after the losses you supply. |
-| [`rm_outdoorsound_meteorological_correction`](#rm_outdoorsound_meteorological_correction) | Tells you the weather correction for a source and listener at a chosen distance. |
+| [`rm_outdoorsound_meteorological_correction`](#rm_outdoorsound_meteorological_correction) | Tells you the weather correction for a source and listener at a chosen distance. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`rm_outdoorsound_a_weighted_level`](#rm_outdoorsound_a_weighted_level) | Combines sound levels from several frequency bands into one level adjusted for human hearing. |
 | [`rm_outdoorsound_ground_attenuation_alternative`](#rm_outdoorsound_ground_attenuation_alternative) | Estimates the sound reduction due to ground with a simple height-and-distance model. |
 | [`rm_outdoorsound_path_length_difference`](#rm_outdoorsound_path_length_difference) | Tells you how much farther sound travels when it reflects from flat ground. |
@@ -242,6 +239,8 @@ written. A failed call leaves numeric outputs unchanged. Always check the status
 before using a result.
 
 ### `rm_outdoorsound_saturation_pressure_ratio`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
@@ -369,6 +368,8 @@ Output:
 
 ### `rm_outdoorsound_relaxation_frequency_oxygen`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `rm_outdoorsound_relaxation_frequency_oxygen` takes `double` values. The `_f32` form `rm_outdoorsound_relaxation_frequency_oxygen_f32` takes `float` values and gives a `float` result.
@@ -431,6 +432,8 @@ Output:
 **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `rm_outdoorsound_relaxation_frequency_nitrogen`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -497,6 +500,8 @@ Output:
 
 ### `rm_outdoorsound_attenuation_coefficient`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
 **Call:** `rm_outdoorsound_attenuation_coefficient` takes `double` values. The `_f32` form `rm_outdoorsound_attenuation_coefficient_f32` takes `float` values and gives a `float` result.
@@ -543,7 +548,7 @@ The core description of the failure is: An input breaks a limit in the Inputs ta
 int main(void)
 {
     double value;
-    int32_t code = rm_outdoorsound_attenuation_coefficient(1000.0, 293.15, 50.0, 101325.0, &value, NULL);
+    int32_t code = rm_outdoorsound_molar_concentration_water_vapour(50.0, 293.15, 101325.0, &value, NULL);
 
     if (code != RM_OUTDOORSOUND_OK) {
         (void)fprintf(stderr, "error code %d\n", (int)code);
@@ -902,6 +907,8 @@ Output:
 **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### `rm_outdoorsound_meteorological_correction`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
@@ -2082,7 +2089,7 @@ Not in this language: new, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, l
 ## Accuracy
 
 The core library was checked against two independent calculations at 60 digits, against the Python package acoustics and numpy in double precision, and by properties such as symmetry and limits.
-The largest error in the core checks is 1.228 `eps * scale` for double precision and 1.473 for single precision. The limit is 16 for every function. Here `eps` is the size of one step of the number type, and `scale` is the size of the result.
+The largest error in the core checks is 0.98 `eps * scale` for double precision and 1.473 for single precision. The limit is 16 for every function. Here `eps` is the size of one step of the number type, and `scale` is the size of the result.
 A successful C call returns the same bits as the matching Rust call.
 These checks test the code against the equations. They do not test the equations against measurements.
 The results do not replace the judgement of a qualified engineer.
@@ -2115,12 +2122,12 @@ immutable static data.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-air: 0.00466473187382148 dB/m
+water vapour: 1.15303747987967 percent
 point source: 55.0285012730587 dB
 ground path: 0.0599812614802737 m
 barrier: 16.0065789114176 dB
 ray radius f32: 3400 m
-error: code=769 kind=1 name=invalid_input position=2 field=relative_humidity reason=must be in the stated closed range
+error: code=257 kind=1 name=invalid_input position=0 field=relative_humidity reason=must be in the stated closed range
 ```
 
 ## Numbers with an uncertainty
@@ -2131,14 +2138,14 @@ The plain calls above do not change. This section is for a caller who knows the 
 
 | Plain | Measured |
 | --- | --- |
-| `rm_outdoorsound_attenuation_coefficient(f, t, h, p, &out, NULL)` | `rm_outdoor_sound_attenuation_coefficient_u(f, t, h, p, &out, NULL)` |
+| `rm_outdoorsound_molar_concentration_water_vapour(h, t, p, &out, NULL)` | `rm_outdoor_sound_molar_concentration_water_vapour_u(h, t, p, &out, NULL)` |
 
 **Checked example.** The [C99 program](../capi/examples/measured.c) makes both calls and reads the `note`. The gate builds and runs it and compares its output with this block:
 
 <!-- expected output of capi/examples/measured.c -->
 ```text
-plain: 0.00466473 dB/m
-measured: 0.00466473 dB/m, std_dev 7.98e-05
+plain: 1.15304 percent
+measured: 1.15304 percent, std_dev 0.0583
 note: 0 (none)
 ```
 

@@ -18,7 +18,7 @@ func replayBudget[T Float](t *testing.T) [4][2]int {
 }
 
 func TestReceiverLevelMeteorologicalCorrectionAWeightedLevelGroundAttenuationAlternativeReplay(t *testing.T) {
-	want := [4][2]int{{8, 3}, {26, 8}, {9, 3}, {31, 6}}
+	want := [4][2]int{{8, 3}, {0, 0}, {9, 3}, {31, 6}}
 	ensure(t, replayBudget[float64](t) == want && replayBudget[float32](t) == want, "budget counts")
 }
 
@@ -26,15 +26,6 @@ func TestReceiverLevelIndependentOfAttenuationOrder(t *testing.T) {
 	a := must(ReceiverLevel(100.0, 3, []float64{10.3, -2.1, 5.7, 0.02}))
 	b := must(ReceiverLevel(100.0, 3, []float64{0.02, 5.7, -2.1, 10.3}))
 	ensure(t, math.Abs(a-b) <= 1e-12 && math.Abs(must(ReceiverLevel(100.0, 3, nil))-103) <= 0, "receiver levels: %g %g", a, b)
-}
-
-func TestMeteorologicalCorrectionContinuousAndTendsToC0(t *testing.T) {
-	for _, d := range []float64{1, 50} {
-		ensure(t, math.Abs(must(MeteorologicalCorrection(3.0, 2, 3, d))) <= 0, "below threshold")
-	}
-	above := must(MeteorologicalCorrection(3.0, 2, 3, 50+1e-10))
-	far := must(MeteorologicalCorrection(3.0, 2, 3, 1e16))
-	ensure(t, above >= 0 && above < 1e-10 && math.Abs(far-3) < 1e-12, "limits: %g %g", above, far)
 }
 
 func TestAWeightedLevelEqualBandsAddEnergyAtExtremeLevels(t *testing.T) {
@@ -89,7 +80,6 @@ func TestReceiverLevelAWeightedLevelNonFiniteResultsAreErrors(t *testing.T) {
 func TestReceiverLevelMeteorologicalCorrectionAWeightedLevelGroundAttenuationAlternativeF32Agreement(t *testing.T) {
 	pairs := [][2]float64{
 		{float64(must(ReceiverLevel(float32(100), 3, []float32{10.3, 5.7}))), must(ReceiverLevel(100.0, 3, []float64{10.3, 5.7}))},
-		{float64(must(MeteorologicalCorrection(float32(3), 2, 3, 1000))), must(MeteorologicalCorrection(3.0, 2, 3, 1000))},
 		{float64(must(AWeightedLevel([]float32{60, 65, 70}, []float32{-10, -3, 0}))), must(AWeightedLevel([]float64{60, 65, 70}, []float64{-10, -3, 0}))},
 		{float64(must(GroundAttenuationAlternative(float32(1), 100))), must(GroundAttenuationAlternative(1.0, 100))},
 	}
@@ -98,15 +88,7 @@ func TestReceiverLevelMeteorologicalCorrectionAWeightedLevelGroundAttenuationAlt
 	}
 }
 
-func TestMeteorologicalCorrectionGroundAttenuationAlternativeCheckOrder(t *testing.T) {
-	for i, name := range []string{"c0", "source_height", "receiver_height", "distance"} {
-		a := [4]float64{1, 1, 1, 1}
-		for j := i; j < len(a); j++ {
-			a[j] = math.NaN()
-		}
-		_, err := MeteorologicalCorrection(a[0], a[1], a[2], a[3])
-		namedInvalid(t, err, name)
-	}
+func TestGroundAttenuationAlternativeCheckOrder(t *testing.T) {
 	_, err := GroundAttenuationAlternative(-1.0, 0)
 	namedInvalid(t, err, "mean_height")
 }

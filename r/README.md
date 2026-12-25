@@ -32,9 +32,9 @@ Levels and attenuations are in decibels (dB).
 ```r
 library(ricemathoutdoorsound)
 
-# 1 kHz, 20 degrees C, 50 percent relative humidity, 1 atm.
-alpha <- attenuation_coefficient(1000, 293.15, 50, 101325)
-cat(sprintf("absorption: %.5f dB/m\n", alpha))
+# 20 degrees C, 50 percent relative humidity, 1 atm.
+vapour <- molar_concentration_water_vapour(50, 293.15, 101325)
+cat(sprintf("water vapour: %.5f percent\n", vapour))
 
 # A point source of 100 dB at 50 m.
 cat(sprintf("level: %.2f dB\n", point_source_level(100, 1, 50)))
@@ -46,7 +46,7 @@ cat(sprintf("barrier: %.2f dB\n", kurze_anderson_attenuation(number)))
 ```
 
 ```text
-absorption: 0.00466 dB/m
+water vapour: 1.15304 percent
 level: 55.03 dB
 barrier: 15.78 dB
 ```
@@ -61,7 +61,7 @@ This program shows an error. The humidity 150 percent is not possible.
 ```r
 library(ricemathoutdoorsound)
 
-err <- tryCatch(attenuation_coefficient(1000, 293.15, 150, 101325),
+err <- tryCatch(molar_concentration_water_vapour(150, 293.15, 101325),
                 error = function(e) e)
 cat("kind:", err$kind, "\n")
 cat("input:", err$input, "\n")
@@ -78,6 +78,8 @@ The function `error_kind_name` turns a status code into its name, and `rm_versio
 ## Functions
 
 ### saturation_pressure_ratio
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
@@ -113,6 +115,8 @@ The function `error_kind_name` turns a status code into its name, and `rm_versio
 
 ### relaxation_frequency_oxygen
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `relaxation_frequency_oxygen(molar_concentration, pressure)`. Give each input as a number, or as a numeric vector where the input is a list of numbers.
@@ -129,6 +133,8 @@ The function `error_kind_name` turns a status code into its name, and `rm_versio
 **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### relaxation_frequency_nitrogen
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -147,6 +153,8 @@ The function `error_kind_name` turns a status code into its name, and `rm_versio
 **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### attenuation_coefficient
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -484,6 +492,8 @@ The function `error_kind_name` turns a status code into its name, and `rm_versio
 **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### meteorological_correction
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 

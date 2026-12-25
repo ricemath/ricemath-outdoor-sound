@@ -12,11 +12,11 @@ int main(void)
     rm_outdoorsound_error_detail detail;
     int32_t code = 0;
 
-    if (rm_outdoorsound_attenuation_coefficient(1000.0, 293.15, 50.0, 101325.0,
-                                               &value, NULL) != RM_OUTDOORSOUND_OK) {
+    if (rm_outdoorsound_molar_concentration_water_vapour(50.0, 293.15, 101325.0,
+                                                           &value, NULL) != RM_OUTDOORSOUND_OK) {
         return EXIT_FAILURE;
     }
-    (void)printf("air: %.15g dB/m\n", value);
+    (void)printf("water vapour: %.15g percent\n", value);
     if (rm_outdoorsound_point_source_level(100.0, 1.0, 50.0, &value, NULL) != RM_OUTDOORSOUND_OK) {
         return EXIT_FAILURE;
     }
@@ -34,10 +34,10 @@ int main(void)
         return EXIT_FAILURE;
     }
     (void)printf("ray radius f32: %.6g m\n", (double)single);
-    code = rm_outdoorsound_attenuation_coefficient(1000.0, 293.15, 150.0, 101325.0,
-                                                 &value, &detail);
+    code = rm_outdoorsound_molar_concentration_water_vapour(150.0, 293.15, 101325.0,
+                                                           &value, &detail);
     (void)printf("error: code=%" PRId32 " kind=%" PRId32 " name=%s position=%" PRId32
                  " field=%s reason=%s\n", code, rm_outdoorsound_error_kind(code),
                  rm_outdoorsound_error_kind_name(code), code / 256 - 1, detail.field, detail.reason);
-    return code == 769 && detail.code == code ? EXIT_SUCCESS : EXIT_FAILURE;
+    return code != RM_OUTDOORSOUND_OK && detail.code == code ? EXIT_SUCCESS : EXIT_FAILURE;
 }

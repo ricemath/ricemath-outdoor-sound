@@ -177,8 +177,8 @@ internal static class Program
 
     private static void Errors()
     {
-        var e = Assert<OutdoorSoundException>(() => OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 150.0, 101325.0));
-        Check(e.Kind == ErrorKind.InvalidInput && e.Field == "relative_humidity" && e.ParameterPosition == 3 && e.Reason.Length > 0,
+        var e = Assert<OutdoorSoundException>(() => OutdoorSound.MolarConcentrationWaterVapour(150.0, 293.15, 101325.0));
+        Check(e.Kind == ErrorKind.InvalidInput && e.Field == "relative_humidity" && e.ParameterPosition == 1 && e.Reason.Length > 0,
             "error fields: " + e.Message);
         var f = Assert<OutdoorSoundException>(() => OutdoorSound.PointSourceLevel(100f, 1f, float.NaN));
         Check(f.Kind == ErrorKind.InvalidInput && f.Field == "distance", "f32 error: " + f.Message);
@@ -209,19 +209,19 @@ internal static class Program
 
     private static void Threads(string root)
     {
-        double expected = OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 50.0, 101325.0);
+        double expected = OutdoorSound.MolarConcentrationWaterVapour(50.0, 293.15, 101325.0);
         var tasks = Enumerable.Range(0, 4).Select(_ => Task.Run(() =>
         {
             for (int i = 0; i < 2000; i++)
             {
-                if (OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 50.0, 101325.0) != expected)
+                if (OutdoorSound.MolarConcentrationWaterVapour(50.0, 293.15, 101325.0) != expected)
                 {
                     return false;
                 }
 
                 try
                 {
-                    OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 150.0, 101325.0);
+                    OutdoorSound.MolarConcentrationWaterVapour(150.0, 293.15, 101325.0);
                     return false;
                 }
                 catch (OutdoorSoundException ex) when (ex.Field == "relative_humidity")

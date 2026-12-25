@@ -74,25 +74,21 @@ static void codes(void)
         T sentinel = (T)-9; \
         detail_t d; \
         (void)memset(&d, 0x55, sizeof d); \
-        CHECK(F(saturation_pressure_ratio, SUF)((T)100, &out, &d) == 0);                           \
+        CHECK(F(kurze_anderson_attenuation, SUF)((T)100, &out, &d) == 0);                           \
         CHECK(out > (T)0 && d.code == 0 && d.set == 0U && d.field[0] == 0 && d.reason[0] == 0);    \
         out = sentinel;                                                                            \
-        CHECK(F(saturation_pressure_ratio, SUF)((T)0, &out, &d) == 257);                           \
-        CHECK(d.code == 257 && strcmp(d.field, "temperature") == 0 && d.set == 0U);               \
-        CHECK(strcmp(d.reason, "must be greater than 0") == 0 && out == sentinel);                 \
-        CHECK(F(saturation_pressure_ratio, SUF)((T)0, &out, NULL) == 257);                         \
-        CHECK(F(saturation_pressure_ratio, SUF)((T)100, NULL, &d) == 515);                         \
+        CHECK(F(kurze_anderson_attenuation, SUF)((T)-1, &out, &d) == 257);                           \
+        CHECK(d.code == 257 && strcmp(d.field, "fresnel_number") == 0 && d.set == 0U);               \
+        CHECK(strcmp(d.reason, "must be at least 0") == 0 && out == sentinel);                 \
+        CHECK(F(kurze_anderson_attenuation, SUF)((T)-1, &out, NULL) == 257);                         \
+        CHECK(F(kurze_anderson_attenuation, SUF)((T)100, NULL, &d) == 515);                         \
         CHECK(d.code == 515 && strcmp(d.field, "out") == 0);                                       \
         CHECK(strcmp(d.reason, "the pointer is null") == 0);                                       \
-        CHECK(F(saturation_pressure_ratio, SUF)((T)100, NULL, NULL) == 515);                       \
+        CHECK(F(kurze_anderson_attenuation, SUF)((T)100, NULL, NULL) == 515);                       \
         CHECK(F(molar_concentration_water_vapour, SUF)((T)0, (T)253.15, (T)50000, &out, &d) == 0); \
         CHECK(out == (T)0);                                                                        \
         CHECK(F(molar_concentration_water_vapour, SUF)((T)0, (T)253.15, (T)50000, NULL, &d) ==     \
               1027);                                                                               \
-        CHECK(F(relaxation_frequency_oxygen, SUF)((T)0, (T)50000, &out, &d) == 0);                 \
-        CHECK(F(relaxation_frequency_nitrogen, SUF)((T)0, (T)233.15, (T)101325, &out, &d) == 0);   \
-        CHECK(F(attenuation_coefficient, SUF)((T)0.001, (T)293.15, (T)50, (T)101325, &out, &d) ==  \
-              0);                                                                                  \
     } \
     static void name##_barrier(void) \
     { \
@@ -125,9 +121,6 @@ static void codes(void)
         CHECK(F(receiver_level, SUF)((T)94.5, (T)3, att + 1, 1U, NULL, &d) == 1283); \
         CHECK(F(receiver_level, SUF)((T)94.5, (T)3, NULL, 0U, &out, &d) == 771);                   \
         CHECK(strcmp(d.field, "attenuations") == 0);                                               \
-        CHECK(F(meteorological_correction, SUF)((T)0, (T)1, (T)4, (T)10, &out, &d) == 0);         \
-        CHECK(out == (T)0);                                                                        \
-        CHECK(F(meteorological_correction, SUF)((T)2, (T)1, (T)4, (T)0, &out, &d) == 1025);        \
         CHECK(F(a_weighted_level, SUF)(bands, 1U, corr, 1U, &out, &d) == 0 && out == (T)80);       \
     } \
     static void name##_ground(void) \

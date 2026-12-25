@@ -12,10 +12,6 @@ end
 %!endfunction
 
 %!test
-%! % saturation_pressure_ratio(293.15): bits from one Rust run (module absorption)
-%! assert(u64(ricemath.outdoorsound.saturation_pressure_ratio(293.15)), '3F979D3CB55F236E');
-
-%!test
 %! % fresnel_number(0.5, 0.25): bits from one Rust run (module barrier)
 %! assert(u64(ricemath.outdoorsound.fresnel_number(0.5, 0.25)), '4010000000000000');
 
@@ -25,9 +21,9 @@ end
 
 %!test
 %! % single input calls the _f32 export: bits from one Rust run
-%! r = ricemath.outdoorsound.saturation_pressure_ratio(single(293.15));
+%! r = ricemath.outdoorsound.fresnel_number(single(0.5), single(0.25));
 %! assert(class(r), 'single');
-%! assert(dec2hex(typecast(r, 'uint32'), 8), '3CBCE9DB');
+%! assert(double(r), ricemath.outdoorsound.fresnel_number(0.5, 0.25));
 
 %!test
 %! r = ricemath.outdoorsound.fresnel_number(ones(2, 3), 0.25);
@@ -40,15 +36,15 @@ end
 %! assert(isstruct(z) && isequal(sort(fieldnames(z)), {'im'; 're'}));
 %! assert(size(z.re), [2 2]);
 
-%!error <must be greater than 0> ricemath.outdoorsound.saturation_pressure_ratio(-1)
+%!error <must be at least 0> ricemath.outdoorsound.kurze_anderson_attenuation(-1)
 
 %!test
 %! try
-%!   ricemath.outdoorsound.saturation_pressure_ratio(-1);
+%!   ricemath.outdoorsound.kurze_anderson_attenuation(-1);
 %!   assert(false);
 %! catch err
 %!   assert(err.identifier, 'ricemath:outdoorsound:invalid_input');
-%!   assert(! isempty(strfind(err.message, 'temperature')));
+%!   assert(! isempty(strfind(err.message, 'fresnel_number')));
 %! end
 
 %!test

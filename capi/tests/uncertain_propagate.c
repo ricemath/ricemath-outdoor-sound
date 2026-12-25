@@ -16,9 +16,9 @@ static int failures = 0;
 #define P2(n) static int32_t plain_##n(const double *v, int im, double *o) { (void)im; return rm_outdoorsound_##n(v[0], v[1], o, NULL); }
 #define P3(n) static int32_t plain_##n(const double *v, int im, double *o) { (void)im; return rm_outdoorsound_##n(v[0], v[1], v[2], o, NULL); }
 #define P4(n) static int32_t plain_##n(const double *v, int im, double *o) { (void)im; return rm_outdoorsound_##n(v[0], v[1], v[2], v[3], o, NULL); }
-P1(saturation_pressure_ratio) P3(molar_concentration_water_vapour) P2(relaxation_frequency_oxygen)
-P3(relaxation_frequency_nitrogen) P4(attenuation_coefficient) P2(fresnel_number)
-P1(kurze_anderson_attenuation) P4(meteorological_correction) P2(ground_attenuation_alternative)
+P3(molar_concentration_water_vapour) 
+P2(fresnel_number)
+P1(kurze_anderson_attenuation) P2(ground_attenuation_alternative)
 P3(path_length_difference) P3(specular_cos_angle)
 P3(ray_radius_of_curvature) P4(ray_height) P4(shadow_zone_distance) P3(point_source_level)
 P2(divergence_between) P2(line_source_level) P4(finite_line_source_level)
@@ -58,13 +58,29 @@ static int32_t plain_plane_wave_reflection_coefficient(const double *v, int im, 
 typedef struct { const char *name; prop_fn prop; plain_fn plain; } entry;
 #define E(n) { #n, rm_outdoorsound_##n##_propagate, plain_##n },
 static const entry table[] = {
-  E(saturation_pressure_ratio) E(molar_concentration_water_vapour) E(relaxation_frequency_oxygen)
-  E(relaxation_frequency_nitrogen) E(attenuation_coefficient) E(fresnel_number) E(barrier_attenuation) E(barrier_path_difference)
-  E(kurze_anderson_attenuation) E(meteorological_correction) E(ground_attenuation_alternative)
+  E(molar_concentration_water_vapour) 
+  E(fresnel_number) E(barrier_attenuation) E(barrier_path_difference)
+  E(kurze_anderson_attenuation) E(ground_attenuation_alternative)
   E(path_length_difference) E(specular_cos_angle) E(two_ray_excess_attenuation) E(delany_bazley_impedance)
   E(plane_wave_reflection_coefficient) E(ray_radius_of_curvature) E(ray_height) E(shadow_zone_distance)
   E(point_source_level) E(divergence_between) E(line_source_level) E(finite_line_source_level)
 };
+
+/* True when docs/withdrawn.txt names the function: its rows are not checked. Run from the repository root. */
+static int withdrawn(const char *name) {
+  char line[512];
+  size_t n = strlen(name);
+  int found = 0;
+  FILE *fp = fopen("docs/withdrawn.txt", "r");
+  if (!fp) {
+    return 0;
+  }
+  while (!found && fgets(line, sizeof line, fp)) {
+    found = strncmp(line, name, n) == 0 && line[n] == '\t';
+  }
+  fclose(fp);
+  return found;
+}
 
 static const entry *find(const char *name) {
   size_t i;
@@ -127,6 +143,9 @@ static int parse_row(char *line, refrow *r) {
   r->n = csv(f[1], r->v);
   csv(f[2], r->s);
   ng = csv(f[3], r->g);
+  if (withdrawn(name)) {
+    return 0;
+  }
   r->e = find(name);
   EXPECT(r->e != NULL, "no export for %s", name);
   EXPECT(ng == r->n, "gradient length %s", name);
@@ -235,8 +254,8 @@ static void check_notes(void) {
   rm_outdoorsound_uncertain_f32 of;
   EXPECT(strstr(rm_outdoor_sound_note_text(RM_OUTDOOR_SOUND_NOTE_NEAR_LIMIT | (2u << 8)), "near_limit") != NULL, "note text");
   EXPECT(strstr(rm_outdoor_sound_note_text(RM_OUTDOOR_SOUND_NOTE_UNAVAILABLE), "unavailable") != NULL, "unavailable text");
-  EXPECT(rm_outdoorsound_saturation_pressure_ratio_propagate(&v, &s, NULL, &o, NULL, NULL) == 0 && (o.note & 255) == RM_OUTDOOR_SOUND_NOTE_NEAR_LIMIT && ((o.note >> 8) & 255) == 1, "near_limit note");
-  EXPECT(rm_outdoorsound_saturation_pressure_ratio_propagate_f32(&vf, &sf, NULL, &of, NULL, NULL) == 0 && of.note == 0 && of.std_dev > 0.0f, "f32 call");
+  EXPECT(rm_outdoorsound_kurze_anderson_attenuation_propagate(&v, &s, NULL, &o, NULL, NULL) == 0 && (o.note & 255) == RM_OUTDOOR_SOUND_NOTE_NEAR_LIMIT && ((o.note >> 8) & 255) == 1, "near_limit note");
+  EXPECT(rm_outdoorsound_kurze_anderson_attenuation_propagate_f32(&vf, &sf, NULL, &of, NULL, NULL) == 0 && of.note == 0 && of.std_dev > 0.0f, "f32 call");
 }
 
 int main(void) {

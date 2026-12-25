@@ -33,11 +33,11 @@ points are `[2]T`, and complex values are `Complex[T]`.
 
 | Rust function | Go function | Result unit |
 |---|---|---|
-| `saturation_pressure_ratio` | `SaturationPressureRatio` | dimensionless |
+| `saturation_pressure_ratio` | `SaturationPressureRatio` | dimensionless Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `molar_concentration_water_vapour` | `MolarConcentrationWaterVapour` | percent |
-| `relaxation_frequency_oxygen` | `RelaxationFrequencyOxygen` | Hz |
-| `relaxation_frequency_nitrogen` | `RelaxationFrequencyNitrogen` | Hz |
-| `attenuation_coefficient` | `AttenuationCoefficient` | dB/m |
+| `relaxation_frequency_oxygen` | `RelaxationFrequencyOxygen` | Hz Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `relaxation_frequency_nitrogen` | `RelaxationFrequencyNitrogen` | Hz Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `attenuation_coefficient` | `AttenuationCoefficient` | dB/m Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `point_source_level` | `PointSourceLevel` | dB |
 | `divergence_between` | `DivergenceBetween` | dB |
 | `line_source_level` | `LineSourceLevel` | dB |
@@ -55,7 +55,7 @@ points are `[2]T`, and complex values are `Complex[T]`.
 | `ray_height` | `RayHeight` | m |
 | `shadow_zone_distance` | `ShadowZoneDistance` | m |
 | `receiver_level` | `ReceiverLevel` | dB |
-| `meteorological_correction` | `MeteorologicalCorrection` | dB |
+| `meteorological_correction` | `MeteorologicalCorrection` | dB Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `a_weighted_level` | `AWeightedLevel` | dB |
 | `ground_attenuation_alternative` | `GroundAttenuationAlternative` | dB |
 

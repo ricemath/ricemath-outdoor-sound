@@ -158,6 +158,8 @@ Plain calls do not change: their signatures, result types, bits and errors are t
 ## Functions
 
 ### Saturation_Pressure_Ratio
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 - **Call:** `R : constant Double.Result := Air.Saturation_Pressure_Ratio (293.15);`
@@ -174,6 +176,8 @@ Plain calls do not change: their signatures, result types, bits and errors are t
 - **Fails when:** An input breaks a limit above, or the result is not finite.
 
 ### Relaxation_Frequency_Oxygen
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 - **Call:** `R : constant Double.Result := Air.Relaxation_Frequency_Oxygen (1.0, 101_325.0);`
@@ -182,6 +186,8 @@ Plain calls do not change: their signatures, result types, bits and errors are t
 - **Fails when:** An input breaks a limit above, or the result is not finite.
 
 ### Relaxation_Frequency_Nitrogen
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
 - **Call:** `R : constant Double.Result := Air.Relaxation_Frequency_Nitrogen (1.0, 293.15, 101_325.0);`
@@ -190,6 +196,8 @@ Plain calls do not change: their signatures, result types, bits and errors are t
 - **Fails when:** An input breaks a limit above, or the result is not finite.
 
 ### Attenuation_Coefficient
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
 - **Call:** `R : constant Double.Result := Air.Attenuation_Coefficient (1000.0, 293.15, 50.0, 101_325.0);`
@@ -334,6 +342,8 @@ Plain calls do not change: their signatures, result types, bits and errors are t
 - **Fails when:** An input breaks a limit above, or the result is not finite.
 
 ### Meteorological_Correction
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
 - **Call:** `R : constant Double.Result := Level.Meteorological_Correction (2.0, 2.0, 1.5, 100.0);`

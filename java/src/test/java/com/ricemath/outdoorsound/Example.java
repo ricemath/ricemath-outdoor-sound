@@ -13,7 +13,7 @@ public final class Example {
         double level = OutdoorSound.pointSourceLevel(100.0, 1.0, 50.0);
         System.out.printf(Locale.ROOT, "Receiver: %.3f dB%n", level);
         try {
-            OutdoorSound.attenuationCoefficient(1000.0, 293.15, 150.0, 101325.0);
+            OutdoorSound.kurzeAndersonAttenuation(-1.0);
         } catch (OutdoorSoundException error) {
             System.out.println(error.kind() + ": " + error.field());
         }

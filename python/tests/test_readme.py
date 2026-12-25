@@ -59,7 +59,7 @@ def test_start_of_page() -> None:
 
 def test_there_are_examples() -> None:
     """Given the page, when it is searched, then it has one example for each function and more."""
-    assert len(PAIRS) >= len(FUNCTIONS) + 3
+    assert len(PAIRS) >= len(FUNCTIONS) - 5 + 3  # no example for the 5 withdrawn functions
 
 
 @pytest.mark.parametrize("index", range(len(PAIRS)))

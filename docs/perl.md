@@ -51,14 +51,15 @@ use 5.020;
 use strict;
 use warnings;
 use Math::RiceMath::OutdoorSound qw(
-    saturation_pressure_ratio fresnel_number point_source_level
+    molar_concentration_water_vapour fresnel_number point_source_level
     divergence_between delany_bazley_impedance
 );
 
-printf "saturation_pressure_ratio: %.6f\n", saturation_pressure_ratio(293.15);
-printf "fresnel_number: %.6f\n",            fresnel_number( 0.5, 0.34 );
-printf "point_source_level: %.4f\n",        point_source_level( 100, 1, 50 );
-printf "divergence_between: %.4f\n",        divergence_between( 10, 100 );
+printf "molar_concentration_water_vapour: %.6f\n",
+    molar_concentration_water_vapour( 50, 293.15, 101325 );
+printf "fresnel_number: %.6f\n",     fresnel_number( 0.5, 0.34 );
+printf "point_source_level: %.4f\n", point_source_level( 100, 1, 50 );
+printf "divergence_between: %.4f\n", divergence_between( 10, 100 );
 my $impedance = delany_bazley_impedance( 1000, 20_000 );
 printf "delany_bazley_impedance: %.4f %.4f\n", @{$impedance};
 
@@ -75,7 +76,7 @@ else { print "no error\n"; }
 <!-- expected output of perl/examples/example.pl -->
 
 ```text
-saturation_pressure_ratio: 0.023061
+molar_concentration_water_vapour: 1.153037
 fresnel_number: 2.941176
 point_source_level: 55.0285
 divergence_between: 20.0000
@@ -99,11 +100,11 @@ Points and slices are array references. A complex value is an array reference `[
 
 | Function | What it does |
 | --- | --- |
-| [`saturation_pressure_ratio`](#saturation_pressure_ratio) | Tells you how much water vapour the air can hold at a given temperature. |
+| [`saturation_pressure_ratio`](#saturation_pressure_ratio) | Tells you how much water vapour the air can hold at a given temperature. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`molar_concentration_water_vapour`](#molar_concentration_water_vapour) | Tells you what share of the air molecules are water. |
-| [`relaxation_frequency_oxygen`](#relaxation_frequency_oxygen) | Tells you the frequency that describes how oxygen takes up sound energy. |
-| [`relaxation_frequency_nitrogen`](#relaxation_frequency_nitrogen) | Tells you the frequency that describes how nitrogen takes up sound energy. |
-| [`attenuation_coefficient`](#attenuation_coefficient) | Tells you how much sound the air removes per metre at one frequency. |
+| [`relaxation_frequency_oxygen`](#relaxation_frequency_oxygen) | Tells you the frequency that describes how oxygen takes up sound energy. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`relaxation_frequency_nitrogen`](#relaxation_frequency_nitrogen) | Tells you the frequency that describes how nitrogen takes up sound energy. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`attenuation_coefficient`](#attenuation_coefficient) | Tells you how much sound the air removes per metre at one frequency. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`point_source_level`](#point_source_level) | Tells you the sound level at a chosen distance from a small source. |
 | [`divergence_between`](#divergence_between) | Tells you how much the level from a small source drops when the listener moves. |
 | [`line_source_level`](#line_source_level) | Tells you the sound level beside a very long line of sources. |
@@ -121,11 +122,13 @@ Points and slices are array references. A complex value is an array reference `[
 | [`ray_height`](#ray_height) | Tells you how far a sound path rises or falls at a chosen distance. |
 | [`shadow_zone_distance`](#shadow_zone_distance) | Tells you where direct sound stops reaching the ground-level region in the upward-bending model. |
 | [`receiver_level`](#receiver_level) | Tells you the level left at the listener after the losses you supply. |
-| [`meteorological_correction`](#meteorological_correction) | Tells you the weather correction for a source and listener at a chosen distance. |
+| [`meteorological_correction`](#meteorological_correction) | Tells you the weather correction for a source and listener at a chosen distance. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`a_weighted_level`](#a_weighted_level) | Combines sound levels from several frequency bands into one level adjusted for human hearing. |
 | [`ground_attenuation_alternative`](#ground_attenuation_alternative) | Estimates the sound reduction due to ground with a simple height-and-distance model. |
 
 ### `saturation_pressure_ratio`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
@@ -199,6 +202,8 @@ Output:
 
 ### `relaxation_frequency_oxygen`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `Math::RiceMath::OutdoorSound::relaxation_frequency_oxygen($molar_concentration, $pressure)`, or import `relaxation_frequency_oxygen` and call it by name. The form `relaxation_frequency_oxygen_f32` uses single precision. The call needs exactly 2 arguments.
@@ -234,6 +239,8 @@ Output:
 **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `relaxation_frequency_nitrogen`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -271,6 +278,8 @@ Output:
 **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### `attenuation_coefficient`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -952,6 +961,8 @@ Output:
 **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### `meteorological_correction`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 

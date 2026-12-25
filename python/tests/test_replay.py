@@ -17,7 +17,14 @@ COMPLEX_LAST = "two_ray_excess_attenuation"
 POINTS = "barrier_path_difference"
 TWO_LISTS = "a_weighted_level"
 LIST_LAST = "receiver_level"
-FUNCTION_COUNT = 25
+WITHDRAWN = {
+    line.split("\t")[0]
+    for line in (Path(__file__).resolve().parents[2] / "docs" / "withdrawn.txt")
+    .read_text(encoding="utf-8")
+    .splitlines()
+    if line.strip()
+}
+FUNCTION_COUNT = 20  # 25 functions minus the 5 withdrawn ones (docs/WITHDRAWN.md)
 WORKERS = 8
 REPEATS = 4
 
@@ -43,6 +50,8 @@ def read_rows() -> list[Row]:
     for line in lines:
         precision, name, variant, args, bits, error = line.split("\t")
         numbers = () if args == "-" else tuple(float(v) for v in args.split(";"))
+        if name in WITHDRAWN:
+            continue
         rows.append(Row(precision, name, variant, numbers, bits, error))
     return rows
 
@@ -91,7 +100,7 @@ def test_every_fixture_row_is_in_the_results() -> None:
         data = [
             line.split("\t") for line in text.splitlines() if not line.startswith("#")
         ][1:]
-        want = [(f[0], f[1], f[2]) for f in data]
+        want = [(f[0], f[1], f[2]) for f in data if f[0] not in WITHDRAWN]
         found = [r for r in rows if r.precision == precision]
         assert [(r.name, r.variant) for r in found] == [(f[0], f[1]) for f in want]
         assert len({r.name for r in found}) == FUNCTION_COUNT

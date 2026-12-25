@@ -1,7 +1,6 @@
 {
   "f32": {
     "a_weighted_level": {"bound_k": 16.000, "error_rows": 3, "rows": 9, "worst_error": 0.165, "x_rows": 5},
-    "attenuation_coefficient": {"bound_k": 16.000, "error_rows": 15, "rows": 115, "worst_error": 0.850, "x_rows": 100},
     "barrier_attenuation": {"bound_k": 16.000, "error_rows": 18, "rows": 57, "worst_error": 0.580, "x_rows": 39},
     "barrier_path_difference": {"bound_k": 16.000, "error_rows": 5, "rows": 14, "worst_error": 0.182, "x_rows": 9},
     "delany_bazley_impedance": {"bound_k": 16.000, "error_rows": 8, "rows": 44, "worst_error": 0.547, "x_rows": 36},
@@ -11,7 +10,6 @@
     "ground_attenuation_alternative": {"bound_k": 16.000, "error_rows": 6, "rows": 31, "worst_error": 0.711, "x_rows": 25},
     "kurze_anderson_attenuation": {"bound_k": 16.000, "error_rows": 3, "rows": 14, "worst_error": 1.473, "x_rows": 11},
     "line_source_level": {"bound_k": 16.000, "error_rows": 6, "rows": 21, "worst_error": 0.342, "x_rows": 15},
-    "meteorological_correction": {"bound_k": 16.000, "error_rows": 8, "rows": 26, "worst_error": 0.224, "x_rows": 18},
     "molar_concentration_water_vapour": {"bound_k": 16.000, "error_rows": 11, "rows": 47, "worst_error": 0.571, "x_rows": 36},
     "path_length_difference": {"bound_k": 16.000, "error_rows": 10, "rows": 18, "worst_error": 0.216, "x_rows": 8},
     "plane_wave_reflection_coefficient": {"bound_k": 16.000, "error_rows": 8, "rows": 88, "worst_error": 0.439, "x_rows": 80},
@@ -19,16 +17,12 @@
     "ray_height": {"bound_k": 16.000, "error_rows": 20, "rows": 86, "worst_error": 0.272, "x_rows": 57},
     "ray_radius_of_curvature": {"bound_k": 16.000, "error_rows": 11, "rows": 36, "worst_error": 0.165, "x_rows": 25},
     "receiver_level": {"bound_k": 16.000, "error_rows": 3, "rows": 8, "worst_error": 0.100, "x_rows": 5},
-    "relaxation_frequency_nitrogen": {"bound_k": 16.000, "error_rows": 11, "rows": 41, "worst_error": 0.337, "x_rows": 30},
-    "relaxation_frequency_oxygen": {"bound_k": 16.000, "error_rows": 7, "rows": 31, "worst_error": 0.206, "x_rows": 24},
-    "saturation_pressure_ratio": {"bound_k": 16.000, "error_rows": 4, "rows": 16, "worst_error": 0.614, "x_rows": 12},
     "shadow_zone_distance": {"bound_k": 16.000, "error_rows": 20, "rows": 34, "worst_error": 0.348, "x_rows": 14},
     "specular_cos_angle": {"bound_k": 16.000, "error_rows": 10, "rows": 18, "worst_error": 0.259, "x_rows": 8},
     "two_ray_excess_attenuation": {"bound_k": 16.000, "error_rows": 11, "rows": 71, "worst_error": 0.863, "x_rows": 57}
   },
   "f64": {
     "a_weighted_level": {"bound_k": 16.000, "error_rows": 3, "rows": 9, "worst_error": 0.376, "x_rows": 5},
-    "attenuation_coefficient": {"bound_k": 16.000, "error_rows": 15, "rows": 116, "worst_error": 1.228, "x_rows": 101},
     "barrier_attenuation": {"bound_k": 16.000, "error_rows": 18, "rows": 57, "worst_error": 0.759, "x_rows": 39},
     "barrier_path_difference": {"bound_k": 16.000, "error_rows": 5, "rows": 14, "worst_error": 0.159, "x_rows": 9},
     "delany_bazley_impedance": {"bound_k": 16.000, "error_rows": 8, "rows": 44, "worst_error": 0.359, "x_rows": 36},
@@ -38,7 +32,6 @@
     "ground_attenuation_alternative": {"bound_k": 16.000, "error_rows": 6, "rows": 31, "worst_error": 0.833, "x_rows": 25},
     "kurze_anderson_attenuation": {"bound_k": 16.000, "error_rows": 3, "rows": 14, "worst_error": 0.857, "x_rows": 11},
     "line_source_level": {"bound_k": 16.000, "error_rows": 6, "rows": 21, "worst_error": 0.000, "x_rows": 15},
-    "meteorological_correction": {"bound_k": 16.000, "error_rows": 8, "rows": 26, "worst_error": 0.094, "x_rows": 18},
     "molar_concentration_water_vapour": {"bound_k": 16.000, "error_rows": 11, "rows": 47, "worst_error": 0.843, "x_rows": 36},
     "path_length_difference": {"bound_k": 16.000, "error_rows": 10, "rows": 18, "worst_error": 0.182, "x_rows": 8},
     "plane_wave_reflection_coefficient": {"bound_k": 16.000, "error_rows": 8, "rows": 88, "worst_error": 0.463, "x_rows": 80},
@@ -46,9 +39,6 @@
     "ray_height": {"bound_k": 16.000, "error_rows": 20, "rows": 86, "worst_error": 0.333, "x_rows": 56},
     "ray_radius_of_curvature": {"bound_k": 16.000, "error_rows": 11, "rows": 36, "worst_error": 0.316, "x_rows": 25},
     "receiver_level": {"bound_k": 16.000, "error_rows": 3, "rows": 8, "worst_error": 0.000, "x_rows": 5},
-    "relaxation_frequency_nitrogen": {"bound_k": 16.000, "error_rows": 11, "rows": 41, "worst_error": 0.745, "x_rows": 30},
-    "relaxation_frequency_oxygen": {"bound_k": 16.000, "error_rows": 7, "rows": 31, "worst_error": 0.338, "x_rows": 24},
-    "saturation_pressure_ratio": {"bound_k": 16.000, "error_rows": 4, "rows": 16, "worst_error": 0.899, "x_rows": 12},
     "shadow_zone_distance": {"bound_k": 16.000, "error_rows": 20, "rows": 34, "worst_error": 0.564, "x_rows": 14},
     "specular_cos_angle": {"bound_k": 16.000, "error_rows": 10, "rows": 18, "worst_error": 0.500, "x_rows": 8},
     "two_ray_excess_attenuation": {"bound_k": 16.000, "error_rows": 11, "rows": 71, "worst_error": 0.980, "x_rows": 57}

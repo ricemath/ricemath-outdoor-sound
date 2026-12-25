@@ -143,6 +143,8 @@ A passive ground impedance therefore has a negative imaginary part.
 
 ### saturation_pressure_ratio
 
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
+
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 **More detail:** The result is the [saturation vapour pressure](https://en.wikipedia.org/wiki/Vapour_pressure_of_water) of water at the given temperature, divided by the reference pressure of 101325 Pa. The saturation vapour pressure rises quickly as the temperature rises. The ISO 9613-1 equation gives a pure ratio with no unit. The input must be a finite temperature above 0 K.
@@ -181,6 +183,8 @@ A passive ground impedance therefore has a negative imaginary part.
 
 ### relaxation_frequency_oxygen
 
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **More detail:** Oxygen molecules exchange sound energy through [molecular relaxation](https://en.wikipedia.org/wiki/Relaxation_(physics)). Water vapour speeds up this process, so the frequency grows with the water concentration. The ISO 9613-1 equation scales the result with air pressure. The result is in Hz.
@@ -199,6 +203,8 @@ A passive ground impedance therefore has a negative imaginary part.
 **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### relaxation_frequency_nitrogen
+
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -219,6 +225,8 @@ A passive ground impedance therefore has a negative imaginary part.
 **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### attenuation_coefficient
+
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -602,6 +610,8 @@ A passive ground impedance therefore has a negative imaginary part.
 **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### meteorological_correction
+
+Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 

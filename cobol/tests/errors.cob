@@ -38,10 +38,9 @@ COPY "rm-complex.cpy".
 01 text-buf PIC X(64) BASED.
 01 i PIC 9(3) VALUE 0.
 PROCEDURE DIVISION.
-    CALL "rm_outdoorsound_attenuation_coefficient"
-        USING BY VALUE frequency
+    CALL "rm_outdoorsound_molar_concentration_water_vapour"
+        USING BY VALUE humidity-bad
               BY VALUE temperature
-              BY VALUE humidity-bad
               BY VALUE pressure
               BY REFERENCE result-d
               BY REFERENCE rm-error-detail
@@ -59,7 +58,7 @@ PROCEDURE DIVISION.
     COMPUTE position-num = call-status / 256.
     PERFORM copy-field.
     IF kind-status NOT = rm-outdoorsound-invalid-input
-        OR position-num NOT = 3
+        OR position-num NOT = 1
         OR FUNCTION TRIM(field-text) NOT = "relative_humidity"
         OR rm-code NOT = call-status
         DISPLAY "failed: status fields"

@@ -55,6 +55,8 @@ These sections follow the order of the page of all functions. Each function has 
 
 ### `saturation_pressure_ratio`
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 **Call:** `CALL "rm_outdoorsound_saturation_pressure_ratio" USING BY VALUE temperature BY REFERENCE result BY REFERENCE rm-error-detail RETURNING call-status`. The single precision form is `rm_outdoorsound_saturation_pressure_ratio_f32`: use `COMP-1` items for the real numbers and `rm-outdoorsound-complex-f32` for a complex number. The result item is `COMP-2` (`COMP-1` in the single precision form).
@@ -101,6 +103,8 @@ These sections follow the order of the page of all functions. Each function has 
 
 ### `relaxation_frequency_oxygen`
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `CALL "rm_outdoorsound_relaxation_frequency_oxygen" USING BY VALUE molar-concentration BY VALUE pressure BY REFERENCE result BY REFERENCE rm-error-detail RETURNING call-status`. The single precision form is `rm_outdoorsound_relaxation_frequency_oxygen_f32`: use `COMP-1` items for the real numbers and `rm-outdoorsound-complex-f32` for a complex number. The result item is `COMP-2` (`COMP-1` in the single precision form).
@@ -123,6 +127,8 @@ These sections follow the order of the page of all functions. Each function has 
 **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `relaxation_frequency_nitrogen`
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -147,6 +153,8 @@ These sections follow the order of the page of all functions. Each function has 
 **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### `attenuation_coefficient`
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -582,6 +590,8 @@ These sections follow the order of the page of all functions. Each function has 
 
 ### `meteorological_correction`
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
 **Call:** `CALL "rm_outdoorsound_meteorological_correction" USING BY VALUE c0 BY VALUE source-height BY VALUE receiver-height BY VALUE distance BY REFERENCE result BY REFERENCE rm-error-detail RETURNING call-status`. The single precision form is `rm_outdoorsound_meteorological_correction_f32`: use `COMP-1` items for the real numbers and `rm-outdoorsound-complex-f32` for a complex number. The result item is `COMP-2` (`COMP-1` in the single precision form).
@@ -661,25 +671,19 @@ These are number helpers of the Rust crate. A COBOL program uses its own arithme
 
 The file `example/functions.cob` holds one paragraph for each group. Build it with the command in the section "A plain call". The output of the whole program is the output of the six blocks below, in order.
 
-**Example: air loss.** This part of `example/functions.cob` calls the functions of the group and prints the results. It uses the items that the file declares.
+**Example: water vapour.** This part of `example/functions.cob` calls the functions of the group and prints the results. It uses the items that the file declares.
 
 ```cobol
-MOVE "saturation ratio" TO label-text.
-CALL "rm_outdoorsound_saturation_pressure_ratio"
-    USING BY VALUE temperature BY REFERENCE result rm-error-detail
-    RETURNING call-status END-CALL.
-PERFORM show-result.
-MOVE "air loss dB/m" TO label-text.
-CALL "rm_outdoorsound_attenuation_coefficient"
-    USING BY VALUE frequency temperature humidity pressure
+MOVE "water vapour percent" TO label-text.
+CALL "rm_outdoorsound_molar_concentration_water_vapour"
+    USING BY VALUE humidity temperature pressure
           BY REFERENCE result rm-error-detail
     RETURNING call-status END-CALL.
 PERFORM show-result.
 ```
 
 ```text
-saturation ratio 0.0230
-air loss dB/m 0.0046
+water vapour percent 1.1530
 ```
 
 **Example: spreading.** This part of `example/functions.cob` calls the functions of the group and prints the results. It uses the items that the file declares.
@@ -825,19 +829,12 @@ CALL "rm_outdoorsound_shadow_zone_distance"
           BY REFERENCE result rm-error-detail
     RETURNING call-status END-CALL.
 PERFORM show-result.
-MOVE "weather correction dB" TO label-text.
-CALL "rm_outdoorsound_meteorological_correction"
-    USING BY VALUE kurze-input source-height receiver-height far-distance
-          BY REFERENCE result rm-error-detail
-    RETURNING call-status END-CALL.
-PERFORM show-result.
 ```
 
 ```text
 ray radius m 3400.0000
 ray height m 6.4809
 shadow zone m 217.5857
-weather correction dB 1.3000
 ```
 
 **Example: levels.** This part of `example/functions.cob` calls the functions of the group and prints the results. It uses the items that the file declares.
