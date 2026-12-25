@@ -153,6 +153,7 @@ package body Ricemath_Outdoor_Sound.Budget is
         [C0, Source_Height, Receiver_Height, Distance];
       Names  : constant String := "c0,source_height,receiver_height,distance";
       Limits : constant U.Real_Array := [2.0, 2.0, 2.0, 1.0];
+      Zero   : constant U.Real_Array (1 .. 4) := [others => 0.0];
       Grad   : U.Real_Array (1 .. 4) := [others => 0.0];
       Seam   : Natural;
       Failed : Boolean;
@@ -171,7 +172,7 @@ package body Ricemath_Outdoor_Sound.Budget is
            [1.0 - M / D, -10.0 * Cc / D, -10.0 * Cc / D, Cc * M / (D * D)];
       begin
          U.Corner
-           (Inputs, Correlation, [others => 0.0], Right, D > M, D - M,
+           (Inputs, Correlation, Zero, Right, D > M, D - M,
             [0.0, -10.0, -10.0, 1.0], 0.0, Grad, Seam, Failed);
          if Failed then
             return U.Unavailable ("the value jumps at the seam");
@@ -192,6 +193,7 @@ package body Ricemath_Outdoor_Sound.Budget is
       Inputs : constant U.Measured_Array := [Mean_Height, Distance];
       Names  : constant String := "mean_height,distance";
       Limits : constant U.Real_Array := [2.0, 1.0];
+      Zero   : constant U.Real_Array (1 .. 2) := [others => 0.0];
       Grad   : U.Real_Array (1 .. 2) := [others => 0.0];
       Seam   : Natural;
       Failed : Boolean;
@@ -210,7 +212,7 @@ package body Ricemath_Outdoor_Sound.Budget is
             34.0 * Hm / (D * D) + 1200.0 * Hm / (D * D * D)];
       begin
          U.Corner
-           (Inputs, Correlation, [others => 0.0], Gr, G > 0.0, G, Gr, 0.0,
+           (Inputs, Correlation, Zero, Gr, G > 0.0, G, Gr, 0.0,
             Grad, Seam, Failed);
          if Failed then
             return U.Unavailable ("the value jumps at the seam");
