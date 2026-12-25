@@ -586,10 +586,10 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                      G,
                      Sd);
                   Check
-                    (S.Finite_Line_Source_Level
-                       (M (1), M (2), M (3), M (4)).Value
-                     = S.Finite_Line_Source_Level
-                         (X (1), X (2), X (3), X (4)).Value,
+                    (S.Finite_Line_Source_Level (M (1), M (2), M (3), M (4))
+                       .Value
+                     = S.Finite_Line_Source_Level (X (1), X (2), X (3), X (4))
+                         .Value,
                      Name & " nominal bits");
                elsif Name = "fresnel_number" then
                   Seen := Seen + 1;
