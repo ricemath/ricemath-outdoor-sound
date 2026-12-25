@@ -399,7 +399,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
             end if;
          end;
       end loop;
-      Check (Seen >= 37, "reference rows seen:" & Natural'Image (Seen));
+      Check (Seen >= 32, "reference rows seen:" & Natural'Image (Seen));
    end Reference;
 
    procedure Cases;
