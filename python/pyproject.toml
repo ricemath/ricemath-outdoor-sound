@@ -60,4 +60,9 @@ manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathoutdoorsound"]
 include = ["pyrmathoutdoorsound/py.typed", "pyrmathoutdoorsound/__init__.pyi"]
-exclude = ["pyo3/**", "tests/**", "examples/**"]
+exclude = [
+    { path = "LICENSE-MIT", format = "sdist" },
+    { path = "pyo3/**", format = "wheel" },
+    "tests/**",
+    "examples/**",
+]
