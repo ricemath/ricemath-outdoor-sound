@@ -21,8 +21,8 @@ int main(void)
                                                                 &measured, NULL) != RM_OUTDOORSOUND_OK) {
         return EXIT_FAILURE;
     }
-    (void)printf("plain: %.6g mol/mol\n", plain);
-    (void)printf("measured: %.6g mol/mol, std_dev %.3g\n", measured.value, measured.std_dev);
+    (void)printf("plain: %.6g percent\n", plain);
+    (void)printf("measured: %.6g percent, std_dev %.3g\n", measured.value, measured.std_dev);
     (void)printf("note: %u (%s)\n", (unsigned)measured.note, rm_outdoor_sound_note_text(measured.note));
     return measured.note == 0U ? EXIT_SUCCESS : EXIT_FAILURE;
 }

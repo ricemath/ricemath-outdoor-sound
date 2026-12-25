@@ -118,11 +118,8 @@ int main(void)
     double level = 0.0;
     double total_loss[3];
 
-    /* Air loss for 1000 Hz, 20 degrees C, 50 % humidity, 101325 Pa (dB per metre). */
-    if (rm_outdoorsound_attenuation_coefficient(1000.0, 293.15, 50.0, 101325.0, &air, NULL)
-        != RM_OUTDOORSOUND_OK) {
-        return EXIT_FAILURE;
-    }
+    /* Air loss in dB per metre. You give this number; here it is 0.005. */
+    air = 0.005;
     /* Level of a 100 dB source with no directivity, 50 m away. */
     if (rm_outdoorsound_point_source_level(100.0, 1.0, 50.0, &spread, NULL) != RM_OUTDOORSOUND_OK) {
         return EXIT_FAILURE;
@@ -166,8 +163,8 @@ int main(void)
 {
     double value = 0.0;
     rm_outdoorsound_error_detail detail;
-    int32_t code = rm_outdoorsound_attenuation_coefficient(1000.0, 293.15, 150.0, 101325.0,
-                                                           &value, &detail);
+    int32_t code = rm_outdoorsound_molar_concentration_water_vapour(150.0, 293.15, 101325.0,
+                                                                      &value, &detail);
 
     if (code != RM_OUTDOORSOUND_OK) {
         (void)printf("kind=%d name=%s field=%s reason=%s\n",
@@ -543,7 +540,7 @@ The core description of the failure is: An input breaks a limit in the Inputs ta
 int main(void)
 {
     double value;
-    int32_t code = rm_outdoorsound_attenuation_coefficient(1000.0, 293.15, 50.0, 101325.0, &value, NULL);
+    int32_t code = rm_outdoorsound_molar_concentration_water_vapour(50.0, 293.15, 101325.0, &value, NULL);
 
     if (code != RM_OUTDOORSOUND_OK) {
         (void)fprintf(stderr, "error code %d\n", (int)code);
@@ -2115,12 +2112,12 @@ immutable static data.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-air: 0.00466473187382148 dB/m
+water vapour: 1.15303747987967 percent
 point source: 55.0285012730587 dB
 ground path: 0.0599812614802737 m
 barrier: 16.0065789114176 dB
 ray radius f32: 3400 m
-error: code=769 kind=1 name=invalid_input position=2 field=relative_humidity reason=must be in the stated closed range
+error: code=257 kind=1 name=invalid_input position=0 field=relative_humidity reason=must be in the stated closed range
 ```
 
 ## Numbers with an uncertainty
@@ -2131,14 +2128,14 @@ The plain calls above do not change. This section is for a caller who knows the 
 
 | Plain | Measured |
 | --- | --- |
-| `rm_outdoorsound_attenuation_coefficient(f, t, h, p, &out, NULL)` | `rm_outdoor_sound_attenuation_coefficient_u(f, t, h, p, &out, NULL)` |
+| `rm_outdoorsound_molar_concentration_water_vapour(h, t, p, &out, NULL)` | `rm_outdoor_sound_molar_concentration_water_vapour_u(h, t, p, &out, NULL)` |
 
 **Checked example.** The [C99 program](../capi/examples/measured.c) makes both calls and reads the `note`. The gate builds and runs it and compares its output with this block:
 
 <!-- expected output of capi/examples/measured.c -->
 ```text
-plain: 0.00466473 dB/m
-measured: 0.00466473 dB/m, std_dev 7.98e-05
+plain: 1.15304 percent
+measured: 1.15304 percent, std_dev 0.0583
 note: 0 (none)
 ```
 

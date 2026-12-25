@@ -16,7 +16,7 @@ int main(void)
                                                            &value, NULL) != RM_OUTDOORSOUND_OK) {
         return EXIT_FAILURE;
     }
-    (void)printf("water vapour: %.15g mol/mol\n", value);
+    (void)printf("water vapour: %.15g percent\n", value);
     if (rm_outdoorsound_point_source_level(100.0, 1.0, 50.0, &value, NULL) != RM_OUTDOORSOUND_OK) {
         return EXIT_FAILURE;
     }
