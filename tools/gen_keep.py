@@ -36,8 +36,7 @@ def render(functions: list[str]) -> str:
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
     lines += [
-        f"    AtomicPtr::new(({CRATE}::{name} as *const ()).cast_mut()),"
-        for name in functions
+        f"    AtomicPtr::new(({CRATE}::{name} as *const ()).cast_mut())," for name in functions
     ]
     lines.append("];")
     return "\n".join(lines) + "\n"
