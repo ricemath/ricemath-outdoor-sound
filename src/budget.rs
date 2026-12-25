@@ -43,7 +43,6 @@
 //!
 //! ```text
 //! receiver_level:   s = 0;  for each a in slice order: s = s + a;   (lw + dc) - s
-//! meteorological_correction:  m = 10 (hs + hr);  dp <= m: 0;  else c0 (1 - m / dp)
 //! a_weighted_level: v_j = L_j + A_j;  m = largest v_j;
 //!                   s = 0;  for each j in order: s = s + exp10((v_j - m) / 10);  m + 10 log10(s)
 //! ground_attenuation_alternative:  g = 4.8 - ((2 hm) / d) (17 + 300 / d);  g > 0: g;  else 0

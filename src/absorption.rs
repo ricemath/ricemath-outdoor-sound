@@ -1,32 +1,16 @@
-//! Atmospheric absorption of sound by the equations of ISO 9613-1: the saturation vapour
-//! pressure, the molar concentration of water vapour, the relaxation frequencies of oxygen and
-//! nitrogen, and the pure-tone attenuation coefficient.
+//! Atmospheric absorption: the molar concentration of water vapour from the relative humidity.
 //!
-//! Row: seed. Spec: `spec/absorption.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
-//! `_f32` twin), the functions of this module.
+//! Withdrawn in this module: `saturation_pressure_ratio`, `relaxation_frequency_oxygen`,
+//! `relaxation_frequency_nitrogen`, `attenuation_coefficient` and their `_propagate` and `_u`
+//! forms. Each one returns [`Error::NoValue`] for every input; see `docs/WITHDRAWN.md`.
 //!
-//! Units: frequency in hertz, temperature in kelvin, pressure in pascal, relative humidity and
-//! molar concentration in percent; the attenuation coefficient is in decibels per metre. The
-//! reference values are `pr = 101325 Pa`, `T0 = 293.15 K` and the triple-point temperature
-//! `T01 = 273.16 K`. With `tau = T / T0`:
+//! Spec: `spec/absorption.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the `_f32` twin).
 //!
-//! ```text
-//! psat / pr = 10^C,   C = -6.8346 (T01 / T)^1.261 + 4.6151
-//! h   = hr (psat / pr) / (pa / pr)
-//! frO = (pa / pr) (24 + 4.04e4 h (0.02 + h) / (0.391 + h))
-//! frN = (pa / pr) tau^(-1/2) (9 + 280 h exp(-4.170 (tau^(-1/3) - 1)))
-//! alpha = 8.686 f^2 [1.84e-11 (pr / pa) tau^(1/2)
-//!         + tau^(-5/2) (0.01275 exp(-2239.1 / T) / (frO + f^2 / frO)
-//!                      + 0.1068 exp(-3352.0 / T) / (frN + f^2 / frN))]
-//! ```
-//!
-//! Method of `attenuation_coefficient` (no overflow of `f^2` and no loss of a relaxation term):
-//! the classical term is `f (f K)`, and each relaxation term `X f^2 / (fr + f^2 / fr)` is
-//! `X fr / (1 + (fr / f)^2)` when `f >= fr` and `X f (f / fr) / (1 + (f / fr)^2)` when
-//! `f < fr`. The standard states a range of validity for the equations; it was not read in the
-//! seed session, and the functions compute outside it: the caller checks the range.
+//! Units: temperature in kelvin, pressure in pascal, relative humidity and molar concentration
+//! in percent. The reference values are `pr = 101325 Pa` and the triple-point temperature
+//! `T01 = 273.16 K`. The caller gives the air absorption to `receiver_level` as a number.
 
-use crate::error::{Error, check_closed, check_non_negative, check_positive, value};
+use crate::error::{Error, check_closed, check_positive, value};
 use crate::float::Float;
 
 /// The reference pressure `pr` in pascal.
@@ -47,31 +31,6 @@ fn saturation<T: Float>(temperature: T) -> T {
 /// `h` in percent.
 fn molar<T: Float>(relative_humidity: T, temperature: T, pressure: T) -> T {
     (relative_humidity * saturation(temperature)) * (T::from_f64(REFERENCE_PRESSURE) / pressure)
-}
-
-/// `frO` in hertz.
-fn oxygen<T: Float>(h: T, pressure: T) -> T {
-    let q = T::from_f64(40_400.0) * h * ((T::from_f64(0.02) + h) / (T::from_f64(0.391) + h));
-    (pressure / T::from_f64(REFERENCE_PRESSURE)) * (T::from_f64(24.0) + q)
-}
-
-/// `frN` in hertz.
-fn nitrogen<T: Float>(h: T, temperature: T, pressure: T) -> T {
-    let tau = temperature / T::from_f64(REFERENCE_TEMPERATURE);
-    let e = (T::from_f64(-4.17) * (tau.powf(T::from_f64(-1.0 / 3.0)) - T::ONE)).exp();
-    (pressure / T::from_f64(REFERENCE_PRESSURE)) * (T::from_f64(9.0) + T::from_f64(280.0) * h * e)
-        / tau.sqrt()
-}
-
-/// `X f^2 / (fr + f^2 / fr)` without overflow (module doc).
-fn debye<T: Float>(x: T, fr: T, f: T) -> T {
-    let r = f / fr;
-    if r >= T::ONE {
-        let u = T::ONE / r;
-        (x * fr) / (T::ONE + u * u)
-    } else {
-        (x * f * r) / (T::ONE + r * r)
-    }
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -231,7 +190,7 @@ pub fn attenuation_coefficient<T: Float>(
 }
 
 use crate::uncertain::{
-    Measured, NON_NEGATIVE, PERCENT, POSITIVE, Propagated, Uncertain, UncertainError, run,
+    Measured, PERCENT, POSITIVE, Propagated, Uncertain, UncertainError, run,
 };
 
 fn psat_d(t: f64) -> (f64, f64) {
@@ -245,70 +204,6 @@ fn molar_d(rh: f64, t: f64, p: f64) -> (f64, [f64; 3]) {
     let k = REFERENCE_PRESSURE / p;
     let h = rh * ps * k;
     (h, [ps * k, rh * dps * k, -h / p])
-}
-
-fn oxygen_d(h: f64, p: f64) -> (f64, [f64; 2]) {
-    let (a, b) = (0.02 + h, 0.391 + h);
-    let q = 40_400.0 * h * a / b;
-    let dq = 40_400.0 * ((0.02 + 2.0 * h) * b - h * a) / (b * b);
-    let k = p / REFERENCE_PRESSURE;
-    (k * (24.0 + q), [k * dq, (24.0 + q) / REFERENCE_PRESSURE])
-}
-
-fn nitrogen_d(h: f64, t: f64, p: f64) -> (f64, [f64; 3]) {
-    let tau = t / REFERENCE_TEMPERATURE;
-    let e = libm::exp(-4.17 * (libm::pow(tau, -1.0 / 3.0) - 1.0));
-    let de = e * (4.17 / 3.0) * libm::pow(tau, -4.0 / 3.0) / REFERENCE_TEMPERATURE;
-    let a = 9.0 + 280.0 * h * e;
-    let k = p / REFERENCE_PRESSURE;
-    let ts = libm::pow(tau, -0.5);
-    let dt = 280.0 * h * de * ts - 0.5 * a * libm::pow(tau, -1.5) / REFERENCE_TEMPERATURE;
-    (
-        k * a * ts,
-        [k * 280.0 * e * ts, k * dt, a * ts / REFERENCE_PRESSURE],
-    )
-}
-
-/// The relaxation term `x f^2 fr / (fr^2 + f^2)` and its partial derivatives for `x`, `fr`, `f`.
-fn debye_d(x: f64, fr: f64, f: f64) -> (f64, f64, f64, f64) {
-    let s = fr * fr + f * f;
-    (
-        x * f * f * fr / s,
-        f * f * fr / s,
-        x * f * f * (f * f - fr * fr) / (s * s),
-        2.0 * x * fr * fr * fr * f / (s * s),
-    )
-}
-
-fn attenuation_grad(v: &[f64; 4]) -> [f64; 4] {
-    let [f, t, rh, p] = *v;
-    let (h, dh) = molar_d(rh, t, p);
-    let (fro, oxygen_gradient) = oxygen_d(h, p);
-    let (frn, nitrogen_gradient) = nitrogen_d(h, t, p);
-    let tau = t / REFERENCE_TEMPERATURE;
-    let xo = 0.012_75 * libm::exp(-2239.1 / t);
-    let xn = 0.1068 * libm::exp(-3352.0 / t);
-    let (dxo, dxn) = (xo * 2239.1 / (t * t), xn * 3352.0 / (t * t));
-    let (d_o, o_x, o_r, o_f) = debye_d(xo, fro, f);
-    let (d_n, n_x, n_r, n_f) = debye_d(xn, frn, f);
-    let tm = libm::pow(tau, -2.5);
-    let ts = libm::sqrt(tau);
-    let cl = 1.84e-11 * (REFERENCE_PRESSURE / p);
-    let c = 8.686;
-    let d_f = c * (2.0 * cl * ts * f + tm * (o_f + n_f));
-    let d_t = c
-        * (cl * f * f * 0.5 / ts / REFERENCE_TEMPERATURE
-            - 2.5 * libm::pow(tau, -3.5) / REFERENCE_TEMPERATURE * (d_o + d_n)
-            + tm * (o_x * dxo
-                + n_x * dxn
-                + o_r * oxygen_gradient[0] * dh[1]
-                + n_r * (nitrogen_gradient[1] + nitrogen_gradient[0] * dh[1])));
-    let d_rh = c * tm * (o_r * oxygen_gradient[0] + n_r * nitrogen_gradient[0]) * dh[0];
-    let d_p = c
-        * (-cl / p * ts * f * f
-            + tm * (o_r * (oxygen_gradient[1] + oxygen_gradient[0] * dh[2])
-                + n_r * (nitrogen_gradient[2] + nitrogen_gradient[0] * dh[2])));
-    [d_f, d_t, d_rh, d_p]
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -628,39 +523,13 @@ pub fn attenuation_coefficient_u<T: Float + Copy>(
 #[cfg(test)]
 mod tests {
     use super::{
-        REFERENCE_PRESSURE, attenuation_coefficient, debye, molar_concentration_water_vapour,
-        relaxation_frequency_oxygen, saturation_pressure_ratio,
+        attenuation_coefficient, molar_concentration_water_vapour, relaxation_frequency_oxygen,
+        saturation_pressure_ratio,
     };
     use crate::error::Error;
-    use crate::float::Float;
-
-    #[test]
-    fn both_debye_branches_agree_at_the_switch() {
-        let (x, fr) = (0.01_f64, 500.0);
-        let below = debye(x, fr, fr * (1.0 - 1e-12));
-        let at = debye(x, fr, fr);
-        assert!(Float::abs(below - at) <= 1e-10 * at);
-        assert!(Float::abs(at - x * fr / 2.0) <= 4.0 * f64::EPSILON * at);
-    }
-
-    #[test]
-    fn debye_does_not_overflow_far_above_the_relaxation_frequency() {
-        // f / fr = 2e157: the form `x f (f / fr)` would overflow; the form `x fr / (1 + u^2)` gives x fr.
-        let (x, fr) = (0.01_f64, 500.0);
-        let far = debye(x, fr, 1e160);
-        assert!(far.is_finite());
-        assert!(Float::abs(far - x * fr) <= 4.0 * f64::EPSILON * (x * fr));
-    }
 
     #[test]
     fn errors() {
-        assert!(matches!(
-            saturation_pressure_ratio(0.0_f64),
-            Err(Error::InvalidInput {
-                name: "temperature",
-                ..
-            })
-        ));
         assert!(matches!(
             molar_concentration_water_vapour(100.5_f32, 293.15, 101_325.0),
             Err(Error::InvalidInput {
@@ -668,19 +537,21 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    #[test]
+    fn withdrawn_functions_give_no_value_for_a_wrong_input_too() {
         assert!(matches!(
-            relaxation_frequency_oxygen(-1.0_f64, REFERENCE_PRESSURE),
-            Err(Error::InvalidInput {
-                name: "molar_concentration",
-                ..
-            })
+            saturation_pressure_ratio(0.0_f64),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            relaxation_frequency_oxygen(-1.0_f64, f64::NAN),
+            Err(Error::NoValue { .. })
         ));
         assert!(matches!(
             attenuation_coefficient(1000.0_f64, 293.15, 50.0, f64::NAN),
-            Err(Error::InvalidInput {
-                name: "pressure",
-                ..
-            })
+            Err(Error::NoValue { .. })
         ));
     }
 }
