@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""List the functions that have a `_u` or `_propagate` form in the C headers
+but no Measured overload in the Ada package specifications.
+
+Usage: ada_uncertainty_coverage.py [HEADER_DIR] [ADA_DIR]
+Prints one missing base name per line, alphabetical. Nothing is saved.
+"""
+import pathlib
+import re
+import sys
+
+C_FORM = re.compile(
+    r"\brm_outdoor_?sound_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\s*\("
+)
+ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z0-9_]+)\b([^;]*);", re.S)
+
+
+def c_names(header_dir):
+    names = set()
+    for path in sorted(pathlib.Path(header_dir).glob("*.h")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for m in C_FORM.finditer(text):
+            names.add(m.group(1))
+    return names
+
+
+def ada_names(ada_dir):
+    names = set()
+    for path in sorted(pathlib.Path(ada_dir).rglob("*.ads")):
+        text = re.sub(r"--[^\n]*", "", path.read_text(encoding="utf-8", errors="replace"))
+        for m in ADA_FUNC.finditer(text):
+            if "Measured" in m.group(2):
+                names.add(m.group(1).lower())
+    return names
+
+
+def missing(header_dir, ada_dir):
+    return sorted(c_names(header_dir) - ada_names(ada_dir))
+
+
+def main(argv):
+    header_dir = argv[1] if len(argv) > 1 else "capi/include"
+    ada_dir = argv[2] if len(argv) > 2 else "ada"
+    for name in missing(header_dir, ada_dir):
+        print(name)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
