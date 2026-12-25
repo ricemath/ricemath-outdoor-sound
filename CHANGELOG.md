@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: `tools/ada_uncertainty_coverage.py` lists the functions with a C uncertainty form and no Measured overload in `ada/`. New Measured overloads: `Barrier.Fresnel_Number` and `Spreading.Finite_Line_Source_Level`. Plain calls do not change.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off); the baseline archives stay the normal download.
 - COBOL: `tools/gate.sh` compiles every test of `cobol/tests/` with `cobc -x -Wall` and runs it against the C library. A missing `cobc` is an error. The replay test now calls the exported `rm_outdoorsound_` names, and `cobol/include/rm_call.h` works with GCC 14 or later. No function changes.
 - MATLAB and Octave: `tools/gate.sh` builds the gateway with `mkoctfile --mex` and runs every test of `matlab/tests/` in Octave. A missing `octave` or `mkoctfile` is an error. No function changes.
