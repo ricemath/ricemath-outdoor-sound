@@ -245,7 +245,8 @@ package body Ricemath_Outdoor_Sound.Absorption is
    begin
       return
         U.Propagate
-          (Relaxation_Frequency_Nitrogen (M, Temperature.Value, Pressure.Value),
+          (Relaxation_Frequency_Nitrogen
+             (M, Temperature.Value, Pressure.Value),
            [Molar_Concentration, Temperature, Pressure],
            "molar_concentration,temperature,pressure",
            [K * 280.0 * E * Ts, K * Dt, A * Ts / API.Reference_Pressure],
