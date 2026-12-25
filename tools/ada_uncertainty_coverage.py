@@ -1,7 +1,8 @@
 """List the functions with a `_u` or `_propagate` form in C and no Measured overload in Ada.
 
-Usage: ada_uncertainty_coverage.py [HEADER_DIR] [ADA_DIR]
-Prints one missing base name per line, alphabetical. Nothing is saved.
+Usage: ada_uncertainty_coverage.py [--all] [HEADER_DIR] [ADA_DIR]
+Prints one missing base name per line, alphabetical. With --all it prints every base name that has
+an uncertainty form in the C header. Nothing is saved.
 """
 
 import pathlib
@@ -47,9 +48,13 @@ def missing(header_dir: str, ada_dir: str) -> list[str]:
 
 def main(argv: list[str]) -> int:
     """Print the missing names."""
-    header_dir = argv[1] if len(argv) > 1 else "capi/include"
-    ada_dir = argv[2] if len(argv) > 2 else "ada"
-    for name in missing(header_dir, ada_dir):
+    args = [a for a in argv[1:] if a != "--all"]
+    header_dir = args[0] if args else "capi/include"
+    ada_dir = args[1] if len(args) > 1 else "ada"
+    names = (
+        sorted(c_names(header_dir)) if "--all" in argv else missing(header_dir, ada_dir)
+    )
+    for name in names:
         print(name)
     return 0
 

@@ -47,7 +47,7 @@ Each function returns a result record. Check `Kind` before you read `Value`.
 
 ## Example
 
-This program calls three functions and one error case. A test keeps this page equal to it.
+This program calls three functions, one function with an uncertainty and one error case. A test keeps this page equal to it.
 
 <!-- code of ada/examples/example.adb -->
 
@@ -62,15 +62,21 @@ package body Example is
    package Air is new Absorption (Long_Float, Double);
    package Spread is new Spreading (Long_Float, Double);
 
+   function Image (Item : Long_Float) return String;
+   function Image (Item : Long_Float) return String is
+      Text : String (1 .. 15);
+   begin
+      Ada.Long_Float_Text_IO.Put (Text, Item, Aft => 9, Exp => 2);
+      return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Left);
+   end Image;
+
    function Image (Item : Double.Result) return String;
    function Image (Item : Double.Result) return String is
-      Text : String (1 .. 15);
    begin
       if Item.Kind /= Success then
          return Display (Item.Fault);
       end if;
-      Ada.Long_Float_Text_IO.Put (Text, Item.Value, Aft => 9, Exp => 2);
-      return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Left);
+      return Image (Item.Value);
    end Image;
 
    function Output return String is
@@ -79,6 +85,8 @@ package body Example is
         Air.Attenuation_Coefficient (1000.0, 293.15, 50.0, 101_325.0);
       Level : constant Double.Result :=
         Spread.Point_Source_Level (100.0, 2.0, 50.0);
+      Unc   : constant Spread.U.Measured_Result :=
+        Spread.Point_Source_Level ((100.0, 1.0), (2.0, 0.1), (50.0, 0.5));
       Bad   : constant Double.Result := Air.Saturation_Pressure_Ratio (0.0);
    begin
       return
@@ -90,6 +98,9 @@ package body Example is
         & ASCII.LF
         & "Level in dB: "
         & Image (Level)
+        & ASCII.LF
+        & "Std dev of level in dB: "
+        & (if Unc.Kind = Success then Image (Unc.Std_Dev) else "failed")
         & ASCII.LF
         & "Error: "
         & Image (Bad)
@@ -104,6 +115,7 @@ end Example;
 Saturation pressure ratio: 2.306074960E-2
 Air loss in dB/m: 4.664731874E-3
 Level in dB: 5.803880123E+1
+Std dev of level in dB: 1.026984611E+0
 Error: invalid input temperature: must be greater than 0
 ```
 
@@ -111,8 +123,18 @@ Error: invalid input temperature: must be greater than 0
 
 Some functions accept a number with an uncertainty. A `Measured` holds a `Value` and a `Std_Dev`
 (`Exact (X)` has a `Std_Dev` of 0). A call with `Measured` arguments has the same name as the plain
-call. This release has these overloads in `Spreading`: `Point_Source_Level`, `Divergence_Between` and
-`Line_Source_Level`. The other functions follow in a later release.
+call. Every function that has an uncertainty form in the C library has a `Measured` overload in Ada:
+`Absorption.Saturation_Pressure_Ratio`, `Molar_Concentration_Water_Vapour`, `Relaxation_Frequency_Oxygen`,
+`Relaxation_Frequency_Nitrogen` and `Attenuation_Coefficient`; `Spreading.Point_Source_Level`,
+`Divergence_Between`, `Line_Source_Level` and `Finite_Line_Source_Level`; `Reflection.Delany_Bazley_Impedance` and `Plane_Wave_Reflection_Coefficient`; `Ground.Path_Length_Difference`,
+`Specular_Cos_Angle` and `Two_Ray_Excess_Attenuation`; `Barrier.Path_Difference` (the C name is
+`barrier_path_difference`), `Fresnel_Number`, `Attenuation` (the C name is `barrier_attenuation`) and
+`Kurze_Anderson_Attenuation`; `Refraction.Ray_Radius_Of_Curvature`, `Ray_Height` and `Shadow_Zone_Distance`;
+`Budget.Meteorological_Correction` and `Ground_Attenuation_Alternative`. `Receiver_Level` and
+`A_Weighted_Level` take arrays and have no uncertainty form in C. A test of the gate
+(`tests/ada_uncertainty_gate.rs`) fails when a function of the C header has no Ada form.
+The program of the Example section shows one plain call and one call with an uncertainty; the gate builds
+and runs it.
 
 ```ada
 package Spread is new Spreading (Long_Float, Double);
