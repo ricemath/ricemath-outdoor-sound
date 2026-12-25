@@ -76,7 +76,14 @@ for my $line (@rows) {
         is $error->field,  $field eq '-' ? q{} : $field, "$name C field";
     }
 }
-for my $name ( grep { !$withdrawn{ s/_f32\z//xmsr } } @exports ) { cmp_ok $counts{$name} // 0, '>=', 2, "$name two valid inputs"; }
+sub check_counts {
+    my ( $closed, $seen ) = @_;
+    for my $name ( grep { !$closed->{ s/_f32\z//xmsr } } @exports ) {
+        cmp_ok $seen->{$name} // 0, '>=', 2, "$name two valid inputs";
+    }
+    return;
+}
+check_counts( \%withdrawn, \%counts );
 
 # Given invalid inputs in each module, when called, then typed errors retain C detail.
 for my $case (
