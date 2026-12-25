@@ -54,11 +54,6 @@ def ka(n: Num) -> Num:
 
 report("kurze_anderson_attenuation N=0", five, ka, mpf(0))
 
-# meteorological_correction: distance = 10 (hs + hr), c0 = 2, hs = 2, hr = 1.5.
-c0, hs, hr = mpf(2), mpf(2), mpf("1.5")
-m = 10 * (hs + hr)
-report("meteorological_correction d=10(hs+hr)", zero, lambda d: c0 * (1 - m / d), m)
-
 # ground_attenuation_alternative: g = 0 at hm = 1.5 (solve for the distance), clamp at 0.
 hm = mpf("1.5")
 

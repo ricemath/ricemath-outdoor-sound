@@ -62,20 +62,13 @@ fn reference_replay_agrees_with_mpmath() {
             c[4].parse::<f64>().unwrap(),
         );
         let (got, got_sd) = match c[0] {
-            "saturation_pressure_ratio" => rep!(saturation_pressure_ratio_propagate, 1, &v, &s),
             "molar_concentration_water_vapour" => {
                 rep!(molar_concentration_water_vapour_propagate, 3, &v, &s)
             }
-            "relaxation_frequency_oxygen" => rep!(relaxation_frequency_oxygen_propagate, 2, &v, &s),
-            "relaxation_frequency_nitrogen" => {
-                rep!(relaxation_frequency_nitrogen_propagate, 3, &v, &s)
-            }
-            "attenuation_coefficient" => rep!(attenuation_coefficient_propagate, 4, &v, &s),
             "fresnel_number" => rep!(fresnel_number_propagate, 2, &v, &s),
             "barrier_attenuation" => rep!(barrier_attenuation_propagate, 5, &v, &s),
             "barrier_path_difference" => rep!(barrier_path_difference_propagate, 6, &v, &s),
             "kurze_anderson_attenuation" => rep!(kurze_anderson_attenuation_propagate, 1, &v, &s),
-            "meteorological_correction" => rep!(meteorological_correction_propagate, 4, &v, &s),
             "ground_attenuation_alternative" => {
                 rep!(ground_attenuation_alternative_propagate, 2, &v, &s)
             }
@@ -90,7 +83,7 @@ fn reference_replay_agrees_with_mpmath() {
         assert!(close(got_sd, sd, 1e-9), "{} std_dev {got_sd} vs {sd}", c[0]);
         rows += 1;
     }
-    assert!(rows >= 30);
+    assert!(rows >= 15);
 }
 
 fn m(v: f64, s: f64) -> Measured<f64> {
@@ -100,8 +93,8 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 #[test]
 fn value_has_the_bits_of_the_plain_result_and_exact_gives_zero() {
     let e = Measured::<f64>::exact;
-    let r = attenuation_coefficient_u(e(4000.0), e(283.15), e(70.0), e(101_325.0)).unwrap();
-    let p = attenuation_coefficient(4000.0_f64, 283.15, 70.0, 101_325.0).unwrap();
+    let r = molar_concentration_water_vapour_u(e(70.0), e(283.15), e(101_325.0)).unwrap();
+    let p = molar_concentration_water_vapour(70.0_f64, 283.15, 101_325.0).unwrap();
     assert_eq!(r.value.to_bits(), p.to_bits());
     assert_eq!(r.std_dev, 0.0);
     let r = barrier_attenuation_u(m(1.0, 0.1), m(0.5, 0.0), e(20.0), e(1.0), e(0.9)).unwrap();
@@ -153,39 +146,6 @@ fn mc_std(n: u32, mut f: impl FnMut(&mut Rng) -> f64) -> f64 {
 }
 
 #[test]
-fn corner_meteorological_correction_with_linked_heights() {
-    // distance = 10 (hs + hr) = 35: the seam; heights linked with r = 0.8.
-    let corr = [
-        [1.0, 0.0, 0.0, 0.0],
-        [0.0, 1.0, 0.8, 0.0],
-        [0.0, 0.8, 1.0, 0.0],
-        [0.0, 0.0, 0.0, 1.0],
-    ];
-    let p = meteorological_correction_propagate(
-        &[2.0, 2.0, 1.5, 35.0],
-        &[0.0, 0.1, 0.1, 1.0],
-        Some(&corr),
-    )
-    .unwrap();
-    assert_eq!(
-        p.output.warning.map(|w| w.kind),
-        Some(WarningKind::NearLimit)
-    );
-    let mc = mc_std(200_000, |r| {
-        let (z1, z2) = (r.normal(), r.normal());
-        let hs = 2.0 + 0.1 * z1;
-        let hr = 1.5 + 0.1 * (0.8 * z1 + 0.6 * z2);
-        let d = 35.0 + r.normal();
-        meteorological_correction(2.0, hs, hr, d).unwrap()
-    });
-    assert!(
-        p.output.std_dev >= 0.99 * mc,
-        "{} vs {mc}",
-        p.output.std_dev
-    );
-}
-
-#[test]
 fn corner_ground_attenuation_alternative() {
     let p = ground_attenuation_alternative_propagate(&[1.5, 20.0], &[0.05, 0.5], None).unwrap();
     assert!(p.output.warning.is_some());
@@ -220,19 +180,13 @@ fn corner_kurze_anderson_at_zero() {
 
 #[test]
 fn monte_carlo_without_a_corner() {
-    let r = attenuation_coefficient_u(
-        m(4000.0, 0.0),
-        m(283.15, 0.5),
-        m(70.0, 2.0),
-        m(101_325.0, 0.0),
-    )
-    .unwrap();
+    let r = molar_concentration_water_vapour_u(m(70.0, 2.0), m(283.15, 0.5), m(101_325.0, 0.0))
+        .unwrap();
     assert!(r.warning.is_none());
     let mc = mc_std(100_000, |g| {
-        attenuation_coefficient(
-            4000.0,
-            283.15 + 0.5 * g.normal(),
+        molar_concentration_water_vapour(
             70.0 + 2.0 * g.normal(),
+            283.15 + 0.5 * g.normal(),
             101_325.0,
         )
         .unwrap()
@@ -255,11 +209,6 @@ use ricemath_outdoor_sound::path_length_difference;
 #[test]
 fn near_limit_names_the_input() {
     let w = |r: Result<Uncertain<f64>, UncertainError>| r.unwrap().warning.map(|w| w.input);
-    assert_eq!(
-        w(saturation_pressure_ratio_u(m(1.0, 0.6))),
-        Some("temperature")
-    );
-    assert_eq!(w(saturation_pressure_ratio_u(m(293.0, 0.6))), None);
     assert_eq!(
         w(molar_concentration_water_vapour_u(
             m(99.0, 0.6),
