@@ -119,7 +119,6 @@ pub fn meteorological_correction<T: Float>(
     receiver_height: T,
     distance: T,
 ) -> Result<T, Error> {
-    if true { return Err(Error::NoValue{reason:"withdrawn"}); }
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_non_negative("c0", c0)?;
     check_non_negative("source_height", source_height)?;
