@@ -128,4 +128,19 @@ package body Ricemath_Outdoor_Sound.Barrier is
          return Value (5.0 + 20.0 * H.Log10 (S / H.Tanh (S)));
       end;
    end Kurze_Anderson_Attenuation;
+   --  N = 2 z / lambda: dN/dz = 2 / lambda, dN/dlambda = -2 z / lambda^2.
+   function Fresnel_Number
+     (Path_Difference, Wavelength : U.Measured;
+      Correlation                 : U.Matrix := U.Identity (2))
+      return U.Measured_Result
+   is (U.Propagate
+         (Fresnel_Number (Path_Difference.Value, Wavelength.Value),
+          [Path_Difference, Wavelength],
+          "path_difference,wavelength",
+          [2.0 / Wavelength.Value,
+           -2.0
+           * Path_Difference.Value
+           / (Wavelength.Value * Wavelength.Value)],
+          [0.0, 1.0],
+          Correlation));
 end Ricemath_Outdoor_Sound.Barrier;

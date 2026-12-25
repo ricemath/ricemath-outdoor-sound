@@ -37,4 +37,8 @@ package Ricemath_Outdoor_Sound.Spreading with SPARK_Mode => Off is
      (Sound_Power_Level, Distance : U.Measured;
       Correlation                 : U.Matrix := U.Identity (2))
       return U.Measured_Result;
+   function Finite_Line_Source_Level
+     (Sound_Power_Level, Distance, Start, Endpoint : U.Measured;
+      Correlation                                  : U.Matrix :=
+        U.Identity (4)) return U.Measured_Result;
 end Ricemath_Outdoor_Sound.Spreading;
