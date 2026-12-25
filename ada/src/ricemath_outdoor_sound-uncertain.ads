@@ -54,7 +54,8 @@ package Ricemath_Outdoor_Sound.Uncertain with SPARK_Mode => Off is
       Names         : String;
       Grad          : Real_Array;
       Positive_Only : Real_Array;
-      Correlation   : Matrix) return Measured_Result
+      Correlation   : Matrix;
+      Seam_Input    : Natural := 0) return Measured_Result
    with
      Pre =>
        Inputs'First = 1
@@ -63,6 +64,63 @@ package Ricemath_Outdoor_Sound.Uncertain with SPARK_Mode => Off is
        and then Inputs'Length <= Max_Inputs
        and then Grad'Length = Inputs'Length
        and then Positive_Only'Length = Inputs'Length;
+   --  Seam_Input > 0 names the input that is near a seam; it gives the note
+   --  when no input is near a limit.
+   --  Std is the std_dev of the linear form with gradient Grad.
+   function Std
+     (Grad : Real_Array; Inputs : Measured_Array; Correlation : Matrix)
+      return Real
+   with
+     Pre =>
+       Inputs'First = 1
+       and then Grad'First = 1
+       and then Grad'Length = Inputs'Length
+       and then Correlation'Length (1) = Inputs'Length
+       and then Correlation'Length (2) = Inputs'Length;
+   --  The output is unavailable (No_Value) for the stated reason.
+   function Unavailable (Reason : String) return Measured_Result;
+   --  The seam rule of the Rust core. Q decides the branch (Gq is its
+   --  gradient), Step is the step of the value across the seam. Outside 2
+   --  std_dev of Q the gradient is the active side. Near the seam it is the
+   --  side with the larger std_dev, scaled by the step; Seam is then the
+   --  input that moves Q most, else 0. Failed is True for a jump.
+   procedure Corner
+     (Inputs       :     Measured_Array;
+      Correlation  :     Matrix;
+      Left, Right  :     Real_Array;
+      Active_Right :     Boolean;
+      Q            :     Real;
+      Gq           :     Real_Array;
+      Step         :     Real;
+      Grad         : out Real_Array;
+      Seam         : out Natural;
+      Failed       : out Boolean)
+   with
+     Pre =>
+       Inputs'First = 1
+       and then Left'First = 1
+       and then Right'First = 1
+       and then Gq'First = 1
+       and then Grad'First = 1
+       and then Left'Length = Inputs'Length
+       and then Right'Length = Inputs'Length
+       and then Gq'Length = Inputs'Length
+       and then Grad'Length = Inputs'Length
+       and then Correlation'Length (1) = Inputs'Length
+       and then Correlation'Length (2) = Inputs'Length;
+   --  The input that moves Q most when 0 < Q <= 2 std_dev of Q, else 0.
+   function Near_Edge
+     (Inputs      : Measured_Array;
+      Correlation : Matrix;
+      Q           : Real;
+      Gq          : Real_Array) return Natural
+   with
+     Pre =>
+       Inputs'First = 1
+       and then Gq'First = 1
+       and then Gq'Length = Inputs'Length
+       and then Correlation'Length (1) = Inputs'Length
+       and then Correlation'Length (2) = Inputs'Length;
 private
    Text_Size : constant := 192;
    type Note is record

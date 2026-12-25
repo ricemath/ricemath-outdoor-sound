@@ -89,13 +89,104 @@ package body Ricemath_Outdoor_Sound.Uncertain is
    function Invalid_Result (Name, Reason : String) return Measured_Result
    is (Failure (API.Invalid (Name, Reason)));
 
+   function Std
+     (Grad : Real_Array; Inputs : Measured_Array; Correlation : Matrix)
+      return Real
+   is
+      Var : Real := 0.0;
+   begin
+      for I in 1 .. Inputs'Length loop
+         for J in 1 .. Inputs'Length loop
+            Var :=
+              Var
+              + Correlation
+                  (Correlation'First (1) + I - 1,
+                   Correlation'First (2) + J - 1)
+                * (Grad (I)
+                   * Inputs (I).Std_Dev
+                   * (Grad (J) * Inputs (J).Std_Dev));
+         end loop;
+      end loop;
+      return (if Var > 0.0 then H.Sqrt (Var) else 0.0);
+   end Std;
+
+   function Unavailable (Reason : String) return Measured_Result
+   is (Failure (API.Missing (Reason)));
+
+   function Near_Edge
+     (Inputs      : Measured_Array;
+      Correlation : Matrix;
+      Q           : Real;
+      Gq          : Real_Array) return Natural
+   is
+      Sd   : constant Real := Std (Gq, Inputs, Correlation);
+      Idx  : Natural := 1;
+      Best : Real := -1.0;
+   begin
+      if not (Sd > 0.0 and then Q <= 2.0 * Sd) then
+         return 0;
+      end if;
+      for I in 1 .. Inputs'Length loop
+         if H.Absolute (Gq (I) * Inputs (I).Std_Dev) > Best then
+            Best := H.Absolute (Gq (I) * Inputs (I).Std_Dev);
+            Idx := I;
+         end if;
+      end loop;
+      return Idx;
+   end Near_Edge;
+
+   procedure Corner
+     (Inputs       :     Measured_Array;
+      Correlation  :     Matrix;
+      Left, Right  :     Real_Array;
+      Active_Right :     Boolean;
+      Q            :     Real;
+      Gq           :     Real_Array;
+      Step         :     Real;
+      Grad         : out Real_Array;
+      Seam         : out Natural;
+      Failed       : out Boolean)
+   is
+      Sd_Q  : constant Real := Std (Gq, Inputs, Correlation);
+      S0    : constant Real := Std (Left, Inputs, Correlation);
+      S1    : constant Real := Std (Right, Inputs, Correlation);
+      U     : constant Real := (if S1 > S0 then S1 else S0);
+      Best  : Real := -1.0;
+      Scale : Real;
+   begin
+      Seam := 0;
+      Failed := False;
+      if not (Sd_Q > 0.0 and then H.Absolute (Q) <= 2.0 * Sd_Q) then
+         Grad := (if Active_Right then Right else Left);
+         return;
+      end if;
+      if Step > 0.01 * U then
+         Grad := Left;
+         Failed := True;
+         return;
+      end if;
+      Grad := (if S1 > S0 then Right else Left);
+      Scale := (if U > 0.0 then (U + Step) / U else 1.0);
+      for I in Grad'Range loop
+         Grad (I) := Grad (I) * Scale;
+      end loop;
+      Seam := 1;
+      for I in 1 .. Inputs'Length loop
+         if H.Absolute (Gq (I) * Inputs (I).Std_Dev) > Best then
+            Best := H.Absolute (Gq (I) * Inputs (I).Std_Dev);
+            Seam := I;
+         end if;
+      end loop;
+   end Corner;
+
    function Propagate
      (Nominal       : API.Result;
       Inputs        : Measured_Array;
       Names         : String;
       Grad          : Real_Array;
       Positive_Only : Real_Array;
-      Correlation   : Matrix) return Measured_Result
+      Correlation   : Matrix;
+      Seam_Input    : Natural := 0) return Measured_Result
    is
       N        : constant Natural := Inputs'Length;
       Variance : Real := 0.0;
@@ -165,6 +256,9 @@ package body Ricemath_Outdoor_Sound.Uncertain is
             Add (Remark, Name_Of (Names, I));
          end if;
       end loop;
+      if Remark.Length = 0 and then Seam_Input in 1 .. N then
+         Add (Remark, Name_Of (Names, Seam_Input));
+      end if;
       return
         (Success, N, 0, 0, Nominal.Value, H.Sqrt (Variance), Grad, Remark);
    end Propagate;
