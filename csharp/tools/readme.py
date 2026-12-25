@@ -146,7 +146,8 @@ End Module
 ## Read an error
 
 A rejected calculation throws `OutdoorSoundException`.
-`Kind` is an `ErrorKind`: `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, `BadStdDev`, `BadCorrelation` or `Unavailable`.
+`Kind` is an `ErrorKind`: `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, \
+`UnknownError`, `BadStdDev`, `BadCorrelation` or `Unavailable`.
 `Field` names the C input and `Reason` explains the failure.
 `ParameterPosition` is its one-based C position, or zero when unknown.
 The message holds the kind, the field and the reason. A C status number never reaches you.
@@ -236,7 +237,8 @@ Output:
 ```text
 Plain: 0.005411 dB per metre
 Uncertain: 0.005411 +/- 0.000022 dB per metre
-near_limit (input relative_humidity): the point is within 2 standard deviations of a limit or near a corner
+near_limit (input relative_humidity): the point is within 2 standard deviations of a limit \
+or near a corner
 ```
 
 `Value` has the bits of the plain result. `Gradient` holds the partial derivatives.
