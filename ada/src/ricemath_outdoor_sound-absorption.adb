@@ -253,4 +253,103 @@ package body Ricemath_Outdoor_Sound.Absorption is
            [2.0, 1.0, 1.0],
            Correlation);
    end Relaxation_Frequency_Nitrogen;
+
+   --  Relaxation term x f^2 fr / (fr^2 + f^2) and its partials for x, fr, f.
+   type Debye_Grad is record
+      D, Dx, Dr, Df : Real;
+   end record;
+   function Debye_D (X, Fr, F : Real) return Debye_Grad;
+   function Debye_D (X, Fr, F : Real) return Debye_Grad is
+      S : constant Real := Fr * Fr + F * F;
+   begin
+      return
+        (D  => X * F * F * Fr / S,
+         Dx => F * F * Fr / S,
+         Dr => X * F * F * (F * F - Fr * Fr) / (S * S),
+         Df => 2.0 * X * Fr * Fr * Fr * F / (S * S));
+   end Debye_D;
+
+   function Attenuation_Coefficient
+     (Frequency, Temperature, Relative_Humidity, Pressure : U.Measured;
+      Correlation                                         : U.Matrix :=
+        U.Identity (4)) return U.Measured_Result
+   is
+      F    : constant Real := Frequency.Value;
+      T    : constant Real := Temperature.Value;
+      Rh   : constant Real := Relative_Humidity.Value;
+      P    : constant Real := Pressure.Value;
+      Ps   : constant Real := Saturation (T);
+      Dps  : constant Real := Saturation_Slope (T);
+      Kp   : constant Real := API.Reference_Pressure / P;
+      M    : constant Real := Rh * Ps * Kp;
+      Dh_Rh : constant Real := Ps * Kp;
+      Dh_T  : constant Real := Rh * Dps * Kp;
+      Dh_P  : constant Real := -M / P;
+      --  Oxygen
+      Oa   : constant Real := C (0.02) + M;
+      Ob   : constant Real := C (0.391) + M;
+      Oq   : constant Real := C (40_400.0) * M * Oa / Ob;
+      Odq  : constant Real :=
+        C (40_400.0) * ((C (0.02) + 2.0 * M) * Ob - M * Oa) / (Ob * Ob);
+      Ok   : constant Real := P / API.Reference_Pressure;
+      Fro  : constant Real := Ok * (24.0 + Oq);
+      Og_M : constant Real := Ok * Odq;
+      Og_P : constant Real := (24.0 + Oq) / API.Reference_Pressure;
+      --  Nitrogen
+      Tau  : constant Real := T / API.Reference_Temperature;
+      E    : constant Real :=
+        H.Exp (C (-4.17) * (H.Powf (Tau, C (-1.0 / 3.0)) - 1.0));
+      De   : constant Real :=
+        E * (C (4.17) / 3.0) * H.Powf (Tau, C (-4.0 / 3.0))
+        / API.Reference_Temperature;
+      Na   : constant Real := 9.0 + 280.0 * M * E;
+      Ts_n : constant Real := H.Powf (Tau, C (-0.5));
+      Ndt  : constant Real :=
+        280.0 * M * De * Ts_n
+        - C (0.5) * Na * H.Powf (Tau, C (-1.5)) / API.Reference_Temperature;
+      Frn  : constant Real := Ok * Na * Ts_n;
+      Ng_M : constant Real := Ok * 280.0 * E * Ts_n;
+      Ng_T : constant Real := Ok * Ndt;
+      Ng_P : constant Real := Na * Ts_n / API.Reference_Pressure;
+      --  Combine
+      Xo   : constant Real := C (0.01275) * H.Exp (C (-2239.1) / T);
+      Xn   : constant Real := C (0.1068) * H.Exp (C (-3352.0) / T);
+      Dxo  : constant Real := Xo * C (2239.1) / (T * T);
+      Dxn  : constant Real := Xn * C (3352.0) / (T * T);
+      Go   : constant Debye_Grad := Debye_D (Xo, Fro, F);
+      Gn   : constant Debye_Grad := Debye_D (Xn, Frn, F);
+      Tm   : constant Real := H.Powf (Tau, C (-2.5));
+      Ts   : constant Real := H.Sqrt (Tau);
+      Cl   : constant Real := C (1.84E-11) * Kp;
+      K8   : constant Real := C (8.686);
+      D_F  : constant Real :=
+        K8 * (2.0 * Cl * Ts * F + Tm * (Go.Df + Gn.Df));
+      D_T  : constant Real :=
+        K8
+        * (Cl * F * F * C (0.5) / Ts / API.Reference_Temperature
+           - C (2.5) * H.Powf (Tau, C (-3.5)) / API.Reference_Temperature
+             * (Go.D + Gn.D)
+           + Tm
+             * (Go.Dx * Dxo
+                + Gn.Dx * Dxn
+                + Go.Dr * Og_M * Dh_T
+                + Gn.Dr * (Ng_T + Ng_M * Dh_T)));
+      D_Rh : constant Real :=
+        K8 * Tm * (Go.Dr * Og_M + Gn.Dr * Ng_M) * Dh_Rh;
+      D_P  : constant Real :=
+        K8
+        * (-Cl / P * Ts * F * F
+           + Tm
+             * (Go.Dr * (Og_P + Og_M * Dh_P)
+                + Gn.Dr * (Ng_P + Ng_M * Dh_P)));
+   begin
+      return
+        U.Propagate
+          (Attenuation_Coefficient (F, T, Rh, P),
+           [Frequency, Temperature, Relative_Humidity, Pressure],
+           "frequency,temperature,relative_humidity,pressure",
+           [D_F, D_T, D_Rh, D_P],
+           [1.0, 1.0, 3.0, 1.0],
+           Correlation);
+   end Attenuation_Coefficient;
 end Ricemath_Outdoor_Sound.Absorption;

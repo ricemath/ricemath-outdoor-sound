@@ -46,4 +46,8 @@ package Ricemath_Outdoor_Sound.Absorption with SPARK_Mode => Off is
      (Molar_Concentration, Temperature, Pressure : U.Measured;
       Correlation                                : U.Matrix := U.Identity (3))
       return U.Measured_Result;
+   function Attenuation_Coefficient
+     (Frequency, Temperature, Relative_Humidity, Pressure : U.Measured;
+      Correlation                                         : U.Matrix :=
+        U.Identity (4)) return U.Measured_Result;
 end Ricemath_Outdoor_Sound.Absorption;
