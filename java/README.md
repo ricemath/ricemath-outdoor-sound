@@ -9,7 +9,8 @@ Use Java 22 or later. No JNI or extra Java package is needed.
 
 ## Install and run
 
-The package is not on Maven Central yet. Until then, build it from the source. Use a copy of the repository.
+The package is not on Maven Central yet. Until then, build it from the source. Use a copy of the repository. The Java source is in the
+[Java directory](https://github.com/ricemath/ricemath-outdoor-sound/tree/main/java).
 For Linux:
 
 1. Install Rust and build the C library:
