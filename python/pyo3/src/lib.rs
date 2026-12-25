@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod functions;
+mod keep;
 mod propagate;
 
 use pyo3::prelude::*;
@@ -52,8 +53,8 @@ pub(crate) fn rust_error(module: &Bound<'_, PyModule>, error: &Error) -> PyErr {
 }
 
 /// The module `pyrmathoutdoorsound._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.py().run(ERRORS, Some(&module.dict()), None)?;
     module.add("__version__", ricemath_outdoor_sound::VERSION)?;
