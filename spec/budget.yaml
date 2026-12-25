@@ -2,6 +2,7 @@
 name: budget
 module: budget
 status: implemented
+withdrawn: [meteorological_correction]
 row: ISO-9613-2-COMBINATION-EQUATIONS
 functions: [receiver_level, meteorological_correction, a_weighted_level, ground_attenuation_alternative]
 signatures: |
@@ -9,9 +10,9 @@ signatures: |
   pub fn meteorological_correction<T: Float>(c0: T, source_height: T, receiver_height: T, distance: T) -> Result<T, Error>
   pub fn a_weighted_level<T: Float>(band_levels: &[T], a_corrections: &[T]) -> Result<T, Error>
   pub fn ground_attenuation_alternative<T: Float>(mean_height: T, distance: T) -> Result<T, Error>
-summary: "the combination equations of the ISO 9613-2 method with every table value as a caller input: the level at the receiver, the meteorological correction, the A-weighted level from band levels, the alternative ground attenuation"
+summary: "the combination equations of the ISO 9613-2 method with every table value as a caller input: the level at the receiver, the A-weighted level, the alternative ground attenuation; the meteorological correction is withdrawn"
 fixture: values.tsv receiver_level
-formula: "L = Lw + Dc - sum A; Cmet = 0 for dp <= 10 (hs + hr), else C0 (1 - 10 (hs + hr)/dp); LA = 10 log10 sum 10^((L_j + A_j)/10); Agr = max(0, 4.8 - (2 hm / d)(17 + 300 / d))"
+formula: "L = Lw + Dc - sum A; LA = 10 log10 sum 10^((L_j + A_j)/10); Agr = max(0, 4.8 - (2 hm / d)(17 + 300 / d)); meteorological_correction is withdrawn and returns NoValue (docs/WITHDRAWN.md)"
 range_note: "levels, corrections and attenuations finite (an empty attenuation slice is valid); c0 and heights finite and >= 0; distance finite and > 0; band levels not empty; corrections of the same length (else InvalidInput with the name); NoValue for a result that is not finite"
 citations:
   - source: "ISO 9613-2, Acoustics - Attenuation of sound during propagation outdoors - Part 2: General method of calculation (the equations; not read in the seed session; C0 and the band corrections are caller inputs; the constants of the alternative ground equation are open for the owner's check)"
