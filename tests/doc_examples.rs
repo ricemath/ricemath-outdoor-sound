@@ -13,14 +13,14 @@ struct Example {
 
 fn run_qs1() -> String {
     format!(
-        "{:.5} dB/m",
-        attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap_or(f64::NAN)
+        "{:.5} percent",
+        molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap_or(f64::NAN)
     )
 }
 
 fn run_qs2() -> String {
-    match attenuation_coefficient(1000.0_f64, 293.15, 150.0, 101_325.0) {
-        Ok(alpha) => format!("{alpha} dB/m"),
+    match molar_concentration_water_vapour(150.0_f64, 293.15, 101_325.0) {
+        Ok(vapour) => format!("{vapour} percent"),
         Err(error) => format!("{error:?}"),
     }
 }
@@ -233,23 +233,23 @@ fn run_is_finite() -> String {
 const EXAMPLES: [Example; 48] = [
     Example {
         key: "qs1",
-        code: r#"use ricemath_outdoor_sound::attenuation_coefficient;
+        code: r#"use ricemath_outdoor_sound::molar_concentration_water_vapour;
 
 fn main() {
-    // 1 kHz, 20 degrees C, 50 percent relative humidity, 1 atm.
-    let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
-    println!("{alpha:.5} dB/m");
+    // 20 degrees C, 50 percent relative humidity, 1 atm.
+    let vapour = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();
+    println!("{vapour:.5} percent");
 }"#,
         run: run_qs1,
     },
     Example {
         key: "qs2",
-        code: r#"use ricemath_outdoor_sound::attenuation_coefficient;
+        code: r#"use ricemath_outdoor_sound::molar_concentration_water_vapour;
 
 fn main() {
     // A relative humidity of 150 percent is not valid.
-    match attenuation_coefficient(1000.0_f64, 293.15, 150.0, 101_325.0) {
-        Ok(alpha) => println!("{alpha} dB/m"),
+    match molar_concentration_water_vapour(150.0_f64, 293.15, 101_325.0) {
+        Ok(vapour) => println!("{vapour} percent"),
         Err(error) => println!("{error:?}"),
     }
 }"#,
