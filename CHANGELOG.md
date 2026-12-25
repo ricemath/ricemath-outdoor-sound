@@ -28,6 +28,14 @@
 
 - npm workflow: `.github/workflows/npm.yml` sets the top-level `RUSTUP_TOOLCHAIN: 1.100.1`, so the build uses the Rust version that the workflow installs (with the wasm32 target) and not `rust-toolchain.toml`. `tools/check_npm_workflow.py` fails when a `rustup toolchain install` version and `RUSTUP_TOOLCHAIN` differ.
 
+## Rust 0.1.2 and Python 0.1.2 — 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-24
+- Go 0.1.2: 2026-12-24
+- C library archives 0.1.2: 2026-12-24
+
 ## Python 0.1.1 — 2026-12-13
 
 - The `pyrmathoutdoorsound` package brings all 25 outdoor sound functions to Python.

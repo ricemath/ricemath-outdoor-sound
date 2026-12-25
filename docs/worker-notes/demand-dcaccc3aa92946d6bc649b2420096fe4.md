@@ -1,0 +1,2 @@
+- Plan: insert 0.1.2 section after Unreleased, add 3 package dates, check Unreleased for duplicates, check tests/tools referencing CHANGELOG, run gate.
+- Inserted 0.1.2 section; no Unreleased entry duplicates it, so none removed. Next: run gate.
