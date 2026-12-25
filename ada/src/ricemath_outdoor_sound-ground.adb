@@ -87,4 +87,52 @@ package body Ricemath_Outdoor_Sound.Ground is
       M := (1.0 + Wr) * (1.0 + Wr) + Wi * Wi;
       return Value (-10.0 * H.Log10 (M));
    end Two_Ray_Excess_Attenuation;
+
+   function Path_Length_Difference
+     (Source_Height, Receiver_Height, Distance : U.Measured;
+      Correlation                              : U.Matrix := U.Identity (3))
+      return U.Measured_Result
+   is
+      Hs : constant Real := Source_Height.Value;
+      Hr : constant Real := Receiver_Height.Value;
+      D  : constant Real := Distance.Value;
+      A  : constant Real := Hs - Hr;
+      B  : constant Real := Hs + Hr;
+      R1 : constant Real := H.Hypot (D, A);
+      R2 : constant Real := H.Hypot (D, B);
+      S  : constant Real := R1 + R2;
+      K  : constant Real := 4.0 * Hs * Hr / (S * S);
+   begin
+      return
+        U.Propagate
+          (Path_Length_Difference (Hs, Hr, D),
+           [Source_Height, Receiver_Height, Distance],
+           "source_height,receiver_height,distance",
+           [4.0 * Hr / S - K * (A / R1 + B / R2),
+            4.0 * Hs / S - K * (-A / R1 + B / R2),
+            -K * D * (1.0 / R1 + 1.0 / R2)],
+           [2.0, 2.0, 1.0],
+           Correlation);
+   end Path_Length_Difference;
+
+   function Specular_Cos_Angle
+     (Source_Height, Receiver_Height, Distance : U.Measured;
+      Correlation                              : U.Matrix := U.Identity (3))
+      return U.Measured_Result
+   is
+      Sum : constant Real := Source_Height.Value + Receiver_Height.Value;
+      D   : constant Real := Distance.Value;
+      R   : constant Real := H.Hypot (D, Sum);
+      R3  : constant Real := R * R * R;
+   begin
+      return
+        U.Propagate
+          (Specular_Cos_Angle
+             (Source_Height.Value, Receiver_Height.Value, D),
+           [Source_Height, Receiver_Height, Distance],
+           "source_height,receiver_height,distance",
+           [D * D / R3, D * D / R3, -Sum * D / R3],
+           [2.0, 2.0, 1.0],
+           Correlation);
+   end Specular_Cos_Angle;
 end Ricemath_Outdoor_Sound.Ground;
