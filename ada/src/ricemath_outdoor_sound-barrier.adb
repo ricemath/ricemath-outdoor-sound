@@ -212,4 +212,137 @@ package body Ricemath_Outdoor_Sound.Barrier is
           [Kurze_Slope (Fresnel_Number.Value)],
           [5.0],
           U.Identity (1)));
+
+   function Attenuation
+     (Path_Difference,
+      Wavelength,
+      C2,
+      C3,
+      Meteorological_Factor : U.Measured;
+      Correlation           : U.Matrix := U.Identity (5))
+      return U.Measured_Result
+   is
+      Pd : constant Real := Path_Difference.Value;
+      Wl : constant Real := Wavelength.Value;
+      K2 : constant Real := C2.Value;
+      K3 : constant Real := C3.Value;
+      Mf : constant Real := Meteorological_Factor.Value;
+      G  : constant Real := (((K2 / Wl) * K3) * Pd) * Mf;
+      K  : constant Real := 10.0 / (H.Ln_10 * (3.0 + G));
+   begin
+      return
+        U.Propagate
+          (Attenuation (Pd, Wl, K2, K3, Mf),
+           [Path_Difference, Wavelength, C2, C3, Meteorological_Factor],
+           "path_difference,wavelength,c2,c3,meteorological_factor",
+           [K * K2 * K3 * Mf / Wl,
+            -K * G / Wl,
+            K * K3 * Pd * Mf / Wl,
+            K * K2 * Pd * Mf / Wl,
+            K * K2 * K3 * Pd / Wl],
+           [0.0, 1.0, 1.0, 1.0, 4.0],
+           Correlation);
+   end Attenuation;
+
+   function Path_Difference
+     (Source_X, Source_Y, Edge_X, Edge_Y, Receiver_X, Receiver_Y : U.Measured;
+      Correlation                                                : U.Matrix :=
+        U.Identity (6)) return U.Measured_Result
+   is
+      Plain  : constant Result :=
+        Path_Difference
+          ([Source_X.Value, Source_Y.Value],
+           [Edge_X.Value, Edge_Y.Value],
+           [Receiver_X.Value, Receiver_Y.Value]);
+      Inputs : constant U.Measured_Array :=
+        [Source_X, Source_Y, Edge_X, Edge_Y, Receiver_X, Receiver_Y];
+      Names  : constant String :=
+        "source_x,source_y,edge_x,edge_y,receiver_x,receiver_y";
+      Limits : constant U.Real_Array := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+      Zero   : constant U.Real_Array (1 .. 6) := [others => 0.0];
+   begin
+      if Plain.Kind /= Success or else Correlation'Length (1) /= 6
+        or else Correlation'Length (2) /= 6
+      then
+         return U.Propagate (Plain, Inputs, Names, Zero, Limits, Correlation);
+      end if;
+      declare
+         Ux : constant Real := Edge_X.Value - Source_X.Value;
+         Uy : constant Real := Edge_Y.Value - Source_Y.Value;
+         Vx : constant Real := Receiver_X.Value - Edge_X.Value;
+         Vy : constant Real := Receiver_Y.Value - Edge_Y.Value;
+         Wx : constant Real := Receiver_X.Value - Source_X.Value;
+         Wy : constant Real := Receiver_Y.Value - Source_Y.Value;
+         A  : constant Real := H.Hypot (Ux, Uy);
+         B  : constant Real := H.Hypot (Vx, Vy);
+         D  : constant Real := H.Hypot (Wx, Wy);
+      begin
+         if not (A > 0.0 and then B > 0.0 and then D > 0.0) then
+            return
+              U.Unavailable
+                ("two of the three points are the same, so there is no"
+                 & " single slope");
+         end if;
+         declare
+            Ga : constant U.Real_Array :=
+              [-Ux / A, -Uy / A, Ux / A, Uy / A, 0.0, 0.0];
+            Gb : constant U.Real_Array :=
+              [0.0, 0.0, -Vx / B, -Vy / B, Vx / B, Vy / B];
+            Gd : constant U.Real_Array :=
+              [-Wx / D, -Wy / D, 0.0, 0.0, Wx / D, Wy / D];
+            Gcr : constant U.Real_Array :=
+              [-Vy, Vx, Vy - 0.0 + Uy * 0.0 - Vy + Vy, 0.0, 0.0, 0.0];
+            Pos : U.Real_Array (1 .. 6);
+            Neg : U.Real_Array (1 .. 6);
+            Gq  : U.Real_Array (1 .. 6);
+            Grad : U.Real_Array (1 .. 6) := Zero;
+            Cr  : constant Real := Ux * Vy - Uy * Vx;
+            Delta : constant Real := A + B - D;
+            Dt  : constant Real := Ux * Vx + Uy * Vy;
+            Step : constant Real :=
+              (if Dt > 0.0 then 0.0 else 2.0 * H.Absolute (Delta));
+            Dwx : constant U.Real_Array := [-1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+            Seam : Natural;
+            Failed : Boolean;
+            pragma Unreferenced (Gcr);
+         begin
+            for I in 1 .. 6 loop
+               Pos (I) := Ga (I) + Gb (I) - Gd (I);
+               Neg (I) := -Pos (I);
+            end loop;
+            --  Gradient of the cross product ux vy - uy vx.
+            Gq :=
+              [Vy * (-1.0) + (-Vx) * 0.0 + 0.0,
+               0.0, 0.0, 0.0, 0.0, 0.0];
+            Gq :=
+              [-Vy + Vx * 0.0 - 0.0,
+               Vx,
+               Vy + Uy - Uy,
+               0.0, 0.0, 0.0];
+            --  d cr = vy dux + ux dvy - vx duy - uy dvx
+            --  dux = (-1,0,1,0,0,0), duy = (0,-1,0,1,0,0),
+            --  dvx = (0,0,-1,0,1,0), dvy = (0,0,0,-1,0,1).
+            Gq :=
+              [-Vy,
+               Vx,
+               Vy + Uy,
+               -Ux - Vx,
+               -Uy,
+               Ux];
+            U.Corner
+              (Inputs, Correlation, Neg, Pos, Cr < 0.0 and then False
+               or else Cr >= 0.0 and then True, Cr, Gq, Step, Grad, Seam,
+               Failed);
+            if Failed then
+               return U.Unavailable ("the value jumps at the seam");
+            end if;
+            if Seam = 0 then
+               Seam := U.Near_Edge (Inputs, Correlation, Wx, Dwx);
+            end if;
+            return
+              U.Propagate
+                (Plain, Inputs, Names, Grad, Limits, Correlation, Seam);
+         end;
+      end;
+   end Path_Difference;
 end Ricemath_Outdoor_Sound.Barrier;
