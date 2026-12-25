@@ -35,7 +35,14 @@ ref <- function() {
   skip_if_not(file.exists(path))
   lines <- readLines(path)
   lines <- lines[!startsWith(lines, "#")]
-  strsplit(lines, "\t")
+  rows <- strsplit(lines, "\t")
+  # Withdrawn functions (docs/withdrawn.txt) have no rows to check.
+  gone <- file.path(dirname(dirname(dirname(path))), "docs", "withdrawn.txt")
+  if (file.exists(gone)) {
+    names_gone <- sub("\t.*$", "", readLines(gone))
+    rows <- Filter(function(r) !(sub("[.].*$", "", r[[1L]]) %in% names_gone), rows)
+  }
+  rows
 }
 
 # Given the reference table, when each function runs with uncertain inputs, then the

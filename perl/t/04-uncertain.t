@@ -43,6 +43,9 @@ sub close_to {
 open my $handle, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or croak "open: $OS_ERROR";
 my @reference = <$handle>;
 close $handle or croak "close: $OS_ERROR";
+open my $gone_handle, '<', "$Bin/../../docs/withdrawn.txt" or croak "open: $OS_ERROR";
+my %withdrawn = map { ( split /\t/xms )[0] => 1 } grep { length } <$gone_handle>;
+close $gone_handle or croak "close: $OS_ERROR";
 my $checked = 0;
 local $SIG{__WARN__} = sub { return; };    # near_limit warnings are checked below
 for my $line (@reference) {
@@ -50,6 +53,7 @@ for my $line (@reference) {
     next if $line =~ /\A\#/xms;
     my ( $label, $vs, $ss, $gs, $sd ) = split /\t/xms, $line;
     my ( $function, $part ) = split /[.]/xms, $label;
+    next if $withdrawn{$function};    # withdrawn: docs/WITHDRAWN.md
     my @values = split /,/xms, $vs;
     my @stds   = split /,/xms, $ss;
     my @items  = map { $stds[$_] == 0 && $_ == 0 ? $values[$_] : rec( $values[$_], $stds[$_] ) }

@@ -46,6 +46,8 @@ end
 %! % Given the reference file, when each row runs with structs, then it agrees (MATLAB matches the reference).
 %! root = fileparts(fileparts(fileparts(which('ricemath_outdoorsound_call'))));
 %! lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv')), "\n");
+%! gone = strsplit(fileread(fullfile(root, 'docs', 'withdrawn.txt')), "\n");
+%! gone = cellfun(@(l) strtok(l, "\t"), gone, 'UniformOutput', false);
 %! rows = 0;
 %! for k = 1:numel(lines)
 %!   if isempty(lines{k}) || lines{k}(1) == '#'
@@ -57,6 +59,9 @@ end
 %!   g = str2double(strsplit(c{4}, ','));
 %!   parts = strsplit(c{1}, '.');
 %!   name = parts{1};
+%!   if any(strcmp(name, gone))
+%!     continue;  % withdrawn: docs/WITHDRAWN.md
+%!   end
 %!   f = str2func(['ricemath.outdoorsound.' name]);
 %!   r = f(args_of(name, v, s, false){:});
 %!   plain = f(plain_of(name, v){:});
