@@ -159,7 +159,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     A.Attenuation_Coefficient (MA (1), MA (2), MA (3), MA (4));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
+                    (Name,
+                     Res.Kind = Success,
+                     Res.Std_Dev,
+                     To_Vec (Res.Gradient),
+                     Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -173,12 +177,15 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     B.Attenuation (MB (1), MB (2), MB (3), MB (4), MB (5));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
+                    (Name,
+                     Res.Kind = Success,
+                     Res.Std_Dev,
+                     To_Vec (Res.Gradient),
+                     Gr,
                      Sd);
                   Check
                     (Res.Value
-                     = B.Attenuation (X (1), X (2), X (3), X (4), X (5))
-                         .Value,
+                     = B.Attenuation (X (1), X (2), X (3), X (4), X (5)).Value,
                      Name & " bits");
                end;
             elsif Name = "barrier_path_difference" then
@@ -188,7 +195,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                       (MB (1), MB (2), MB (3), MB (4), MB (5), MB (6));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
+                    (Name,
+                     Res.Kind = Success,
+                     Res.Std_Dev,
+                     To_Vec (Res.Gradient),
+                     Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -204,7 +215,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                       (MG (1), MG (2), MG (3), MG (4));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
+                    (Name,
+                     Res.Kind = Success,
+                     Res.Std_Dev,
+                     To_Vec (Res.Gradient),
+                     Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -218,7 +233,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     G.Ground_Attenuation_Alternative (MG (1), MG (2));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
+                    (Name,
+                     Res.Kind = Success,
+                     Res.Std_Dev,
+                     To_Vec (Res.Gradient),
+                     Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -232,7 +251,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                       (MT (1), MT (2), MT (3), MT (4), MT (5), MT (6));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
+                    (Name,
+                     Res.Kind = Success,
+                     Res.Std_Dev,
+                     To_Vec (Res.Gradient),
+                     Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -247,7 +270,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     F.Ray_Radius_Of_Curvature (MF (1), MF (2), MF (3));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
+                    (Name,
+                     Res.Kind = Success,
+                     Res.Std_Dev,
+                     To_Vec (Res.Gradient),
+                     Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -260,7 +287,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     F.Ray_Height (MF (1), MF (2), MF (3), MF (4));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
+                    (Name,
+                     Res.Kind = Success,
+                     Res.Std_Dev,
+                     To_Vec (Res.Gradient),
+                     Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -273,7 +304,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                     F.Shadow_Zone_Distance (MF (1), MF (2), MF (3), MF (4));
                begin
                   Compare
-                    (Name, Res.Kind = Success, Res.Std_Dev, To_Vec (Res.Gradient), Gr,
+                    (Name,
+                     Res.Kind = Success,
+                     Res.Std_Dev,
+                     To_Vec (Res.Gradient),
+                     Gr,
                      Sd);
                   Check
                     (Res.Value
@@ -293,7 +328,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                   if Res.Kind = Success then
                      if Re then
                         Compare
-                          (Name, True, Res.Re.Std_Dev, To_Vec (Res.Re.Gradient), Gr,
+                          (Name,
+                           True,
+                           Res.Re.Std_Dev,
+                           To_Vec (Res.Re.Gradient),
+                           Gr,
                            Sd);
                         Check
                           (Res.Re.Value
@@ -301,7 +340,11 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                            Name & " bits");
                      else
                         Compare
-                          (Name, True, Res.Im.Std_Dev, To_Vec (Res.Im.Gradient), Gr,
+                          (Name,
+                           True,
+                           Res.Im.Std_Dev,
+                           To_Vec (Res.Im.Gradient),
+                           Gr,
                            Sd);
                         Check
                           (Res.Im.Value
@@ -326,12 +369,20 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
                   if Res.Kind = Success then
                      if Re then
                         Compare
-                          (Name, True, Res.Re.Std_Dev, To_Vec (Res.Re.Gradient), Gr,
+                          (Name,
+                           True,
+                           Res.Re.Std_Dev,
+                           To_Vec (Res.Re.Gradient),
+                           Gr,
                            Sd);
                         Check (Res.Re.Value = Plain.Value.Re, Name & " bits");
                      else
                         Compare
-                          (Name, True, Res.Im.Std_Dev, To_Vec (Res.Im.Gradient), Gr,
+                          (Name,
+                           True,
+                           Res.Im.Std_Dev,
+                           To_Vec (Res.Im.Gradient),
+                           Gr,
                            Sd);
                         Check (Res.Im.Value = Plain.Value.Im, Name & " bits");
                      end if;
@@ -348,27 +399,36 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
    begin
       --  Correlated: full correlation of two heights.
       declare
-         C   : T.U.Matrix := T.U.Identity (6);
-         Res : T.U.Measured_Result;
-      begin
-         C (1, 2) := 1.0;
-         C (2, 1) := 1.0;
-         Res :=
+         function Corr return T.U.Matrix;
+         function Corr return T.U.Matrix is
+            C : T.U.Matrix := T.U.Identity (6);
+         begin
+            C (1, 2) := 1.0;
+            C (2, 1) := 1.0;
+            return C;
+         end Corr;
+         Res : constant T.U.Measured_Result :=
            T.Two_Ray_Excess_Attenuation
-             ((2.0, 0.1), (1.0, 0.1), (50.0, 0.5), (3.0, 0.0), (0.5, 0.05),
-              (-0.2, 0.05), C);
+             ((2.0, 0.1),
+              (1.0, 0.1),
+              (50.0, 0.5),
+              (3.0, 0.0),
+              (0.5, 0.05),
+              (-0.2, 0.05),
+              Corr);
+      begin
          Check (Res.Kind = Success, "correlated succeeds");
          declare
-            Lin : constant Long_Float :=
+            Lin  : constant Long_Float :=
               abs (Res.Gradient (1) * 0.1 + Res.Gradient (2) * 0.1);
             Rest : constant Long_Float :=
-              (Res.Gradient (3) * 0.5) ** 2
-              + (Res.Gradient (5) * 0.05) ** 2
-              + (Res.Gradient (6) * 0.05) ** 2;
+              (Res.Gradient (3) * 0.5)
+              **2
+              + (Res.Gradient (5) * 0.05)**2
+              + (Res.Gradient (6) * 0.05)**2;
          begin
             Check
-              (Close (Res.Std_Dev ** 2, Lin ** 2 + Rest),
-               "correlated std_dev");
+              (Close (Res.Std_Dev**2, Lin**2 + Rest), "correlated std_dev");
          end;
       end;
       --  Seam: distance = 10 (hs + hr) is a corner; the note names the input
@@ -380,10 +440,10 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
       begin
          Check (Res.Kind = Success, "seam succeeds");
          Check
-           (G.U.Image (Res.Remark) = "near_limit: source_height",
-            "seam note");
+           (G.U.Image (Res.Remark) = "near_limit: source_height", "seam note");
          Check
-           (Res.Value = G.Meteorological_Correction (2.0, 2.0, 1.5, 35.0).Value,
+           (Res.Value
+            = G.Meteorological_Correction (2.0, 2.0, 1.5, 35.0).Value,
             "seam bits");
       end;
       --  Near limit: the gradient is within 2 std_dev of 0.
@@ -405,8 +465,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
       end;
       --  Plain errors keep their reason.
       Check
-        (G.Ground_Attenuation_Alternative ((-1.0, 0.1), (10.0, 0.1))
-           .Fault.Name
+        (G.Ground_Attenuation_Alternative ((-1.0, 0.1), (10.0, 0.1)).Fault.Name
          = "mean_height",
          "core error");
    end Cases;

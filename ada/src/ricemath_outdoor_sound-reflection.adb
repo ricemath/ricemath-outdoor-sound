@@ -96,11 +96,19 @@ package body Ricemath_Outdoor_Sound.Reflection is
       return
         U.Combine
           (U.Propagate
-             (U.Part_Of (Plain, False), Inputs, Names,
-              [-0.75 * Pr / F, 0.75 * Pr / S], Limits, Correlation),
+             (U.Part_Of (Plain, False),
+              Inputs,
+              Names,
+              [-0.75 * Pr / F, 0.75 * Pr / S],
+              Limits,
+              Correlation),
            U.Propagate
-             (U.Part_Of (Plain, True), Inputs, Names,
-              [-0.73 * Pi / F, 0.73 * Pi / S], Limits, Correlation));
+             (U.Part_Of (Plain, True),
+              Inputs,
+              Names,
+              [-0.73 * Pi / F, 0.73 * Pi / S],
+              Limits,
+              Correlation));
    end Delany_Bazley_Impedance;
 
    function Plane_Wave_Reflection_Coefficient
@@ -137,10 +145,18 @@ package body Ricemath_Outdoor_Sound.Reflection is
       return
         U.Combine
           (U.Propagate
-             (U.Part_Of (Plain, False), Inputs, Names, Gr, Limits,
+             (U.Part_Of (Plain, False),
+              Inputs,
+              Names,
+              Gr,
+              Limits,
               Correlation),
            U.Propagate
-             (U.Part_Of (Plain, True), Inputs, Names, Gi, Limits,
+             (U.Part_Of (Plain, True),
+              Inputs,
+              Names,
+              Gi,
+              Limits,
               Correlation));
    end Plane_Wave_Reflection_Coefficient;
 end Ricemath_Outdoor_Sound.Reflection;

@@ -36,7 +36,7 @@ package Ricemath_Outdoor_Sound.Absorption with SPARK_Mode => Off is
      (Temperature : U.Measured) return U.Measured_Result;
    function Molar_Concentration_Water_Vapour
      (Relative_Humidity, Temperature, Pressure : U.Measured;
-      Correlation                               : U.Matrix := U.Identity (3))
+      Correlation                              : U.Matrix := U.Identity (3))
       return U.Measured_Result;
    function Relaxation_Frequency_Oxygen
      (Molar_Concentration, Pressure : U.Measured;

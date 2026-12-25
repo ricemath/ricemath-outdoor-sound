@@ -99,7 +99,7 @@ package body Ricemath_Outdoor_Sound.Uncertain is
    is
    begin
       case R.Kind is
-         when Success =>
+         when Success       =>
             return (Success, 0, 0, (if Imag then R.Value.Im else R.Value.Re));
 
          when Invalid_Input =>
@@ -113,7 +113,7 @@ package body Ricemath_Outdoor_Sound.Uncertain is
                 R.Fault.Reason,
                 R.Fault.Name));
 
-         when No_Value =>
+         when No_Value      =>
             return
               (No_Value,
                0,
@@ -128,7 +128,7 @@ package body Ricemath_Outdoor_Sound.Uncertain is
         (if Re.Kind /= Success then Re else Im);
    begin
       case Bad.Kind is
-         when Success =>
+         when Success       =>
             return
               (Success,
                Re.Count,
@@ -145,7 +145,7 @@ package body Ricemath_Outdoor_Sound.Uncertain is
                Bad.Reason_Length,
                Bad.Fault);
 
-         when No_Value =>
+         when No_Value      =>
             return (No_Value, 0, 0, Bad.Reason_Length, Bad.Fault);
       end case;
    end Combine;
@@ -175,10 +175,8 @@ package body Ricemath_Outdoor_Sound.Uncertain is
    is (Failure (API.Missing (Reason)));
 
    function Near_Edge
-     (Inputs      : Measured_Array;
-      Correlation : Matrix;
-      Q           : Real;
-      Gq          : Real_Array) return Natural
+     (Inputs : Measured_Array; Correlation : Matrix; Q : Real; Gq : Real_Array)
+      return Natural
    is
       Sd   : constant Real := Std (Gq, Inputs, Correlation);
       Idx  : Natural := 1;
@@ -197,13 +195,13 @@ package body Ricemath_Outdoor_Sound.Uncertain is
    end Near_Edge;
 
    procedure Corner
-     (Inputs       :     Measured_Array;
-      Correlation  :     Matrix;
-      Left, Right  :     Real_Array;
-      Active_Right :     Boolean;
-      Q            :     Real;
-      Gq           :     Real_Array;
-      Step         :     Real;
+     (Inputs       : Measured_Array;
+      Correlation  : Matrix;
+      Left, Right  : Real_Array;
+      Active_Right : Boolean;
+      Q            : Real;
+      Gq           : Real_Array;
+      Step         : Real;
       Grad         : out Real_Array;
       Seam         : out Natural;
       Failed       : out Boolean)

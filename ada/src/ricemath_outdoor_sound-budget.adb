@@ -147,7 +147,9 @@ package body Ricemath_Outdoor_Sound.Budget is
    is
       Plain  : constant API.Result :=
         Meteorological_Correction
-          (C0.Value, Source_Height.Value, Receiver_Height.Value,
+          (C0.Value,
+           Source_Height.Value,
+           Receiver_Height.Value,
            Distance.Value);
       Inputs : constant U.Measured_Array :=
         [C0, Source_Height, Receiver_Height, Distance];
@@ -158,7 +160,8 @@ package body Ricemath_Outdoor_Sound.Budget is
       Seam   : Natural;
       Failed : Boolean;
    begin
-      if Plain.Kind /= Success or else Correlation'Length (1) /= 4
+      if Plain.Kind /= Success
+        or else Correlation'Length (1) /= 4
         or else Correlation'Length (2) /= 4
       then
          return U.Propagate (Plain, Inputs, Names, Grad, Limits, Correlation);
@@ -172,14 +175,22 @@ package body Ricemath_Outdoor_Sound.Budget is
            [1.0 - M / D, -10.0 * Cc / D, -10.0 * Cc / D, Cc * M / (D * D)];
       begin
          U.Corner
-           (Inputs, Correlation, Zero, Right, D > M, D - M,
-            [0.0, -10.0, -10.0, 1.0], 0.0, Grad, Seam, Failed);
+           (Inputs,
+            Correlation,
+            Zero,
+            Right,
+            D > M,
+            D - M,
+            [0.0, -10.0, -10.0, 1.0],
+            0.0,
+            Grad,
+            Seam,
+            Failed);
          if Failed then
             return U.Unavailable ("the value jumps at the seam");
          end if;
          return
-           U.Propagate
-             (Plain, Inputs, Names, Grad, Limits, Correlation, Seam);
+           U.Propagate (Plain, Inputs, Names, Grad, Limits, Correlation, Seam);
       end;
    end Meteorological_Correction;
 
@@ -198,7 +209,8 @@ package body Ricemath_Outdoor_Sound.Budget is
       Seam   : Natural;
       Failed : Boolean;
    begin
-      if Plain.Kind /= Success or else Correlation'Length (1) /= 2
+      if Plain.Kind /= Success
+        or else Correlation'Length (1) /= 2
         or else Correlation'Length (2) /= 2
       then
          return U.Propagate (Plain, Inputs, Names, Grad, Limits, Correlation);
@@ -212,14 +224,22 @@ package body Ricemath_Outdoor_Sound.Budget is
             34.0 * Hm / (D * D) + 1200.0 * Hm / (D * D * D)];
       begin
          U.Corner
-           (Inputs, Correlation, Zero, Gr, G > 0.0, G, Gr, 0.0,
-            Grad, Seam, Failed);
+           (Inputs,
+            Correlation,
+            Zero,
+            Gr,
+            G > 0.0,
+            G,
+            Gr,
+            0.0,
+            Grad,
+            Seam,
+            Failed);
          if Failed then
             return U.Unavailable ("the value jumps at the seam");
          end if;
          return
-           U.Propagate
-             (Plain, Inputs, Names, Grad, Limits, Correlation, Seam);
+           U.Propagate (Plain, Inputs, Names, Grad, Limits, Correlation, Seam);
       end;
    end Ground_Attenuation_Alternative;
 end Ricemath_Outdoor_Sound.Budget;

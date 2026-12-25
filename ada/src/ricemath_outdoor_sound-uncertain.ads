@@ -114,13 +114,13 @@ package Ricemath_Outdoor_Sound.Uncertain with SPARK_Mode => Off is
    --  side with the larger std_dev, scaled by the step; Seam is then the
    --  input that moves Q most, else 0. Failed is True for a jump.
    procedure Corner
-     (Inputs       :     Measured_Array;
-      Correlation  :     Matrix;
-      Left, Right  :     Real_Array;
-      Active_Right :     Boolean;
-      Q            :     Real;
-      Gq           :     Real_Array;
-      Step         :     Real;
+     (Inputs       : Measured_Array;
+      Correlation  : Matrix;
+      Left, Right  : Real_Array;
+      Active_Right : Boolean;
+      Q            : Real;
+      Gq           : Real_Array;
+      Step         : Real;
       Grad         : out Real_Array;
       Seam         : out Natural;
       Failed       : out Boolean)
@@ -139,10 +139,8 @@ package Ricemath_Outdoor_Sound.Uncertain with SPARK_Mode => Off is
        and then Correlation'Length (2) = Inputs'Length;
    --  The input that moves Q most when 0 < Q <= 2 std_dev of Q, else 0.
    function Near_Edge
-     (Inputs      : Measured_Array;
-      Correlation : Matrix;
-      Q           : Real;
-      Gq          : Real_Array) return Natural
+     (Inputs : Measured_Array; Correlation : Matrix; Q : Real; Gq : Real_Array)
+      return Natural
    with
      Pre =>
        Inputs'First = 1

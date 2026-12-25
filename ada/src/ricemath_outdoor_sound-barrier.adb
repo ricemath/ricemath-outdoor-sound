@@ -146,13 +146,9 @@ package body Ricemath_Outdoor_Sound.Barrier is
 
    --  Dz = 10 log10 (3 + g), g = (c2/lambda) c3 z kmet.
    function Attenuation
-     (Path_Difference,
-      Wavelength,
-      C2,
-      C3,
-      Meteorological_Factor : U.Measured;
-      Correlation           : U.Matrix := U.Identity (5))
-      return U.Measured_Result
+     (Path_Difference, Wavelength, C2, C3, Meteorological_Factor : U.Measured;
+      Correlation                                                : U.Matrix :=
+        U.Identity (5)) return U.Measured_Result
    is
       Pd : constant Real := Path_Difference.Value;
       Wl : constant Real := Wavelength.Value;
@@ -185,10 +181,16 @@ package body Ricemath_Outdoor_Sound.Barrier is
       if W < 0.01 then
          declare
             Gs : constant Real :=
-              1.0 + W / 3.0 - W * W / 45.0 + 2.0 * W * W * W / 945.0
+              1.0
+              + W / 3.0
+              - W * W / 45.0
+              + 2.0 * W * W * W / 945.0
               - W * W * W * W / 4725.0;
             Dg : constant Real :=
-              1.0 / 3.0 - 2.0 * W / 45.0 + 6.0 * W * W / 945.0
+              1.0
+              / 3.0
+              - 2.0 * W / 45.0
+              + 6.0 * W * W / 945.0
               - 4.0 * W * W * W / 4725.0;
          begin
             return K * Dg / Gs * 2.0 * H.Pi;
@@ -230,7 +232,8 @@ package body Ricemath_Outdoor_Sound.Barrier is
       Limits : constant U.Real_Array := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
       Zero   : constant U.Real_Array (1 .. 6) := [others => 0.0];
    begin
-      if Plain.Kind /= Success or else Correlation'Length (1) /= 6
+      if Plain.Kind /= Success
+        or else Correlation'Length (1) /= 6
         or else Correlation'Length (2) /= 6
       then
          return U.Propagate (Plain, Inputs, Names, Zero, Limits, Correlation);
@@ -253,23 +256,23 @@ package body Ricemath_Outdoor_Sound.Barrier is
                  & " single slope");
          end if;
          declare
-            Ga : constant U.Real_Array :=
+            Ga     : constant U.Real_Array :=
               [-Ux / A, -Uy / A, Ux / A, Uy / A, 0.0, 0.0];
-            Gb : constant U.Real_Array :=
+            Gb     : constant U.Real_Array :=
               [0.0, 0.0, -Vx / B, -Vy / B, Vx / B, Vy / B];
-            Gd : constant U.Real_Array :=
+            Gd     : constant U.Real_Array :=
               [-Wx / D, -Wy / D, 0.0, 0.0, Wx / D, Wy / D];
-            Pos  : U.Real_Array (1 .. 6);
-            Neg  : U.Real_Array (1 .. 6);
-            Gq   : U.Real_Array (1 .. 6);
-            Grad : U.Real_Array (1 .. 6) := Zero;
-            Cr  : constant Real := Ux * Vy - Uy * Vx;
+            Pos    : U.Real_Array (1 .. 6);
+            Neg    : U.Real_Array (1 .. 6);
+            Gq     : U.Real_Array (1 .. 6);
+            Grad   : U.Real_Array (1 .. 6) := Zero;
+            Cr     : constant Real := Ux * Vy - Uy * Vx;
             Excess : constant Real := A + B - D;
-            Dt  : constant Real := Ux * Vx + Uy * Vy;
-            Step : constant Real :=
+            Dt     : constant Real := Ux * Vx + Uy * Vy;
+            Step   : constant Real :=
               (if Dt > 0.0 then 0.0 else 2.0 * H.Absolute (Excess));
-            Dwx : constant U.Real_Array := [-1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
-            Seam : Natural;
+            Dwx    : constant U.Real_Array := [-1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+            Seam   : Natural;
             Failed : Boolean;
          begin
             for I in 1 .. 6 loop
@@ -280,8 +283,17 @@ package body Ricemath_Outdoor_Sound.Barrier is
             --  tangents of u = edge - source and v = receiver - edge.
             Gq := [-Vy, Vx, Vy + Uy, -Ux - Vx, -Uy, Ux];
             U.Corner
-              (Inputs, Correlation, Neg, Pos, Cr < 0.0, Cr, Gq, Step, Grad,
-               Seam, Failed);
+              (Inputs,
+               Correlation,
+               Neg,
+               Pos,
+               Cr < 0.0,
+               Cr,
+               Gq,
+               Step,
+               Grad,
+               Seam,
+               Failed);
             if Failed then
                return U.Unavailable ("the value jumps at the seam");
             end if;
