@@ -3,7 +3,6 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 
-with Ada.Characters.Handling;
 with Ada.Command_Line;
 with Ada.Unchecked_Conversion;
 with Interfaces;
