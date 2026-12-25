@@ -8,13 +8,15 @@ The Ada package is a native Ada 2022 port. It has no other dependency.
 
 ## Install
 
-With Alire, add the crate to your project:
+The crate is not in the Alire index yet. Until then, build it from a copy of this repository.
+
+With Alire, add the crate from the copy. Use the crate name of `ada/alire.toml` and the path of the copy:
 
 ```sh
-alr with ricemath_outdoor_sound
+alr with ricemath_outdoor_sound --use=<path of the copy>/ada
 ```
 
-From a clone, add the project file to your own project:
+Without Alire, add the project file `ada/ricemath_outdoor_sound.gpr` to your own project and build with `gprbuild`:
 
 ```ada
 with "ricemath_outdoor_sound.gpr";

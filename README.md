@@ -10,12 +10,12 @@ You supply the sound from the pump, the distances, and the air conditions.
 You can then compare the result with a case that has a wall between the pump and the house.
 
 A pure Go port of every function is in `go/` (package `outdoorsound`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_outdoor_sound`); see [docs/ada.md](docs/ada.md).
+A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_outdoor_sound`, not in the Alire index yet); see [docs/ada.md](docs/ada.md) for the build from the source.
 - The MATLAB and Octave functions are described in [docs/matlab.md](docs/matlab.md).
-The Perl binding is available on CPAN. Install it with `cpanm Math::RiceMath::OutdoorSound`; see [docs/perl.md](docs/perl.md) for the C library requirement.
+The Perl package is not on CPAN yet. Build it from the source: see [docs/perl.md](docs/perl.md).
 - [Excel XLL](docs/excel-xll.md)
 The [Excel add-in](docs/excel.md) is in `excel/`; it is not published.
-The crate works with `f32` and `f64`. It allocates no memory, uses no `unsafe` code and has one dependency, `libm`.
+The crate works with `f32` and `f64`. It allocates no memory and has one dependency, `libm`. There is no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 
 ## Install
 
@@ -54,7 +54,7 @@ cargo add ricemath-outdoor-sound --features simd
 - It gives an AVX2 kernel (x86-64) or a NEON kernel (ARM64) for `fresnel_number_batch`. The run-time check picks it, and `batch_kernel()` names it.
 - The gain is small. See `docs/benchmarks.md` for the measured table.
 - Results do not change. Each lane has the same bits as the scalar function.
-- Without the feature, the crate has no `unsafe` code.
+- No unsafe code in the default build. The feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 
 ## Quick start
 
@@ -2046,7 +2046,7 @@ You can call each function directly from the crate root.
   combine frequency bands with A weighting, and estimate ground loss.
 
 The library works without the Rust standard library when you turn off the default `std` feature.
-It allocates no memory and uses no unsafe code.
+It allocates no memory. There is no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 Math functions use `libm` for consistent results across platforms.
 The shared `Float` trait supports both number types.
 `Complex` holds wave size and timing data.
