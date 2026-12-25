@@ -65,9 +65,13 @@ def check(root: Path) -> list[str]:
 def self_test() -> None:
     """Run the checks of the checker on small inputs."""
     good = "/// Withdrawn: r; see docs/WITHDRAWN.md.\n///\n/// x\n// note\npub fn f() {}\n"
-    assert rustdoc(good, "f").startswith("Withdrawn:")
+    first = rustdoc(good, "f")
+    assert first is not None
+    assert first.startswith("Withdrawn:")
     assert rustdoc("pub fn g() {}", "f") is None
-    assert not rustdoc("/// Finds.\npub fn f() {}", "f").startswith("Withdrawn:")
+    plain = rustdoc("/// Finds.\npub fn f() {}", "f")
+    assert plain is not None
+    assert not plain.startswith("Withdrawn:")
     assert names("a\tb\n") == ["a"]
     try:
         names("a b\n")
