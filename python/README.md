@@ -107,7 +107,7 @@ The line above lists helper functions of the Rust number trait. Python has its o
 
 ### `saturation_pressure_ratio`
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
@@ -179,7 +179,7 @@ print(f"{value:.4f}")
 
 ### `relaxation_frequency_oxygen`
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -216,7 +216,7 @@ print(f"{value:.1f}")
 
 ### `relaxation_frequency_nitrogen`
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -254,7 +254,7 @@ print(f"{value:.1f}")
 
 ### `attenuation_coefficient`
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -905,7 +905,7 @@ print(f"{value:.1f}")
 
 ### `meteorological_correction`
 
-Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
