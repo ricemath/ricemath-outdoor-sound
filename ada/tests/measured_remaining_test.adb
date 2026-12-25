@@ -478,8 +478,8 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
          "core error");
    end Cases;
    --  Spreading overloads against the reference data.
-   procedure Spreading_Part with SPARK_Mode => Off is
-      use Ricemath_Outdoor_Sound;
+   procedure Spreading_Part;
+   procedure Spreading_Part is
       package S is new Spreading (Long_Float, Double);
       package B is new Barrier (Long_Float, Double);
       use S.U;
