@@ -87,7 +87,7 @@ reason: must be in the stated closed range
 
 Each function has a double precision name and a single precision name with the suffix `_f32`. The two forms take the same arguments. The package gives equations only. You supply each value that a standard gives in a table, for example the band corrections.
 
-**Air absorption:** [`saturation_pressure_ratio`](#saturation_pressure_ratio), [`molar_concentration_water_vapour`](#molar_concentration_water_vapour), [`relaxation_frequency_oxygen`](#relaxation_frequency_oxygen), [`relaxation_frequency_nitrogen`](#relaxation_frequency_nitrogen), [`attenuation_coefficient`](#attenuation_coefficient)
+**Air absorption:** [`saturation_pressure_ratio`](#saturation_pressure_ratio) ([withdrawn](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md)), [`molar_concentration_water_vapour`](#molar_concentration_water_vapour), [`relaxation_frequency_oxygen`](#relaxation_frequency_oxygen) ([withdrawn](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md)), [`relaxation_frequency_nitrogen`](#relaxation_frequency_nitrogen) ([withdrawn](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md)), [`attenuation_coefficient`](#attenuation_coefficient) ([withdrawn](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md))
 
 **Spreading:** [`point_source_level`](#point_source_level), [`divergence_between`](#divergence_between), [`line_source_level`](#line_source_level), [`finite_line_source_level`](#finite_line_source_level)
 
@@ -99,7 +99,7 @@ Each function has a double precision name and a single precision name with the s
 
 **Bent sound paths:** [`ray_radius_of_curvature`](#ray_radius_of_curvature), [`ray_height`](#ray_height), [`shadow_zone_distance`](#shadow_zone_distance)
 
-**Combined sound levels:** [`receiver_level`](#receiver_level), [`meteorological_correction`](#meteorological_correction), [`a_weighted_level`](#a_weighted_level), [`ground_attenuation_alternative`](#ground_attenuation_alternative)
+**Combined sound levels:** [`receiver_level`](#receiver_level), [`meteorological_correction`](#meteorological_correction) ([withdrawn](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md)), [`a_weighted_level`](#a_weighted_level), [`ground_attenuation_alternative`](#ground_attenuation_alternative)
 
 Not in this language: new, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, log10, exp10, powf, sin, cos, tanh, atan2, hypot, is_nan, is_finite
 
@@ -128,16 +128,7 @@ Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound
 
 - **Example:**
 
-```python
-import pyrmathoutdoorsound as ods
-
-value = ods.saturation_pressure_ratio(293.15)
-print(f"{value:.5f}")
-```
-
-```text
-0.02306
-```
+This function is withdrawn, so there is no example. See [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md). Use a function that stays, for example `ods.kurze_anderson_attenuation`.
 
 - **Method:** Uses the saturation pressure equation of ISO 9613-1.
 
@@ -201,16 +192,7 @@ Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound
 
 - **Example:**
 
-```python
-import pyrmathoutdoorsound as ods
-
-value = ods.relaxation_frequency_oxygen(1.0, 101325.0)
-print(f"{value:.1f}")
-```
-
-```text
-29648.7
-```
+This function is withdrawn, so there is no example. See [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md). Use a function that stays, for example `ods.kurze_anderson_attenuation`.
 
 - **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
@@ -239,16 +221,7 @@ Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound
 
 - **Example:**
 
-```python
-import pyrmathoutdoorsound as ods
-
-value = ods.relaxation_frequency_nitrogen(1.0, 293.15, 101325.0)
-print(f"{value:.1f}")
-```
-
-```text
-289.0
-```
+This function is withdrawn, so there is no example. See [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md). Use a function that stays, for example `ods.kurze_anderson_attenuation`.
 
 - **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
@@ -278,16 +251,7 @@ Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound
 
 - **Example:**
 
-```python
-import pyrmathoutdoorsound as ods
-
-value = ods.attenuation_coefficient(1000.0, 293.15, 50.0, 101325.0)
-print(f"{value:.5f}")
-```
-
-```text
-0.00466
-```
+This function is withdrawn, so there is no example. See [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md). Use a function that stays, for example `ods.kurze_anderson_attenuation`.
 
 - **Method:** Uses the ISO 9613-1 absorption equation with stable forms for its frequency terms.
 
@@ -929,16 +893,7 @@ Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound
 
 - **Example:**
 
-```python
-import pyrmathoutdoorsound as ods
-
-value = ods.meteorological_correction(2.0, 2.0, 1.5, 500.0)
-print(f"{value:.3f}")
-```
-
-```text
-1.860
-```
+This function is withdrawn, so there is no example. See [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md). Use a function that stays, for example `ods.kurze_anderson_attenuation`.
 
 - **Method:** Uses the ISO 9613-2 distance-and-height relation with caller constant C0.
 
