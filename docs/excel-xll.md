@@ -263,3 +263,12 @@ See `docs/c-api.md` for the C functions and the status codes, and the README for
 https://justanyone.com
 
 <!-- user-page -->
+
+## Coverage of the _U functions
+
+All 23 functions that have a `_u` or `_propagate` form in `capi/include/` have a `_U` worksheet function
+(the `_f32` forms count with the f64 forms). No function is missing, so none needs a stub. The harness
+replays the 74 rows of `tests/data/uncertain_reference.tsv`, and it checks the bits of the value against the plain
+call. Test cases: near_limit (`saturation_pressure_ratio`), seam (the corner of
+`kurze_anderson_attenuation` at N = 0) and exact input. The library has no jump seam. The worksheet
+functions take no correlation matrix, so the XLL has no correlated case.
