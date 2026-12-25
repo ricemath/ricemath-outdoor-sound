@@ -36,7 +36,7 @@ procedure Measured_Remaining_Test with SPARK_Mode => Off is
    end Check;
 
    function Close (X, Y : Long_Float) return Boolean
-   is (abs (X - Y) <= 1.0E-9 * (1.0 + abs Y));
+   is (abs (X - Y) <= 1.0E-12 * (1.0 + abs Y));
 
    type Vec is array (Positive range <>) of Long_Float;
    function To_Vec (X : A.U.Real_Array) return Vec;
