@@ -2,3 +2,4 @@ Plan: read AGENTS.md, docs/withdrawn.txt; make tests in language folders skip wi
 py replay filtered. Next: python example/test_package, then other langs' replay harness
 py example/readme/docs done; now go
 go: replay skips withdrawn, deleted value tests (TestAttenuationCoefficientRisesAndTendsToTheClassicalTerm, TestRelaxationFrequenciesScaleWithPressure, TestMeteorologicalCorrectionContinuousAndTendsToC0). next go uncertain, other langs
+go uncertain tests skip withdrawn; go examples/seams still use withdrawn (not done). Next perl replay then prove step; time short

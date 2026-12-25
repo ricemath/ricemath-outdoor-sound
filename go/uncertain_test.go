@@ -25,11 +25,7 @@ func complexPart(isIm bool, f func(v, s []float64, r [][]float64) (PropagatedCom
 }
 
 var smooth = map[string]propFn{
-	"saturation_pressure_ratio":            SaturationPressureRatioPropagate[float64],
 	"molar_concentration_water_vapour":     MolarConcentrationWaterVapourPropagate[float64],
-	"relaxation_frequency_oxygen":          RelaxationFrequencyOxygenPropagate[float64],
-	"relaxation_frequency_nitrogen":        RelaxationFrequencyNitrogenPropagate[float64],
-	"attenuation_coefficient":              AttenuationCoefficientPropagate[float64],
 	"fresnel_number":                       FresnelNumberPropagate[float64],
 	"barrier_attenuation":                  BarrierAttenuationPropagate[float64],
 	"barrier_path_difference":              BarrierPathDifferencePropagate[float64],
@@ -44,7 +40,6 @@ var smooth = map[string]propFn{
 	"ray_height":                           RayHeightPropagate[float64],
 	"shadow_zone_distance":                 ShadowZoneDistancePropagate[float64],
 	"kurze_anderson_attenuation":           KurzeAndersonAttenuationPropagate[float64],
-	"meteorological_correction":            MeteorologicalCorrectionPropagate[float64],
 	"ground_attenuation_alternative":       GroundAttenuationAlternativePropagate[float64],
 	"point_source_level":                   PointSourceLevelPropagate[float64],
 	"divergence_between":                   DivergenceBetweenPropagate[float64],
@@ -119,6 +114,9 @@ func TestSmoothReferenceParity(t *testing.T) {
 			continue
 		}
 		c := strings.Split(line, "\t")
+		if withdrawn(t)[c[0]] {
+			continue // closed function: docs/WITHDRAWN.md
+		}
 		f, ok := smooth[c[0]]
 		if !ok {
 			t.Errorf("row for %s has no Go function", c[0])
@@ -176,29 +174,9 @@ func TestUValuesHaveThePlainBits(t *testing.T) {
 		checkU(t, name, u, err, plain, perr)
 	}
 	{
-		u, err := SaturationPressureRatioU(m(293.15, 0.5))
-		p, perr := SaturationPressureRatio(293.15)
-		check("saturation", u, err, p, perr)
-	}
-	{
 		u, err := MolarConcentrationWaterVapourU(m(50, 2), m(293.15, 0.5), Exact(101325.0))
 		p, perr := MolarConcentrationWaterVapour(50.0, 293.15, 101325)
 		check("molar", u, err, p, perr)
-	}
-	{
-		u, err := RelaxationFrequencyOxygenU(m(1, 0.1), Exact(101325.0))
-		p, perr := RelaxationFrequencyOxygen(1.0, 101325)
-		check("oxygen", u, err, p, perr)
-	}
-	{
-		u, err := RelaxationFrequencyNitrogenU(m(1, 0.1), m(293.15, 0.5), Exact(101325.0))
-		p, perr := RelaxationFrequencyNitrogen(1.0, 293.15, 101325)
-		check("nitrogen", u, err, p, perr)
-	}
-	{
-		u, err := AttenuationCoefficientU(Exact(4000.0), m(283.15, 0.5), m(70, 2), Exact(101325.0))
-		p, perr := AttenuationCoefficient(4000.0, 283.15, 70, 101325)
-		check("attenuation", u, err, p, perr)
 	}
 	{
 		u, err := FresnelNumberU(m(1, 0.05), m(0.5, 0.01))
