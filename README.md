@@ -38,7 +38,7 @@ ricemath-outdoor-sound = "0.1"
 Import what you need from the crate root. All 25 sound functions are there:
 
 ```rust
-use ricemath_outdoor_sound::molar_concentration_water_vapour;
+use ricemath_outdoor_sound::attenuation_coefficient;
 ```
 
 The sister crate `ricemath-acoustics` gives decibel arithmetic, bands, frequency weightings and room acoustics. The two crates do not depend on each other.
@@ -58,33 +58,33 @@ cargo add ricemath-outdoor-sound --features simd
 
 ## Quick start
 
-This program gets a result. It finds the molar concentration of water vapour in the air, in percent:
+This program gets a result. It finds how much air absorbs a 1 kHz tone, in decibels per metre:
 
 ```rust
-use ricemath_outdoor_sound::molar_concentration_water_vapour;
+use ricemath_outdoor_sound::attenuation_coefficient;
 
 fn main() {
-    // 20 degrees C, 50 percent relative humidity, 1 atm.
-    let vapour = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();
-    println!("{vapour:.5} percent");
+    // 1 kHz, 20 degrees C, 50 percent relative humidity, 1 atm.
+    let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
+    println!("{alpha:.5} dB/m");
 }
 ```
 
 Printed result:
 
 ```text
-1.15304 percent
+0.00466 dB/m
 ```
 
 This program shows an error. A relative humidity above 100 percent is not valid, so the function gives `Err`:
 
 ```rust
-use ricemath_outdoor_sound::molar_concentration_water_vapour;
+use ricemath_outdoor_sound::attenuation_coefficient;
 
 fn main() {
     // A relative humidity of 150 percent is not valid.
-    match molar_concentration_water_vapour(150.0_f64, 293.15, 101_325.0) {
-        Ok(vapour) => println!("{vapour} percent"),
+    match attenuation_coefficient(1000.0_f64, 293.15, 150.0, 101_325.0) {
+        Ok(alpha) => println!("{alpha} dB/m"),
         Err(error) => println!("{error:?}"),
     }
 }
@@ -222,8 +222,6 @@ The last two columns give the largest measured error of each function against re
 
 ### `saturation_pressure_ratio`
 
-Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
-
 - **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 - **Call:**
@@ -298,8 +296,6 @@ Ok(1.1530374798796674)
 
 ### `relaxation_frequency_oxygen`
 
-Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
-
 - **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 - **Call:**
@@ -337,8 +333,6 @@ Ok(29648.730409777138)
 - **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `relaxation_frequency_nitrogen`
-
-Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -379,8 +373,6 @@ Ok(289.0)
 - **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### `attenuation_coefficient`
-
-Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -1107,8 +1099,6 @@ Ok(67.0)
 - **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### `meteorological_correction`
-
-Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
@@ -1981,12 +1971,12 @@ If you know how far each input can be wrong, give each input as a measured numbe
 `std_dev`) and read the `std_dev` of the result. The value stays the same.
 
 ```rust
-use ricemath_outdoor_sound::absorption::{molar_concentration_water_vapour, molar_concentration_water_vapour_u};
+use ricemath_outdoor_sound::absorption::{attenuation_coefficient, attenuation_coefficient_u};
 use ricemath_outdoor_sound::uncertain::Measured;
-// plain:     molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0)
+// plain:     attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0)
 // uncertain: one Measured (value, std_dev) for each input, in the same order
 let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-let r = molar_concentration_water_vapour_u(m(50.0_f64, 2.0), m(293.15, 0.5), m(101_325.0, 0.0));
+let r = attenuation_coefficient_u(m(1000.0_f64, 0.0), m(293.15, 0.5), m(50.0, 2.0), m(101_325.0, 0.0));
 ```
 
 See [the guide](docs/guide/numbers-with-an-uncertainty.md).
@@ -2017,7 +2007,7 @@ The crate was checked in three ways:
 - By properties, for example symmetry and limits.
 
 Each function has its own tolerance, measured for the method that it uses.
-The largest error is 0.98 `eps * scale` for `f64` (`two_ray_excess_attenuation`) and 1.473 for `f32` (`kurze_anderson_attenuation`). The limit is 16 for every function. Here `eps` is the size of one step of the number type, and `scale` is the size of the result.
+The largest error is 1.228 `eps * scale` for `f64` (`attenuation_coefficient`) and 1.473 for `f32` (`kurze_anderson_attenuation`). The limit is 16 for every function. Here `eps` is the size of one step of the number type, and `scale` is the size of the result.
 The textbook forms fail where they overflow or cancel. Examples are a two-ray path difference at long range, a barrier edge near the line of sight, a far line segment, a nearly straight ray, and a frequency whose square overflows `f32`. This crate uses forms that stay stable there.
 These checks test the code against the equations. They do not test the equations against measurements.
 The results do not replace the judgement of a qualified engineer.
