@@ -263,7 +263,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          package R is new Fixtures.Replays (Real, API);
          T   : constant Fixtures.Table :=
            Fixtures.Read ("tests/fixtures/" & Name);
-         Row : constant Fixtures.Row := T.Rows.First_Element;
+         Row : constant Fixtures.Row := T.Rows.Element (10);
          O   : constant Real :=
            Real (Fixtures.Number (Row.Element (T.Column ("o"))));
          procedure Near (Y, O : Real);
