@@ -1,4 +1,6 @@
 //! Given a staged release directory with both headers, plain and measured callers compile and link.
+mod tool_present;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -6,6 +8,7 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn run(program: &str, args: &[&str], dir: &Path) -> Result<(), String> {
     let status = Command::new(program)
         .args(args)
@@ -20,7 +23,11 @@ fn run(program: &str, args: &[&str], dir: &Path) -> Result<(), String> {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn staged_archive_supports_plain_and_measured_callers() -> Result<(), String> {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let root = root();
     run(
         env!("CARGO"),
