@@ -124,7 +124,8 @@ package body Ricemath_Outdoor_Sound.Uncertain is
 
    function Combine (Re, Im : Measured_Result) return Complex_Measured_Result
    is
-      Bad : constant Measured_Result := (if Re.Kind /= Success then Re else Im);
+      Bad : constant Measured_Result :=
+        (if Re.Kind /= Success then Re else Im);
    begin
       case Bad.Kind is
          when Success =>

@@ -86,7 +86,8 @@ package body Ricemath_Outdoor_Sound.Reflection is
       Limits : constant U.Real_Array := [1.0, 1.0];
       X      : constant Real :=
         1000.0 * (Frequency.Value / Flow_Resistivity.Value);
-      Pr     : constant Real := H.From_F64 (9.08) * H.Powf (X, H.From_F64 (-0.75));
+      Pr     : constant Real :=
+        H.From_F64 (9.08) * H.Powf (X, H.From_F64 (-0.75));
       Pi     : constant Real :=
         -(H.From_F64 (11.9) * H.Powf (X, H.From_F64 (-0.73)));
       F      : constant Real := Frequency.Value;
