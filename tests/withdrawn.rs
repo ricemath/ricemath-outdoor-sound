@@ -23,80 +23,80 @@ fn m(v: f64) -> Measured<f64> {
     Measured::new(v, 0.1).unwrap()
 }
 
-fn withdrawn<T>(r: Result<T, Error>) -> bool {
-    matches!(r, Err(Error::NoValue { reason }) if reason == "withdrawn: no clear free source, see docs/WITHDRAWN.md")
+fn withdrawn<T>(r: &Result<T, Error>) -> bool {
+    matches!(r, Err(Error::NoValue { reason }) if *reason == "withdrawn: no clear free source, see docs/WITHDRAWN.md")
 }
 
-fn withdrawn_u<T>(r: Result<T, UncertainError>) -> bool {
-    matches!(r, Err(UncertainError::Plain(Error::NoValue { reason })) if reason == "withdrawn: no clear free source, see docs/WITHDRAWN.md")
+fn withdrawn_u<T>(r: &Result<T, UncertainError>) -> bool {
+    matches!(r, Err(UncertainError::Plain(Error::NoValue { reason })) if *reason == "withdrawn: no clear free source, see docs/WITHDRAWN.md")
 }
 
 #[test]
 fn withdrawn_functions_return_the_error_for_every_input() {
     // A normal input and a wrong one for each plain function.
     for x in [1.0_f64, -1.0, 0.0, f64::NAN] {
-        assert!(withdrawn(saturation_pressure_ratio(x)));
-        assert!(withdrawn(relaxation_frequency_oxygen(x, x)));
-        assert!(withdrawn(relaxation_frequency_nitrogen(x, x, x)));
-        assert!(withdrawn(attenuation_coefficient(x, x, x, x)));
-        assert!(withdrawn(meteorological_correction(x, x, x, x)));
+        assert!(withdrawn(&saturation_pressure_ratio(x)));
+        assert!(withdrawn(&relaxation_frequency_oxygen(x, x)));
+        assert!(withdrawn(&relaxation_frequency_nitrogen(x, x, x)));
+        assert!(withdrawn(&attenuation_coefficient(x, x, x, x)));
+        assert!(withdrawn(&meteorological_correction(x, x, x, x)));
     }
-    assert!(withdrawn(attenuation_coefficient(
+    assert!(withdrawn(&attenuation_coefficient(
         1000.0_f32, 293.15, 50.0, 101_325.0
     )));
 }
 
 #[test]
 fn dependent_forms_return_the_error_for_every_input() {
-    assert!(withdrawn_u(saturation_pressure_ratio_propagate(
+    assert!(withdrawn_u(&saturation_pressure_ratio_propagate(
         &[293.15],
         &[0.1],
         None
     )));
-    assert!(withdrawn_u(saturation_pressure_ratio_u(m(293.15))));
-    assert!(withdrawn_u(relaxation_frequency_oxygen_propagate(
+    assert!(withdrawn_u(&saturation_pressure_ratio_u(m(293.15))));
+    assert!(withdrawn_u(&relaxation_frequency_oxygen_propagate(
         &[1.0, 101_325.0],
         &[0.1; 2],
         None
     )));
-    assert!(withdrawn_u(relaxation_frequency_oxygen_u(
+    assert!(withdrawn_u(&relaxation_frequency_oxygen_u(
         m(1.0),
         m(101_325.0)
     )));
-    assert!(withdrawn_u(relaxation_frequency_nitrogen_propagate(
+    assert!(withdrawn_u(&relaxation_frequency_nitrogen_propagate(
         &[1.0, 293.15, 101_325.0],
         &[0.1; 3],
         None
     )));
-    assert!(withdrawn_u(relaxation_frequency_nitrogen_u(
+    assert!(withdrawn_u(&relaxation_frequency_nitrogen_u(
         m(1.0),
         m(293.15),
         m(101_325.0)
     )));
-    assert!(withdrawn_u(attenuation_coefficient_propagate(
+    assert!(withdrawn_u(&attenuation_coefficient_propagate(
         &[1000.0, 293.15, 50.0, 101_325.0],
         &[0.1; 4],
         None
     )));
-    assert!(withdrawn_u(attenuation_coefficient_u(
+    assert!(withdrawn_u(&attenuation_coefficient_u(
         m(1000.0),
         m(293.15),
         m(50.0),
         m(101_325.0)
     )));
-    assert!(withdrawn_u(meteorological_correction_propagate(
+    assert!(withdrawn_u(&meteorological_correction_propagate(
         &[2.0, 2.0, 1.5, 100.0],
         &[0.1; 4],
         None
     )));
-    assert!(withdrawn_u(meteorological_correction_u(
+    assert!(withdrawn_u(&meteorological_correction_u(
         m(2.0),
         m(2.0),
         m(1.5),
         m(100.0)
     )));
     // A wrong input gives the same error.
-    assert!(withdrawn_u(saturation_pressure_ratio_u(m(-5.0))));
+    assert!(withdrawn_u(&saturation_pressure_ratio_u(m(-5.0))));
 }
 
 #[test]
