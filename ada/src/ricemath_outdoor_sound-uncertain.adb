@@ -48,6 +48,18 @@ package body Ricemath_Outdoor_Sound.Uncertain is
       return Names (First .. Names'Last);
    end Name_Of;
 
+   function Left_By (Code, Low, High : Real) return Boolean;
+   function Left_By (Code, Low, High : Real) return Boolean
+   is (if Code = 1.0
+       then Low <= 0.0
+       elsif Code = 2.0
+       then Low < 0.0
+       elsif Code = 3.0
+       then Low < 0.0 or else High > 100.0
+       elsif Code = 4.0
+       then Low <= 0.0 or else High > 1.0
+       else False);
+
    function Failure (R : API.Result) return Measured_Result
    with Pre => R.Kind /= Success;
    function Failure (R : API.Result) return Measured_Result is
@@ -142,9 +154,11 @@ package body Ricemath_Outdoor_Sound.Uncertain is
          return Failure (API.Missing ("the std_dev is not a finite value"));
       end if;
       for I in 1 .. N loop
-         if Positive_Only (I) > 0.0
-           and then Inputs (I).Std_Dev > 0.0
-           and then Inputs (I).Value - 2.0 * Inputs (I).Std_Dev <= 0.0
+         if Inputs (I).Std_Dev > 0.0
+           and then Left_By
+                      (Positive_Only (I),
+                       Inputs (I).Value - 2.0 * Inputs (I).Std_Dev,
+                       Inputs (I).Value + 2.0 * Inputs (I).Std_Dev)
          then
             Add (Remark, Name_Of (Names, I));
          end if;

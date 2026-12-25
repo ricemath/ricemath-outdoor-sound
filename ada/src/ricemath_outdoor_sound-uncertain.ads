@@ -44,6 +44,7 @@ package Ricemath_Outdoor_Sound.Uncertain with SPARK_Mode => Off is
    --  the partial derivatives in argument order. Names are the input names
    --  separated by commas. Positive_Only (I) > 0 marks an input that must be
    --  greater than 0: it is near_limit when 2 std_dev reach 0.
+   --  Other codes: 2 = at least 0, 3 = in [0, 100], 4 = in (0, 1].
    --  Variance = sum g(i) g(j) r(i,j) s(i) s(j); r is the identity by default.
    function Propagate
      (Nominal       : API.Result;
