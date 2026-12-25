@@ -252,7 +252,7 @@ def _plain(rows: list[Args]) -> list[tuple[str, Args]]:
 
 def absorption_rows() -> dict[str, list[tuple[str, Args]]]:
     """Return the rows of the absorption module."""
-    r = {}
+    r: dict[str, list[tuple[str, Args]]] = {}
     mol = [[rh, t, p] for rh in [0.0, 10.0, 50.0, 100.0] for t in [253.15, 293.15, 323.15]
            for p in [5e4, 101325.0, 2e5]]
     mol += _bad([50.0, 293.15, 101325.0], {0: BAD_PERCENT, 1: BAD_POS, 2: BAD_POS})
@@ -357,7 +357,7 @@ def budget_rows() -> dict[str, list[tuple[str, Args]]]:
     aw = [s + a for s, a in sets] + [[], [NAN, 0.0], [1.0, INF]]
     ga = [[hm, d] for hm in [0.0, 1.0, 1.5, 5.0, 30.0] for d in [10.0, 50.0, 200.0, 1e3, 1e5]]
     ga += _bad([1.5, 200.0], {0: [-1.0, NAN], 1: BAD_POS})
-    return {"receiver_level": _plain(rl), 
+    return {"receiver_level": _plain(rl),
             "a_weighted_level": _plain(aw), "ground_attenuation_alternative": _plain(ga)}
 
 
