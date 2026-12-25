@@ -2,3 +2,4 @@
 - Inserted 0.1.2 section; no Unreleased entry duplicates it, so none removed. Next: run gate.
 - 2026-12-25T13:59:08Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-dcaccc3aa92946d6bc649b2420096fe4.md.
 - 2026-12-25T14:00:10Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-dcaccc3aa92946d6bc649b2420096fe4.md.
+- 2026-12-25T14:01:11Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-dcaccc3aa92946d6bc649b2420096fe4.md.
