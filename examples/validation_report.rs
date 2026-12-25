@@ -1,5 +1,5 @@
 //! The validation report: replays every row of `tests/fixtures/values.tsv` and `values_f32.tsv`
-//! through the root re-exports of all 25 functions and prints one JSON object (sorted keys,
+//! through the root re-exports of the functions that stay (the withdrawn functions of docs/withdrawn.txt are skipped) and prints one JSON object (sorted keys,
 //! fixed formatting). `docs/validation-report.json` holds the output; the gate compares them.
 //! A row that misses its bound makes the example print the row on stderr and exit with 1.
 //!
@@ -22,13 +22,12 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use ricemath_outdoor_sound::{
-    Complex, Error, Float, a_weighted_level, attenuation_coefficient, barrier_attenuation,
-    barrier_path_difference, delany_bazley_impedance, divergence_between, finite_line_source_level,
-    fresnel_number, ground_attenuation_alternative, kurze_anderson_attenuation, line_source_level,
-    meteorological_correction, molar_concentration_water_vapour, path_length_difference,
-    plane_wave_reflection_coefficient, point_source_level, ray_height, ray_radius_of_curvature,
-    receiver_level, relaxation_frequency_nitrogen, relaxation_frequency_oxygen,
-    saturation_pressure_ratio, shadow_zone_distance, specular_cos_angle,
+    Complex, Error, Float, a_weighted_level, barrier_attenuation, barrier_path_difference,
+    delany_bazley_impedance, divergence_between, finite_line_source_level, fresnel_number,
+    ground_attenuation_alternative, kurze_anderson_attenuation, line_source_level,
+    molar_concentration_water_vapour, path_length_difference, plane_wave_reflection_coefficient,
+    point_source_level, ray_height, ray_radius_of_curvature, receiver_level,
+    relaxation_frequency_oxygen, shadow_zone_distance, specular_cos_angle,
     two_ray_excess_attenuation,
 };
 
@@ -365,7 +364,7 @@ fn caught_report<T: Float>(name: &str, call: &Call<T>) -> Result<Report, String>
     }
 }
 
-/// The 25 functions, by name, as calls through the root path.
+/// The functions that stay, by name, as calls through the root path.
 fn functions<T: Float>() -> Vec<(&'static str, Call<T>)> {
     let mut all = functions_a();
     all.extend(functions_b());
@@ -382,10 +381,6 @@ fn functions_a<T: Float>() -> Vec<(&'static str, Call<T>)> {
                 let (l, c) = halves(a);
                 a_weighted_level(l, c)
             }),
-        ),
-        (
-            "attenuation_coefficient",
-            Box::new(|_, a| attenuation_coefficient(g(a, 0), g(a, 1), g(a, 2), g(a, 3))),
         ),
         (
             "barrier_attenuation",
@@ -436,10 +431,6 @@ fn functions_b<T: Float>() -> Vec<(&'static str, Call<T>)> {
             Box::new(|_, a| line_source_level(g(a, 0), g(a, 1))),
         ),
         (
-            "meteorological_correction",
-            Box::new(|_, a| meteorological_correction(g(a, 0), g(a, 1), g(a, 2), g(a, 3))),
-        ),
-        (
             "molar_concentration_water_vapour",
             Box::new(|_, a| molar_concentration_water_vapour(g(a, 0), g(a, 1), g(a, 2))),
         ),
@@ -470,24 +461,12 @@ fn functions_b<T: Float>() -> Vec<(&'static str, Call<T>)> {
             "receiver_level",
             Box::new(|_, a| receiver_level(g(a, 0), g(a, 1), tail(a, 2))),
         ),
-        (
-            "relaxation_frequency_nitrogen",
-            Box::new(|_, a| relaxation_frequency_nitrogen(g(a, 0), g(a, 1), g(a, 2))),
-        ),
-        (
-            "relaxation_frequency_oxygen",
-            Box::new(|_, a| relaxation_frequency_oxygen(g(a, 0), g(a, 1))),
-        ),
     ]
 }
 
 /// The last functions of the list.
 fn functions_c<T: Float>() -> Vec<(&'static str, Call<T>)> {
     vec![
-        (
-            "saturation_pressure_ratio",
-            Box::new(|_, a| saturation_pressure_ratio(g(a, 0))),
-        ),
         (
             "shadow_zone_distance",
             Box::new(|_, a| shadow_zone_distance(g(a, 0), g(a, 1), g(a, 2), g(a, 3))),
