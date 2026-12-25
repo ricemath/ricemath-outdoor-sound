@@ -440,6 +440,8 @@ step "Python: type stub is generated"
 python3 -I tools/gen_python_stubs.py --check
 
 # Ada gate begin
+step "Ada: coverage of the uncertainty forms (each C _u or _propagate form has an Ada Measured overload)"
+cargo test --offline --locked $J --test ada_uncertainty_gate
 step "Ada: gate regression tests"
 node --input-type=module <<'ADA_GATE_TESTS'
 // Gate scenarios use isolated tool stubs to cover optional Ada tools offline.

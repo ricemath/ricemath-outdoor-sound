@@ -122,7 +122,11 @@ symmetric input spread is skewed (see the slopes).
 
 Every in-scope function that has a `_u` or `_propagate` form in C has a same-name Ada overload that takes
 `Measured` inputs (`python3 -I tools/ada_uncertainty_coverage.py capi/include ada` prints no name). No function
-is without an Ada form. A function with a complex output (`delany_bazley_impedance`,
+is without an Ada form, and the reasoned list of exceptions in `tests/ada_uncertainty_gate.rs` is empty.
+The gate runs that test (`cargo test --test ada_uncertainty_gate`): it fails when a function of the C header has
+no Ada form and is not in the list, when a list entry has an empty reason or "Not written yet", or when a listed
+function has an Ada form or is not in the header. `receiver_level` and `a_weighted_level` take arrays and have no
+`_u` form in C, so they are not in scope. `docs/ada.md` names every function and shows one plain and one measured call. A function with a complex output (`delany_bazley_impedance`,
 `plane_wave_reflection_coefficient`) returns a `Complex_Measured_Result` with a `Re` and an `Im` part, each with a
 value, a `std_dev`, a gradient and a note. A complex input (the reflection coefficient of `two_ray_excess_attenuation`,
 the impedance of `plane_wave_reflection_coefficient`) is two `Measured` arguments (`_Re`, `_Im`).

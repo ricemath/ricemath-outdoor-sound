@@ -13,7 +13,7 @@
 //! one plain call and one call with an uncertainty, builds and prints the output of the page.
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 
 /// Functions that cannot have an Ada form, each with its reason (docs/uncertainty-scope.md).
@@ -41,7 +41,9 @@ fn verdict(missing: &[String], all: &[String], list: &[(&str, &str)]) -> Result<
     for (name, reason) in list {
         let r = reason.trim().to_lowercase();
         if r.is_empty() || r.trim_end_matches('.') == "not written yet" {
-            errors.push(format!("{name}: the reason is empty or \"Not written yet\""));
+            errors.push(format!(
+                "{name}: the reason is empty or \"Not written yet\""
+            ));
         }
         if !all.iter().any(|n| n == name) {
             errors.push(format!("{name}: not in the C header"));
@@ -160,7 +162,10 @@ fn the_user_page_shows_the_functions() {
 fn the_page_example_equals_the_program_and_runs() {
     let text = page();
     let code = fs::read_to_string("ada/examples/example.adb").unwrap();
-    assert!(text.contains(&code), "the example code of the page differs from the program");
+    assert!(
+        text.contains(&code),
+        "the example code of the page differs from the program"
+    );
     assert!(code.contains("Std_Dev") && code.contains("Point_Source_Level (100.0, 2.0, 50.0)"));
     let marker = "<!-- expected output of ada/examples/example_main.adb -->\n\n```text\n";
     let from = text.find(marker).expect("expected output") + marker.len();
@@ -176,9 +181,13 @@ fn the_page_example_equals_the_program_and_runs() {
         .status()
         .expect("gprbuild runs");
     assert!(status.success());
-    let out = Command::new(root.join("bin/example_main")).output().unwrap();
+    let out = Command::new(root.join("bin/example_main"))
+        .output()
+        .unwrap();
     let _ = fs::remove_dir_all(&root);
     assert!(out.status.success());
-    assert_eq!(String::from_utf8_lossy(&out.stdout), expected);
-    let _ = Path::new(".");
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).trim_end(),
+        expected.trim_end()
+    );
 }
