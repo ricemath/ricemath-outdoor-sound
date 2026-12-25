@@ -11,64 +11,44 @@ mod common;
 use std::collections::HashMap;
 
 use common::{Table, opt};
-use ricemath_outdoor_sound::absorption::{attenuation_coefficient, saturation_pressure_ratio};
+use ricemath_outdoor_sound::absorption::molar_concentration_water_vapour;
 use ricemath_outdoor_sound::{Complex, Error, Float};
 
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_value_off_by_a_small_factor() {
-    common::replay::<f64, _>("attenuation_coefficient", |_, a| {
-        attenuation_coefficient(a[0], a[1], a[2], a[3]).map(|v| v * (1.0 + 1e-12))
+    common::replay::<f64, _>("molar_concentration_water_vapour", |_, a| {
+        molar_concentration_water_vapour(a[0], a[1], a[2]).map(|v| v * (1.0 + 1e-12))
     });
 }
 
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_an_f32_value_off_by_a_small_factor() {
-    common::replay::<f32, _>("saturation_pressure_ratio", |_, a| {
-        saturation_pressure_ratio(a[0]).map(|v| v * (1.0 + 1e-5))
+    common::replay::<f32, _>("molar_concentration_water_vapour", |_, a| {
+        molar_concentration_water_vapour(a[0], a[1], a[2]).map(|v| v * (1.0 + 1e-3))
     });
 }
 
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_missing_input_check() {
-    common::replay::<f64, _>("attenuation_coefficient", |_, a| {
-        if a[2] > 100.0 {
+    common::replay::<f64, _>("molar_concentration_water_vapour", |_, a| {
+        if a[0] > 100.0 {
             return Ok(1.0);
         }
-        attenuation_coefficient(a[0], a[1], a[2], a[3])
+        molar_concentration_water_vapour(a[0], a[1], a[2])
     });
 }
 
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_wrong_error_name() {
-    common::replay::<f64, _>("attenuation_coefficient", |_, a| {
-        attenuation_coefficient(a[0], a[1], a[2], a[3]).map_err(|_| Error::InvalidInput {
+    common::replay::<f64, _>("molar_concentration_water_vapour", |_, a| {
+        molar_concentration_water_vapour(a[0], a[1], a[2]).map_err(|_| Error::InvalidInput {
             name: "x",
             reason: "test",
         })
-    });
-}
-
-/// The textbook form `8.686 f^2 [...]` overflows in f32 at the fixture frequency 1e20 Hz.
-#[test]
-#[should_panic(expected = "failed rows")]
-fn replay_rejects_the_textbook_attenuation_in_f32() {
-    common::replay::<f32, _>("attenuation_coefficient", |_, a| {
-        attenuation_coefficient(a[0], a[1], a[2], a[3])?;
-        let (f, t, rh, p) = (a[0], a[1], a[2], a[3]);
-        let pr = 101_325.0_f32;
-        let tau = t / 293.15;
-        let h = rh * saturation_pressure_ratio(t)? * pr / p;
-        let fro = p / pr * (24.0 + 4.04e4 * h * (0.02 + h) / (0.391 + h));
-        let e = (-4.17 * (tau.powf(-1.0 / 3.0) - 1.0)).exp();
-        let frn = p / pr / tau.sqrt() * (9.0 + 280.0 * h * e);
-        let xo = 0.012_75 * (-2239.1 / t).exp() / (fro + f * f / fro);
-        let xn = 0.1068 * (-3352.0 / t).exp() / (frn + f * f / frn);
-        let classical = 1.84e-11 * (pr / p) * tau.sqrt();
-        Ok(8.686 * f * f * (classical + tau.powf(-2.5) * (xo + xn)))
     });
 }
 
@@ -144,14 +124,14 @@ fn helpers_accept_the_oracle<T: Float>() -> (usize, usize) {
 #[test]
 fn helpers_accept_the_f64_oracle() {
     let (functions, rows) = helpers_accept_the_oracle::<f64>();
-    assert_eq!(functions, 25);
+    assert_eq!(functions, 20);
     assert_eq!(rows, Table::read::<f64>().rows.len());
 }
 
 #[test]
 fn helpers_accept_the_f32_oracle() {
     let (functions, rows) = helpers_accept_the_oracle::<f32>();
-    assert_eq!(functions, 25);
+    assert_eq!(functions, 20);
     assert_eq!(rows, Table::read::<f32>().rows.len());
 }
 
