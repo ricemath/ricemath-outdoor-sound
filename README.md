@@ -103,6 +103,8 @@ Relative humidity is in percent. Levels and attenuations are in decibels.
 
 **Withdrawn:** five functions and their `_propagate` and `_u` forms are withdrawn since 2026-12-25. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 
+Not in this language: saturation_pressure_ratio, relaxation_frequency_oxygen, relaxation_frequency_nitrogen, attenuation_coefficient, meteorological_correction
+
 The crate has 20 sound functions that give values; five more are withdrawn. The index below links each name to its section. Each function works for `f32` and `f64`. In a section, `T` means `f32` or `f64`.
 
 - Air absorption: the molar concentration of water vapour. The caller gives the air absorption as a number.
