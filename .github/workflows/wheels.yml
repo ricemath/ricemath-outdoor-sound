@@ -17,11 +17,14 @@ env:
   LIB_PYTHON_PACKAGE: pyrmathoutdoorsound
   LIB_REPLAY_EXAMPLE: validation_report
   # LF line ends on every runner: git reads these before the checkout step.
-  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_COUNT: "3"
   GIT_CONFIG_KEY_0: core.autocrlf
   GIT_CONFIG_VALUE_0: "false"
   GIT_CONFIG_KEY_1: core.eol
   GIT_CONFIG_VALUE_1: lf
+  # python/LICENSE-MIT is a link to the licence of the repository root.
+  GIT_CONFIG_KEY_2: core.symlinks
+  GIT_CONFIG_VALUE_2: "true"
 
 jobs:
   wheels:
