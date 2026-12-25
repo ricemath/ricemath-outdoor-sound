@@ -6,8 +6,24 @@ import importlib.util
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from types import ModuleType
 
-from test_replay import call, read_rows
+
+def _replay_module() -> ModuleType:
+    """Load test_replay.py from the folder of this file (the test run needs no sys.path entry)."""
+    path = Path(__file__).with_name("test_replay.py")
+    spec = importlib.util.spec_from_file_location("replay_rows", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+REPLAY = _replay_module()
+call = REPLAY.call
+read_rows = REPLAY.read_rows
 
 THREADS = 4
 
