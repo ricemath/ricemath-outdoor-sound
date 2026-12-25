@@ -2,6 +2,10 @@
 //! Given a temporary C header with plain, `_u`, `_propagate` and `_f32` forms and an ada directory
 //! with one of them, When the tool runs, Then it prints only the missing base names, sorted.
 
+#![cfg(unix)]
+
+mod tool_present;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -15,6 +19,9 @@ fn temp_dir(tag: &str) -> PathBuf {
 
 #[test]
 fn missing_forms_are_listed_once() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = temp_dir("a");
     let inc = root.join("include");
     let ada = root.join("ada/src");

@@ -3,10 +3,15 @@
 //! prints no name (every function with a `_u` or `_propagate` form in C has a Measured overload
 //! in Ada).
 
+mod tool_present;
+
 use std::process::Command;
 
 #[test]
 fn no_form_is_missing_without_a_reason() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args([
             "-I",
