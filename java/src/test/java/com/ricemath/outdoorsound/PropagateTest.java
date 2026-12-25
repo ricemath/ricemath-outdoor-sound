@@ -13,16 +13,11 @@ public final class PropagateTest {
     /** Sample inputs for every in-scope function, in the order of its plain function. */
     private static final Map<String, double[]> SAMPLES = new LinkedHashMap<>();
     static {
-        SAMPLES.put("saturationPressureRatio", new double[] {293.15});
         SAMPLES.put("molarConcentrationWaterVapour", new double[] {50, 293.15, 101325});
-        SAMPLES.put("relaxationFrequencyOxygen", new double[] {1.0, 101325});
-        SAMPLES.put("relaxationFrequencyNitrogen", new double[] {1.0, 293.15, 101325});
-        SAMPLES.put("attenuationCoefficient", new double[] {1000, 293.15, 50, 101325});
         SAMPLES.put("fresnelNumber", new double[] {2.0, 0.5});
         SAMPLES.put("barrierAttenuation", new double[] {1.0, 0.5, 20, 40, 1.0});
         SAMPLES.put("barrierPathDifference", new double[] {0, 0, 10, 2, 30, 1});
         SAMPLES.put("kurzeAndersonAttenuation", new double[] {1.5});
-        SAMPLES.put("meteorologicalCorrection", new double[] {2, 2, 1.5, 100});
         SAMPLES.put("groundAttenuationAlternative", new double[] {1.5, 100});
         SAMPLES.put("pathLengthDifference", new double[] {2, 1.5, 50});
         SAMPLES.put("specularCosAngle", new double[] {2, 1.5, 50});
@@ -134,9 +129,9 @@ public final class PropagateTest {
     }
 
     private static void translateErrors() throws Exception {
-        var domain = failure("saturationPressureRatio", new double[] {-5}, new double[] {0}, null);
+        var domain = failure("kurzeAndersonAttenuation", new double[] {-5}, new double[] {0}, null);
         check(domain.kind() == OutdoorSoundException.Kind.INVALID_INPUT, "input kind");
-        check(domain.field().equals("temperature") && !domain.reason().isEmpty(), "input field and reason");
+        check(domain.field().equals("fresnel_number") && !domain.reason().isEmpty(), "input field and reason");
         var deviation = failure("pointSourceLevel", new double[] {100, 1, 50}, new double[] {0, -1, 0}, null);
         check(deviation.kind() == OutdoorSoundException.Kind.BAD_STD_DEV, "deviation kind");
         check(deviation.field().equals("directivity_factor") && deviation.parameterPosition() == 2, "deviation input");

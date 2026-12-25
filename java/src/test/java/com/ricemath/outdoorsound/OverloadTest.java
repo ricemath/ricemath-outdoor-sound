@@ -98,12 +98,25 @@ public final class OverloadTest {
         @Override public void close() { }
     }
 
+    private static final java.util.Set<String> WITHDRAWN = withdrawnNames();
+
+    private static java.util.Set<String> withdrawnNames() {
+        var names = new java.util.HashSet<String>();
+        try {
+            for (String line : Files.readAllLines(Path.of("docs/withdrawn.txt"))) {
+                if (!line.isBlank()) names.add(line.split("\t", -1)[0]);
+            }
+        } catch (java.io.IOException e) { throw new AssertionError(e); }
+        return names;
+    }
+
     private static void replayReference(Path file) throws Exception {
         int rows = 0;
         for (String line : Files.readAllLines(file)) {
             if (line.startsWith("#") || line.isBlank()) continue;
             String[] f = line.split("\t");
             String function = f[0];
+            if (WITHDRAWN.contains(function.split("[.]")[0])) continue; // withdrawn: docs/WITHDRAWN.md
             String part = "";
             int dot = function.indexOf('.');
             if (dot >= 0) { part = function.substring(dot + 1); function = function.substring(0, dot); }
@@ -133,18 +146,18 @@ public final class OverloadTest {
         logger.setLevel(Level.ALL);
         logger.addHandler(capture);
         try {
-            // distance 35 is the corner of meteorological_correction (c0 2, heights 2 and 1.5)
-            var corner = OutdoorSound.meteorologicalCorrection(Measured.exact(2), Measured.exact(2), Measured.exact(1.5), new Measured(35, 0.01));
+            // 0 is the corner of kurze_anderson_attenuation (the input must be at least 0)
+            var corner = OutdoorSound.kurzeAndersonAttenuation(new Measured(0, 0.01));
             check(corner.isNearLimit() && corner.warnings().size() == 1, "corner warns");
-            check(corner.warnings().get(0).contains("distance") && corner.toString().contains("distance"), "toString names the input");
+            check(corner.warnings().get(0).contains("fresnel_number") && corner.toString().contains("fresnel_number"), "toString names the input");
             check(capture.records.size() == 1 && capture.records.get(0).getLevel() == Level.WARNING, "one WARNING for the call");
             // in range, with the two-sigma interval below zero
-            var near = OutdoorSound.saturationPressureRatio(new Measured(1.0, 0.8));
-            check(near.warnings().equals(List.of("near_limit: temperature")), "near_limit names temperature: " + near.warnings());
+            var near = OutdoorSound.kurzeAndersonAttenuation(new Measured(1.0, 0.8));
+            check(near.warnings().equals(List.of("near_limit: fresnel_number")), "near_limit names fresnel_number: " + near.warnings());
             check(Double.isFinite(near.value()) && near.gradient().length == 1, "full result");
             check(capture.records.size() == 2, "one more WARNING");
-            OutdoorSound.saturationPressureRatio(Measured.exact(293.15));
-            check(capture.records.size() == 2 && OutdoorSound.saturationPressureRatio(Measured.exact(293.15)).warnings().isEmpty(), "no warning, no log");
+            OutdoorSound.kurzeAndersonAttenuation(Measured.exact(293.15));
+            check(capture.records.size() == 2 && OutdoorSound.kurzeAndersonAttenuation(Measured.exact(293.15)).warnings().isEmpty(), "no warning, no log");
         } finally {
             logger.removeHandler(capture);
             logger.setUseParentHandlers(true);
@@ -154,10 +167,10 @@ public final class OverloadTest {
 
     private static void errors() throws Exception {
         try {
-            OutdoorSound.saturationPressureRatio(Measured.exact(-5));
+            OutdoorSound.kurzeAndersonAttenuation(Measured.exact(-5));
             throw new AssertionError("out-of-range accepted");
         } catch (OutdoorSoundException e) {
-            try { OutdoorSound.saturationPressureRatio(-5.0); throw new AssertionError("plain accepted"); }
+            try { OutdoorSound.kurzeAndersonAttenuation(-5.0); throw new AssertionError("plain accepted"); }
             catch (OutdoorSoundException plain) {
                 check(e.field().equals(plain.field()) && e.reason().equals(plain.reason()) && e.kind() == plain.kind(), "same field and reason");
             }
