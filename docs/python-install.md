@@ -37,10 +37,10 @@ Run this program:
 ```python
 import pyrmathoutdoorsound as ods
 
-print(f"{ods.attenuation_coefficient(1000.0, 293.15, 50.0, 101325.0):.5f}")
+print(f"{ods.molar_concentration_water_vapour(50.0, 293.15, 101325.0):.5f}")
 ```
 
-The program prints `0.00466`.
+The program prints `1.15304`.
 
 ## Build from source
 
