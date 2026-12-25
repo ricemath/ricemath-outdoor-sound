@@ -8,8 +8,8 @@
 //! surface impedance of Delany and Bazley and the plane-wave reflection coefficient; the path
 //! difference and the excess attenuation of a direct and a reflected ray; the path difference
 //! over a thin barrier, the Fresnel number and two barrier attenuations; the rays of a linear
-//! sound speed profile and the shadow zone; the level at the receiver, the meteorological
-//! correction, the A-weighted level and the alternative ground attenuation. Every function
+//! sound speed profile and the shadow zone; the level at the receiver, the A-weighted level
+//! and the alternative ground attenuation. Every function
 //! returns a value or an [`Error`]. The functions are generic over the sealed trait [`Float`].
 //!
 //! This crate gives equations only. Every value of a table of a standard (coefficients,
@@ -19,17 +19,19 @@
 //! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
 //! Today the module [`absorption`] is written. Each other function module holds the
 //! description of the functions that a row writes; functions are called by their module path,
-//! for example `ricemath_outdoor_sound::absorption::attenuation_coefficient`.
+//! for example `ricemath_outdoor_sound::absorption::molar_concentration_water_vapour`.
+//!
+//! Five functions and their `_propagate` and `_u` forms are withdrawn: each call returns
+//! [`Error::NoValue`]. The reason and the decision of 2026-12-25 are in `docs/WITHDRAWN.md`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
 //! ```
-//! use ricemath_outdoor_sound::attenuation_coefficient;
-//! // 4 kHz, 10 degrees C, 70 percent relative humidity, 1 atm, over 500 m.
-//! let alpha = attenuation_coefficient(4000.0_f64, 283.15, 70.0, 101_325.0).unwrap();
-//! let a_atm = alpha * 500.0;
-//! assert!(a_atm > 10.0 && a_atm < 20.0);
+//! use ricemath_outdoor_sound::molar_concentration_water_vapour;
+//! // 10 degrees C, 70 percent relative humidity, 1 atm.
+//! let h = molar_concentration_water_vapour(70.0_f64, 283.15, 101_325.0).unwrap();
+//! assert!(h > 0.5 && h < 2.0);
 //! ```
 //!
 //! One function of each function module, through the root path:
