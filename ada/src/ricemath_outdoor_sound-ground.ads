@@ -32,4 +32,10 @@ package Ricemath_Outdoor_Sound.Ground with SPARK_Mode => Off is
      (Source_Height, Receiver_Height, Distance : U.Measured;
       Correlation                              : U.Matrix := U.Identity (3))
       return U.Measured_Result;
+   --  The reflection coefficient is two inputs: its real and imaginary part.
+   function Two_Ray_Excess_Attenuation
+     (Source_Height, Receiver_Height, Distance, Wavenumber : U.Measured;
+      Reflection_Re, Reflection_Im                         : U.Measured;
+      Correlation                                          : U.Matrix :=
+        U.Identity (6)) return U.Measured_Result;
 end Ricemath_Outdoor_Sound.Ground;
