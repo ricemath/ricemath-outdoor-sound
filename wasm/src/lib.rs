@@ -455,17 +455,12 @@ mod tests {
                 STATE.with_borrow(|s| assert_eq!(s.out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>()));
             } };
         }
-        check!(0, saturation_pressure_ratio, [293.15], |v| r::saturation_pressure_ratio(v[0]));
         check!(1, molar_concentration_water_vapour, [70.1, 293.15, 101_325.1], |v| r::molar_concentration_water_vapour(v[0],v[1],v[2]));
-        check!(2, relaxation_frequency_oxygen, [1.1, 101_325.1], |v| r::relaxation_frequency_oxygen(v[0],v[1]));
-        check!(3, relaxation_frequency_nitrogen, [1.1, 293.15, 101_325.1], |v| r::relaxation_frequency_nitrogen(v[0],v[1],v[2]));
-        check!(4, attenuation_coefficient, [1000.1, 293.15, 70.1, 101_325.1], |v| r::attenuation_coefficient(v[0],v[1],v[2],v[3]));
         check!(5, barrier_path_difference, [0.1, 1.1, 5.1, 3.1, 10.1, 1.1], |v| r::barrier_path_difference([v[0],v[1]],[v[2],v[3]],[v[4],v[5]]));
         check!(6, fresnel_number, [0.1, 0.34], |v| r::fresnel_number(v[0],v[1]));
         check!(7, barrier_attenuation, [0.1, 0.34, 20.1, 1.1, 0.9], |v| r::barrier_attenuation(v[0],v[1],v[2],v[3],v[4]));
         check!(8, kurze_anderson_attenuation, [1.1], |v| r::kurze_anderson_attenuation(v[0]));
         check!(9, receiver_level, [90.1, 3.1, 2.1, 4.1], |v| r::receiver_level(v[0],v[1],&v[2..]));
-        check!(10, meteorological_correction, [3.1, 2.1, 1.1, 100.1], |v| r::meteorological_correction(v[0],v[1],v[2],v[3]));
         check!(11, a_weighted_level, [2.0, 70.1, 65.1, -3.1, -1.1], |v| r::a_weighted_level(&v[1..3],&v[3..]));
         check!(12, ground_attenuation_alternative, [1.1, 100.1], |v| r::ground_attenuation_alternative(v[0],v[1]));
         check!(13, path_length_difference, [2.1, 1.1, 100.1], |v| r::path_length_difference(v[0],v[1],v[2]));
@@ -480,6 +475,19 @@ mod tests {
         check!(22, divergence_between, [1.1, 10.1], |v| r::divergence_between(v[0],v[1]));
         check!(23, line_source_level, [90.1, 10.1], |v| r::line_source_level(v[0],v[1]));
         check!(24, finite_line_source_level, [90.1, 10.1, -5.1, 5.1], |v| r::finite_line_source_level(v[0],v[1],v[2],v[3]));
+    // Given each withdrawn function, the call returns the withdrawn error in both precisions and its uncertainty form too.
+    #[test]
+    fn withdrawn_functions_return_the_error() {
+        for (function, args) in [(0, vec![293.15]), (2, vec![1.1, 101_325.1]), (3, vec![1.1, 293.15, 101_325.1]), (4, vec![1000.1, 293.15, 70.1, 101_325.1]), (10, vec![3.1, 2.1, 1.1, 100.1])] {
+            for single in [false, true] {
+                STATE.with_borrow_mut(|s| s.args.clone_from(&args));
+                let status = if single { rm_outdoorsound_wasm_call_f32(function) } else { rm_outdoorsound_wasm_call(function) };
+                assert_ne!(status, 0);
+                assert_ne!(status, RM_OUTDOORSOUND_WASM_BAD_CALL);
+                STATE.with_borrow(|s| assert_eq!(s.out.len(), 0));
+            }
+        }
+    }
     #[test]
     fn c_errors_and_details() {
         for (function, args, params, error) in [
@@ -508,7 +516,7 @@ mod tests {
     }
     #[test]
     fn framing_edges_and_success_clear_detail() {
-        for (function, args) in [(0, vec![]), (0, vec![293.15, 1.0]), (25, vec![]), (11, vec![]), (11, vec![-1.0]), (11, vec![1.5]), (11, vec![f64::NAN]), (11, vec![f64::INFINITY]), (11, vec![16_777_217.0]), (11, vec![2.0, 70.0])] {
+        for (function, args) in [(6, vec![]), (6, vec![1.0, 2.0, 3.0]), (25, vec![]), (11, vec![]), (11, vec![-1.0]), (11, vec![1.5]), (11, vec![f64::NAN]), (11, vec![f64::INFINITY]), (11, vec![16_777_217.0]), (11, vec![2.0, 70.0])] {
             for single in [false, true] {
                 STATE.with_borrow_mut(|s| { s.args.clone_from(&args); s.out = vec![123.0]; });
                 assert_eq!(if single { run::<f32>(function) } else { run::<f64>(function) }, 100);
@@ -518,8 +526,8 @@ mod tests {
         assert_eq!(rm_outdoorsound_wasm_args(16_777_217), 0);
         STATE.with_borrow(|s| { assert_eq!(s.args.len(), 0); assert_eq!(s.detail.code, 100); });
         rm_outdoorsound_wasm_args(1);
-        STATE.with_borrow_mut(|s| s.args = vec![293.15]);
-        assert_eq!(run::<f64>(0), 0);
+        STATE.with_borrow_mut(|s| s.args = vec![0.1, 0.34]);
+        assert_eq!(run::<f64>(6), 0);
         STATE.with_borrow(|s| { assert_eq!(s.detail.code, 0); assert_eq!(s.detail.set, 0); assert_eq!(s.detail.field, [0; 32]); assert_eq!(s.detail.reason, [0; 128]); });
         let mut out = vec![1.0];
         assert!(matches!(call::<f64>(0, &vec![0.0; MAX_ARGS + 1], &mut out), Err(Fault::BadCall(_))));
@@ -530,10 +538,10 @@ mod tests {
     fn propagate_matches_core() {
         let mut out = Vec::new();
         let mut detail = Detail::default();
-        let expected = r::absorption::saturation_pressure_ratio_propagate(&[293.15_f64], &[0.5_f64], None).unwrap();
-        assert_eq!(propagate(0, false, &[293.15, 0.5], &mut out, &mut detail), 0);
-        assert_eq!(out.len(), 4);
-        assert_eq!(out[0].to_bits(), r::saturation_pressure_ratio(293.15_f64).unwrap().to_bits());
+        let expected = r::spreading::divergence_between_propagate(&[1.1_f64, 10.1], &[0.05_f64, 0.5], None).unwrap();
+        assert_eq!(propagate(22, false, &[1.1, 10.1, 0.05, 0.5], &mut out, &mut detail), 0);
+        assert_eq!(out.len(), 5);
+        assert_eq!(out[0].to_bits(), r::divergence_between(1.1_f64, 10.1).unwrap().to_bits());
         assert_eq!(out[1].to_bits(), expected.output.std_dev.to_bits());
         assert_eq!(out[3].to_bits(), expected.gradient[0].to_bits());
         // Two outputs, a correlation matrix and the f32 form.
@@ -542,9 +550,9 @@ mod tests {
         assert_eq!(propagate(16, true, &[1000.0, 20000.0, 1.0, 100.0], &mut out, &mut detail), 0);
         assert_eq!(out.len(), 10);
         // Failures: bad deviation, bad count, bad correlation, unknown function, no uncertainty form.
-        assert_eq!(propagate(0, false, &[293.15, -1.0], &mut out, &mut detail) & 0xff, 6);
+        assert_eq!(propagate(22, false, &[1.1, 10.1, -1.0, 0.5], &mut out, &mut detail) & 0xff, 6);
         assert_eq!(out.len(), 0);
-        assert_eq!(propagate(0, false, &[293.15], &mut out, &mut detail), 100);
+        assert_eq!(propagate(22, false, &[1.1], &mut out, &mut detail), 100);
         assert_ne!(propagate(1, false, &[50.0, 293.15, 101_325.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0][..12], &mut out, &mut detail), 0);
         assert_eq!(propagate(9, false, &[1.0], &mut out, &mut detail), 100);
         assert_eq!(propagate_shape(16), Some((2, 2)));
@@ -553,7 +561,7 @@ mod tests {
     #[test]
     fn bad_call_clears_results() {
         let mut out = vec![99.0];
-        assert!(call::<f64>(0, &[], &mut out).is_err());
+        assert!(call::<f64>(6, &[], &mut out).is_err());
         assert_eq!(out.len(), 0);
         assert_eq!(run::<f64>(u32::MAX), RM_OUTDOORSOUND_WASM_BAD_CALL);
     }
