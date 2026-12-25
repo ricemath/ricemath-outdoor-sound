@@ -33,6 +33,8 @@ FOOTER = (
 )
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
+# Pages that must carry the user-page marker, so that the checks below cannot be skipped.
+REQUIRED_MARKED = ("cobol/README.md",)
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -149,6 +151,12 @@ def check(root: Path) -> list[str]:
         linked = (root / name).read_text(encoding="utf-8")
         if "numbers-with-an-uncertainty.md" not in linked:
             errors.append(f"{name}: missing link to the uncertainty guide")
+    for name in REQUIRED_MARKED:
+        required = root / name
+        if not required.is_file() or "<!-- user-page -->" not in required.read_text(
+                encoding="utf-8").splitlines():
+            errors.append(f"{name}: page must carry the user-page marker")
+        paths.add(required)
     for path in sorted(paths):
         if path.is_file():
             errors.extend(check_page(path.relative_to(root).as_posix(),
@@ -178,6 +186,8 @@ def self_test() -> None:
     assert not check_page("go/README.md", page.replace("SoundLevel", "NewSoundLevel"), reference)
     missing = page.replace("### SoundLevel", "Not in this language: sound_level\n### Other")
     assert not check_page("sample.md", missing, reference)
+    wrong = page.replace("### SoundLevel", "Not in this language: other_name\n### Other")
+    assert any("missing function" in e for e in check_page("sample.md", wrong, reference))
     assert not check_page("sample.md", "unmarked page", reference)
     technical = page.replace("\n\n" + FOOTER, "\n## Technical notes\nfixture\n\n" + FOOTER)
     assert not check_page("sample.md", technical, reference)
