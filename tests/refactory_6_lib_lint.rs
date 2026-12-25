@@ -1,6 +1,10 @@
 //! The one recorded lint exception of `src/lib.rs`: the expect on the feature-gated `mod simd`.
 //! Needs `python3`; does nothing in a package without `tools/lint/`.
 
+#![cfg(unix)]
+
+mod tool_present;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{env, fs};
@@ -56,6 +60,9 @@ fn kept_simd_expect_is_the_only_one_and_is_recorded() {
         return;
     };
     assert_eq!(baseline.lines().filter(|l| *l == "src/lib.rs 1").count(), 1);
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     // only the faults of this file: the whole-repository check is a gate step
     let (_, out) = check_lints(&root());
     assert!(!out.contains("src/lib.rs"), "{out}");
@@ -64,6 +71,9 @@ fn kept_simd_expect_is_the_only_one_and_is_recorded() {
 #[test]
 fn unsafe_code_expect_outside_mod_simd_fails_check_lints() {
     if !root().join("tools/lint/check_lints.py").is_file() {
+        return;
+    }
+    if !tool_present::tool_present("python3", "--version") {
         return;
     }
     let tree = env::temp_dir().join(format!("refactory_6_lib_lint_{}", std::process::id()));

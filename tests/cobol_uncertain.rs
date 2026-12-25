@@ -1,5 +1,7 @@
 //! Given the COBOL `-U` copybook and the note example, when they are built against the C library,
 //! then the copybook is current and the example shows values, notes and errors.
+mod tool_present;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -7,13 +9,10 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
 
-fn have(program: &str) -> bool {
-    Command::new(program).arg("--version").output().is_ok()
-}
-
 #[test]
+#[cfg(unix)]
 fn copybook_is_current_and_covers_every_function() -> Result<(), String> {
-    if !have("python3") {
+    if !tool_present::tool_present("python3", "--version") {
         return Ok(());
     }
     let status = Command::new("python3")
@@ -34,8 +33,9 @@ fn copybook_is_current_and_covers_every_function() -> Result<(), String> {
 }
 
 #[test]
+#[cfg(unix)]
 fn note_example_reads_values_notes_and_errors() -> Result<(), String> {
-    if !have("cobc") {
+    if !tool_present::tool_present("cobc", "--version") {
         return Ok(());
     }
     let root = root();
