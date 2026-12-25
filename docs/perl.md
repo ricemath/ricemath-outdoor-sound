@@ -1,6 +1,6 @@
 # Outdoor sound in Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/cobol/README.md)
 
 `ricemath-outdoor-sound` helps you estimate how much sound reaches a place outdoors.
 It calculates how sound changes as it crosses air, passes over ground, or meets a wall.
@@ -15,28 +15,22 @@ Each function also has a single-precision form with the suffix `_f32`.
 
 It needs Perl 5.20 or later. It runs on the platforms where the C library and `FFI::Platypus` run, such as Linux and macOS.
 
-Download the prebuilt C library for your platform from [GitHub Releases](https://github.com/ricemath/ricemath-outdoor-sound/releases).
-Extract the archive. Set `RICEMATH_OUTDOOR_SOUND_LIB` to the full path of the shared library.
-You can install the library in a system search path instead.
-
-Install the Perl module from CPAN with this command:
-
-```sh
-cpanm Math::RiceMath::OutdoorSound
-```
-
-See the [Math::RiceMath::OutdoorSound documentation on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::OutdoorSound).
-
-## Build from source
-
-Use the module from a checkout of the repository:
+The package is not on CPAN yet. Until then, build it from the source. Use a copy of the repository:
 
 1. Build the C library: `cargo build --release -p ricemath-outdoor-sound-capi`.
 2. Install `FFI::Platypus` 2.00 or later: `cpanm FFI::Platypus`.
 3. Install `Test2::V0` if you want to run the tests: `cpanm Test2::Suite`.
-4. Run your program with `perl -Iperl/lib program.pl`.
+4. Set `PERL5LIB` to the folder `perl/lib` of the copy, or run your program with `perl -Iperl/lib program.pl`.
+5. Set the environment variable `RICEMATH_OUTDOOR_SOUND_LIB` to the full path of the shared library, if the module does not find it.
 
-The module reads the C library from `target/release`. To use another path, set the environment variable `RICEMATH_OUTDOOR_SOUND_LIB` to the file.
+The module reads the C library from `target/release`. To use another path, set `RICEMATH_OUTDOOR_SOUND_LIB` to the file.
+You can also download a prebuilt C library from [GitHub Releases](https://github.com/ricemath/ricemath-outdoor-sound/releases) when a release has one. Extract the archive and set `RICEMATH_OUTDOOR_SOUND_LIB` to the shared library.
+
+When the package is on CPAN, this command installs it:
+
+```sh
+cpanm Math::RiceMath::OutdoorSound
+```
 
 Import the functions that you need:
 
