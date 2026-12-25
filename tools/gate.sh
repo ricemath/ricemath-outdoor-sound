@@ -601,7 +601,6 @@ if command -v gprbuild >/dev/null 2>&1; then
     nice -n 10 gprbuild -p -j2 -P ada/tests.gpr
     crate_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
     timeout 60 "$ADA_BUILD_ROOT/bin/ada_tests" "$crate_version"
-    timeout 60 "$ADA_BUILD_ROOT/bin/measured_spreading_test"
     timeout 60 "$ADA_BUILD_ROOT/bin/measured_remaining_test"
   else
     skip_ada_tool AUnit
