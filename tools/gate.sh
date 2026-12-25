@@ -1038,5 +1038,9 @@ for cobol_test in cobol/tests/*.cob; do
     -o "target/cobol/$cobol_name" "$cobol_test" target/release/libricemath_outdoor_sound_capi.a -lm -ldl -lpthread
   RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/cobol/fixture_results.tsv" "target/cobol/$cobol_name"
 done
+cobc -x -free -Wall -fstatic-call -I cobol/copy -A "-include cobol/include/rm_call.h" \
+  -o target/cobol/functions cobol/example/functions.cob target/release/libricemath_outdoor_sound_capi.a -lm -ldl -lpthread
+target/cobol/functions > target/cobol/functions.out
+python3 -I tools/check_cobol_example.py target/cobol/functions.out
 
 printf '\nGATE GREEN\n'
