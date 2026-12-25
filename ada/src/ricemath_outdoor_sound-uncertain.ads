@@ -47,6 +47,7 @@ package Ricemath_Outdoor_Sound.Uncertain with SPARK_Mode => Off is
    --  Other codes: 2 = at least 0, 3 = in [0, 100], 4 = in (0, 1],
    --  5 = at least 0 with a seam at 0 (also near_limit when the value is
    --  within 2 std_dev of 0, ends included).
+   --  6 = in the open range (-pi/2, pi/2), 7 = below 0 (open), 0 = free.
    --  Variance = sum g(i) g(j) r(i,j) s(i) s(j); r is the identity by default.
    function Propagate
      (Nominal       : API.Result;
