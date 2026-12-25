@@ -122,3 +122,6 @@ matrix to the Rust function. The package does not import any uncertainty package
 
 The stub `__init__.pyi` is generated: `python3 -I tools/gen_python_stubs.py`.
 
+## Source package and free-threaded Python
+
+The workflow `wheels.yml` builds a source package with `maturin sdist`. The package holds the Rust sources and no built file, and `tools/python/sdist_install_check.sh` installs it in a new virtual environment and runs the replay test. The module `_native_pyo3` keeps the exported C functions through the list in `python/pyo3/src/keep.rs`, which `tools/gen_keep.py` makes from the C headers. The wheel for free-threaded Python 3.14t uses `--no-default-features --features free-threaded` and the module declares `gil_used = false`; the artifacts of both builds start with `extra-` and are not published.
