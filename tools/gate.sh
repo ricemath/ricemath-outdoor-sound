@@ -467,6 +467,7 @@ function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
   writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "0.1.2"\n');
   writeFileSync(join(root, 'target/ada/bin/ada_tests'), `#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\nexit ${testFailure ? 9 : 0}\n`, { mode: 0o755 });
   writeFileSync(join(root, 'target/ada/bin/measured_remaining_test'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+  writeFileSync(join(root, 'target/ada/bin/measured_spreading_test'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
   for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
   for (const tool of [...tools, 'gprls']) {
     if (tool === missing) continue;
@@ -602,6 +603,7 @@ if command -v gprbuild >/dev/null 2>&1; then
     nice -n 10 gprbuild -p -j2 -P ada/tests.gpr
     crate_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
     timeout 60 "$ADA_BUILD_ROOT/bin/ada_tests" "$crate_version"
+    timeout 60 "$ADA_BUILD_ROOT/bin/measured_spreading_test"
     timeout 60 "$ADA_BUILD_ROOT/bin/measured_remaining_test"
   else
     skip_ada_tool AUnit
