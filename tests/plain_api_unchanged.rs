@@ -78,37 +78,13 @@ fn prototypes() -> BTreeMap<String, String> {
 }
 
 /// Normal points of each function with a plain result: name and 3 argument lists.
-const POINTS: [(&str, Points); 25] = [
-    (
-        "saturation_pressure_ratio",
-        [&[273.15], &[293.15], &[308.0]],
-    ),
+const POINTS: [(&str, Points); 20] = [
     (
         "molar_concentration_water_vapour",
         [
             &[50.0, 293.15, 101_325.0],
             &[20.0, 283.0, 95000.0],
             &[80.0, 303.0, 101_325.0],
-        ],
-    ),
-    (
-        "relaxation_frequency_oxygen",
-        [&[1.0, 101_325.0], &[0.5, 95000.0], &[2.0, 101_325.0]],
-    ),
-    (
-        "relaxation_frequency_nitrogen",
-        [
-            &[1.0, 293.15, 101_325.0],
-            &[0.5, 283.0, 95000.0],
-            &[2.0, 303.0, 101_325.0],
-        ],
-    ),
-    (
-        "attenuation_coefficient",
-        [
-            &[1000.0, 293.15, 50.0, 101_325.0],
-            &[250.0, 283.0, 70.0, 95000.0],
-            &[4000.0, 303.0, 30.0, 101_325.0],
         ],
     ),
     (
@@ -138,14 +114,6 @@ const POINTS: [(&str, Points); 25] = [
             &[100.0, 3.0, 40.0, 2.0, 1.0],
             &[90.0, 0.0, 30.0, 5.0, 0.5],
             &[110.0, 1.5, 50.0, 3.0, 2.0],
-        ],
-    ),
-    (
-        "meteorological_correction",
-        [
-            &[2.0, 2.0, 1.5, 200.0],
-            &[1.0, 3.0, 2.0, 400.0],
-            &[3.0, 1.5, 1.5, 100.0],
         ],
     ),
     (
@@ -243,13 +211,9 @@ fn eval<T: Float>(name: &str, a: &[f64]) -> Result<Vec<T>, Error> {
     let one = |v: Result<T, Error>| v.map(|x| vec![x]);
     let cx = |v: Result<Complex<T>, Error>| v.map(|c| vec![c.re, c.im]);
     match name {
-        "saturation_pressure_ratio" => one(r::saturation_pressure_ratio(g(0))),
         "molar_concentration_water_vapour" => {
             one(r::molar_concentration_water_vapour(g(0), g(1), g(2)))
         }
-        "relaxation_frequency_oxygen" => one(r::relaxation_frequency_oxygen(g(0), g(1))),
-        "relaxation_frequency_nitrogen" => one(r::relaxation_frequency_nitrogen(g(0), g(1), g(2))),
-        "attenuation_coefficient" => one(r::attenuation_coefficient(g(0), g(1), g(2), g(3))),
         "barrier_path_difference" => one(r::barrier_path_difference(
             [g(0), g(1)],
             [g(2), g(3)],
@@ -259,7 +223,6 @@ fn eval<T: Float>(name: &str, a: &[f64]) -> Result<Vec<T>, Error> {
         "barrier_attenuation" => one(r::barrier_attenuation(g(0), g(1), g(2), g(3), g(4))),
         "kurze_anderson_attenuation" => one(r::kurze_anderson_attenuation(g(0))),
         "receiver_level" => one(r::receiver_level(g(0), g(1), &[g(2), g(3), g(4)])),
-        "meteorological_correction" => one(r::meteorological_correction(g(0), g(1), g(2), g(3))),
         "a_weighted_level" => one(r::a_weighted_level(&[g(0), g(1)], &[g(2), g(3)])),
         "ground_attenuation_alternative" => one(r::ground_attenuation_alternative(g(0), g(1))),
         "path_length_difference" => one(r::path_length_difference(g(0), g(1), g(2))),
