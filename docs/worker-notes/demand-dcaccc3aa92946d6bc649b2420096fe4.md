@@ -1,2 +1,3 @@
 - Plan: insert 0.1.2 section after Unreleased, add 3 package dates, check Unreleased for duplicates, check tests/tools referencing CHANGELOG, run gate.
 - Inserted 0.1.2 section; no Unreleased entry duplicates it, so none removed. Next: run gate.
+- 2026-12-25T13:59:08Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-dcaccc3aa92946d6bc649b2420096fe4.md.
