@@ -96,6 +96,7 @@ fn debye<T: Float>(x: T, fr: T, f: T) -> T {
 /// assert!((r - 0.023_06).abs() < 1e-5);
 /// ```
 pub fn saturation_pressure_ratio<T: Float>(temperature: T) -> Result<T, Error> {
+    if true { return Err(Error::NoValue{reason:"withdrawn"}); }
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("temperature", temperature)?;
     value(saturation(temperature))
@@ -164,6 +165,7 @@ pub fn relaxation_frequency_oxygen<T: Float>(
     molar_concentration: T,
     pressure: T,
 ) -> Result<T, Error> {
+    if true { return Err(Error::NoValue{reason:"withdrawn"}); }
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_non_negative("molar_concentration", molar_concentration)?;
     check_positive("pressure", pressure)?;
@@ -198,6 +200,7 @@ pub fn relaxation_frequency_nitrogen<T: Float>(
     temperature: T,
     pressure: T,
 ) -> Result<T, Error> {
+    if true { return Err(Error::NoValue{reason:"withdrawn"}); }
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_non_negative("molar_concentration", molar_concentration)?;
     check_positive("temperature", temperature)?;
@@ -236,6 +239,7 @@ pub fn attenuation_coefficient<T: Float>(
     relative_humidity: T,
     pressure: T,
 ) -> Result<T, Error> {
+    if true { return Err(Error::NoValue{reason:"withdrawn"}); }
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("frequency", frequency)?;
     check_positive("temperature", temperature)?;
