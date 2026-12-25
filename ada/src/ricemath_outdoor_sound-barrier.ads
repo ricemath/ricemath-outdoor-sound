@@ -31,4 +31,14 @@ package Ricemath_Outdoor_Sound.Barrier with SPARK_Mode => Off is
      (Path_Difference, Wavelength : U.Measured;
       Correlation                 : U.Matrix := U.Identity (2))
       return U.Measured_Result;
+   function Attenuation
+     (Path_Difference,
+      Wavelength,
+      C2,
+      C3,
+      Meteorological_Factor : U.Measured;
+      Correlation           : U.Matrix := U.Identity (5))
+      return U.Measured_Result;
+   function Kurze_Anderson_Attenuation
+     (Fresnel_Number : U.Measured) return U.Measured_Result;
 end Ricemath_Outdoor_Sound.Barrier;

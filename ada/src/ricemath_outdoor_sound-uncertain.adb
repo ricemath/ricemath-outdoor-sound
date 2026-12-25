@@ -58,6 +58,8 @@ package body Ricemath_Outdoor_Sound.Uncertain is
        then Low < 0.0 or else High > 100.0
        elsif Code = 4.0
        then Low <= 0.0 or else High > 1.0
+       elsif Code = 5.0
+       then Low <= 0.0
        else False);
 
    function Failure (R : API.Result) return Measured_Result

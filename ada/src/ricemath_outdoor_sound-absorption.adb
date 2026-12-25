@@ -159,7 +159,7 @@ package body Ricemath_Outdoor_Sound.Absorption is
 
    --  d psat / dT; the value is Saturation (T).
    function Saturation_Slope (T : Real) return Real
-   is (C (Ln_10_64)
+   is (H.Ln_10
        * Saturation (T)
        * C (6.8346)
        * C (1.261)

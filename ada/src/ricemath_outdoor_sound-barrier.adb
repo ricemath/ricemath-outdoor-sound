@@ -143,4 +143,73 @@ package body Ricemath_Outdoor_Sound.Barrier is
            / (Wavelength.Value * Wavelength.Value)],
           [0.0, 1.0],
           Correlation));
+
+   --  Dz = 10 log10 (3 + g), g = (c2/lambda) c3 z kmet.
+   function Attenuation
+     (Path_Difference,
+      Wavelength,
+      C2,
+      C3,
+      Meteorological_Factor : U.Measured;
+      Correlation           : U.Matrix := U.Identity (5))
+      return U.Measured_Result
+   is
+      Pd : constant Real := Path_Difference.Value;
+      Wl : constant Real := Wavelength.Value;
+      Cc : constant Real := C2.Value;
+      Cd : constant Real := C3.Value;
+      Mf : constant Real := Meteorological_Factor.Value;
+      G  : constant Real := (((Cc / Wl) * Cd) * Pd) * Mf;
+      K  : constant Real := 10.0 / (H.Ln_10 * (3.0 + G));
+   begin
+      return
+        U.Propagate
+          (Attenuation (Pd, Wl, Cc, Cd, Mf),
+           [Path_Difference, Wavelength, C2, C3, Meteorological_Factor],
+           "path_difference,wavelength,c2,c3,meteorological_factor",
+           [K * Cc * Cd * Mf / Wl,
+            -K * G / Wl,
+            K * Cd * Pd * Mf / Wl,
+            K * Cc * Pd * Mf / Wl,
+            K * Cc * Cd * Pd / Wl],
+           [0.0, 1.0, 1.0, 1.0, 4.0],
+           Correlation);
+   end Attenuation;
+
+   --  d Dz / dN, with a series for 2 pi N below 0.01.
+   function Kurze_Slope (N : Real) return Real;
+   function Kurze_Slope (N : Real) return Real is
+      W : constant Real := (2.0 * H.Pi) * N;
+      K : constant Real := 20.0 / H.Ln_10;
+   begin
+      if W < 0.01 then
+         declare
+            Gs : constant Real :=
+              1.0 + W / 3.0 - W * W / 45.0 + 2.0 * W * W * W / 945.0
+              - W * W * W * W / 4725.0;
+            Dg : constant Real :=
+              1.0 / 3.0 - 2.0 * W / 45.0 + 6.0 * W * W / 945.0
+              - 4.0 * W * W * W / 4725.0;
+         begin
+            return K * Dg / Gs * 2.0 * H.Pi;
+         end;
+      end if;
+      declare
+         X  : constant Real := H.Sqrt (W);
+         C  : constant Real := 1.0 / H.Tanh (X);
+         Sh : constant Real := (H.Exp (X) - H.Exp (-X)) / 2.0;
+      begin
+         return K * (C - X / (Sh * Sh)) / (X * C) * H.Pi / X;
+      end;
+   end Kurze_Slope;
+
+   function Kurze_Anderson_Attenuation
+     (Fresnel_Number : U.Measured) return U.Measured_Result
+   is (U.Propagate
+         (Kurze_Anderson_Attenuation (Fresnel_Number.Value),
+          [Fresnel_Number],
+          "fresnel_number",
+          [Kurze_Slope (Fresnel_Number.Value)],
+          [5.0],
+          U.Identity (1)));
 end Ricemath_Outdoor_Sound.Barrier;
