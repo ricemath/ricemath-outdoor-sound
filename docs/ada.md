@@ -126,11 +126,11 @@ Some functions accept a number with an uncertainty. A `Measured` holds a `Value`
 call. Every function that has an uncertainty form in the C library has a `Measured` overload in Ada:
 `Absorption.Saturation_Pressure_Ratio`, `Molar_Concentration_Water_Vapour`, `Relaxation_Frequency_Oxygen`,
 `Relaxation_Frequency_Nitrogen` and `Attenuation_Coefficient`; `Spreading.Point_Source_Level`,
-`Divergence_Between`, `Line_Source_Level` and `Finite_Line_Source_Level`; `Reflection.Delany_Bazley_Impedance`,
-`Plane_Wave_Reflection_Coefficient`, `Path_Length_Difference`, `Specular_Cos_Angle` and
-`Two_Ray_Excess_Attenuation`; `Barrier.Barrier_Path_Difference`, `Fresnel_Number`, `Barrier_Attenuation` and
+`Divergence_Between`, `Line_Source_Level` and `Finite_Line_Source_Level`; `Reflection.Delany_Bazley_Impedance` and `Plane_Wave_Reflection_Coefficient`; `Ground.Path_Length_Difference`,
+`Specular_Cos_Angle` and `Two_Ray_Excess_Attenuation`; `Barrier.Path_Difference` (the C name is
+`barrier_path_difference`), `Fresnel_Number`, `Attenuation` (the C name is `barrier_attenuation`) and
 `Kurze_Anderson_Attenuation`; `Refraction.Ray_Radius_Of_Curvature`, `Ray_Height` and `Shadow_Zone_Distance`;
-`Budget.Meteorological_Correction`; `Ground.Ground_Attenuation_Alternative`. `Receiver_Level` and
+`Budget.Meteorological_Correction` and `Ground_Attenuation_Alternative`. `Receiver_Level` and
 `A_Weighted_Level` take arrays and have no uncertainty form in C. A test of the gate
 (`tests/ada_uncertainty_gate.rs`) fails when a function of the C header has no Ada form.
 The program of the Example section shows one plain call and one call with an uncertainty; the gate builds
