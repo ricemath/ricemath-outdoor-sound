@@ -38,13 +38,18 @@ missing_override();
 my $path = $ENV{RICEMATH_OUTDOOR_SOUND_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $input, '<', $path or croak "Cannot open $path: $OS_ERROR";
 my %counts;
+# A withdrawn function (docs/withdrawn.txt) is closed: no row of it is replayed (docs/WITHDRAWN.md).
+my %withdrawn;
+open my $closed, '<', "$Bin/../../docs/withdrawn.txt" or croak "Cannot open withdrawn.txt: $OS_ERROR";
+while ( my $entry = <$closed> ) { my ($word) = split /\t/xms, $entry; $withdrawn{$word} = 1 if length $word; }
+close $closed or croak "Cannot close withdrawn.txt: $OS_ERROR";
 my @rows = <$input>;
 close $input or croak "Cannot close $path: $OS_ERROR";
 for my $line (@rows) {
     chomp $line;
     my ( $tag, $precision, $number, $variant, $arguments, $expected, $status, $field )
         = split /\t/xms, $line;
-    next if $tag ne 'R' || $number > $#names;
+    next if $tag ne 'R' || $number > $#names || $withdrawn{ $names[$number] };
     my $name = $names[$number] . ( $precision eq 'f32' ? '_f32' : q{} );
     my @args = map { unpack 'd>', pack 'H*', $_ } split /;/xms, $arguments;
     if ( $number == 5 ) {
@@ -72,11 +77,11 @@ for my $line (@rows) {
         is $error->field,  $field eq '-' ? q{} : $field, "$name C field";
     }
 }
-for my $name (@exports) { cmp_ok $counts{$name} // 0, '>=', 2, "$name two valid inputs"; }
+for my $name ( grep { !$withdrawn{ s/_f32\z//xmsr } } @exports ) { cmp_ok $counts{$name} // 0, '>=', 2, "$name two valid inputs"; }
 
 # Given invalid inputs in each module, when called, then typed errors retain C detail.
 for my $case (
-    [ saturation_pressure_ratio      => [0], 'temperature' ],
+    [ molar_concentration_water_vapour => [ 50, 293.15, 0 ], 'pressure' ],
     [ fresnel_number                 => [ 1, 0 ], 'wavelength' ],
     [ ground_attenuation_alternative => [ 0, 0 ], 'distance' ]
     )

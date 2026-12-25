@@ -6,6 +6,8 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Test2::V0;
 use Math::RiceMath::OutdoorSound;
+use FindBin;
+use File::Spec;
 use Replay qw(results_path read_results hex_to_double bits_of call_row function_name @NAMES);
 
 plan skip_all => 'repository results required'
@@ -21,8 +23,18 @@ plan skip_all => 'repository results required'
 my ( $rows, $end ) = read_results( results_path() );
 is $end,            scalar @{$rows}, 'R count equals END';
 is scalar @{$rows}, 1915,            'every fixture row is present';
+# A withdrawn function (docs/withdrawn.txt) is closed: its rows are not replayed (docs/WITHDRAWN.md).
+my %withdrawn;
+{
+    my $file = File::Spec->catfile( $FindBin::Bin, qw(.. .. docs withdrawn.txt) );
+    open my $in, '<', $file or die "Cannot open $file: $!";
+    while ( my $line = <$in> ) { my ($name) = split /\t/xms, $line; $withdrawn{$name} = 1 if defined $name && length $name; }
+    close $in or die "Cannot close $file: $!";
+}
+my %closed = map { $_ => 1 } grep { $withdrawn{ $NAMES[$_][0] } } 0 .. $#NAMES;
 my ( %seen, @differences, %count );
 for my $row ( @{$rows} ) {
+    next if $closed{ $row->{number} };
     my $function = Math::RiceMath::OutdoorSound->can( function_name($row) );
     $seen{ $row->{precision} }{ $row->{number} }++;
     $count{ $row->{precision} }++;
@@ -46,7 +58,7 @@ note $_ for @differences[ 0 .. ( $#differences < 9 ? $#differences : 9 ) ];
 note 'differences: ' . @differences;
 is \@differences, [], 'same status, bits and detail field';
 for my $precision (qw(f64 f32)) {
-    is [ sort { $a <=> $b } keys %{ $seen{$precision} } ], [ 0 .. $#NAMES ],
+    is [ sort { $a <=> $b } keys %{ $seen{$precision} } ], [ grep { !$closed{$_} } 0 .. $#NAMES ],
         "$precision: every function has a line";
 }
 done_testing;
