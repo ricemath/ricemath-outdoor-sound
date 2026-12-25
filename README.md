@@ -35,10 +35,10 @@ ricemath-outdoor-sound = "0.1"
 - It runs on any platform that Rust supports. All math goes through `libm`, so each platform gives the same bits.
 - It works without the standard library. For `no_std`, use `ricemath-outdoor-sound = { version = "0.1", default-features = false }`.
 
-Import what you need from the crate root. All 25 sound functions are there:
+Import what you need from the crate root. The 20 sound functions that give values are there:
 
 ```rust
-use ricemath_outdoor_sound::attenuation_coefficient;
+use ricemath_outdoor_sound::molar_concentration_water_vapour;
 ```
 
 The sister crate `ricemath-acoustics` gives decibel arithmetic, bands, frequency weightings and room acoustics. The two crates do not depend on each other.
@@ -61,30 +61,30 @@ cargo add ricemath-outdoor-sound --features simd
 This program gets a result. It finds how much air absorbs a 1 kHz tone, in decibels per metre:
 
 ```rust
-use ricemath_outdoor_sound::attenuation_coefficient;
+use ricemath_outdoor_sound::molar_concentration_water_vapour;
 
 fn main() {
     // 1 kHz, 20 degrees C, 50 percent relative humidity, 1 atm.
-    let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
-    println!("{alpha:.5} dB/m");
+    let alpha = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();
+    println!("{alpha:.5}");
 }
 ```
 
 Printed result:
 
 ```text
-0.00466 dB/m
+1.15304
 ```
 
 This program shows an error. A relative humidity above 100 percent is not valid, so the function gives `Err`:
 
 ```rust
-use ricemath_outdoor_sound::attenuation_coefficient;
+use ricemath_outdoor_sound::molar_concentration_water_vapour;
 
 fn main() {
     // A relative humidity of 150 percent is not valid.
-    match attenuation_coefficient(1000.0_f64, 293.15, 150.0, 101_325.0) {
-        Ok(alpha) => println!("{alpha} dB/m"),
+    match molar_concentration_water_vapour(150.0_f64, 293.15, 101_325.0) {
+        Ok(alpha) => println!("{alpha}"),
         Err(error) => println!("{error:?}"),
     }
 }
@@ -103,9 +103,9 @@ Relative humidity is in percent. Levels and attenuations are in decibels.
 
 **Withdrawn:** five functions and their `_propagate` and `_u` forms are withdrawn since 2026-12-25. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 
-The crate has 25 sound functions. The index below links each name to its section. Each function works for `f32` and `f64`. In a section, `T` means `f32` or `f64`.
+The crate has 20 sound functions that give values; five more are withdrawn. The index below links each name to its section. Each function works for `f32` and `f64`. In a section, `T` means `f32` or `f64`.
 
-- Air absorption (ISO 9613-1): water vapour, gas relaxation frequencies and the attenuation coefficient.
+- Air absorption: the molar concentration of water vapour. The caller gives the air absorption as a number.
 - Spreading: the level of a point source, of an infinite line source and of a finite line segment.
 - Ground reflection: the Delany-Bazley ground impedance and the plane-wave reflection coefficient.
 - Ground paths: the path difference and the excess attenuation of the two-ray ground effect.
@@ -1777,12 +1777,12 @@ If you know how far each input can be wrong, give each input as a measured numbe
 `std_dev`) and read the `std_dev` of the result. The value stays the same.
 
 ```rust
-use ricemath_outdoor_sound::absorption::{attenuation_coefficient, attenuation_coefficient_u};
+use ricemath_outdoor_sound::absorption::{molar_concentration_water_vapour, molar_concentration_water_vapour_u};
 use ricemath_outdoor_sound::uncertain::Measured;
-// plain:     attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0)
+// plain:     molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0)
 // uncertain: one Measured (value, std_dev) for each input, in the same order
 let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-let r = attenuation_coefficient_u(m(1000.0_f64, 0.0), m(293.15, 0.5), m(50.0, 2.0), m(101_325.0, 0.0));
+let r = molar_concentration_water_vapour_u(m(50.0_f64, 2.0), m(293.15, 0.5), m(101_325.0, 0.0));
 ```
 
 See [the guide](docs/guide/numbers-with-an-uncertainty.md).
@@ -1813,7 +1813,7 @@ The crate was checked in three ways:
 - By properties, for example symmetry and limits.
 
 Each function has its own tolerance, measured for the method that it uses.
-The largest error is 1.228 `eps * scale` for `f64` (`attenuation_coefficient`) and 1.473 for `f32` (`kurze_anderson_attenuation`). The limit is 16 for every function. Here `eps` is the size of one step of the number type, and `scale` is the size of the result.
+The largest error is 1.228 `eps * scale` for `f64` (`molar_concentration_water_vapour`) and 1.473 for `f32` (`kurze_anderson_attenuation`). The limit is 16 for every function. Here `eps` is the size of one step of the number type, and `scale` is the size of the result.
 The textbook forms fail where they overflow or cancel. Examples are a two-ray path difference at long range, a barrier edge near the line of sight, a far line segment, a nearly straight ray, and a frequency whose square overflows `f32`. This crate uses forms that stay stable there.
 These checks test the code against the equations. They do not test the equations against measurements.
 The results do not replace the judgement of a qualified engineer.
@@ -1839,7 +1839,7 @@ Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-o
 
 **Rust 0.1.0 — 2026-12-08**
 
-The first release gives 25 functions for outdoor sound calculations.
+The first release gave 25 functions; five of them are now withdrawn (see docs/WITHDRAWN.md) for outdoor sound calculations.
 Each function accepts single precision (`f32`) or double precision (`f64`).
 You can call each function directly from the crate root.
 

@@ -1,42 +1,32 @@
 //! Runs each Rust example of the uncertainty guide and compares its output with the block after it.
 //! Also checks the order of the README and the guide: the plain call comes first.
 
-use ricemath_outdoor_sound::absorption::{attenuation_coefficient, attenuation_coefficient_u};
+use ricemath_outdoor_sound::absorption::{molar_concentration_water_vapour, molar_concentration_water_vapour_u};
 use ricemath_outdoor_sound::uncertain::Measured;
 
 const GUIDE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 const INDEX: &str = include_str!("../docs/guide/index.md");
 const README: &str = include_str!("../README.md");
 
-const PLAIN_CODE: &str = "use ricemath_outdoor_sound::absorption::attenuation_coefficient;\n\nfn main() {\n    let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();\n    println!(\"{alpha:.5} dB/m\");\n}";
-const UNCERTAIN_CODE: &str = "use ricemath_outdoor_sound::absorption::attenuation_coefficient_u;\nuse ricemath_outdoor_sound::uncertain::Measured;\n\nfn main() {\n    let m = |value, std_dev| Measured::new(value, std_dev).unwrap();\n    let alpha = attenuation_coefficient_u(\n        m(1000.0_f64, 0.0),\n        m(293.15, 0.5),\n        m(50.0, 2.0),\n        m(101_325.0, 0.0),\n    )\n    .unwrap();\n    println!(\"{:.5} +/- {:.5} dB/m\", alpha.value, alpha.std_dev);\n}";
-const WARNING_CODE: &str = "use ricemath_outdoor_sound::absorption::attenuation_coefficient_u;\nuse ricemath_outdoor_sound::uncertain::Measured;\n\nfn main() {\n    let m = |value, std_dev| Measured::new(value, std_dev).unwrap();\n    let alpha = attenuation_coefficient_u(\n        m(1000.0_f64, 0.0),\n        m(293.15, 0.0),\n        m(99.0, 2.0),\n        m(101_325.0, 0.0),\n    )\n    .unwrap();\n    println!(\"{:?}\", alpha.warning.map(|w| w.to_string()));\n}";
+const PLAIN_CODE: &str = "use ricemath_outdoor_sound::absorption::molar_concentration_water_vapour;\n\nfn main() {\n    let alpha = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();\n    println!(\"{alpha:.5}\");\n}";
+const UNCERTAIN_CODE: &str = "use ricemath_outdoor_sound::absorption::molar_concentration_water_vapour_u;\nuse ricemath_outdoor_sound::uncertain::Measured;\n\nfn main() {\n    let m = |value, std_dev| Measured::new(value, std_dev).unwrap();\n    let alpha = molar_concentration_water_vapour_u(\n        m(1000.0_f64, 0.0),\n        m(293.15, 0.5),\n        m(50.0, 2.0),\n        m(101_325.0, 0.0),\n    )\n    .unwrap();\n    println!(\"{:.5} +/- {:.5}\", alpha.value, alpha.std_dev);\n}";
+const WARNING_CODE: &str = "use ricemath_outdoor_sound::absorption::molar_concentration_water_vapour_u;\nuse ricemath_outdoor_sound::uncertain::Measured;\n\nfn main() {\n    let m = |value, std_dev| Measured::new(value, std_dev).unwrap();\n    let alpha = molar_concentration_water_vapour_u(\n        m(1000.0_f64, 0.0),\n        m(293.15, 0.0),\n        m(99.0, 2.0),\n        m(101_325.0, 0.0),\n    )\n    .unwrap();\n    println!(\"{:?}\", alpha.warning.map(|w| w.to_string()));\n}";
 
 fn run_plain() -> String {
-    let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
-    format!("{alpha:.5} dB/m")
+    let alpha = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();
+    format!("{alpha:.5}")
 }
 
 fn run_uncertain() -> String {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let alpha = attenuation_coefficient_u(
-        m(1000.0_f64, 0.0),
-        m(293.15, 0.5),
-        m(50.0, 2.0),
-        m(101_325.0, 0.0),
-    )
+    let alpha = molar_concentration_water_vapour_u(m(50.0_f64, 2.0), m(293.15, 0.5), m(101_325.0, 0.0))
     .unwrap();
-    format!("{:.5} +/- {:.5} dB/m", alpha.value, alpha.std_dev)
+    format!("{:.5} +/- {:.5}", alpha.value, alpha.std_dev)
 }
 
 fn run_warning() -> String {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let alpha = attenuation_coefficient_u(
-        m(1000.0_f64, 0.0),
-        m(293.15, 0.0),
-        m(99.0, 2.0),
-        m(101_325.0, 0.0),
-    )
+    let alpha = molar_concentration_water_vapour_u(m(99.0_f64, 2.0), m(293.15, 0.0), m(101_325.0, 0.0))
     .unwrap();
     format!("{:?}", alpha.warning.map(|w| w.to_string()))
 }
@@ -89,14 +79,9 @@ fn each_guide_example_gives_the_printed_result() {
 #[test]
 fn the_uncertain_value_has_the_bits_of_the_plain_result() {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let u = attenuation_coefficient_u(
-        m(1000.0_f64, 0.0),
-        m(293.15, 0.5),
-        m(50.0, 2.0),
-        m(101_325.0, 0.0),
-    )
+    let u = molar_concentration_water_vapour_u(m(50.0_f64, 2.0), m(293.15, 0.5), m(101_325.0, 0.0))
     .unwrap();
-    let plain = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
+    let plain = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();
     assert_eq!(u.value.to_bits(), plain.to_bits());
 }
 
