@@ -28,36 +28,6 @@ def molar(rh: Num, t: Num, p: Num) -> Num:
     return rh * psat(t) / (p / PR)
 
 
-def fro(h: Num, p: Num) -> Num:
-    """Return the oxygen relaxation frequency."""
-    return (p / PR) * (24 + mpf("4.04e4") * h * (mpf("0.02") + h) / (mpf("0.391") + h))
-
-
-def frn(h: Num, t: Num, p: Num) -> Num:
-    """Return the nitrogen relaxation frequency."""
-    tau = t / T0
-    return (p / PR) / sqrt(tau) * (9 + 280 * h * exp(-mpf("4.17") * (tau ** (-mpf(1) / 3) - 1)))
-
-
-def alpha(f: Num, t: Num, rh: Num, p: Num) -> Num:
-    """Return the atmospheric attenuation coefficient."""
-    h = molar(rh, t, p)
-    a, b = fro(h, p), frn(h, t, p)
-    tau = t / T0
-    return (
-        mpf("8.686")
-        * f**2
-        * (
-            mpf("1.84e-11") * (PR / p) * sqrt(tau)
-            + tau ** mpf("-2.5")
-            * (
-                mpf("0.01275") * exp(mpf("-2239.1") / t) / (a + f**2 / a)
-                + mpf("0.1068") * exp(mpf("-3352.0") / t) / (b + f**2 / b)
-            )
-        )
-    )
-
-
 def kurze(n: Num) -> Num:
     """Return the Kurze-Anderson attenuation."""
     s = sqrt(2 * mp.pi * n)
