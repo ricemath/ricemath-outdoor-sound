@@ -101,7 +101,7 @@ Relative humidity is in percent. Levels and attenuations are in decibels.
 
 ## Functions
 
-**Withdrawn:** five functions and their `_propagate` and `_u` forms are closed by the owner's decision of 2026-12-25. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
+**Withdrawn:** five functions and their `_propagate` and `_u` forms are withdrawn since 2026-12-25. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 
 The crate has 25 sound functions. The index below links each name to its section. Each function works for `f32` and `f64`. In a section, `T` means `f32` or `f64`.
 
