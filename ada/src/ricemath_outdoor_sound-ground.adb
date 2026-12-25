@@ -138,8 +138,8 @@ package body Ricemath_Outdoor_Sound.Ground is
 
    --  The derivative of the excess attenuation along the unit tangent of
    --  input K; V holds the six values.
-   function Two_Ray_Dual (V : U.Real_Array; K : Positive) return Real;
-   function Two_Ray_Dual (V : U.Real_Array; K : Positive) return Real is
+   function Two_Ray_Dual (V : U.Real_Array; K : Natural) return Real;
+   function Two_Ray_Dual (V : U.Real_Array; K : Natural) return Real is
       Hs     : constant Real := V (1);
       Hr     : constant Real := V (2);
       D      : constant Real := V (3);
