@@ -72,7 +72,7 @@ Run [python/examples/example.py](../python/examples/example.py). It prints these
 
 <!-- expected output of python/examples/example.py -->
 ```text
-absorption: 0.2791 dB over 100 m
+water vapour: 1.6143 percent molar
 point source: 49.0079 dB
 reflection: 0.7607 at -2.8335 rad
 ground effect: 12.3483 dB

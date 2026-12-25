@@ -83,7 +83,7 @@ def test_wrong_types_raise_type_error(suffix: str) -> None:
 def test_invalid_input_error() -> None:
     """Given a bad argument, when passed, then the error names it and is a ValueError."""
     with pytest.raises(ods.InvalidInputError) as caught:
-        ods.attenuation_coefficient(1000.0, 293.15, 101.0, 101325.0)
+        ods.molar_concentration_water_vapour(101.0, 293.15, 101325.0)
     error = caught.value
     assert isinstance(error, ods.OutdoorSoundError)
     assert isinstance(error, ValueError)

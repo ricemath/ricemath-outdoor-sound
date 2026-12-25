@@ -48,8 +48,8 @@ Relative humidity is in percent. Levels and attenuations are in decibels (dB).
 import pyrmathoutdoorsound as ods
 
 # 1 kHz, 20 degrees C, 50 percent relative humidity, 1 atm.
-alpha = ods.attenuation_coefficient(1000.0, 293.15, 50.0, 101325.0)
-print(f"absorption: {alpha:.5f} dB/m")
+vapour = ods.molar_concentration_water_vapour(50.0, 293.15, 101325.0)
+print(f"water vapour: {vapour:.2f} percent molar")
 
 # A point source of 100 dB at 50 m.
 print(f"level: {ods.point_source_level(100.0, 1.0, 50.0):.2f} dB")
@@ -61,7 +61,7 @@ print(f"barrier: {ods.kurze_anderson_attenuation(number):.2f} dB")
 ```
 
 ```text
-absorption: 0.00466 dB/m
+water vapour: 1.15 percent molar
 level: 55.03 dB
 barrier: 15.78 dB
 ```

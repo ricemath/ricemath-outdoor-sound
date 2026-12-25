@@ -15,8 +15,8 @@ DISTANCE = 100.0  # metres
 def main() -> None:
     """Print one line for each step of the calculation."""
     wavelength = SOUND_SPEED / FREQUENCY
-    alpha = ods.attenuation_coefficient(FREQUENCY, 293.15, 70.0, 101325.0)
-    print(f"absorption: {alpha * DISTANCE:.4f} dB over {DISTANCE:.0f} m")
+    vapour = ods.molar_concentration_water_vapour(70.0, 293.15, 101325.0)
+    print(f"water vapour: {vapour:.4f} percent molar")
     level = ods.point_source_level(100.0, 1.0, DISTANCE)
     print(f"point source: {level:.4f} dB")
 
