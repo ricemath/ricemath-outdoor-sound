@@ -9,7 +9,7 @@ COPY "rm-detail.cpy".
 COPY "rm-complex.cpy".
 01 call-status USAGE BINARY-LONG SIGNED.
 01 result USAGE COMP-2 VALUE 0.
-01 shown PIC -ZZZZ9.9999.
+01 shown PIC -(5)9.9999.
 01 label-text PIC X(24).
 *> Inputs of the examples.
 01 temperature USAGE COMP-2 VALUE 293.15.
@@ -24,6 +24,11 @@ COPY "rm-complex.cpy".
 01 line-end USAGE COMP-2 VALUE 20.
 01 flow-resistivity USAGE COMP-2 VALUE 20000.
 01 cos-angle USAGE COMP-2 VALUE 0.5.
+01 directivity USAGE COMP-2 VALUE 1.
+01 kurze-input USAGE COMP-2 VALUE 2.
+01 reflection-value.
+   05 reflection-re USAGE COMP-2.
+   05 reflection-im USAGE COMP-2.
 01 source-height USAGE COMP-2 VALUE 2.
 01 receiver-height USAGE COMP-2 VALUE 1.5.
 01 wavenumber USAGE COMP-2 VALUE 18.3.
@@ -45,7 +50,7 @@ COPY "rm-complex.cpy".
 01 gradient USAGE COMP-2 VALUE -0.1.
 01 launch-angle USAGE COMP-2 VALUE 0.05.
 01 ray-distance USAGE COMP-2 VALUE 100.
-01 zero USAGE COMP-2 VALUE 0.
+01 zero-gradient USAGE COMP-2 VALUE 0.
 01 directivity-correction USAGE COMP-2 VALUE 0.
 01 loss-list.
    05 loss-item USAGE COMP-2 OCCURS 3.
@@ -92,7 +97,7 @@ air-group.
 spreading-group.
     MOVE "point source level" TO label-text.
     CALL "rm_outdoorsound_point_source_level"
-        USING BY VALUE power-level 1.0 distance
+        USING BY VALUE power-level directivity distance
               BY REFERENCE result rm-error-detail
         RETURNING call-status END-CALL.
     PERFORM show-result.
@@ -141,15 +146,15 @@ ground-group.
     CALL "rm_outdoorsound_plane_wave_reflection_coefficient"
         USING BY REFERENCE rm-outdoorsound-complex
               BY VALUE cos-angle
-              BY REFERENCE rm-outdoorsound-complex rm-error-detail
+              BY REFERENCE reflection-value rm-error-detail
         RETURNING call-status END-CALL.
     MOVE "reflection" TO label-text.
     PERFORM check-status.
-    MOVE rm-complex-re TO shown.
+    MOVE reflection-re TO shown.
     DISPLAY "reflection real " FUNCTION TRIM(shown).
     CALL "rm_outdoorsound_two_ray_excess_attenuation"
         USING BY VALUE source-height receiver-height far-distance wavenumber
-              BY REFERENCE rm-outdoorsound-complex result rm-error-detail
+              BY REFERENCE reflection-value result rm-error-detail
         RETURNING call-status END-CALL.
     MOVE "two ray dB" TO label-text.
     PERFORM show-result.
@@ -175,14 +180,14 @@ barrier-group.
     PERFORM show-result.
     MOVE "kurze anderson dB" TO label-text.
     CALL "rm_outdoorsound_kurze_anderson_attenuation"
-        USING BY VALUE 2.0 BY REFERENCE result rm-error-detail
+        USING BY VALUE kurze-input BY REFERENCE result rm-error-detail
         RETURNING call-status END-CALL.
     PERFORM show-result.
 
 ray-group.
     MOVE "ray radius m" TO label-text.
     CALL "rm_outdoorsound_ray_radius_of_curvature"
-        USING BY VALUE sound-speed gradient zero
+        USING BY VALUE sound-speed gradient zero-gradient
               BY REFERENCE result rm-error-detail
         RETURNING call-status END-CALL.
     PERFORM show-result.
@@ -200,7 +205,7 @@ ray-group.
     PERFORM show-result.
     MOVE "weather correction dB" TO label-text.
     CALL "rm_outdoorsound_meteorological_correction"
-        USING BY VALUE 2.0 source-height receiver-height far-distance
+        USING BY VALUE kurze-input source-height receiver-height far-distance
               BY REFERENCE result rm-error-detail
         RETURNING call-status END-CALL.
     PERFORM show-result.
