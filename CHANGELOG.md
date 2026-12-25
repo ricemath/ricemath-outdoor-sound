@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: Measured overloads for the other functions with a C uncertainty form: `Absorption.Attenuation_Coefficient`, `Barrier.Path_Difference` (six coordinates), `Budget.Meteorological_Correction`, `Budget.Ground_Attenuation_Alternative`, `Ground.Two_Ray_Excess_Attenuation` (the reflection coefficient as two `Measured` parts), `Refraction.Ray_Radius_Of_Curvature`, `Refraction.Ray_Height`, `Refraction.Shadow_Zone_Distance`, `Reflection.Delany_Bazley_Impedance` and `Reflection.Plane_Wave_Reflection_Coefficient` (a `Complex_Measured_Result` with `Re` and `Im` parts). The seam rule, near_limit note and unavailable output follow the Rust core. `tools/ada_uncertainty_coverage.py` now also matches the C name `<package>_<function>`. Plain calls do not change.
 - Ada: `tools/ada_uncertainty_coverage.py` lists the functions with a C uncertainty form and no Measured overload in `ada/`. New Measured overloads: `Barrier.Fresnel_Number` and `Spreading.Finite_Line_Source_Level`. Plain calls do not change.
 - Python: `wheels.yml` builds a source package (installed with no built C library) and wheels for free-threaded Python 3.14t (feature `free-threaded`); the artifacts are named `extra-` and are not published. No function changes.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off); the baseline archives stay the normal download.
