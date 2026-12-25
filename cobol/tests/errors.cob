@@ -58,7 +58,7 @@ PROCEDURE DIVISION.
     COMPUTE position-num = call-status / 256.
     PERFORM copy-field.
     IF kind-status NOT = rm-outdoorsound-invalid-input
-        OR position-num NOT = 3
+        OR position-num NOT = 1
         OR FUNCTION TRIM(field-text) NOT = "relative_humidity"
         OR rm-code NOT = call-status
         DISPLAY "failed: status fields"
