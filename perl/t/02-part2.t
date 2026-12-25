@@ -40,9 +40,10 @@ missing_override();
 my $path = $ENV{RICEMATH_OUTDOOR_SOUND_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $input, '<', $path or croak "Cannot open $path: $OS_ERROR";
 my %counts;
+
 # A withdrawn function (docs/withdrawn.txt) is closed: no row of it is replayed (docs/WITHDRAWN.md).
 my %withdrawn = withdrawn_names("$Bin/../..");
-my @rows = <$input>;
+my @rows      = <$input>;
 close $input or croak "Cannot close $path: $OS_ERROR";
 for my $line (@rows) {
     chomp $line;
@@ -76,9 +77,10 @@ for my $line (@rows) {
         is $error->field,  $field eq '-' ? q{} : $field, "$name C field";
     }
 }
+
 sub check_counts {
     my ( $closed, $seen ) = @_;
-    for my $name ( grep { !$closed->{ s/_f32\z//xmsr } } @exports ) {
+    for my $name ( grep { !$closed->{s/_f32\z//xmsr} } @exports ) {
         cmp_ok $seen->{$name} // 0, '>=', 2, "$name two valid inputs";
     }
     return;
@@ -88,8 +90,8 @@ check_counts( \%withdrawn, \%counts );
 # Given invalid inputs in each module, when called, then typed errors retain C detail.
 for my $case (
     [ molar_concentration_water_vapour => [ 50, 293.15, 0 ], 'pressure' ],
-    [ fresnel_number                 => [ 1, 0 ], 'wavelength' ],
-    [ ground_attenuation_alternative => [ 0, 0 ], 'distance' ]
+    [ fresnel_number                   => [ 1, 0 ], 'wavelength' ],
+    [ ground_attenuation_alternative   => [ 0, 0 ], 'distance' ]
     )
 {
     my $error = dies { Math::RiceMath::OutdoorSound->can( $case->[0] )->( @{ $case->[1] } ); };

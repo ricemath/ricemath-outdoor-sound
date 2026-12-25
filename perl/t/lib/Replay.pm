@@ -4,7 +4,8 @@ use strict;
 use warnings;
 use Carp     qw(croak);
 use Exporter qw(import);
-our @EXPORT_OK = qw(withdrawn_names results_path read_results hex_to_double bits_of call_row function_name @NAMES);
+our @EXPORT_OK
+    = qw(withdrawn_names results_path read_results hex_to_double bits_of call_row function_name @NAMES);
 
 # Function numbers follow the native results file. The second item is the position of the
 # integer argument that the file carries but the public sub does not take (or undef).
