@@ -1,6 +1,6 @@
 # Outdoor sound for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/cobol/README.md)
 
 This library estimates how much sound reaches a place outdoors.
 It calculates air loss, spreading, ground reflection, barriers and bent sound rays.
@@ -9,7 +9,42 @@ Use Java 22 or later. No JNI or extra Java package is needed.
 
 ## Install and run
 
-Add the bundled jar from Maven Central (after the owner publishes this version):
+The package is not on Maven Central yet. Until then, build it from the source. Use a copy of the repository. The Java source is in the
+[Java directory](https://github.com/ricemath/ricemath-outdoor-sound/tree/main/java).
+For Linux:
+
+1. Install Rust and build the C library:
+
+   ```sh
+   cargo build --release -p ricemath-outdoor-sound-capi
+   ```
+
+2. Compile the Java classes:
+
+   ```sh
+   javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/outdoorsound/*.java
+   ```
+
+3. Make a jar:
+
+   ```sh
+   jar --create --file target/java/ricemath-outdoor-sound.jar -C target/java/classes .
+   ```
+
+4. Run your program with the jar on the class path. Set the system property `ricemath.outdoor-sound.lib` to the full path of the C library (or set the environment variable `RICEMATH_OUTDOOR_SOUND_LIB`):
+
+   ```sh
+   java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$PWD/target/release/libricemath_outdoor_sound_capi.so" -cp target/java/ricemath-outdoor-sound.jar:. YourProgram
+   ```
+
+To run the example of this page from the classes:
+
+```sh
+javac --release 22 -cp target/java/classes -d target/java/classes java/src/test/java/com/ricemath/outdoorsound/Example.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$PWD/target/release/libricemath_outdoor_sound_capi.so" -cp target/java/classes com.ricemath.outdoorsound.Example
+```
+
+When the package is on Maven Central, this command installs it:
 
 ```xml
 <dependency>
@@ -25,28 +60,10 @@ For Gradle:
 implementation 'com.ricemath:ricemath-outdoor-sound:0.1.2'
 ```
 
-Run with `--enable-native-access=ALL-UNNAMED`. The jar includes Linux x86_64 and aarch64,
+The jar from the package includes Linux x86_64 and aarch64,
 macOS x86_64 and aarch64, and Windows x86_64. No separate C installation is needed
 on these platforms. Windows aarch64 is not bundled.
-
-To compile from source instead:
-
-Get the Java source and C library for the same release from the
-[Java directory](https://github.com/ricemath/ricemath-outdoor-sound/tree/main/java).
-Compile the Java classes and use the C shared library for your operating system and processor.
-For Linux, with the C library in `target/release`:
-
-```sh
-javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/outdoorsound/*.java
-javac --release 22 -cp target/java/classes -d target/java/classes java/src/test/java/com/ricemath/outdoorsound/Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.outdoor-sound.lib="$PWD/target/release/libricemath_outdoor_sound_capi.so" -cp target/java/classes com.ricemath.outdoorsound.Example
-```
-
-To build the C library from source, install Rust and run:
-
-```sh
-cargo build --offline --locked --release -j 2 -p ricemath-outdoor-sound-capi
-```
+Run with `--enable-native-access=ALL-UNNAMED`.
 
 The loader checks, in order:
 

@@ -6,22 +6,23 @@ from pathlib import Path
 
 LANGUAGES = (
     "**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md)"
-    " | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go)"
+    " | [Go](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md)"
     " | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md)"
     " | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md)"
     " | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md)"
     " | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md)"
-    " | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl)"
+    " | [Perl](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/perl.md)"
     " | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md)"
-    " | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada)"
+    " | [Ada](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/ada.md)"
     " | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin)"
     " | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md)"
-    " | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab)"
+    " | [MATLAB and Octave](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/matlab.md)"
     " | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md)"
-    " | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel)"
+    " | [Excel](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/excel.md)"
     " | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php)"
     " | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift)"
     " | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)"
+    " | [COBOL](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/cobol/README.md)"
 )
 FOOTER = (
     "---\n"

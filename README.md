@@ -1,6 +1,6 @@
 # ricemath-outdoor-sound
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/cobol/README.md)
 
 This library helps you estimate how much sound reaches a place outdoors.
 It calculates how sound changes as it crosses air, passes over ground, or meets a wall.
@@ -10,12 +10,12 @@ You supply the sound from the pump, the distances, and the air conditions.
 You can then compare the result with a case that has a wall between the pump and the house.
 
 A pure Go port of every function is in `go/` (package `outdoorsound`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_outdoor_sound`); see [docs/ada.md](docs/ada.md).
+A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_outdoor_sound`, not in the Alire index yet); see [docs/ada.md](docs/ada.md) for the build from the source.
 - The MATLAB and Octave functions are described in [docs/matlab.md](docs/matlab.md).
-The Perl binding is available on CPAN. Install it with `cpanm Math::RiceMath::OutdoorSound`; see [docs/perl.md](docs/perl.md) for the C library requirement.
+The Perl package is not on CPAN yet. Build it from the source: see [docs/perl.md](docs/perl.md).
 - [Excel XLL](docs/excel-xll.md)
 The [Excel add-in](docs/excel.md) is in `excel/`; it is not published.
-The crate works with `f32` and `f64`. It allocates no memory, uses no `unsafe` code and has one dependency, `libm`.
+The crate works with `f32` and `f64`. It allocates no memory and has one dependency, `libm`. There is no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 
 ## Install
 
@@ -54,7 +54,7 @@ cargo add ricemath-outdoor-sound --features simd
 - It gives an AVX2 kernel (x86-64) or a NEON kernel (ARM64) for `fresnel_number_batch`. The run-time check picks it, and `batch_kernel()` names it.
 - The gain is small. See `docs/benchmarks.md` for the measured table.
 - Results do not change. Each lane has the same bits as the scalar function.
-- Without the feature, the crate has no `unsafe` code.
+- No unsafe code in the default build. The feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 
 ## Quick start
 
@@ -2046,7 +2046,7 @@ You can call each function directly from the crate root.
   combine frequency bands with A weighting, and estimate ground loss.
 
 The library works without the Rust standard library when you turn off the default `std` feature.
-It allocates no memory and uses no unsafe code.
+It allocates no memory. There is no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 Math functions use `libm` for consistent results across platforms.
 The shared `Float` trait supports both number types.
 `Complex` holds wave size and timing data.

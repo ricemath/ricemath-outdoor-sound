@@ -1,6 +1,6 @@
 # Outdoor sound for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#go) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#perl) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/cobol/README.md)
 
 This library estimates how much sound reaches a place outdoors.
 It calculates air loss, spreading, ground reflection, barriers and bent sound rays.
@@ -9,7 +9,37 @@ Use .NET 10 or later. No other package is needed.
 
 ## Install and run
 
-Add the NuGet package. It holds the C library, so you install nothing else:
+The package is not on NuGet yet. Until then, build it from the source. Use a copy of the repository.
+
+1. Install Rust and build the C library:
+
+   ```sh
+   cargo build --release -p ricemath-outdoor-sound-capi
+   ```
+
+2. Build the C# project:
+
+   ```sh
+   dotnet build csharp/src/RiceMath.OutdoorSound.csproj
+   ```
+
+3. In your own project, add a reference to it:
+
+   ```sh
+   dotnet add reference csharp/src/RiceMath.OutdoorSound.csproj
+   ```
+
+   Or use this project file entry:
+
+   ```xml
+   <ItemGroup>
+     <ProjectReference Include="csharp/src/RiceMath.OutdoorSound.csproj" />
+   </ItemGroup>
+   ```
+
+4. Set the environment variable `RICEMATH_OUTDOOR_SOUND_LIB` to the full path of the C library, if the assembly does not find it.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.OutdoorSound
@@ -19,20 +49,6 @@ The package holds the C library in `runtimes/<rid>/native/` for these platforms:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The package has no library for win-arm64, because the release workflow does not build that platform.
 On that platform, build the C library yourself and set `RICEMATH_OUTDOOR_SOUND_LIB`.
-
-To use the C# source and build the C library from source, install Rust and run:
-
-```sh
-cargo build --release -p ricemath-outdoor-sound-capi
-```
-
-Then reference the project in your own project file:
-
-```xml
-<ItemGroup>
-  <ProjectReference Include="csharp/src/RiceMath.OutdoorSound.csproj" />
-</ItemGroup>
-```
 
 The assembly loads the C library in this order:
 
