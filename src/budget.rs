@@ -91,6 +91,8 @@ pub fn receiver_level<T: Float>(
     value((sound_power_level + directivity_correction) - sum)
 }
 
+/// Withdrawn: the only free source has an unclear copyright status; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the weather correction from path geometry and a caller-supplied coefficient. Use it to adjust a favourable-weather level toward a long-term estimate.
 /// Meteorological correction in dB: zero for `d <= 10 (hs + hr)`, otherwise
 /// `c0 (1 - 10 (hs + hr) / d)`. The caller supplies `c0` in dB; heights and distance
@@ -112,6 +114,7 @@ pub fn receiver_level<T: Float>(
 /// let c = meteorological_correction(3.0_f64, 2.0, 3.0, 100.0).unwrap();
 /// assert!((c - 1.5).abs() < 1e-12);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn meteorological_correction<T: Float>(
     c0: T,
     source_height: T,
@@ -213,6 +216,8 @@ use crate::uncertain::{
     Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, corner, run,
 };
 
+/// Withdrawn: the only free source has an unclear copyright status; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the meteorological correction and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
 ///
 /// The arrays are in the order of the arguments of [`meteorological_correction`]. `correlation` is `None` for
@@ -232,6 +237,7 @@ use crate::uncertain::{
 /// assert_eq!(p.gradient.len(), 4);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn meteorological_correction_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -266,6 +272,8 @@ pub fn meteorological_correction_propagate<T: Float + Copy>(
     )
 }
 
+/// Withdrawn: the only free source has an unclear copyright status; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the meteorological correction for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
 ///
 /// One [`Measured`] for each input, in the order of [`meteorological_correction`].
@@ -283,6 +291,7 @@ pub fn meteorological_correction_propagate<T: Float + Copy>(
 /// let plain = meteorological_correction(2.0_f64, 2.0, 1.5, 100.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn meteorological_correction_u<T: Float + Copy>(
     c0: Measured<T>,
     source_height: Measured<T>,

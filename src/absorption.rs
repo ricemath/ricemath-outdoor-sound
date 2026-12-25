@@ -74,6 +74,8 @@ fn debye<T: Float>(x: T, fr: T, f: T) -> T {
     }
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds how much water vapour air can hold relative to the reference pressure. Use it to inspect the temperature part of the humidity model.
 /// The saturation vapour pressure of water over the reference pressure, `psat / pr`, at the
 /// temperature `temperature` in kelvin.
@@ -94,6 +96,7 @@ fn debye<T: Float>(x: T, fr: T, f: T) -> T {
 /// let r = saturation_pressure_ratio(293.15_f64).unwrap();
 /// assert!((r - 0.023_06).abs() < 1e-5);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn saturation_pressure_ratio<T: Float>(temperature: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     value(saturation(temperature))
@@ -136,6 +139,8 @@ pub fn molar_concentration_water_vapour<T: Float>(
     value(molar(relative_humidity, temperature, pressure))
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the frequency at which oxygen takes up and releases sound energy. Use it to inspect the oxygen part of air absorption.
 /// The relaxation frequency of oxygen `frO` in hertz from the molar concentration of water
 /// vapour `molar_concentration` in percent and the pressure in pascal.
@@ -157,6 +162,7 @@ pub fn molar_concentration_water_vapour<T: Float>(
 /// let f = relaxation_frequency_oxygen(0.0_f64, 101_325.0).unwrap();
 /// assert!((f - 24.0).abs() < 1e-12);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn relaxation_frequency_oxygen<T: Float>(
     molar_concentration: T,
     pressure: T,
@@ -166,6 +172,8 @@ pub fn relaxation_frequency_oxygen<T: Float>(
     value(oxygen(molar_concentration, pressure))
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the frequency at which nitrogen takes up and releases sound energy. Use it to inspect the nitrogen part of air absorption.
 /// The relaxation frequency of nitrogen `frN` in hertz from the molar concentration of water
 /// vapour `molar_concentration` in percent, the temperature in kelvin and the pressure in
@@ -188,6 +196,7 @@ pub fn relaxation_frequency_oxygen<T: Float>(
 /// let f = relaxation_frequency_nitrogen(0.0_f64, 293.15, 101_325.0).unwrap();
 /// assert!((f - 9.0).abs() < 1e-12);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn relaxation_frequency_nitrogen<T: Float>(
     molar_concentration: T,
     temperature: T,
@@ -199,6 +208,8 @@ pub fn relaxation_frequency_nitrogen<T: Float>(
     value(nitrogen(molar_concentration, temperature, pressure))
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds how much sound the air removes per metre. Use it to estimate the air loss at one frequency.
 /// The pure-tone attenuation coefficient `alpha` of atmospheric absorption in decibels per
 /// metre at the frequency in hertz, the temperature in kelvin, the relative humidity in
@@ -223,6 +234,7 @@ pub fn relaxation_frequency_nitrogen<T: Float>(
 /// let a = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
 /// assert!((a - 0.004_665).abs() < 1e-6);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn attenuation_coefficient<T: Float>(
     frequency: T,
     temperature: T,
@@ -331,6 +343,8 @@ fn attenuation_grad(v: &[f64; 4]) -> [f64; 4] {
     [d_f, d_t, d_rh, d_p]
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the saturation pressure ratio and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
 ///
 /// The arrays are in the order of the arguments of [`saturation_pressure_ratio`]. `correlation` is `None` for
@@ -350,6 +364,7 @@ fn attenuation_grad(v: &[f64; 4]) -> [f64; 4] {
 /// assert_eq!(p.gradient.len(), 1);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn saturation_pressure_ratio_propagate<T: Float + Copy>(
     values: &[T; 1],
     std_devs: &[T; 1],
@@ -369,6 +384,8 @@ pub fn saturation_pressure_ratio_propagate<T: Float + Copy>(
     )
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the saturation pressure ratio for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
 ///
 /// One [`Measured`] for each input, in the order of [`saturation_pressure_ratio`].
@@ -386,6 +403,7 @@ pub fn saturation_pressure_ratio_propagate<T: Float + Copy>(
 /// let plain = saturation_pressure_ratio(293.15_f64).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn saturation_pressure_ratio_u<T: Float + Copy>(
     temperature: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -469,6 +487,8 @@ pub fn molar_concentration_water_vapour_u<T: Float + Copy>(
     .map(|p| p.output)
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the relaxation frequency of oxygen and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
 ///
 /// The arrays are in the order of the arguments of [`relaxation_frequency_oxygen`]. `correlation` is `None` for
@@ -488,6 +508,7 @@ pub fn molar_concentration_water_vapour_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 2);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn relaxation_frequency_oxygen_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -507,6 +528,8 @@ pub fn relaxation_frequency_oxygen_propagate<T: Float + Copy>(
     )
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the relaxation frequency of oxygen for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
 ///
 /// One [`Measured`] for each input, in the order of [`relaxation_frequency_oxygen`].
@@ -524,6 +547,7 @@ pub fn relaxation_frequency_oxygen_propagate<T: Float + Copy>(
 /// let plain = relaxation_frequency_oxygen(1.0_f64, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn relaxation_frequency_oxygen_u<T: Float + Copy>(
     molar_concentration: Measured<T>,
     pressure: Measured<T>,
@@ -536,6 +560,8 @@ pub fn relaxation_frequency_oxygen_u<T: Float + Copy>(
     .map(|p| p.output)
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the relaxation frequency of nitrogen and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
 ///
 /// The arrays are in the order of the arguments of [`relaxation_frequency_nitrogen`]. `correlation` is `None` for
@@ -555,6 +581,7 @@ pub fn relaxation_frequency_oxygen_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 3);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn relaxation_frequency_nitrogen_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -574,6 +601,8 @@ pub fn relaxation_frequency_nitrogen_propagate<T: Float + Copy>(
     )
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the relaxation frequency of nitrogen for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
 ///
 /// One [`Measured`] for each input, in the order of [`relaxation_frequency_nitrogen`].
@@ -591,6 +620,7 @@ pub fn relaxation_frequency_nitrogen_propagate<T: Float + Copy>(
 /// let plain = relaxation_frequency_nitrogen(1.0_f64, 293.15, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn relaxation_frequency_nitrogen_u<T: Float + Copy>(
     molar_concentration: Measured<T>,
     temperature: Measured<T>,
@@ -612,6 +642,8 @@ pub fn relaxation_frequency_nitrogen_u<T: Float + Copy>(
     .map(|p| p.output)
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the pure-tone attenuation coefficient and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
 ///
 /// The arrays are in the order of the arguments of [`attenuation_coefficient`]. `correlation` is `None` for
@@ -631,6 +663,7 @@ pub fn relaxation_frequency_nitrogen_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 4);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn attenuation_coefficient_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -647,6 +680,8 @@ pub fn attenuation_coefficient_propagate<T: Float + Copy>(
     )
 }
 
+/// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
+///
 /// Finds the pure-tone attenuation coefficient for measured inputs. Use it when each input has a standard deviation; the value has the same bits as the plain call.
 ///
 /// One [`Measured`] for each input, in the order of [`attenuation_coefficient`].
@@ -664,6 +699,7 @@ pub fn attenuation_coefficient_propagate<T: Float + Copy>(
 /// let plain = attenuation_coefficient(4000.0_f64, 283.15, 70.0, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn attenuation_coefficient_u<T: Float + Copy>(
     frequency: Measured<T>,
     temperature: Measured<T>,
