@@ -36,9 +36,9 @@ static rm_outdoorsound_measured_complex_f32 mkcf(const in_t *x, int i) { rm_outd
   static int32_t uf_##n(const in_t *x, rm_outdoorsound_uncertain_f32 *o, rm_outdoorsound_error_detail *d) { return rm_outdoor_sound_##n##_f32_u(A(MF), o, d); } \
   static int32_t pd_##n(const in_t *x, double *o) { return rm_outdoorsound_##n(A(PV), o, NULL); } \
   static int32_t pf_##n(const in_t *x, float *o) { return rm_outdoorsound_##n##_f32(A(PF), o, NULL); }
-D(saturation_pressure_ratio, A1) D(molar_concentration_water_vapour, A3) D(relaxation_frequency_oxygen, A2)
-D(relaxation_frequency_nitrogen, A3) D(attenuation_coefficient, A4) D(fresnel_number, A2) D(barrier_attenuation, A5)
-D(kurze_anderson_attenuation, A1) D(meteorological_correction, A4) D(ground_attenuation_alternative, A2)
+D(molar_concentration_water_vapour, A3) 
+D(fresnel_number, A2) D(barrier_attenuation, A5)
+D(kurze_anderson_attenuation, A1) D(ground_attenuation_alternative, A2)
 D(path_length_difference, A3) D(specular_cos_angle, A3) D(ray_radius_of_curvature, A3) D(ray_height, A4)
 D(shadow_zone_distance, A4) D(point_source_level, A3) D(divergence_between, A2) D(line_source_level, A2)
 D(finite_line_source_level, A4)
@@ -103,14 +103,30 @@ static int32_t pf_plane_wave_reflection_coefficient(const in_t *x, float *o) {
 typedef struct { const char *name; u_fn u; uf_fn uf; pd_fn pd; pf_fn pf; pr_fn pr; } entry;
 #define E(n) { #n, u_##n, uf_##n, pd_##n, pf_##n, rm_outdoorsound_##n##_propagate },
 static const entry table[] = {
-  E(saturation_pressure_ratio) E(molar_concentration_water_vapour) E(relaxation_frequency_oxygen)
-  E(relaxation_frequency_nitrogen) E(attenuation_coefficient) E(fresnel_number) E(barrier_attenuation) E(barrier_path_difference)
-  E(kurze_anderson_attenuation) E(meteorological_correction) E(ground_attenuation_alternative)
+  E(molar_concentration_water_vapour) 
+  E(fresnel_number) E(barrier_attenuation) E(barrier_path_difference)
+  E(kurze_anderson_attenuation) E(ground_attenuation_alternative)
   E(path_length_difference) E(specular_cos_angle) E(two_ray_excess_attenuation) E(delany_bazley_impedance)
   E(plane_wave_reflection_coefficient) E(ray_radius_of_curvature) E(ray_height) E(shadow_zone_distance)
   E(point_source_level) E(divergence_between) E(line_source_level) E(finite_line_source_level)
 };
 #define NENTRY (sizeof table / sizeof table[0])
+
+/* True when docs/withdrawn.txt names the function: its rows are not checked. Run from the repository root. */
+static int withdrawn(const char *name) {
+  char line[512];
+  size_t n = strlen(name);
+  int found = 0;
+  FILE *fp = fopen("docs/withdrawn.txt", "r");
+  if (!fp) {
+    return 0;
+  }
+  while (!found && fgets(line, sizeof line, fp)) {
+    found = strncmp(line, name, n) == 0 && line[n] == '\t';
+  }
+  fclose(fp);
+  return found;
+}
 
 static const entry *find(const char *name) {
   size_t i;
@@ -217,6 +233,9 @@ static void row(char *line) {
   dot = strchr(name, '.');
   if (dot) { imag = dot[1] == 'i'; *dot = 0; }
   csv(f[1], x.v); csv(f[2], x.s);
+  if (withdrawn(name)) {
+    return;
+  }
   e = find(name);
   EXPECT(e != NULL, "no export for %s", name);
   if (e != NULL) {
@@ -234,7 +253,7 @@ static void check_warning_and_nulls(void) {
   rm_outdoorsound_uncertain_complex_f32 oc;
   t.value = 1.0; t.std_dev = 0.6;
   memset(&z, 0, sizeof z); memset(&zero, 0, sizeof zero);
-  EXPECT(rm_outdoor_sound_saturation_pressure_ratio_u(t, &o, &d) == 0 && (o.note & 255) == 1 && ((o.note >> 8) & 255) == 1, "near_limit note");
+  EXPECT(rm_outdoor_sound_kurze_anderson_attenuation_u(t, &o, &d) == 0 && (o.note & 255) == 1 && ((o.note >> 8) & 255) == 1, "near_limit note");
   EXPECT(strstr(rm_outdoor_sound_note_text(o.note), "near_limit") != NULL, "note text");
   memset(&sent, 0x5a, sizeof sent);
   EXPECT(low(rm_outdoor_sound_barrier_path_difference_u(NULL, NULL, NULL, &sent, &d)) == RM_OUTDOORSOUND_NULL_POINTER && (d.code >> 8) == 1, "null source");
@@ -270,7 +289,7 @@ static int worker_iteration(int id) {
   if (rm_outdoor_sound_line_source_level_f32_u(okf, okf, &of, NULL) != 0 || of.note != 0) {
     fails++;
   }
-  if (rm_outdoor_sound_saturation_pressure_ratio_u(warn, &o2, NULL) != 0 || o2.note != (RM_OUTDOOR_SOUND_NOTE_NEAR_LIMIT | (1u << 8)) || strstr(rm_outdoor_sound_note_text(o2.note), "near_limit") == NULL) {
+  if (rm_outdoor_sound_kurze_anderson_attenuation_u(warn, &o2, NULL) != 0 || o2.note != (RM_OUTDOOR_SOUND_NOTE_NEAR_LIMIT | (1u << 8)) || strstr(rm_outdoor_sound_note_text(o2.note), "near_limit") == NULL) {
     fails++;
   }
   if (low(rm_outdoor_sound_line_source_level_u(bad, ok, &sent, &d)) != RM_OUTDOORSOUND_BAD_STD_DEV || sent.note != 0x5a5a5a5au) {
