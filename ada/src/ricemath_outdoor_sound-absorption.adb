@@ -156,4 +156,100 @@ package body Ricemath_Outdoor_Sound.Absorption is
            Value (C (8.686) * (Frequency * (Frequency * Classical) + Relax));
       end;
    end Attenuation_Coefficient;
+
+   --  d psat / dT; the value is Saturation (T).
+   function Saturation_Slope (T : Real) return Real
+   is (C (Ln_10_64)
+       * Saturation (T)
+       * C (6.8346)
+       * C (1.261)
+       * H.Powf (API.Triple_Point_Temperature / T, C (1.261))
+       / T);
+
+   function Saturation_Pressure_Ratio
+     (Temperature : U.Measured) return U.Measured_Result
+   is (U.Propagate
+         (Saturation_Pressure_Ratio (Temperature.Value),
+          [Temperature],
+          "temperature",
+          [Saturation_Slope (Temperature.Value)],
+          [1.0],
+          U.Identity (1)));
+
+   function Molar_Concentration_Water_Vapour
+     (Relative_Humidity, Temperature, Pressure : U.Measured;
+      Correlation                               : U.Matrix := U.Identity (3))
+      return U.Measured_Result
+   is
+      Ps : constant Real := Saturation (Temperature.Value);
+      K  : constant Real := API.Reference_Pressure / Pressure.Value;
+      Hm : constant Real := (Relative_Humidity.Value * Ps) * K;
+   begin
+      return
+        U.Propagate
+          (Molar_Concentration_Water_Vapour
+             (Relative_Humidity.Value, Temperature.Value, Pressure.Value),
+           [Relative_Humidity, Temperature, Pressure],
+           "relative_humidity,temperature,pressure",
+           [Ps * K,
+            (Relative_Humidity.Value * Saturation_Slope (Temperature.Value))
+            * K,
+            -Hm / Pressure.Value],
+           [3.0, 1.0, 1.0],
+           Correlation);
+   end Molar_Concentration_Water_Vapour;
+
+   function Relaxation_Frequency_Oxygen
+     (Molar_Concentration, Pressure : U.Measured;
+      Correlation                   : U.Matrix := U.Identity (2))
+      return U.Measured_Result
+   is
+      M : constant Real := Molar_Concentration.Value;
+      A : constant Real := C (0.02) + M;
+      B : constant Real := C (0.391) + M;
+      Q : constant Real := C (40_400.0) * M * A / B;
+      Dq : constant Real :=
+        C (40_400.0) * ((C (0.02) + 2.0 * M) * B - M * A) / (B * B);
+      K : constant Real := Pressure.Value / API.Reference_Pressure;
+   begin
+      return
+        U.Propagate
+          (Relaxation_Frequency_Oxygen (M, Pressure.Value),
+           [Molar_Concentration, Pressure],
+           "molar_concentration,pressure",
+           [K * Dq, (24.0 + Q) / API.Reference_Pressure],
+           [2.0, 1.0],
+           Correlation);
+   end Relaxation_Frequency_Oxygen;
+
+   function Relaxation_Frequency_Nitrogen
+     (Molar_Concentration, Temperature, Pressure : U.Measured;
+      Correlation                                : U.Matrix := U.Identity (3))
+      return U.Measured_Result
+   is
+      M   : constant Real := Molar_Concentration.Value;
+      Tau : constant Real := Temperature.Value / API.Reference_Temperature;
+      E   : constant Real :=
+        H.Exp (C (-4.17) * (H.Powf (Tau, C (-1.0 / 3.0)) - 1.0));
+      De  : constant Real :=
+        E
+        * (C (4.17) / 3.0)
+        * H.Powf (Tau, C (-4.0 / 3.0))
+        / API.Reference_Temperature;
+      A   : constant Real := 9.0 + 280.0 * M * E;
+      K   : constant Real := Pressure.Value / API.Reference_Pressure;
+      Ts  : constant Real := H.Powf (Tau, C (-0.5));
+      Dt  : constant Real :=
+        280.0 * M * De * Ts
+        - C (0.5) * A * H.Powf (Tau, C (-1.5)) / API.Reference_Temperature;
+   begin
+      return
+        U.Propagate
+          (Relaxation_Frequency_Nitrogen (M, Temperature.Value, Pressure.Value),
+           [Molar_Concentration, Temperature, Pressure],
+           "molar_concentration,temperature,pressure",
+           [K * 280.0 * E * Ts, K * Dt, A * Ts / API.Reference_Pressure],
+           [2.0, 1.0, 1.0],
+           Correlation);
+   end Relaxation_Frequency_Nitrogen;
 end Ricemath_Outdoor_Sound.Absorption;

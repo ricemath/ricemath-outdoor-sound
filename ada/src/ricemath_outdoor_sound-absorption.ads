@@ -1,7 +1,11 @@
+with Ricemath_Outdoor_Sound.Uncertain;
+
 generic
    type Real is digits <>;
    with package API is new Numerics (Real);
 package Ricemath_Outdoor_Sound.Absorption with SPARK_Mode => Off is
+   --  Measured overloads use inputs with a std_dev (package U).
+   package U is new Ricemath_Outdoor_Sound.Uncertain (Real, API);
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
    --  All inputs must be finite. Nonfinite results return No_Value.
    --  psat/pr=10^(4.6151-6.8346(273.16/T)^1.261); T in K; error: T<=0.
@@ -26,4 +30,20 @@ package Ricemath_Outdoor_Sound.Absorption with SPARK_Mode => Off is
    function Attenuation_Coefficient
      (Frequency, Temperature, Relative_Humidity, Pressure : Real)
       return API.Result;
+   --  Measured overloads. The value has the bits of the plain call.
+   --  Gradient order: the arguments.
+   function Saturation_Pressure_Ratio
+     (Temperature : U.Measured) return U.Measured_Result;
+   function Molar_Concentration_Water_Vapour
+     (Relative_Humidity, Temperature, Pressure : U.Measured;
+      Correlation                               : U.Matrix := U.Identity (3))
+      return U.Measured_Result;
+   function Relaxation_Frequency_Oxygen
+     (Molar_Concentration, Pressure : U.Measured;
+      Correlation                   : U.Matrix := U.Identity (2))
+      return U.Measured_Result;
+   function Relaxation_Frequency_Nitrogen
+     (Molar_Concentration, Temperature, Pressure : U.Measured;
+      Correlation                                : U.Matrix := U.Identity (3))
+      return U.Measured_Result;
 end Ricemath_Outdoor_Sound.Absorption;
