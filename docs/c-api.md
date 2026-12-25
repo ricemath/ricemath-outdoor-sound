@@ -187,17 +187,17 @@ kind=1 name=invalid_input field=relative_humidity reason=must be in the stated c
 
 | Function | What it does |
 |---|---|
-| [`rm_outdoorsound_saturation_pressure_ratio`](#rm_outdoorsound_saturation_pressure_ratio) | Tells you how much water vapour the air can hold at a given temperature. |
+| [`rm_outdoorsound_saturation_pressure_ratio`](#rm_outdoorsound_saturation_pressure_ratio) | Tells you how much water vapour the air can hold at a given temperature. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`rm_outdoorsound_molar_concentration_water_vapour`](#rm_outdoorsound_molar_concentration_water_vapour) | Tells you what share of the air molecules are water. |
-| [`rm_outdoorsound_relaxation_frequency_oxygen`](#rm_outdoorsound_relaxation_frequency_oxygen) | Tells you the frequency that describes how oxygen takes up sound energy. |
-| [`rm_outdoorsound_relaxation_frequency_nitrogen`](#rm_outdoorsound_relaxation_frequency_nitrogen) | Tells you the frequency that describes how nitrogen takes up sound energy. |
-| [`rm_outdoorsound_attenuation_coefficient`](#rm_outdoorsound_attenuation_coefficient) | Tells you how much sound the air removes per metre at one frequency. |
+| [`rm_outdoorsound_relaxation_frequency_oxygen`](#rm_outdoorsound_relaxation_frequency_oxygen) | Tells you the frequency that describes how oxygen takes up sound energy. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`rm_outdoorsound_relaxation_frequency_nitrogen`](#rm_outdoorsound_relaxation_frequency_nitrogen) | Tells you the frequency that describes how nitrogen takes up sound energy. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| [`rm_outdoorsound_attenuation_coefficient`](#rm_outdoorsound_attenuation_coefficient) | Tells you how much sound the air removes per metre at one frequency. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`rm_outdoorsound_barrier_path_difference`](#rm_outdoorsound_barrier_path_difference) | Tells you how much farther sound must travel over a wall edge. |
 | [`rm_outdoorsound_fresnel_number`](#rm_outdoorsound_fresnel_number) | Tells you how large the detour over an edge is compared with a sound wave. |
 | [`rm_outdoorsound_barrier_attenuation`](#rm_outdoorsound_barrier_attenuation) | Estimates how much a barrier reduces sound at the listener. |
 | [`rm_outdoorsound_kurze_anderson_attenuation`](#rm_outdoorsound_kurze_anderson_attenuation) | Estimates the sound reduction from a screen. |
 | [`rm_outdoorsound_receiver_level`](#rm_outdoorsound_receiver_level) | Tells you the level left at the listener after the losses you supply. |
-| [`rm_outdoorsound_meteorological_correction`](#rm_outdoorsound_meteorological_correction) | Tells you the weather correction for a source and listener at a chosen distance. |
+| [`rm_outdoorsound_meteorological_correction`](#rm_outdoorsound_meteorological_correction) | Tells you the weather correction for a source and listener at a chosen distance. Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | [`rm_outdoorsound_a_weighted_level`](#rm_outdoorsound_a_weighted_level) | Combines sound levels from several frequency bands into one level adjusted for human hearing. |
 | [`rm_outdoorsound_ground_attenuation_alternative`](#rm_outdoorsound_ground_attenuation_alternative) | Estimates the sound reduction due to ground with a simple height-and-distance model. |
 | [`rm_outdoorsound_path_length_difference`](#rm_outdoorsound_path_length_difference) | Tells you how much farther sound travels when it reflects from flat ground. |
@@ -239,6 +239,8 @@ written. A failed call leaves numeric outputs unchanged. Always check the status
 before using a result.
 
 ### `rm_outdoorsound_saturation_pressure_ratio`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
@@ -366,6 +368,8 @@ Output:
 
 ### `rm_outdoorsound_relaxation_frequency_oxygen`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `rm_outdoorsound_relaxation_frequency_oxygen` takes `double` values. The `_f32` form `rm_outdoorsound_relaxation_frequency_oxygen_f32` takes `float` values and gives a `float` result.
@@ -428,6 +432,8 @@ Output:
 **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `rm_outdoorsound_relaxation_frequency_nitrogen`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -493,6 +499,8 @@ Output:
 **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### `rm_outdoorsound_attenuation_coefficient`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -899,6 +907,8 @@ Output:
 **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### `rm_outdoorsound_meteorological_correction`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 

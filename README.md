@@ -222,6 +222,8 @@ The last two columns give the largest measured error of each function against re
 
 ### `saturation_pressure_ratio`
 
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 - **Call:**
@@ -296,6 +298,8 @@ Ok(1.1530374798796674)
 
 ### `relaxation_frequency_oxygen`
 
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 - **Call:**
@@ -333,6 +337,8 @@ Ok(29648.730409777138)
 - **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `relaxation_frequency_nitrogen`
+
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -373,6 +379,8 @@ Ok(289.0)
 - **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### `attenuation_coefficient`
+
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -1099,6 +1107,8 @@ Ok(67.0)
 - **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### `meteorological_correction`
+
+Withdrawn: see [WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 

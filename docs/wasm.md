@@ -38,17 +38,17 @@ Each numbered operation below returns one f64 except the two complex outputs, wh
 
 | Number | Function | Argument list | Result list |
 |---|---|---|---|
-| 0 | `saturation_pressure_ratio` | `temperature` | `value` |
+| 0 | `saturation_pressure_ratio` | `temperature` | `value` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | 1 | `molar_concentration_water_vapour` | `relative_humidity, temperature, pressure` | `value` |
-| 2 | `relaxation_frequency_oxygen` | `molar_concentration, pressure` | `value` |
-| 3 | `relaxation_frequency_nitrogen` | `molar_concentration, temperature, pressure` | `value` |
-| 4 | `attenuation_coefficient` | `frequency, temperature, relative_humidity, pressure` | `value` |
+| 2 | `relaxation_frequency_oxygen` | `molar_concentration, pressure` | `value` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| 3 | `relaxation_frequency_nitrogen` | `molar_concentration, temperature, pressure` | `value` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| 4 | `attenuation_coefficient` | `frequency, temperature, relative_humidity, pressure` | `value` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | 5 | `barrier_path_difference` | `source.x, source.y, edge.x, edge.y, receiver.x, receiver.y` | `value` |
 | 6 | `fresnel_number` | `path_difference, wavelength` | `value` |
 | 7 | `barrier_attenuation` | `path_difference, wavelength, c2, c3, meteorological_factor` | `value` |
 | 8 | `kurze_anderson_attenuation` | `fresnel_number` | `value` |
 | 9 | `receiver_level` | `sound_power_level, directivity_correction, attenuations…` | `value` |
-| 10 | `meteorological_correction` | `c0, source_height, receiver_height, distance` | `value` |
+| 10 | `meteorological_correction` | `c0, source_height, receiver_height, distance` | `value` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | 11 | `a_weighted_level` | `band_levels_len, band_levels…, a_corrections…` | `value` |
 | 12 | `ground_attenuation_alternative` | `mean_height, distance` | `value` |
 | 13 | `path_length_difference` | `source_height, receiver_height, distance` | `value` |
@@ -76,17 +76,17 @@ Each precision object has `call(name, args)` with a flat list of numbers, and on
 
 | Member | Function | Arguments |
 |---|---|---|
-| `saturationPressureRatio` | `saturation_pressure_ratio` | `temperature` |
+| `saturationPressureRatio` | `saturation_pressure_ratio` | `temperature` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `molarConcentrationWaterVapour` | `molar_concentration_water_vapour` | `relativeHumidity, temperature, pressure` |
-| `relaxationFrequencyOxygen` | `relaxation_frequency_oxygen` | `molarConcentration, pressure` |
-| `relaxationFrequencyNitrogen` | `relaxation_frequency_nitrogen` | `molarConcentration, temperature, pressure` |
-| `attenuationCoefficient` | `attenuation_coefficient` | `frequency, temperature, relativeHumidity, pressure` |
+| `relaxationFrequencyOxygen` | `relaxation_frequency_oxygen` | `molarConcentration, pressure` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `relaxationFrequencyNitrogen` | `relaxation_frequency_nitrogen` | `molarConcentration, temperature, pressure` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `attenuationCoefficient` | `attenuation_coefficient` | `frequency, temperature, relativeHumidity, pressure` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `barrierPathDifference` | `barrier_path_difference` | `source, edge, receiver` |
 | `fresnelNumber` | `fresnel_number` | `pathDifference, wavelength` |
 | `barrierAttenuation` | `barrier_attenuation` | `pathDifference, wavelength, c2, c3, meteorologicalFactor` |
 | `kurzeAndersonAttenuation` | `kurze_anderson_attenuation` | `fresnelNumber` |
 | `receiverLevel` | `receiver_level` | `soundPowerLevel, directivityCorrection, attenuations...` |
-| `meteorologicalCorrection` | `meteorological_correction` | `c0, sourceHeight, receiverHeight, distance` |
+| `meteorologicalCorrection` | `meteorological_correction` | `c0, sourceHeight, receiverHeight, distance` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `aWeightedLevel` | `a_weighted_level` | `bandLevels[], aCorrections...` |
 | `groundAttenuationAlternative` | `ground_attenuation_alternative` | `meanHeight, distance` |
 | `pathLengthDifference` | `path_length_difference` | `sourceHeight, receiverHeight, distance` |

@@ -36,17 +36,17 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 
 | Excel name | C function | Arguments |
 | --- | --- | --- |
-| `OUTDOORSOUND.SATURATION_PRESSURE_RATIO` | `rm_outdoorsound_saturation_pressure_ratio` | `temperature` |
+| `OUTDOORSOUND.SATURATION_PRESSURE_RATIO` | `rm_outdoorsound_saturation_pressure_ratio` | `temperature` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR` | `rm_outdoorsound_molar_concentration_water_vapour` | `relativeHumidity,temperature,pressure` |
-| `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN` | `rm_outdoorsound_relaxation_frequency_oxygen` | `molarConcentration,pressure` |
-| `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN` | `rm_outdoorsound_relaxation_frequency_nitrogen` | `molarConcentration,temperature,pressure` |
-| `OUTDOORSOUND.ATTENUATION_COEFFICIENT` | `rm_outdoorsound_attenuation_coefficient` | `frequency,temperature,relativeHumidity,pressure` |
+| `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN` | `rm_outdoorsound_relaxation_frequency_oxygen` | `molarConcentration,pressure` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN` | `rm_outdoorsound_relaxation_frequency_nitrogen` | `molarConcentration,temperature,pressure` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `OUTDOORSOUND.ATTENUATION_COEFFICIENT` | `rm_outdoorsound_attenuation_coefficient` | `frequency,temperature,relativeHumidity,pressure` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `OUTDOORSOUND.BARRIER_PATH_DIFFERENCE` | `rm_outdoorsound_barrier_path_difference` | `source,edge,receiver` |
 | `OUTDOORSOUND.FRESNEL_NUMBER` | `rm_outdoorsound_fresnel_number` | `pathDifference,wavelength` |
 | `OUTDOORSOUND.BARRIER_ATTENUATION` | `rm_outdoorsound_barrier_attenuation` | `pathDifference,wavelength,c2,c3,meteorologicalFactor` |
 | `OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION` | `rm_outdoorsound_kurze_anderson_attenuation` | `fresnelNumber` |
 | `OUTDOORSOUND.RECEIVER_LEVEL` | `rm_outdoorsound_receiver_level` | `soundPowerLevel,directivityCorrection,attenuations` |
-| `OUTDOORSOUND.METEOROLOGICAL_CORRECTION` | `rm_outdoorsound_meteorological_correction` | `c0,sourceHeight,receiverHeight,distance` |
+| `OUTDOORSOUND.METEOROLOGICAL_CORRECTION` | `rm_outdoorsound_meteorological_correction` | `c0,sourceHeight,receiverHeight,distance` Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `OUTDOORSOUND.A_WEIGHTED_LEVEL` | `rm_outdoorsound_a_weighted_level` | `bandLevels,aCorrections` |
 | `OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE` | `rm_outdoorsound_ground_attenuation_alternative` | `meanHeight,distance` |
 | `OUTDOORSOUND.PATH_LENGTH_DIFFERENCE` | `rm_outdoorsound_path_length_difference` | `sourceHeight,receiverHeight,distance` |
@@ -63,6 +63,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 | `OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL` | `rm_outdoorsound_finite_line_source_level` | `soundPowerLevel,distance,start,end` |
 
 ### `OUTDOORSOUND.SATURATION_PRESSURE_RATIO`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Saturation vapour pressure divided by the reference pressure.  
 **Call:** `=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(temperature)`  
 **Inputs:** Temperature in K. Ratio of pressures, dimensionless.  
@@ -75,18 +77,24 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 **Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_molar_concentration_water_vapour` of the C library.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Relaxation frequency of oxygen in Hz.  
 **Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN(molarConcentration, pressure)`  
 **Inputs:** Molar concentration of water vapour in percent, pressure in Pa.  
 **Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_relaxation_frequency_oxygen` of the C library.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Relaxation frequency of nitrogen in Hz.  
 **Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN(molarConcentration, temperature, pressure)`  
 **Inputs:** Molar concentration of water vapour in percent, temperature in K, pressure in Pa.  
 **Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_relaxation_frequency_nitrogen` of the C library.
 
 ### `OUTDOORSOUND.ATTENUATION_COEFFICIENT`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Atmospheric attenuation coefficient in dB per m.  
 **Call:** `=OUTDOORSOUND.ATTENUATION_COEFFICIENT(frequency, temperature, relativeHumidity, pressure)`  
 **Inputs:** Frequency in Hz, temperature in K, relative humidity in percent, pressure in Pa.  
@@ -123,6 +131,8 @@ The last line is an error case: a temperature below zero gives `#NUM!`.
 **Result:** a number. **Errors:** see Errors. **Example:** use your own cell values. **Method:** calls `rm_outdoorsound_receiver_level` of the C library.
 
 ### `OUTDOORSOUND.METEOROLOGICAL_CORRECTION`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Meteorological correction in dB.  
 **Call:** `=OUTDOORSOUND.METEOROLOGICAL_CORRECTION(c0, sourceHeight, receiverHeight, distance)`  
 **Inputs:** C0 in dB, heights in m, distance in m.  

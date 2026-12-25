@@ -55,6 +55,8 @@ These sections follow the order of the page of all functions. Each function has 
 
 ### `saturation_pressure_ratio`
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 **Call:** `CALL "rm_outdoorsound_saturation_pressure_ratio" USING BY VALUE temperature BY REFERENCE result BY REFERENCE rm-error-detail RETURNING call-status`. The single precision form is `rm_outdoorsound_saturation_pressure_ratio_f32`: use `COMP-1` items for the real numbers and `rm-outdoorsound-complex-f32` for a complex number. The result item is `COMP-2` (`COMP-1` in the single precision form).
@@ -101,6 +103,8 @@ These sections follow the order of the page of all functions. Each function has 
 
 ### `relaxation_frequency_oxygen`
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `CALL "rm_outdoorsound_relaxation_frequency_oxygen" USING BY VALUE molar-concentration BY VALUE pressure BY REFERENCE result BY REFERENCE rm-error-detail RETURNING call-status`. The single precision form is `rm_outdoorsound_relaxation_frequency_oxygen_f32`: use `COMP-1` items for the real numbers and `rm-outdoorsound-complex-f32` for a complex number. The result item is `COMP-2` (`COMP-1` in the single precision form).
@@ -123,6 +127,8 @@ These sections follow the order of the page of all functions. Each function has 
 **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `relaxation_frequency_nitrogen`
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -147,6 +153,8 @@ These sections follow the order of the page of all functions. Each function has 
 **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### `attenuation_coefficient`
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -581,6 +589,8 @@ These sections follow the order of the page of all functions. Each function has 
 **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### `meteorological_correction`
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 

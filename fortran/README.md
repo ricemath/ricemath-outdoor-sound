@@ -138,6 +138,8 @@ The line above lists helper functions of the Rust number type. Fortran has its o
 
 ### saturation_pressure_ratio
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 **Call:** `call saturation_pressure_ratio(temperature, out, status)`
@@ -168,6 +170,8 @@ The line above lists helper functions of the Rust number type. Fortran has its o
 
 ### relaxation_frequency_oxygen
 
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `call relaxation_frequency_oxygen(molar_concentration, pressure, out, status)`
@@ -182,6 +186,8 @@ The line above lists helper functions of the Rust number type. Fortran has its o
 **It fails when:** An input breaks a limit above, or the result is not finite.
 
 ### relaxation_frequency_nitrogen
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -198,6 +204,8 @@ The line above lists helper functions of the Rust number type. Fortran has its o
 **It fails when:** An input breaks a limit above, or the result is not finite.
 
 ### attenuation_coefficient
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -499,6 +507,8 @@ The line above lists helper functions of the Rust number type. Fortran has its o
 **It fails when:** An input breaks a limit above, or the result is not finite.
 
 ### meteorological_correction
+
+Withdrawn: see [WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 

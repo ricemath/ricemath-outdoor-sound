@@ -83,17 +83,17 @@ error: invalid input temperature: must be greater than 0 (result is empty: 1)
 
 | MATLAB call | C export | Arguments | Result |
 |---|---|---|---|
-| `ricemath.outdoorsound.saturation_pressure_ratio(temperature)` | `rm_outdoorsound_saturation_pressure_ratio`, `rm_outdoorsound_saturation_pressure_ratio_f32` | temperature | array |
+| `ricemath.outdoorsound.saturation_pressure_ratio(temperature)` | `rm_outdoorsound_saturation_pressure_ratio`, `rm_outdoorsound_saturation_pressure_ratio_f32` | temperature | array Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `ricemath.outdoorsound.molar_concentration_water_vapour(relative_humidity, temperature, pressure)` | `rm_outdoorsound_molar_concentration_water_vapour`, `rm_outdoorsound_molar_concentration_water_vapour_f32` | relative_humidity, temperature, pressure | array |
-| `ricemath.outdoorsound.relaxation_frequency_oxygen(molar_concentration, pressure)` | `rm_outdoorsound_relaxation_frequency_oxygen`, `rm_outdoorsound_relaxation_frequency_oxygen_f32` | molar_concentration, pressure | array |
-| `ricemath.outdoorsound.relaxation_frequency_nitrogen(molar_concentration, temperature, pressure)` | `rm_outdoorsound_relaxation_frequency_nitrogen`, `rm_outdoorsound_relaxation_frequency_nitrogen_f32` | molar_concentration, temperature, pressure | array |
-| `ricemath.outdoorsound.attenuation_coefficient(frequency, temperature, relative_humidity, pressure)` | `rm_outdoorsound_attenuation_coefficient`, `rm_outdoorsound_attenuation_coefficient_f32` | frequency, temperature, relative_humidity, pressure | array |
+| `ricemath.outdoorsound.relaxation_frequency_oxygen(molar_concentration, pressure)` | `rm_outdoorsound_relaxation_frequency_oxygen`, `rm_outdoorsound_relaxation_frequency_oxygen_f32` | molar_concentration, pressure | array Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `ricemath.outdoorsound.relaxation_frequency_nitrogen(molar_concentration, temperature, pressure)` | `rm_outdoorsound_relaxation_frequency_nitrogen`, `rm_outdoorsound_relaxation_frequency_nitrogen_f32` | molar_concentration, temperature, pressure | array Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `ricemath.outdoorsound.attenuation_coefficient(frequency, temperature, relative_humidity, pressure)` | `rm_outdoorsound_attenuation_coefficient`, `rm_outdoorsound_attenuation_coefficient_f32` | frequency, temperature, relative_humidity, pressure | array Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `ricemath.outdoorsound.barrier_path_difference(source, edge, receiver)` | `rm_outdoorsound_barrier_path_difference`, `rm_outdoorsound_barrier_path_difference_f32` | source, edge, receiver | array |
 | `ricemath.outdoorsound.fresnel_number(path_difference, wavelength)` | `rm_outdoorsound_fresnel_number`, `rm_outdoorsound_fresnel_number_f32` | path_difference, wavelength | array |
 | `ricemath.outdoorsound.barrier_attenuation(path_difference, wavelength, c2, c3, meteorological_factor)` | `rm_outdoorsound_barrier_attenuation`, `rm_outdoorsound_barrier_attenuation_f32` | path_difference, wavelength, c2, c3, meteorological_factor | array |
 | `ricemath.outdoorsound.kurze_anderson_attenuation(fresnel_number)` | `rm_outdoorsound_kurze_anderson_attenuation`, `rm_outdoorsound_kurze_anderson_attenuation_f32` | fresnel_number | array |
 | `ricemath.outdoorsound.receiver_level(sound_power_level, directivity_correction, attenuations)` | `rm_outdoorsound_receiver_level`, `rm_outdoorsound_receiver_level_f32` | sound_power_level, directivity_correction, attenuations | array |
-| `ricemath.outdoorsound.meteorological_correction(c0, source_height, receiver_height, distance)` | `rm_outdoorsound_meteorological_correction`, `rm_outdoorsound_meteorological_correction_f32` | c0, source_height, receiver_height, distance | array |
+| `ricemath.outdoorsound.meteorological_correction(c0, source_height, receiver_height, distance)` | `rm_outdoorsound_meteorological_correction`, `rm_outdoorsound_meteorological_correction_f32` | c0, source_height, receiver_height, distance | array Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `ricemath.outdoorsound.a_weighted_level(band_levels, a_corrections)` | `rm_outdoorsound_a_weighted_level`, `rm_outdoorsound_a_weighted_level_f32` | band_levels, a_corrections | array |
 | `ricemath.outdoorsound.ground_attenuation_alternative(mean_height, distance)` | `rm_outdoorsound_ground_attenuation_alternative`, `rm_outdoorsound_ground_attenuation_alternative_f32` | mean_height, distance | array |
 | `ricemath.outdoorsound.path_length_difference(source_height, receiver_height, distance)` | `rm_outdoorsound_path_length_difference`, `rm_outdoorsound_path_length_difference_f32` | source_height, receiver_height, distance | array |
@@ -113,6 +113,8 @@ error: invalid input temperature: must be greater than 0 (result is empty: 1)
 The single precision export runs when an input is `single`.
 
 ### `saturation_pressure_ratio`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
@@ -196,6 +198,8 @@ r = 1.1530
 
 ### `relaxation_frequency_oxygen`
 
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:**
@@ -236,6 +240,8 @@ r = 2.9649e+04
 **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `relaxation_frequency_nitrogen`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -278,6 +284,8 @@ r = 289
 **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### `attenuation_coefficient`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -530,6 +538,8 @@ r = 65.500
 **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### `meteorological_correction`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 

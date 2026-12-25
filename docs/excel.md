@@ -37,17 +37,17 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 
 | Excel name | Arguments | Rust function | Purpose |
 |---|---|---|---|
-| `OUTDOORSOUND.SATURATION_PRESSURE_RATIO` | temperature | `saturation_pressure_ratio` | Saturation vapour pressure divided by the reference pressure |
+| `OUTDOORSOUND.SATURATION_PRESSURE_RATIO` | temperature | `saturation_pressure_ratio` | Saturation vapour pressure divided by the reference pressure Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR` | relativeHumidity, temperature, pressure | `molar_concentration_water_vapour` | Molar concentration of water vapour in air, in percent |
-| `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN` | molarConcentration, pressure | `relaxation_frequency_oxygen` | Relaxation frequency of oxygen |
-| `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN` | molarConcentration, temperature, pressure | `relaxation_frequency_nitrogen` | Relaxation frequency of nitrogen |
-| `OUTDOORSOUND.ATTENUATION_COEFFICIENT` | frequency, temperature, relativeHumidity, pressure | `attenuation_coefficient` | Atmospheric absorption coefficient of pure tones |
+| `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN` | molarConcentration, pressure | `relaxation_frequency_oxygen` | Relaxation frequency of oxygen Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN` | molarConcentration, temperature, pressure | `relaxation_frequency_nitrogen` | Relaxation frequency of nitrogen Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
+| `OUTDOORSOUND.ATTENUATION_COEFFICIENT` | frequency, temperature, relativeHumidity, pressure | `attenuation_coefficient` | Atmospheric absorption coefficient of pure tones Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `OUTDOORSOUND.BARRIER_PATH_DIFFERENCE` | source, edge, receiver | `barrier_path_difference` | Path difference over a barrier edge in a vertical plane |
 | `OUTDOORSOUND.FRESNEL_NUMBER` | pathDifference, wavelength | `fresnel_number` | Fresnel number of a barrier path |
 | `OUTDOORSOUND.BARRIER_ATTENUATION` | pathDifference, wavelength, c2, c3, meteorologicalFactor | `barrier_attenuation` | Barrier attenuation of a path |
 | `OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION` | fresnelNumber | `kurze_anderson_attenuation` | Barrier attenuation by the Kurze-Anderson formula |
 | `OUTDOORSOUND.RECEIVER_LEVEL` | soundPowerLevel, directivityCorrection, attenuations | `receiver_level` | Sound level at the receiver from the power level and the attenuations |
-| `OUTDOORSOUND.METEOROLOGICAL_CORRECTION` | c0, sourceHeight, receiverHeight, distance | `meteorological_correction` | Meteorological correction for a path |
+| `OUTDOORSOUND.METEOROLOGICAL_CORRECTION` | c0, sourceHeight, receiverHeight, distance | `meteorological_correction` | Meteorological correction for a path Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md). |
 | `OUTDOORSOUND.A_WEIGHTED_LEVEL` | bandLevels, aCorrections | `a_weighted_level` | A-weighted level from band levels |
 | `OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE` | meanHeight, distance | `ground_attenuation_alternative` | Alternative ground attenuation |
 | `OUTDOORSOUND.PATH_LENGTH_DIFFERENCE` | sourceHeight, receiverHeight, distance | `path_length_difference` | Path length difference of the reflected and the direct ray |
@@ -64,6 +64,8 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 | `OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL` | soundPowerLevel, distance, start, end | `finite_line_source_level` | Level of a finite line source at a distance |
 
 ### `OUTDOORSOUND.SATURATION_PRESSURE_RATIO`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 **Call:** `=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(temperature)`
@@ -114,6 +116,8 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `molar_concentration_water_vapour` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN(molarConcentration, pressure)`
@@ -139,6 +143,8 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `relaxation_frequency_oxygen` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `=OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN(molarConcentration, temperature, pressure)`
@@ -165,6 +171,8 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `relaxation_frequency_nitrogen` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.ATTENUATION_COEFFICIENT`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
 **Call:** `=OUTDOORSOUND.ATTENUATION_COEFFICIENT(frequency, temperature, relativeHumidity, pressure)`
@@ -321,6 +329,8 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 **Method:** The add-in calls the Rust function `receiver_level` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.METEOROLOGICAL_CORRECTION`
+
+Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
 **Call:** `=OUTDOORSOUND.METEOROLOGICAL_CORRECTION(c0, sourceHeight, receiverHeight, distance)`
