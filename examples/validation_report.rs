@@ -26,9 +26,8 @@ use ricemath_outdoor_sound::{
     delany_bazley_impedance, divergence_between, finite_line_source_level, fresnel_number,
     ground_attenuation_alternative, kurze_anderson_attenuation, line_source_level,
     molar_concentration_water_vapour, path_length_difference, plane_wave_reflection_coefficient,
-    point_source_level, ray_height, ray_radius_of_curvature, receiver_level,
-    relaxation_frequency_oxygen, shadow_zone_distance, specular_cos_angle,
-    two_ray_excess_attenuation,
+    point_source_level, ray_height, ray_radius_of_curvature, receiver_level, shadow_zone_distance,
+    specular_cos_angle, two_ray_excess_attenuation,
 };
 
 type Call<T> = Box<dyn Fn(&str, &[T]) -> Result<T, Error>>;
