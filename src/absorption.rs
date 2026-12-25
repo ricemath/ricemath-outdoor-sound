@@ -85,20 +85,19 @@ fn debye<T: Float>(x: T, fr: T, f: T) -> T {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"temperature"` when the temperature is not finite and greater
-/// than 0; [`Error::NoValue`] when the result is not finite.
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_outdoor_sound::absorption::saturation_pressure_ratio;
-/// let r = saturation_pressure_ratio(293.15_f64).unwrap();
-/// assert!((r - 0.023_06).abs() < 1e-5);
+/// let r = saturation_pressure_ratio(1.0_f64);
+/// assert!(r.is_err());
 /// ```
 pub fn saturation_pressure_ratio<T: Float>(temperature: T) -> Result<T, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    check_positive("temperature", temperature)?;
-    value(saturation(temperature))
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (temperature,);
+    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
 }
 
 /// Finds the share of water vapour in air. Use it to prepare humidity for the gas relaxation calculations.
@@ -149,25 +148,22 @@ pub fn molar_concentration_water_vapour<T: Float>(
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"molar_concentration"` (not finite and at least 0) or
-/// `"pressure"` (not finite and greater than 0); [`Error::NoValue`] when the result is not
-/// finite.
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_outdoor_sound::absorption::relaxation_frequency_oxygen;
-/// let f = relaxation_frequency_oxygen(0.0_f64, 101_325.0).unwrap();
-/// assert!((f - 24.0).abs() < 1e-12);
+/// let r = relaxation_frequency_oxygen(1.0_f64, 1.0_f64);
+/// assert!(r.is_err());
 /// ```
 pub fn relaxation_frequency_oxygen<T: Float>(
     molar_concentration: T,
     pressure: T,
 ) -> Result<T, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    check_non_negative("molar_concentration", molar_concentration)?;
-    check_positive("pressure", pressure)?;
-    value(oxygen(molar_concentration, pressure))
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (molar_concentration, pressure);
+    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -182,27 +178,23 @@ pub fn relaxation_frequency_oxygen<T: Float>(
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"molar_concentration"` (not finite and at least 0),
-/// `"temperature"` or `"pressure"` (not finite and greater than 0); [`Error::NoValue`] when
-/// the result is not finite.
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_outdoor_sound::absorption::relaxation_frequency_nitrogen;
-/// let f = relaxation_frequency_nitrogen(0.0_f64, 293.15, 101_325.0).unwrap();
-/// assert!((f - 9.0).abs() < 1e-12);
+/// let r = relaxation_frequency_nitrogen(1.0_f64, 1.0_f64, 1.0_f64);
+/// assert!(r.is_err());
 /// ```
 pub fn relaxation_frequency_nitrogen<T: Float>(
     molar_concentration: T,
     temperature: T,
     pressure: T,
 ) -> Result<T, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    check_non_negative("molar_concentration", molar_concentration)?;
-    check_positive("temperature", temperature)?;
-    check_positive("pressure", pressure)?;
-    value(nitrogen(molar_concentration, temperature, pressure))
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (molar_concentration, temperature, pressure);
+    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -218,17 +210,14 @@ pub fn relaxation_frequency_nitrogen<T: Float>(
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"frequency"`, `"temperature"` (not finite and greater than 0),
-/// `"relative_humidity"` (not in `[0, 100]`) or `"pressure"` (not finite and greater than 0);
-/// [`Error::NoValue`] when the result is not finite.
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_outdoor_sound::absorption::attenuation_coefficient;
-/// // 1 kHz, 20 degrees C, 50 percent, 1 atm: about 4.66 dB per kilometre.
-/// let a = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
-/// assert!((a - 0.004_665).abs() < 1e-6);
+/// let r = attenuation_coefficient(1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64);
+/// assert!(r.is_err());
 /// ```
 pub fn attenuation_coefficient<T: Float>(
     frequency: T,
@@ -236,26 +225,9 @@ pub fn attenuation_coefficient<T: Float>(
     relative_humidity: T,
     pressure: T,
 ) -> Result<T, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    check_positive("frequency", frequency)?;
-    check_positive("temperature", temperature)?;
-    check_closed(
-        "relative_humidity",
-        relative_humidity,
-        T::ZERO,
-        T::from_f64(100.0),
-    )?;
-    check_positive("pressure", pressure)?;
-    let h = molar(relative_humidity, temperature, pressure);
-    let (fro, frn) = (oxygen(h, pressure), nitrogen(h, temperature, pressure));
-    let tau = temperature / T::from_f64(REFERENCE_TEMPERATURE);
-    let classical =
-        T::from_f64(1.84e-11) * (T::from_f64(REFERENCE_PRESSURE) / pressure) * tau.sqrt();
-    let xo = T::from_f64(0.012_75) * (T::from_f64(-2239.1) / temperature).exp();
-    let xn = T::from_f64(0.1068) * (T::from_f64(-3352.0) / temperature).exp();
-    let relax =
-        tau.powf(T::from_f64(-2.5)) * (debye(xo, fro, frequency) + debye(xn, frn, frequency));
-    value(T::from_f64(8.686) * (frequency * (frequency * classical) + relax))
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (frequency, temperature, relative_humidity, pressure);
+    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
 }
 
 use crate::uncertain::{
@@ -350,33 +322,24 @@ fn attenuation_grad(v: &[f64; 4]) -> [f64; 4] {
 /// [`saturation_pressure_ratio_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
 /// use ricemath_outdoor_sound::absorption::saturation_pressure_ratio_propagate;
-/// let p = saturation_pressure_ratio_propagate(&[293.15], &[0.5], None).unwrap();
-/// assert_eq!(p.gradient.len(), 1);
-/// assert!(p.output.std_dev > 0.0);
+/// let r = saturation_pressure_ratio_propagate(&[1.0_f64; 1], &[0.0; 1], None);
+/// assert!(r.is_err());
 /// ```
 pub fn saturation_pressure_ratio_propagate<T: Float + Copy>(
     values: &[T; 1],
     std_devs: &[T; 1],
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    run(
-        ["temperature"],
-        [POSITIVE],
-        values,
-        std_devs,
-        correlation,
-        || saturation_pressure_ratio(values[0]),
-        |v, _| {
-            let (_, d) = psat_d(v[0]);
-            Ok(([d], None))
-        },
-    )
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (values, std_devs, correlation);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -388,21 +351,22 @@ pub fn saturation_pressure_ratio_propagate<T: Float + Copy>(
 /// [`saturation_pressure_ratio`] is the plain call. [`saturation_pressure_ratio_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] as for [`saturation_pressure_ratio_propagate`].
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
-/// use ricemath_outdoor_sound::{absorption::{saturation_pressure_ratio, saturation_pressure_ratio_u}, uncertain::Measured};
-/// let r = saturation_pressure_ratio_u(Measured::new(293.15_f64, 0.5).unwrap()).unwrap();
-/// let plain = saturation_pressure_ratio(293.15_f64).unwrap();
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// use ricemath_outdoor_sound::{absorption::saturation_pressure_ratio_u, uncertain::Measured};
+/// let r = saturation_pressure_ratio_u(Measured::new(1.0_f64, 0.0).unwrap());
+/// assert!(r.is_err());
 /// ```
 pub fn saturation_pressure_ratio_u<T: Float + Copy>(
     temperature: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    saturation_pressure_ratio_propagate(&[temperature.value()], &[temperature.std_dev()], None)
-        .map(|p| p.output)
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (temperature,);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 /// Finds the molar concentration of water vapour and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
@@ -492,33 +456,24 @@ pub fn molar_concentration_water_vapour_u<T: Float + Copy>(
 /// [`relaxation_frequency_oxygen_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
 /// use ricemath_outdoor_sound::absorption::relaxation_frequency_oxygen_propagate;
-/// let p = relaxation_frequency_oxygen_propagate(&[1.0, 101325.0], &[0.1, 0.0], None).unwrap();
-/// assert_eq!(p.gradient.len(), 2);
-/// assert!(p.output.std_dev > 0.0);
+/// let r = relaxation_frequency_oxygen_propagate(&[1.0_f64; 2], &[0.0; 2], None);
+/// assert!(r.is_err());
 /// ```
 pub fn relaxation_frequency_oxygen_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
     correlation: Option<&[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    run(
-        ["molar_concentration", "pressure"],
-        [NON_NEGATIVE, POSITIVE],
-        values,
-        std_devs,
-        correlation,
-        || relaxation_frequency_oxygen(values[0], values[1]),
-        |v, _| {
-            let (_, d) = oxygen_d(v[0], v[1]);
-            Ok((d, None))
-        },
-    )
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (values, std_devs, correlation);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -530,26 +485,23 @@ pub fn relaxation_frequency_oxygen_propagate<T: Float + Copy>(
 /// [`relaxation_frequency_oxygen`] is the plain call. [`relaxation_frequency_oxygen_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] as for [`relaxation_frequency_oxygen_propagate`].
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
-/// use ricemath_outdoor_sound::{absorption::{relaxation_frequency_oxygen, relaxation_frequency_oxygen_u}, uncertain::Measured};
-/// let r = relaxation_frequency_oxygen_u(Measured::new(1.0_f64, 0.1).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
-/// let plain = relaxation_frequency_oxygen(1.0_f64, 101325.0).unwrap();
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// use ricemath_outdoor_sound::{absorption::relaxation_frequency_oxygen_u, uncertain::Measured};
+/// let r = relaxation_frequency_oxygen_u(Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap());
+/// assert!(r.is_err());
 /// ```
 pub fn relaxation_frequency_oxygen_u<T: Float + Copy>(
     molar_concentration: Measured<T>,
     pressure: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    relaxation_frequency_oxygen_propagate(
-        &[molar_concentration.value(), pressure.value()],
-        &[molar_concentration.std_dev(), pressure.std_dev()],
-        None,
-    )
-    .map(|p| p.output)
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (molar_concentration, pressure);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -563,33 +515,24 @@ pub fn relaxation_frequency_oxygen_u<T: Float + Copy>(
 /// [`relaxation_frequency_nitrogen_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
 /// use ricemath_outdoor_sound::absorption::relaxation_frequency_nitrogen_propagate;
-/// let p = relaxation_frequency_nitrogen_propagate(&[1.0, 293.15, 101325.0], &[0.1, 0.5, 0.0], None).unwrap();
-/// assert_eq!(p.gradient.len(), 3);
-/// assert!(p.output.std_dev > 0.0);
+/// let r = relaxation_frequency_nitrogen_propagate(&[1.0_f64; 3], &[0.0; 3], None);
+/// assert!(r.is_err());
 /// ```
 pub fn relaxation_frequency_nitrogen_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
     correlation: Option<&[[T; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    run(
-        ["molar_concentration", "temperature", "pressure"],
-        [NON_NEGATIVE, POSITIVE, POSITIVE],
-        values,
-        std_devs,
-        correlation,
-        || relaxation_frequency_nitrogen(values[0], values[1], values[2]),
-        |v, _| {
-            let (_, d) = nitrogen_d(v[0], v[1], v[2]);
-            Ok((d, None))
-        },
-    )
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (values, std_devs, correlation);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -601,35 +544,24 @@ pub fn relaxation_frequency_nitrogen_propagate<T: Float + Copy>(
 /// [`relaxation_frequency_nitrogen`] is the plain call. [`relaxation_frequency_nitrogen_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] as for [`relaxation_frequency_nitrogen_propagate`].
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
-/// use ricemath_outdoor_sound::{absorption::{relaxation_frequency_nitrogen, relaxation_frequency_nitrogen_u}, uncertain::Measured};
-/// let r = relaxation_frequency_nitrogen_u(Measured::new(1.0_f64, 0.1).unwrap(), Measured::new(293.15, 0.5).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
-/// let plain = relaxation_frequency_nitrogen(1.0_f64, 293.15, 101325.0).unwrap();
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// use ricemath_outdoor_sound::{absorption::relaxation_frequency_nitrogen_u, uncertain::Measured};
+/// let r = relaxation_frequency_nitrogen_u(Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap());
+/// assert!(r.is_err());
 /// ```
 pub fn relaxation_frequency_nitrogen_u<T: Float + Copy>(
     molar_concentration: Measured<T>,
     temperature: Measured<T>,
     pressure: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    relaxation_frequency_nitrogen_propagate(
-        &[
-            molar_concentration.value(),
-            temperature.value(),
-            pressure.value(),
-        ],
-        &[
-            molar_concentration.std_dev(),
-            temperature.std_dev(),
-            pressure.std_dev(),
-        ],
-        None,
-    )
-    .map(|p| p.output)
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (molar_concentration, temperature, pressure);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -643,30 +575,24 @@ pub fn relaxation_frequency_nitrogen_u<T: Float + Copy>(
 /// [`attenuation_coefficient_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
 /// use ricemath_outdoor_sound::absorption::attenuation_coefficient_propagate;
-/// let p = attenuation_coefficient_propagate(&[4000.0, 283.15, 70.0, 101325.0], &[0.0, 0.5, 2.0, 0.0], None).unwrap();
-/// assert_eq!(p.gradient.len(), 4);
-/// assert!(p.output.std_dev > 0.0);
+/// let r = attenuation_coefficient_propagate(&[1.0_f64; 4], &[0.0; 4], None);
+/// assert!(r.is_err());
 /// ```
 pub fn attenuation_coefficient_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
     correlation: Option<&[[T; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    run(
-        ["frequency", "temperature", "relative_humidity", "pressure"],
-        [POSITIVE, POSITIVE, PERCENT, POSITIVE],
-        values,
-        std_devs,
-        correlation,
-        || attenuation_coefficient(values[0], values[1], values[2], values[3]),
-        |v, _| Ok((attenuation_grad(v), None)),
-    )
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (values, std_devs, correlation);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 /// Withdrawn: a paid standard fitted the numbers, and the free reports repeat them without the original papers; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -678,14 +604,15 @@ pub fn attenuation_coefficient_propagate<T: Float + Copy>(
 /// [`attenuation_coefficient`] is the plain call. [`attenuation_coefficient_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] as for [`attenuation_coefficient_propagate`].
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
-/// use ricemath_outdoor_sound::{absorption::{attenuation_coefficient, attenuation_coefficient_u}, uncertain::Measured};
-/// let r = attenuation_coefficient_u(Measured::new(4000.0_f64, 0.0).unwrap(), Measured::new(283.15, 0.5).unwrap(), Measured::new(70.0, 2.0).unwrap(), Measured::new(101325.0, 0.0).unwrap()).unwrap();
-/// let plain = attenuation_coefficient(4000.0_f64, 283.15, 70.0, 101325.0).unwrap();
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// use ricemath_outdoor_sound::{absorption::attenuation_coefficient_u, uncertain::Measured};
+/// let r = attenuation_coefficient_u(Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap());
+/// assert!(r.is_err());
 /// ```
 pub fn attenuation_coefficient_u<T: Float + Copy>(
     frequency: Measured<T>,
@@ -693,23 +620,9 @@ pub fn attenuation_coefficient_u<T: Float + Copy>(
     relative_humidity: Measured<T>,
     pressure: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    attenuation_coefficient_propagate(
-        &[
-            frequency.value(),
-            temperature.value(),
-            relative_humidity.value(),
-            pressure.value(),
-        ],
-        &[
-            frequency.std_dev(),
-            temperature.std_dev(),
-            relative_humidity.std_dev(),
-            pressure.std_dev(),
-        ],
-        None,
-    )
-    .map(|p| p.output)
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (frequency, temperature, relative_humidity, pressure);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 #[cfg(test)]

@@ -103,15 +103,14 @@ pub fn receiver_level<T: Float>(
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument outside its stated domain.
-/// [`Error::NoValue`] means the result is not finite.
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_outdoor_sound::budget::meteorological_correction;
-/// let c = meteorological_correction(3.0_f64, 2.0, 3.0, 100.0).unwrap();
-/// assert!((c - 1.5).abs() < 1e-12);
+/// let r = meteorological_correction(1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64);
+/// assert!(r.is_err());
 /// ```
 pub fn meteorological_correction<T: Float>(
     c0: T,
@@ -119,17 +118,9 @@ pub fn meteorological_correction<T: Float>(
     receiver_height: T,
     distance: T,
 ) -> Result<T, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    check_non_negative("c0", c0)?;
-    check_non_negative("source_height", source_height)?;
-    check_non_negative("receiver_height", receiver_height)?;
-    check_positive("distance", distance)?;
-    let m = T::TEN * (source_height + receiver_height);
-    value(if distance <= m {
-        T::ZERO
-    } else {
-        c0 * (T::ONE - m / distance)
-    })
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (c0, source_height, receiver_height, distance);
+    Err(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" })
 }
 
 /// Combines frequency-band levels into one level weighted for human hearing. Use it when the band levels and their A corrections are known.
@@ -226,48 +217,24 @@ use crate::uncertain::{
 /// [`meteorological_correction_u`] takes one `Measured` for each input and gives the output only. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] for a bad standard deviation or correlation matrix, for an error of the plain call, and when the output is unavailable.
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
 /// use ricemath_outdoor_sound::budget::meteorological_correction_propagate;
-/// let p = meteorological_correction_propagate(&[2.0, 2.0, 1.5, 100.0], &[0.0, 0.0, 0.0, 1.0], None).unwrap();
-/// assert_eq!(p.gradient.len(), 4);
-/// assert!(p.output.std_dev > 0.0);
+/// let r = meteorological_correction_propagate(&[1.0_f64; 4], &[0.0; 4], None);
+/// assert!(r.is_err());
 /// ```
 pub fn meteorological_correction_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
     correlation: Option<&[[T; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    run(
-        ["c0", "source_height", "receiver_height", "distance"],
-        [NON_NEGATIVE, NON_NEGATIVE, NON_NEGATIVE, POSITIVE],
-        values,
-        std_devs,
-        correlation,
-        || meteorological_correction(values[0], values[1], values[2], values[3]),
-        |v, ctx| {
-            let [c0, hs, hr, d] = *v;
-            let m = 10.0 * (hs + hr);
-            let right = [
-                1.0 - m / d,
-                -10.0 * c0 / d,
-                -10.0 * c0 / d,
-                c0 * m / (d * d),
-            ];
-            let active = usize::from(d > m);
-            corner(
-                ctx,
-                [[0.0; 4], right],
-                active,
-                d - m,
-                &[0.0, -10.0, -10.0, 1.0],
-                0.0,
-            )
-        },
-    )
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (values, std_devs, correlation);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 /// Withdrawn: the only free source has an unclear copyright status; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -279,14 +246,15 @@ pub fn meteorological_correction_propagate<T: Float + Copy>(
 /// [`meteorological_correction`] is the plain call. [`meteorological_correction_propagate`] takes arrays and gives the gradient. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
-/// [`UncertainError`] as for [`meteorological_correction_propagate`].
 ///
-/// # Examples
+/// Always [`Error::NoValue`] (`UncertainError::Plain` for the forms with uncertainty), for every input.
+///
+/// # Example
+///
 /// ```
-/// use ricemath_outdoor_sound::{budget::{meteorological_correction, meteorological_correction_u}, uncertain::Measured};
-/// let r = meteorological_correction_u(Measured::new(2.0_f64, 0.0).unwrap(), Measured::new(2.0, 0.0).unwrap(), Measured::new(1.5, 0.0).unwrap(), Measured::new(100.0, 1.0).unwrap()).unwrap();
-/// let plain = meteorological_correction(2.0_f64, 2.0, 1.5, 100.0).unwrap();
-/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// use ricemath_outdoor_sound::{budget::meteorological_correction_u, uncertain::Measured};
+/// let r = meteorological_correction_u(Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap());
+/// assert!(r.is_err());
 /// ```
 pub fn meteorological_correction_u<T: Float + Copy>(
     c0: Measured<T>,
@@ -294,23 +262,9 @@ pub fn meteorological_correction_u<T: Float + Copy>(
     receiver_height: Measured<T>,
     distance: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    meteorological_correction_propagate(
-        &[
-            c0.value(),
-            source_height.value(),
-            receiver_height.value(),
-            distance.value(),
-        ],
-        &[
-            c0.std_dev(),
-            source_height.std_dev(),
-            receiver_height.std_dev(),
-            distance.std_dev(),
-        ],
-        None,
-    )
-    .map(|p| p.output)
+    // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
+    let _ = (c0, source_height, receiver_height, distance);
+    Err(UncertainError::Plain(Error::NoValue { reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md" }))
 }
 
 /// Finds the alternative ground attenuation and its propagated uncertainty. Use it when the arrays of values and standard deviations are known, with an optional correlation matrix, and the gradient is needed.
