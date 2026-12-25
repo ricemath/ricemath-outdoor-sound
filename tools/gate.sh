@@ -466,6 +466,7 @@ function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
   mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
   writeFileSync(join(root, 'Cargo.toml'), '[package]\nversion = "0.1.2"\n');
   writeFileSync(join(root, 'target/ada/bin/ada_tests'), `#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\nexit ${testFailure ? 9 : 0}\n`, { mode: 0o755 });
+  writeFileSync(join(root, 'target/ada/bin/measured_remaining_test'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
   for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
   for (const tool of [...tools, 'gprls']) {
     if (tool === missing) continue;
