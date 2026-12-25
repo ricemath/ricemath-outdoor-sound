@@ -196,9 +196,9 @@ func TestReplayHelpers(t *testing.T) {
 
 func TestReplayRejectsWrongResults(t *testing.T) {
 	wrong := func(_ string, a []float64) (float64, error) {
-		y, err := SaturationPressureRatio(a[0])
+		y, err := MolarConcentrationWaterVapour(a[0], a[1], a[2])
 		return y * (1 + 1e-6), err
 	}
-	rep, failures := replayRows(t, "saturation_pressure_ratio", wrong)
+	rep, failures := replayRows(t, molarConcentrationFixture, wrong)
 	ensure(t, len(failures) > 0 && strings.HasPrefix(failureText("f", failures), "failed rows"), "a wrong function passed: %+v", rep)
 }

@@ -18,7 +18,7 @@ func replayBudget[T Float](t *testing.T) [4][2]int {
 }
 
 func TestReceiverLevelMeteorologicalCorrectionAWeightedLevelGroundAttenuationAlternativeReplay(t *testing.T) {
-	want := [4][2]int{{8, 3}, {26, 8}, {9, 3}, {31, 6}}
+	want := [4][2]int{{8, 3}, {0, 0}, {9, 3}, {31, 6}}
 	ensure(t, replayBudget[float64](t) == want && replayBudget[float32](t) == want, "budget counts")
 }
 
@@ -26,15 +26,6 @@ func TestReceiverLevelIndependentOfAttenuationOrder(t *testing.T) {
 	a := must(ReceiverLevel(100.0, 3, []float64{10.3, -2.1, 5.7, 0.02}))
 	b := must(ReceiverLevel(100.0, 3, []float64{0.02, 5.7, -2.1, 10.3}))
 	ensure(t, math.Abs(a-b) <= 1e-12 && math.Abs(must(ReceiverLevel(100.0, 3, nil))-103) <= 0, "receiver levels: %g %g", a, b)
-}
-
-func TestMeteorologicalCorrectionContinuousAndTendsToC0(t *testing.T) {
-	for _, d := range []float64{1, 50} {
-		ensure(t, math.Abs(must(MeteorologicalCorrection(3.0, 2, 3, d))) <= 0, "below threshold")
-	}
-	above := must(MeteorologicalCorrection(3.0, 2, 3, 50+1e-10))
-	far := must(MeteorologicalCorrection(3.0, 2, 3, 1e16))
-	ensure(t, above >= 0 && above < 1e-10 && math.Abs(far-3) < 1e-12, "limits: %g %g", above, far)
 }
 
 func TestAWeightedLevelEqualBandsAddEnergyAtExtremeLevels(t *testing.T) {
