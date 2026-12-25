@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """List the functions that have a `_u` or `_propagate` form in the C headers
 but no Measured overload in the Ada package specifications.
 
@@ -12,7 +11,7 @@ import sys
 C_FORM = re.compile(
     r"\brm_outdoor_?sound_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\s*\("
 )
-ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z0-9_]+)\b([^;]*);", re.S)
+ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z0-9_]+)\b([^;]*);", re.DOTALL)
 
 
 def c_names(header_dir):
