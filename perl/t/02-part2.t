@@ -7,6 +7,8 @@ use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::OutdoorSound qw(fresnel_number);
+use lib "$Bin/lib";
+use Replay qw(withdrawn_names);
 
 plan skip_all => 'repository checkout required' if !-e "$Bin/../../.git";
 
@@ -39,10 +41,7 @@ my $path = $ENV{RICEMATH_OUTDOOR_SOUND_RESULTS} // "$Bin/../../target/perl/fixtu
 open my $input, '<', $path or croak "Cannot open $path: $OS_ERROR";
 my %counts;
 # A withdrawn function (docs/withdrawn.txt) is closed: no row of it is replayed (docs/WITHDRAWN.md).
-my %withdrawn;
-open my $closed, '<', "$Bin/../../docs/withdrawn.txt" or croak "Cannot open withdrawn.txt: $OS_ERROR";
-while ( my $entry = <$closed> ) { my ($word) = split /\t/xms, $entry; $withdrawn{$word} = 1 if length $word; }
-close $closed or croak "Cannot close withdrawn.txt: $OS_ERROR";
+my %withdrawn = withdrawn_names("$Bin/../..");
 my @rows = <$input>;
 close $input or croak "Cannot close $path: $OS_ERROR";
 for my $line (@rows) {

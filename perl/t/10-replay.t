@@ -6,9 +6,7 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Test2::V0;
 use Math::RiceMath::OutdoorSound;
-use FindBin;
-use File::Spec;
-use Replay qw(results_path read_results hex_to_double bits_of call_row function_name @NAMES);
+use Replay qw(withdrawn_names results_path read_results hex_to_double bits_of call_row function_name @NAMES);
 
 plan skip_all => 'repository results required'
     if !-e "$Bin/../../.git" && !$ENV{RICEMATH_OUTDOOR_SOUND_RESULTS};
@@ -24,13 +22,7 @@ my ( $rows, $end ) = read_results( results_path() );
 is $end,            scalar @{$rows}, 'R count equals END';
 is scalar @{$rows}, 1915,            'every fixture row is present';
 # A withdrawn function (docs/withdrawn.txt) is closed: its rows are not replayed (docs/WITHDRAWN.md).
-my %withdrawn;
-{
-    my $file = File::Spec->catfile( $FindBin::Bin, qw(.. .. docs withdrawn.txt) );
-    open my $in, '<', $file or die "Cannot open $file: $!";
-    while ( my $line = <$in> ) { my ($name) = split /\t/xms, $line; $withdrawn{$name} = 1 if defined $name && length $name; }
-    close $in or die "Cannot close $file: $!";
-}
+my %withdrawn = withdrawn_names("$Bin/../..");
 my %closed = map { $_ => 1 } grep { $withdrawn{ $NAMES[$_][0] } } 0 .. $#NAMES;
 my ( %seen, @differences, %count );
 for my $row ( @{$rows} ) {
