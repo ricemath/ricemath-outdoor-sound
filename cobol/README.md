@@ -671,25 +671,19 @@ These are number helpers of the Rust crate. A COBOL program uses its own arithme
 
 The file `example/functions.cob` holds one paragraph for each group. Build it with the command in the section "A plain call". The output of the whole program is the output of the six blocks below, in order.
 
-**Example: air loss.** This part of `example/functions.cob` calls the functions of the group and prints the results. It uses the items that the file declares.
+**Example: water vapour.** This part of `example/functions.cob` calls the functions of the group and prints the results. It uses the items that the file declares.
 
 ```cobol
-MOVE "saturation ratio" TO label-text.
-CALL "rm_outdoorsound_saturation_pressure_ratio"
-    USING BY VALUE temperature BY REFERENCE result rm-error-detail
-    RETURNING call-status END-CALL.
-PERFORM show-result.
-MOVE "air loss dB/m" TO label-text.
-CALL "rm_outdoorsound_attenuation_coefficient"
-    USING BY VALUE frequency temperature humidity pressure
+MOVE "water vapour percent" TO label-text.
+CALL "rm_outdoorsound_molar_concentration_water_vapour"
+    USING BY VALUE humidity temperature pressure
           BY REFERENCE result rm-error-detail
     RETURNING call-status END-CALL.
 PERFORM show-result.
 ```
 
 ```text
-saturation ratio 0.0230
-air loss dB/m 0.0046
+water vapour percent 1.1530
 ```
 
 **Example: spreading.** This part of `example/functions.cob` calls the functions of the group and prints the results. It uses the items that the file declares.
@@ -835,19 +829,12 @@ CALL "rm_outdoorsound_shadow_zone_distance"
           BY REFERENCE result rm-error-detail
     RETURNING call-status END-CALL.
 PERFORM show-result.
-MOVE "weather correction dB" TO label-text.
-CALL "rm_outdoorsound_meteorological_correction"
-    USING BY VALUE kurze-input source-height receiver-height far-distance
-          BY REFERENCE result rm-error-detail
-    RETURNING call-status END-CALL.
-PERFORM show-result.
 ```
 
 ```text
 ray radius m 3400.0000
 ray height m 6.4809
 shadow zone m 217.5857
-weather correction dB 1.3000
 ```
 
 **Example: levels.** This part of `example/functions.cob` calls the functions of the group and prints the results. It uses the items that the file declares.

@@ -2089,7 +2089,7 @@ Not in this language: new, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, l
 ## Accuracy
 
 The core library was checked against two independent calculations at 60 digits, against the Python package acoustics and numpy in double precision, and by properties such as symmetry and limits.
-The largest error in the core checks is 1.228 `eps * scale` for double precision and 1.473 for single precision. The limit is 16 for every function. Here `eps` is the size of one step of the number type, and `scale` is the size of the result.
+The largest error in the core checks is 0.98 `eps * scale` for double precision and 1.473 for single precision. The limit is 16 for every function. Here `eps` is the size of one step of the number type, and `scale` is the size of the result.
 A successful C call returns the same bits as the matching Rust call.
 These checks test the code against the equations. They do not test the equations against measurements.
 The results do not replace the judgement of a qualified engineer.

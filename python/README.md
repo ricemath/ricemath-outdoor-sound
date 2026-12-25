@@ -72,7 +72,7 @@ This program shows an error. The humidity 150 percent is not possible.
 import pyrmathoutdoorsound as ods
 
 try:
-    ods.attenuation_coefficient(1000.0, 293.15, 150.0, 101325.0)
+    ods.molar_concentration_water_vapour(150.0, 293.15, 101325.0)
 except ods.InvalidInputError as error:
     print("error:", error.name)
     print("reason:", error.reason)
