@@ -10,13 +10,13 @@ COPY "rm-detail.cpy".
 01 power-level USAGE COMP-2 VALUE 100.
 01 directivity USAGE COMP-2 VALUE 1.
 01 distance USAGE COMP-2 VALUE 50.
-01 frequency USAGE COMP-2 VALUE 1000.
 01 temperature USAGE COMP-2 VALUE 293.15.
 01 humidity USAGE COMP-2 VALUE 50.
 01 humidity-bad USAGE COMP-2 VALUE 150.
 01 pressure USAGE COMP-2 VALUE 101325.
 01 level USAGE COMP-2 VALUE 0.
-01 loss USAGE COMP-2 VALUE 0.
+01 loss USAGE COMP-2 VALUE 0.005.
+01 vapour USAGE COMP-2 VALUE 0.
 01 at-listener USAGE COMP-2 VALUE 0.
 01 rounded USAGE COMP-2 VALUE 0.
 01 shown-num PIC -ZZZ9.99.
@@ -37,17 +37,16 @@ PROCEDURE DIVISION.
         MOVE 1 TO RETURN-CODE
         STOP RUN
     END-IF.
-    CALL "rm_outdoorsound_attenuation_coefficient"
-        USING BY VALUE frequency
+    CALL "rm_outdoorsound_molar_concentration_water_vapour"
+        USING BY VALUE humidity
               BY VALUE temperature
-              BY VALUE humidity
               BY VALUE pressure
-              BY REFERENCE loss
+              BY REFERENCE vapour
               BY REFERENCE rm-error-detail
         RETURNING call-status
     END-CALL.
     IF call-status NOT = rm-outdoorsound-ok
-        DISPLAY "air loss failed"
+        DISPLAY "water vapour failed"
         MOVE 1 TO RETURN-CODE
         STOP RUN
     END-IF.
@@ -58,12 +57,11 @@ PROCEDURE DIVISION.
     COMPUTE rounded = at-listener + 0.005.
     MOVE rounded TO shown-num.
     DISPLAY "at the listener: " FUNCTION TRIM(shown-num) " dB".
-    CALL "rm_outdoorsound_attenuation_coefficient"
-        USING BY VALUE frequency
+    CALL "rm_outdoorsound_molar_concentration_water_vapour"
+        USING BY VALUE humidity-bad
               BY VALUE temperature
-              BY VALUE humidity-bad
               BY VALUE pressure
-              BY REFERENCE loss
+              BY REFERENCE vapour
               BY REFERENCE rm-error-detail
         RETURNING call-status
     END-CALL.
