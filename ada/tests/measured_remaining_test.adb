@@ -1,0 +1,364 @@
+with Ada.Command_Line;
+with Ada.Text_IO;
+with Fixtures;
+with Ricemath_Outdoor_Sound;
+with Ricemath_Outdoor_Sound.Absorption;
+with Ricemath_Outdoor_Sound.Barrier;
+with Ricemath_Outdoor_Sound.Budget;
+with Ricemath_Outdoor_Sound.Ground;
+with Ricemath_Outdoor_Sound.Reflection;
+with Ricemath_Outdoor_Sound.Refraction;
+
+--  Checks the measured overloads of the absorption, barrier, budget, ground,
+--  reflection and refraction functions that the first half did not cover,
+--  against tests/data/uncertain_reference.tsv, the bits of the plain value,
+--  and the correlated, seam and near-limit cases.
+--  IEEE arithmetic and IO are outside SPARK proof.
+
+procedure Measured_Remaining_Test with SPARK_Mode => Off is
+   use Ricemath_Outdoor_Sound;
+   package A is new Absorption (Long_Float, Double);
+   package B is new Barrier (Long_Float, Double);
+   package G is new Budget (Long_Float, Double);
+   package T is new Ground (Long_Float, Double);
+   package R is new Reflection (Long_Float, Double);
+   package F is new Refraction (Long_Float, Double);
+   Failures : Natural := 0;
+   Seen     : Natural := 0;
+
+   procedure Check (Ok : Boolean; Label : String);
+   procedure Check (Ok : Boolean; Label : String) is
+   begin
+      if not Ok then
+         Failures := Failures + 1;
+         Ada.Text_IO.Put_Line ("FAIL: " & Label);
+      end if;
+   end Check;
+
+   function Close (X, Y : Long_Float) return Boolean
+   is (abs (X - Y) <= 1.0E-9 * (1.0 + abs Y));
+
+   procedure Compare
+     (Name : String;
+      Ok   : Boolean;
+      Std  : Long_Float;
+      Grad : A.U.Real_Array;
+      Row  : Fixtures.Fields.Vector;
+      Sd   : Long_Float);
+   procedure Compare
+     (Name : String;
+      Ok   : Boolean;
+      Std  : Long_Float;
+      Grad : A.U.Real_Array;
+      Row  : Fixtures.Fields.Vector;
+      Sd   : Long_Float) is
+   begin
+      Seen := Seen + 1;
+      Check (Ok, Name);
+      if Ok then
+         Check (Close (Std, Sd), Name & " std_dev");
+         for I in Grad'Range loop
+            Check
+              (Close (Grad (I), Fixtures.Number (Row (I))),
+               Name & " gradient" & Integer'Image (I));
+         end loop;
+      end if;
+   end Compare;
+
+   procedure Reference;
+   procedure Reference is
+      Tab : constant Fixtures.Table :=
+        Fixtures.Read ("tests/data/uncertain_reference.tsv");
+   begin
+      for Line of Tab.Rows loop
+         declare
+            Name : constant String := Line (1);
+            V    : constant Fixtures.Fields.Vector :=
+              Fixtures.Split (Line (2), ',');
+            D    : constant Fixtures.Fields.Vector :=
+              Fixtures.Split (Line (3), ',');
+            Gr   : constant Fixtures.Fields.Vector :=
+              Fixtures.Split (Line (4), ',');
+            Sd   : constant Long_Float := Fixtures.Number (Line (5));
+            function X (K : Positive) return Long_Float
+            is (Fixtures.Number (V (K)));
+            function S (K : Positive) return Long_Float
+            is (Fixtures.Number (D (K)));
+            function MA (K : Positive) return A.U.Measured
+            is ((X (K), S (K)));
+            function MB (K : Positive) return B.U.Measured
+            is ((X (K), S (K)));
+            function MG (K : Positive) return G.U.Measured
+            is ((X (K), S (K)));
+            function MT (K : Positive) return T.U.Measured
+            is ((X (K), S (K)));
+            function MR (K : Positive) return R.U.Measured
+            is ((X (K), S (K)));
+            function MF (K : Positive) return F.U.Measured
+            is ((X (K), S (K)));
+         begin
+            if Name = "attenuation_coefficient" then
+               declare
+                  Res : constant A.U.Measured_Result :=
+                    A.Attenuation_Coefficient (MA (1), MA (2), MA (3), MA (4));
+               begin
+                  Compare
+                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                     Sd);
+                  Check
+                    (Res.Value
+                     = A.Attenuation_Coefficient (X (1), X (2), X (3), X (4))
+                         .Value,
+                     Name & " bits");
+               end;
+            elsif Name = "barrier_attenuation" then
+               declare
+                  Res : constant B.U.Measured_Result :=
+                    B.Attenuation (MB (1), MB (2), MB (3), MB (4), MB (5));
+               begin
+                  Compare
+                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                     Sd);
+                  Check
+                    (Res.Value
+                     = B.Attenuation (X (1), X (2), X (3), X (4), X (5))
+                         .Value,
+                     Name & " bits");
+               end;
+            elsif Name = "barrier_path_difference" then
+               declare
+                  Res : constant B.U.Measured_Result :=
+                    B.Path_Difference
+                      (MB (1), MB (2), MB (3), MB (4), MB (5), MB (6));
+               begin
+                  Compare
+                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                     Sd);
+                  Check
+                    (Res.Value
+                     = B.Path_Difference
+                         ([X (1), X (2)], [X (3), X (4)], [X (5), X (6)])
+                         .Value,
+                     Name & " bits");
+               end;
+            elsif Name = "meteorological_correction" then
+               declare
+                  Res : constant G.U.Measured_Result :=
+                    G.Meteorological_Correction (MG (1), MG (2), MG (3), MG (4));
+               begin
+                  Compare
+                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                     Sd);
+                  Check
+                    (Res.Value
+                     = G.Meteorological_Correction (X (1), X (2), X (3), X (4))
+                         .Value,
+                     Name & " bits");
+               end;
+            elsif Name = "ground_attenuation_alternative" then
+               declare
+                  Res : constant G.U.Measured_Result :=
+                    G.Ground_Attenuation_Alternative (MG (1), MG (2));
+               begin
+                  Compare
+                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                     Sd);
+                  Check
+                    (Res.Value
+                     = G.Ground_Attenuation_Alternative (X (1), X (2)).Value,
+                     Name & " bits");
+               end;
+            elsif Name = "two_ray_excess_attenuation" then
+               declare
+                  Res : constant T.U.Measured_Result :=
+                    T.Two_Ray_Excess_Attenuation
+                      (MT (1), MT (2), MT (3), MT (4), MT (5), MT (6));
+               begin
+                  Compare
+                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                     Sd);
+                  Check
+                    (Res.Value
+                     = T.Two_Ray_Excess_Attenuation
+                         (X (1), X (2), X (3), X (4), (X (5), X (6)))
+                         .Value,
+                     Name & " bits");
+               end;
+            elsif Name = "ray_radius_of_curvature" then
+               declare
+                  Res : constant F.U.Measured_Result :=
+                    F.Ray_Radius_Of_Curvature (MF (1), MF (2), MF (3));
+               begin
+                  Compare
+                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                     Sd);
+                  Check
+                    (Res.Value
+                     = F.Ray_Radius_Of_Curvature (X (1), X (2), X (3)).Value,
+                     Name & " bits");
+               end;
+            elsif Name = "ray_height" then
+               declare
+                  Res : constant F.U.Measured_Result :=
+                    F.Ray_Height (MF (1), MF (2), MF (3), MF (4));
+               begin
+                  Compare
+                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                     Sd);
+                  Check
+                    (Res.Value
+                     = F.Ray_Height (X (1), X (2), X (3), X (4)).Value,
+                     Name & " bits");
+               end;
+            elsif Name = "shadow_zone_distance" then
+               declare
+                  Res : constant F.U.Measured_Result :=
+                    F.Shadow_Zone_Distance (MF (1), MF (2), MF (3), MF (4));
+               begin
+                  Compare
+                    (Name, Res.Kind = Success, Res.Std_Dev, Res.Gradient, Gr,
+                     Sd);
+                  Check
+                    (Res.Value
+                     = F.Shadow_Zone_Distance (X (1), X (2), X (3), X (4))
+                         .Value,
+                     Name & " bits");
+               end;
+            elsif Name = "delany_bazley_impedance.re"
+              or else Name = "delany_bazley_impedance.im"
+            then
+               declare
+                  Res : constant R.U.Complex_Measured_Result :=
+                    R.Delany_Bazley_Impedance (MR (1), MR (2));
+                  Re  : constant Boolean := Name (Name'Last) = 'e';
+               begin
+                  Check (Res.Kind = Success, Name);
+                  if Res.Kind = Success then
+                     if Re then
+                        Compare
+                          (Name, True, Res.Re.Std_Dev, Res.Re.Gradient, Gr,
+                           Sd);
+                        Check
+                          (Res.Re.Value
+                           = R.Delany_Bazley_Impedance (X (1), X (2)).Value.Re,
+                           Name & " bits");
+                     else
+                        Compare
+                          (Name, True, Res.Im.Std_Dev, Res.Im.Gradient, Gr,
+                           Sd);
+                        Check
+                          (Res.Im.Value
+                           = R.Delany_Bazley_Impedance (X (1), X (2)).Value.Im,
+                           Name & " bits");
+                     end if;
+                  end if;
+               end;
+            elsif Name = "plane_wave_reflection_coefficient.re"
+              or else Name = "plane_wave_reflection_coefficient.im"
+            then
+               declare
+                  Res   : constant R.U.Complex_Measured_Result :=
+                    R.Plane_Wave_Reflection_Coefficient
+                      (MR (1), MR (2), MR (3));
+                  Plain : constant Double.Complex_Result :=
+                    R.Plane_Wave_Reflection_Coefficient
+                      ((X (1), X (2)), X (3));
+                  Re    : constant Boolean := Name (Name'Last) = 'e';
+               begin
+                  Check (Res.Kind = Success, Name);
+                  if Res.Kind = Success then
+                     if Re then
+                        Compare
+                          (Name, True, Res.Re.Std_Dev, Res.Re.Gradient, Gr,
+                           Sd);
+                        Check (Res.Re.Value = Plain.Value.Re, Name & " bits");
+                     else
+                        Compare
+                          (Name, True, Res.Im.Std_Dev, Res.Im.Gradient, Gr,
+                           Sd);
+                        Check (Res.Im.Value = Plain.Value.Im, Name & " bits");
+                     end if;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Check (Seen >= 40, "reference rows seen:" & Natural'Image (Seen));
+   end Reference;
+
+   procedure Cases;
+   procedure Cases is
+   begin
+      --  Correlated: full correlation of two heights.
+      declare
+         C   : T.U.Matrix := T.U.Identity (6);
+         Res : T.U.Measured_Result;
+      begin
+         C (1, 2) := 1.0;
+         C (2, 1) := 1.0;
+         Res :=
+           T.Two_Ray_Excess_Attenuation
+             ((2.0, 0.1), (1.0, 0.1), (50.0, 0.5), (3.0, 0.0), (0.5, 0.05),
+              (-0.2, 0.05), C);
+         Check (Res.Kind = Success, "correlated succeeds");
+         declare
+            Lin : constant Long_Float :=
+              abs (Res.Gradient (1) * 0.1 + Res.Gradient (2) * 0.1);
+            Rest : constant Long_Float :=
+              (Res.Gradient (3) * 0.5) ** 2
+              + (Res.Gradient (5) * 0.05) ** 2
+              + (Res.Gradient (6) * 0.05) ** 2;
+         begin
+            Check
+              (Close (Res.Std_Dev ** 2, Lin ** 2 + Rest),
+               "correlated std_dev");
+         end;
+      end;
+      --  Seam: distance = 10 (hs + hr) is a corner; the note names the input
+      --  that moves the distance limit most.
+      declare
+         Res : constant G.U.Measured_Result :=
+           G.Meteorological_Correction
+             ((2.0, 0.0), (2.0, 0.1), (1.5, 0.1), (35.0, 1.0));
+      begin
+         Check (Res.Kind = Success, "seam succeeds");
+         Check
+           (G.U.Image (Res.Remark) = "near_limit: source_height",
+            "seam note");
+         Check
+           (Res.Value = G.Meteorological_Correction (2.0, 2.0, 1.5, 35.0).Value,
+            "seam bits");
+      end;
+      --  Near limit: the gradient is within 2 std_dev of 0.
+      declare
+         Res : constant F.U.Measured_Result :=
+           F.Ray_Radius_Of_Curvature
+             ((340.0, 1.0), (0.001, 0.01), (0.1, 0.01));
+      begin
+         Check (Res.Kind = Success, "near limit succeeds");
+         Check (F.U.Near_Limit (Res.Remark), "near_limit warning");
+      end;
+      --  Unavailable: a height of 0 with a std_dev has an infinite slope.
+      declare
+         Res : constant F.U.Measured_Result :=
+           F.Shadow_Zone_Distance
+             ((0.0, 0.1), (1.5, 0.1), (340.0, 2.0), (-0.1, 0.01));
+      begin
+         Check (Res.Kind = No_Value, "unavailable at height 0");
+      end;
+      --  Plain errors keep their reason.
+      Check
+        (G.Ground_Attenuation_Alternative ((-1.0, 0.1), (10.0, 0.1))
+           .Fault.Name
+         = "mean_height",
+         "core error");
+   end Cases;
+begin
+   Reference;
+   Cases;
+   if Failures > 0 then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   else
+      Ada.Text_IO.Put_Line ("measured remaining: ok");
+   end if;
+end Measured_Remaining_Test;
