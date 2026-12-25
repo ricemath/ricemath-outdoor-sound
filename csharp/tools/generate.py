@@ -205,32 +205,38 @@ print(len(core), "core;", len(decls) - len(core), "queries")
 # ---- uncertain calls: Propagate methods (spans) and Measured overloads -------------------------
 UH = pathlib.Path("capi/include/ricemath_outdoor_sound_uncertain.h").read_text(encoding="utf-8")
 PROP = re.compile(
-    r"Propagates uncertainty through `(\w+)`: (\d+) inputs, (\d+) outputs?\. Inputs in order: ([\w, ]+)\."
+    r"Propagates uncertainty through `(\w+)`: (\d+) inputs, (\d+) outputs?\. "
+    r"Inputs in order: ([\w, ]+)\."
     r" Gradient[^\n]*\*/\nint32_t (rm_outdoorsound_\w+_propagate)\("
 )
 nat_u = []
 pub_u = []
 plain = {d["name"]: d for d in core if not d["name"].endswith("_f32")}
 for m in PROP.finditer(UH):
-    base, nin, nout, names, sym = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4), m.group(5)
+    base, nin, nout = m.group(1), int(m.group(2)), int(m.group(3))
+    names, sym = m.group(4), m.group(5)
     if base not in plain:
         continue
     pn = pas(base)
     nat_u.append(
         f'    [LibraryImport(Lib, EntryPoint = "{sym}")]\n'
         f"    internal static partial int {pn}Propagate(in double values, in double stdDevs, "
-        f"in double correlation, ref UncertainRaw output, ref double grad, out ErrorDetail detail);\n"
+        f"in double correlation, ref UncertainRaw output, ref double grad, "
+        f"out ErrorDetail detail);\n"
     )
     nlist = ", ".join(f'"{x.strip()}"' for x in names.split(","))
     pub_u.append(
         f"""    private static readonly string[] {pn}Inputs = [{nlist}];
 
-    /// <summary>Propagate uncertainty through <c>{base}</c>: {nin} inputs, {nout} output(s). Inputs in order: {names}.</summary>
+    /// <summary>Propagate uncertainty through <c>{base}</c>: {nin} inputs, {nout} output(s). \
+Inputs in order: {names}.</summary>
     /// <param name="values">One nominal value for each input.</param>
     /// <param name="stdDevs">One standard deviation for each input.</param>
-    /// <param name="correlation">Empty (independent inputs) or an n by n row-major correlation matrix.</param>
+    /// <param name="correlation">Empty (independent inputs) or an n by n row-major \
+correlation matrix.</param>
     /// <returns>The outputs with their gradients and warnings.</returns>
-    public static UncertainResult {pn}Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs,
+    public static UncertainResult {pn}Propagate(ReadOnlySpan<double> values, \
+ReadOnlySpan<double> stdDevs,
         ReadOnlySpan<double> correlation = default)
     {{
         CheckLengths({nin}, values.Length, stdDevs.Length, correlation.Length);
@@ -240,7 +246,8 @@ for m in PROP.finditer(UH):
             ? ref Unsafe.NullRef<double>()
             : ref Unsafe.AsRef(in MemoryMarshal.GetReference(correlation)));
         int status = Native.{pn}Propagate(in MemoryMarshal.GetReference(values),
-            in MemoryMarshal.GetReference(stdDevs), in corr, ref raw[0], ref grad[0], out ErrorDetail detail);
+            in MemoryMarshal.GetReference(stdDevs), in corr, ref raw[0], ref grad[0], \
+out ErrorDetail detail);
         if (status != 0) throw OutdoorSoundException.From(status, in detail);
         return Build(raw, grad, {nin}, {pn}Inputs);
     }}
@@ -263,7 +270,8 @@ for m in PROP.finditer(UH):
             parts.append(c)
     pre_t = "".join("        " + x + "\n" for x in pre)
     pub_u.append(
-        f"""    /// <summary>Call <c>{base}</c> with measured inputs, in the order of the plain function.</summary>
+        f"""    /// <summary>Call <c>{base}</c> with measured inputs, \
+in the order of the plain function.</summary>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult {pas(base)}({", ".join(wrap)})
     {{
@@ -310,7 +318,8 @@ namespace RiceMath.OutdoorSound.Tests;
 
 internal static class ReplayTableU
 {
-    internal static readonly Dictionary<string, Func<double[], double[], UncertainResult>> Functions = new()
+    internal static readonly Dictionary<string, Func<double[], double[], UncertainResult>> \
+Functions = new()
     {
 """
     + "\n".join(rep_u)
