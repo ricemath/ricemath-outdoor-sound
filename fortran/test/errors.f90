@@ -10,11 +10,11 @@ program errors
     complex(real64) :: z
 
     value = -7
-    call attenuation_coefficient(1000.0_real64, 293.15_real64, 150.0_real64, 101325.0_real64, &
+    call molar_concentration_water_vapour(150.0_real64, 293.15_real64, 101325.0_real64, &
         value, status)
     call check(.not. status%ok(), 'humidity above 100 is rejected')
     call check(status%kind == OUTDOORSOUND_INVALID_INPUT, 'kind')
-    call check(status%position == 3 .and. status%field == 'relative_humidity', 'field')
+    call check(status%position == 1 .and. status%field == 'relative_humidity', 'field')
     call check(status%reason /= '', 'reason')
     call check(error_kind(status%code) == status%kind, 'error_kind')
     call check(len(error_kind_name(status%code)) > 0, 'error_kind_name')
