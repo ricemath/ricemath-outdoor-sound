@@ -44,10 +44,11 @@ open my $handle, '<', "$Bin/../../tests/data/uncertain_reference.tsv" or croak "
 my @reference = <$handle>;
 close $handle or croak "close: $OS_ERROR";
 open my $gone_handle, '<', "$Bin/../../docs/withdrawn.txt" or croak "open: $OS_ERROR";
-my %withdrawn = map { ( split /\t/xms )[0] => 1 } grep { length } <$gone_handle>;
+my %withdrawn = map { ( split /\t/xms )[0] => 1 } grep {length} <$gone_handle>;
 close $gone_handle or croak "close: $OS_ERROR";
 my $checked = 0;
 local $SIG{__WARN__} = sub { return; };    # near_limit warnings are checked below
+
 for my $line (@reference) {
     chomp $line;
     next if $line =~ /\A\#/xms;
