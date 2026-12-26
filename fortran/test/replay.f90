@@ -11,6 +11,8 @@ program replay
     logical :: seen(0:24, 2), ended
     real(real64) :: given(1024), results(2), wanted(1024)
     integer :: wanted_n, i
+    ! Withdrawn functions (0, 2, 3, 4, 10) have no fixture rows: they only return an error.
+    logical :: withdrawn(0:24)
     type(outdoorsound_status) :: status
 
     call get_environment_variable('RICEMATH_OUTDOOR_SOUND_RESULTS', path, length, ios)
@@ -21,6 +23,8 @@ program replay
     rows_f32 = 0
     differences = 0
     seen = .false.
+    withdrawn = .false.
+    withdrawn([0, 2, 3, 4, 10]) = .true.
     ended = .false.
     do
         read (unit, '(a)', iostat=ios) line
@@ -59,7 +63,9 @@ program replay
     end do
     close (unit)
     if (.not. ended) error stop 'the results file is not complete'
-    if (rows_f64 == 0 .or. rows_f32 == 0 .or. .not. all(seen)) error stop 'a function has no row'
+    if (rows_f64 == 0 .or. rows_f32 == 0 .or. &
+        .not. all(seen(:, 1) .or. withdrawn) .or. .not. all(seen(:, 2) .or. withdrawn)) &
+        error stop 'a function has no row'
     if (differences /= 0) then
         print '(i0, a)', differences, ' rows differ'
         error stop 1

@@ -89,10 +89,7 @@ fn note_example_reads_values_notes_and_errors() -> Result<(), String> {
         "{text}"
     );
     assert!(text.contains("core status +0000000001"), "{text}");
-    assert!(
-        text.contains("reason must be in the stated closed range"),
-        "{text}"
-    );
+    assert!(text.contains("reason must be greater than 0"), "{text}");
     assert!(text.contains("near status +0000000000"), "{text}");
     assert!(
         text.contains("note kind 0000000001 input 0000000003"),

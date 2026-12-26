@@ -52,19 +52,19 @@ assert.ok(checked >= 60, `rows checked: ${checked}`);
 // Scenario: Plain JavaScript calls stay unchanged.
 for (const precision of ['f64', 'f32']) {
   const p = m[precision];
-  assert.equal(bits(p.saturationPressureRatio(293.15)), bits(p.call('saturation_pressure_ratio', [293.15])));
-  assert.equal(typeof p.saturationPressureRatio(293.15), 'number');
+  assert.equal(bits(p.kurzeAndersonAttenuation(2)), bits(p.call('kurze_anderson_attenuation', [2])));
+  assert.equal(typeof p.kurzeAndersonAttenuation(2), 'number');
   assert.equal(p.delanyBazleyImpedance(1000, 20000).re, p.call('delany_bazley_impedance', [1000, 20000]).re);
   assert.equal(typeof p.barrierPathDifference({ x: 0, y: 0 }, { x: 10, y: 0.5 }, { x: 30, y: 1.5 }), 'number');
 }
 
 // Scenario: JavaScript rejects invalid inputs.
 const rejects = (fn, pattern) => assert.throws(fn, (e) => e instanceof OutdoorSoundError && pattern.test(e.message), String(pattern));
-for (const bad of [-1, Infinity, NaN]) rejects(() => m.f64.saturationPressureRatio(rec(293.15, bad)), /stdDev/);
-rejects(() => m.f64.saturationPressureRatio({ constructor: { name: 'Uncertain' }, mean: 293, std: 1 }), /correlation/);
+for (const bad of [-1, Infinity, NaN]) rejects(() => m.f64.kurzeAndersonAttenuation(rec(2, bad)), /stdDev/);
+rejects(() => m.f64.kurzeAndersonAttenuation({ constructor: { name: 'Uncertain' }, mean: 2, std: 1 }), /correlation/);
 class Uncertain { constructor() { this.mean = 293; this.std = 1; } }
-rejects(() => m.f64.saturationPressureRatio(new Uncertain()), /correlation/);
-rejects(() => m.f64.saturationPressureRatio(rec(-5, 1)), /temperature/);
+rejects(() => m.f64.kurzeAndersonAttenuation(new Uncertain()), /correlation/);
+rejects(() => m.f64.molarConcentrationWaterVapour(50, rec(-5, 1), 101325), /temperature/);
 rejects(() => m.f64.receiverLevel(rec(90, 1), 3, [1, 2]), /no uncertainty form/);
 rejects(() => m.f64.divergenceBetween(rec(1, 0.1), rec(10, 1), { correlation: [[1, 0.5], [0.5, 2]] }), /correlation/);
 
@@ -72,11 +72,11 @@ rejects(() => m.f64.divergenceBetween(rec(1, 0.1), rec(10, 1), { correlation: [[
 const warned = [];
 const original = () => {};
 console.warn = (...a) => warned.push(a.join(' '));
-const near = m.f64.saturationPressureRatio(rec(1, 1));
+const near = m.f64.molarConcentrationWaterVapour(50, rec(1, 1), 101325);
 console.warn = original;
 assert.deepEqual([...near.warnings], ['near_limit: temperature']);
 assert.ok(warned.some((w) => w.includes('near_limit: temperature')), 'console.warn names the input');
-assert.ok(Number.isFinite(near.stdDev) && near.gradient.length === 1);
+assert.ok(Number.isFinite(near.stdDev) && near.gradient.length >= 1);
 
 // Scenario: Corners preserve whole gradients (kurze_anderson at N = 0 is a corner).
 {
@@ -99,6 +99,6 @@ assert.ok(Number.isFinite(near.stdDev) && near.gradient.length === 1);
 
 // Scenario: JavaScript reports jumps (an unavailable only output raises an error).
 rejects(() => m.f64.barrierPathDifference({ x: rec(0, 0.1), y: 0 }, { x: 0, y: 0 }, { x: 30, y: 1.5 }), /unavailable/);
-const lowLevel = m.f64.propagate('saturation_pressure_ratio', [293.15], [0.5]);
+const lowLevel = m.f64.propagate('kurze_anderson_attenuation', [2], [0.5]);
 assert.ok(lowLevel.stdDev > 0);
 console.log(`uncertain.mjs ok (${checked} reference rows)`);

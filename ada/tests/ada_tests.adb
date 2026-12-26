@@ -3,7 +3,6 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 
-with Ada.Characters.Handling;
 with Ada.Command_Line;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -264,7 +263,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
          package R is new Fixtures.Replays (Real, API);
          T   : constant Fixtures.Table :=
            Fixtures.Read ("tests/fixtures/" & Name);
-         Row : constant Fixtures.Row := T.Rows.First_Element;
+         Row : constant Fixtures.Row := T.Rows.Element (10);
          O   : constant Real :=
            Real (Fixtures.Number (Row.Element (T.Column ("o"))));
          procedure Near (Y, O : Real);
@@ -313,8 +312,8 @@ procedure Ada_Tests with SPARK_Mode => Off is
          procedure Double_Check is new Check (Long_Float, Double);
          F : Ada.Text_IO.File_Type;
       begin
-         Single_Check ("values_f32.tsv", 957);
-         Double_Check ("values.tsv", 958);
+         Single_Check ("values_f32.tsv", 728);
+         Double_Check ("values.tsv", 728);
          Assert
            (Fixtures.Split ("a" & ASCII.HT).Last_Element = "", "empty field");
          Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
@@ -345,177 +344,45 @@ procedure Ada_Tests with SPARK_Mode => Off is
          subtype Result is API.Result;
          package H is new Float_Helpers (Real);
          package R is new Fixtures.Replays (Real, API);
-         function S (T : Real) return Result
-         renames A.Saturation_Pressure_Ratio;
          function M (H, T, P : Real) return Result
          renames A.Molar_Concentration_Water_Vapour;
-         function O (H, P : Real) return Result
-         renames A.Relaxation_Frequency_Oxygen;
-         function N (H, T, P : Real) return Result
-         renames A.Relaxation_Frequency_Nitrogen;
-         function Alpha (F, T, H, P : Real) return Result
-         renames A.Attenuation_Coefficient;
-         function C (X : Long_Float) return Real renames H.From_F64;
-         T              : constant Fixtures.Table :=
+         T      : constant Fixtures.Table :=
            Fixtures.Read ("tests/fixtures/" & File);
-         type Operation is
-           (Saturation_Pressure_Ratio,
-            Molar_Concentration_Water_Vapour,
-            Relaxation_Frequency_Oxygen,
-            Relaxation_Frequency_Nitrogen,
-            Attenuation_Coefficient);
-         type Counts_Array is array (Operation) of Natural;
-         Counts, Errors : Counts_Array := [others => 0];
-         Want           : Counts_Array := [16, 47, 31, 41, 116];
-         function Evaluate
-           (Op : Operation; Args : Fixtures.Fields.Vector) return Result;
-         function Evaluate
-           (Op : Operation; Args : Fixtures.Fields.Vector) return Result
-         is
-            function V (I : Positive) return Real
-            is (Real (Fixtures.Number (Args.Element (I))));
-         begin
-            return
-              (case Op is
-                 when Saturation_Pressure_Ratio        => S (V (1)),
-                 when Molar_Concentration_Water_Vapour =>
-                   M (V (1), V (2), V (3)),
-                 when Relaxation_Frequency_Oxygen      => O (V (1), V (2)),
-                 when Relaxation_Frequency_Nitrogen    =>
-                   N (V (1), V (2), V (3)),
-                 when Attenuation_Coefficient          =>
-                   Alpha (V (1), V (2), V (3), V (4)));
-         end Evaluate;
-         procedure Near (Y, O : Real);
-         procedure Near (Y, O : Real) is
-         begin
-            Assert (abs (Y - O) <= 4.0 * H.Epsilon * abs O, "property bound");
-         end Near;
-         procedure Check_Errors;
-         procedure Check_Errors is
-            procedure Invalid (Got : Result; Name, Reason : String);
-            procedure Invalid (Got : Result; Name, Reason : String) is
-            begin
-               Assert
-                 (Got.Kind = Invalid_Input
-                  and then Got.Fault.Name = Name
-                  and then Got.Fault.Reason = Reason,
-                  "error: " & Name);
-            end Invalid;
-            Positive : constant String := "must be greater than 0";
-            Percent  : constant String := "must be in the stated closed range";
-            Overflow : constant Result :=
-              Alpha (Real'Last, 293.15, 50.0, 101_325.0);
-         begin
-            Invalid (S (0.0), "temperature", Positive);
-            Invalid (M (100.5, 0.0, 0.0), "relative_humidity", Percent);
-            Invalid
-              (O (-1.0, 0.0), "molar_concentration", "must be at least 0");
-            Invalid (Alpha (0.0, 0.0, -1.0, 0.0), "frequency", Positive);
-            Invalid
-              (Alpha (1000.0, 293.15, 50.0, H.Nan),
-               "pressure",
-               "must be finite");
-            Assert
-              (Overflow.Kind = No_Value
-               and then Overflow.Fault.Reason
-                        = "the result is not a finite value of the type",
-               "overflow value");
-         end Check_Errors;
-         procedure Branches;
-         procedure Branches is
-            function Dry (F : Real) return Real
-            is (Alpha (F, 293.15, 0.0, 101_325.0).Value);
-            --  Dry air at reference pressure switches at 9 Hz and 24 Hz.
-            Switches  : constant API.Real_Array := [9.0, 24.0];
-            Delta_F   : constant Real := 8.0 * H.Epsilon;
-            Far       : constant Real :=
-              (if Real'Machine_Mantissa = 24 then C (1.0E20) else C (1.0E157));
-            Classical : constant Real :=
-              C (8.686) * (Far * (Far * C (1.84E-11)));
-         begin
-            for F of Switches loop
-               declare
-                  Below : constant Real := Dry (F * (1.0 - Delta_F));
-                  At_F  : constant Real := Dry (F);
-                  Above : constant Real := Dry (F * (1.0 + Delta_F));
-               begin
-                  Assert
-                    (Below <= At_F
-                     and then At_F <= Above
-                     and then abs (Above - Below) <= 8.0 * Delta_F * At_F,
-                     "Debye switch continuity through public API");
-               end;
-            end loop;
-            Near (Dry (Far), Classical);
-         end Branches;
-         procedure Properties;
-         procedure Properties is
-            Last        : Real := 0.0;
-            Frequencies : constant API.Real_Array :=
-              [10.0, 63.0, 125.0, 500.0, 1000.0, 4000.0, 16_000.0, 1.0E5];
-            Humidities  : constant API.Real_Array := [0.0, 0.5, 2.3];
-            H1          : constant Real := M (20.0, 293.15, 101_325.0).Value;
-            F           : constant Real := 1.0E7;
-            Classical   : constant Real :=
-              C (8.686) * F * F * C (1.84E-11) * (101_325.0 / 90_000.0);
-         begin
-            for F of Frequencies loop
-               declare
-                  Y : constant Real :=
-                    Alpha (F, 283.15, 70.0, 101_325.0).Value;
-               begin
-                  Assert (Y > Last, "attenuation rises");
-                  Last := Y;
-               end;
-            end loop;
-            Assert
-              (abs (Alpha (F, 293.15, 50.0, 90_000.0).Value / Classical - 1.0)
-               < 1.0E-3,
-               "classical limit");
-            for Hum of Humidities loop
-               Near (O (Hum, 100_000.0).Value, 2.0 * O (Hum, 50_000.0).Value);
-               Near
-                 (N (Hum, 300.0, 100_000.0).Value,
-                  2.0 * N (Hum, 300.0, 50_000.0).Value);
-            end loop;
-            Near (O (0.0, 101_325.0).Value, 24.0);
-            Near
-              (N (0.0, 4.0 * API.Reference_Temperature, 101_325.0).Value, 4.5);
-            Near (M (80.0, 293.15, 101_325.0).Value, 4.0 * H1);
-            Near (M (20.0, 293.15, 50_662.5).Value, 2.0 * H1);
-            Assert (abs (S (273.16).Value - 0.00603) < 1.0E-5, "triple point");
-         end Properties;
+         Count  : Natural := 0;
+         Errors : Natural := 0;
+         H1     : constant Real := M (20.0, 293.15, 101_325.0).Value;
       begin
-         for Op in Operation loop
-            for Row of T.Rows loop
-               if Row.Element (T.Column ("function"))
-                 = Ada.Characters.Handling.To_Lower (Operation'Image (Op))
-               then
-                  declare
-                     Args : constant String := Row.Element (T.Column ("args"));
-                  begin
-                     Counts (Op) := Counts (Op) + 1;
-                     if Row.Element (T.Column ("error")) /= "-" then
-                        Errors (Op) := Errors (Op) + 1;
-                     end if;
-                     Assert
-                       (R.Matches
-                          (T, Row, Evaluate (Op, Fixtures.Split (Args, ';'))),
-                        File & ": " & Operation'Image (Op) & " " & Args);
-                  end;
-               end if;
-            end loop;
+         for Row of T.Rows loop
+            if Row.Element (T.Column ("function"))
+              = "molar_concentration_water_vapour"
+            then
+               declare
+                  Args : constant Fixtures.Fields.Vector :=
+                    Fixtures.Split (Row.Element (T.Column ("args")), ';');
+                  function V (I : Positive) return Real
+                  is (Real (Fixtures.Number (Args.Element (I))));
+               begin
+                  Count := Count + 1;
+                  if Row.Element (T.Column ("error")) /= "-" then
+                     Errors := Errors + 1;
+                  end if;
+                  Assert
+                    (R.Matches (T, Row, M (V (1), V (2), V (3))),
+                     File & ": molar concentration row");
+               end;
+            end if;
          end loop;
-         if Real'Machine_Mantissa = 24 then
-            Want (Attenuation_Coefficient) := 115;
-         end if;
-         Assert (Counts = Want, "row counts");
-         Assert (Errors = [4, 11, 7, 11, 15], "error counts");
-         Properties;
-         Check_Errors;
-         Branches;
-         return Long_Float (Alpha (2000.0, 288.15, 60.0, 101_325.0).Value);
+         Assert (Count = 47, "row counts");
+         Assert (Errors = 11, "error counts");
+         Assert
+           (M (100.5, 0.0, 0.0).Kind = Invalid_Input
+            and then M (100.5, 0.0, 0.0).Fault.Name = "relative_humidity",
+            "error: relative_humidity");
+         Assert
+           (abs (M (80.0, 293.15, 101_325.0).Value - 4.0 * H1)
+            <= 4.0 * H.Epsilon * abs (4.0 * H1),
+            "linear in humidity");
+         return Long_Float (H1);
       end Absorption_Sample;
       procedure Check_Absorption (Test : in out Fixture) is
          pragma Unreferenced (Test);
@@ -602,8 +469,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
                return B.Kurze_Anderson_Attenuation (V (1));
             elsif Name = "receiver_level" then
                return U.Receiver_Level (V (1), V (2), Slice (3, N));
-            elsif Name = "meteorological_correction" then
-               return U.Meteorological_Correction (V (1), V (2), V (3), V (4));
             elsif Name = "a_weighted_level" then
                return
                  U.A_Weighted_Level (Slice (1, N / 2), Slice (N / 2 + 1, N));
@@ -640,7 +505,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
                    | "barrier_attenuation"
                    | "kurze_anderson_attenuation"
                    | "receiver_level"
-                   | "meteorological_correction"
                    | "a_weighted_level"
                    | "ground_attenuation_alternative"
                    | "path_length_difference"
@@ -670,15 +534,15 @@ procedure Ada_Tests with SPARK_Mode => Off is
          pragma Unreferenced (Test);
          function Replay32 is new Barrier_Budget_Replay (Float, Single);
          function Replay64 is new Barrier_Budget_Replay (Long_Float, Double);
-         Rows64 : constant Natural := Replay64 ("values.tsv", 707);
-         Rows32 : constant Natural := Replay32 ("values_f32.tsv", 707);
+         Rows64 : constant Natural := Replay64 ("values.tsv", 681);
+         Rows32 : constant Natural := Replay32 ("values_f32.tsv", 681);
          package B is new Barrier (Long_Float, Double);
          package U is new Budget (Long_Float, Double);
          Empty  : constant Double.Real_Array (1 .. 0) := [];
          function Bad (Got : Double.Result; Name : String) return Boolean
          is (Got.Kind = Invalid_Input and then Got.Fault.Name = Name);
       begin
-         Assert (Rows32 > 0 and then Rows64 = 707, "rows replayed");
+         Assert (Rows32 > 0 and then Rows64 = 681, "rows replayed");
          Assert
            (Bad
               (B.Path_Difference ([1.0, 0.0], [0.0, 1.0], [1.0, 0.0]),
@@ -695,8 +559,6 @@ procedure Ada_Tests with SPARK_Mode => Off is
            (U.Receiver_Level (100.0, 3.0, [20.0, 5.0]).Value = 78.0
             and then U.Receiver_Level (1.0, 2.0, Empty).Value = 3.0
             and then B.Kurze_Anderson_Attenuation (0.0).Value = 5.0
-            and then U.Meteorological_Correction (3.0, 2.0, 3.0, 100.0).Value
-                     = 1.5
             and then B.Attenuation (-10.0, 1.0, 1.0, 1.0, 1.0).Kind = No_Value,
             "ported value tests");
       end Check_Barrier_Budget;
@@ -800,7 +662,7 @@ procedure Ada_Tests with SPARK_Mode => Off is
            & "Two_Ray_Excess_Attenuation Barrier_Path_Difference "
            & "Fresnel_Number Barrier_Attenuation Kurze_Anderson_Attenuation "
            & "Ray_Radius_Of_Curvature Ray_Height Shadow_Zone_Distance "
-           & "Receiver_Level Meteorological_Correction A_Weighted_Level "
+           & "Receiver_Level A_Weighted_Level "
            & "Ground_Attenuation_Alternative ";
          First : Positive := 1;
       begin

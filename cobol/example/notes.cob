@@ -64,12 +64,11 @@ PROCEDURE DIVISION.
     END-CALL.
     DISPLAY "bad std_dev status " call-status.
     PERFORM SHOW-ERROR.
-    *> 4. A core error: humidity above 100 percent.
-    MOVE 1000 TO v4(1). MOVE 293.15 TO v4(2). MOVE 150 TO v4(3).
-    MOVE 101325 TO v4(4).
-    MOVE 0 TO d4(1) d4(2) d4(3) d4(4).
-    CALL rm-attenuation-coefficient-u
-        USING BY REFERENCE values-4 devs-4 BY VALUE null-ptr
+    *> 4. A core error: the distance is not greater than 0.
+    MOVE 2 TO v3(1). MOVE 1 TO v3(2). MOVE -5 TO v3(3).
+    MOVE 0 TO d3(1) d3(2) d3(3).
+    CALL rm-specular-cos-angle-u
+        USING BY REFERENCE values-3 devs-3 BY VALUE null-ptr
               BY REFERENCE rm-uncertain BY REFERENCE grad-4
               BY REFERENCE rm-error-detail
         RETURNING call-status
@@ -77,9 +76,9 @@ PROCEDURE DIVISION.
     DISPLAY "core status " call-status.
     PERFORM SHOW-ERROR.
     *> 5. A valid point whose two-sigma interval leaves the range: near_limit.
-    MOVE 99 TO v4(3). MOVE 1 TO d4(3).
-    CALL rm-attenuation-coefficient-u
-        USING BY REFERENCE values-4 devs-4 BY VALUE null-ptr
+    MOVE 50 TO v3(3). MOVE 30 TO d3(3).
+    CALL rm-specular-cos-angle-u
+        USING BY REFERENCE values-3 devs-3 BY VALUE null-ptr
               BY REFERENCE rm-uncertain BY REFERENCE grad-4
               BY REFERENCE rm-error-detail
         RETURNING call-status

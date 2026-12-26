@@ -19,6 +19,13 @@ KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary",
 READ = {"direct", "via", "none"}
 
 
+def withdrawn_names() -> set[str]:
+    """Return the withdrawn function names of docs/withdrawn.txt (they have no fixture rows)."""
+    path = ROOT / "docs" / "withdrawn.txt"
+    return {line.split("\t", 1)[0] for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()}
+
+
 def keys_of(fixture_file: str) -> set[str] | None:
     """Return the function names of a fixture file, or None when it is missing."""
     path = ROOT / "tests" / "fixtures" / fixture_file
@@ -54,7 +61,9 @@ def check_fixture(where: str, fixture: str, listed: list[str], errors: list[str]
         return set()
     if parts[1] != "all" and parts[1] not in ks:
         errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
-    errors.extend(f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks)
+    gone = withdrawn_names()
+    errors.extend(f"{where}: {f} has no rows in {parts[0]}" for f in listed
+                  if f not in ks and f not in gone)
     return ks
 
 

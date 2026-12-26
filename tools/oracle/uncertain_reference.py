@@ -15,7 +15,7 @@ from mpmath import atan2, cos, diff, exp, hypot, log, mp, mpc, mpf, sin, sqrt, t
 Num = Any
 
 mp.dps = 50
-PR, T0, T01 = mpf(101325), mpf("293.15"), mpf("273.16")
+PR, T01 = mpf(101325), mpf("273.16")
 
 
 def psat(t: Num) -> Num:
@@ -26,36 +26,6 @@ def psat(t: Num) -> Num:
 def molar(rh: Num, t: Num, p: Num) -> Num:
     """Return the water vapour molar concentration."""
     return rh * psat(t) / (p / PR)
-
-
-def fro(h: Num, p: Num) -> Num:
-    """Return the oxygen relaxation frequency."""
-    return (p / PR) * (24 + mpf("4.04e4") * h * (mpf("0.02") + h) / (mpf("0.391") + h))
-
-
-def frn(h: Num, t: Num, p: Num) -> Num:
-    """Return the nitrogen relaxation frequency."""
-    tau = t / T0
-    return (p / PR) / sqrt(tau) * (9 + 280 * h * exp(-mpf("4.17") * (tau ** (-mpf(1) / 3) - 1)))
-
-
-def alpha(f: Num, t: Num, rh: Num, p: Num) -> Num:
-    """Return the atmospheric attenuation coefficient."""
-    h = molar(rh, t, p)
-    a, b = fro(h, p), frn(h, t, p)
-    tau = t / T0
-    return (
-        mpf("8.686")
-        * f**2
-        * (
-            mpf("1.84e-11") * (PR / p) * sqrt(tau)
-            + tau ** mpf("-2.5")
-            * (
-                mpf("0.01275") * exp(mpf("-2239.1") / t) / (a + f**2 / a)
-                + mpf("0.1068") * exp(mpf("-3352.0") / t) / (b + f**2 / b)
-            )
-        )
-    )
 
 
 def kurze(n: Num) -> Num:
@@ -131,26 +101,10 @@ FUNCS = {
         [[0, 0, 10, 0.45, 30, 1.5], [0, 0, 10, 0.55, 30, 1.5], [0.2, 0.1, 12, 0.9, 31, 1.2]],
         [[0.001] * 6] * 3,
     ),
-    "saturation_pressure_ratio": (psat, [[293.15], [263.15], [313.15]], [[0.5], [1.0], [2.0]]),
     "molar_concentration_water_vapour": (
         molar,
         [[50, 293.15, 101325], [10, 270, 90000], [95, 305, 105000]],
         [[2, 0.5, 300]] * 3,
-    ),
-    "relaxation_frequency_oxygen": (
-        fro,
-        [[1, 101325], [0.2, 95000], [3, 105000]],
-        [[0.1, 200]] * 3,
-    ),
-    "relaxation_frequency_nitrogen": (
-        frn,
-        [[1, 293.15, 101325], [0.2, 270, 95000], [3, 310, 105000]],
-        [[0.1, 0.5, 200]] * 3,
-    ),
-    "attenuation_coefficient": (
-        alpha,
-        [[4000, 283.15, 70, 101325], [125, 293.15, 20, 101325], [16000, 263.15, 90, 95000]],
-        [[20, 0.5, 2, 200]] * 3,
     ),
     "fresnel_number": (
         lambda pd, wl: 2 * pd / wl,
@@ -166,11 +120,6 @@ FUNCS = {
         kurze,
         [[1e-4], [0.3], [2.0], [30.0]],
         [[1e-5], [0.05], [0.1], [1.0]],
-    ),
-    "meteorological_correction": (
-        lambda c0, hs, hr, d: c0 * (1 - 10 * (hs + hr) / d),
-        [[2, 2, 1.5, 100], [3, 1, 1, 500]],
-        [[0.2, 0.1, 0.1, 1]] * 2,
     ),
     "ground_attenuation_alternative": (
         lambda h, d: 4.8 - (2 * h / d) * (17 + 300 / d),

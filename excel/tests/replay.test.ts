@@ -31,9 +31,9 @@ await test("every R line of a bound function replays with equal bits", async ():
   const module = await load(wasm);
   setEngine(module);
   const rows: ResultRow[] = await readResults(env("RICEMATH_OUTDOOR_SOUND_RESULTS"));
-  assert.equal(rows.length, 958, "f64 R line count");
-  assert.equal(await countFixtureRows("tests/fixtures/values.tsv"), 958);
-  assert.equal(await countFixtureRows("tests/fixtures/values_f32.tsv"), 957);
+  assert.equal(rows.length, 728, "f64 R line count");
+  assert.equal(await countFixtureRows("tests/fixtures/values.tsv"), 728);
+  assert.equal(await countFixtureRows("tests/fixtures/values_f32.tsv"), 728);
   let replayed = 0;
   let unbound = 0;
   const differences: string[] = [];

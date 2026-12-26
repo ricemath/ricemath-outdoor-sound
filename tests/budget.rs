@@ -4,17 +4,13 @@
 mod common;
 
 use ricemath_outdoor_sound::budget::{
-    a_weighted_level, ground_attenuation_alternative, meteorological_correction, receiver_level,
+    a_weighted_level, ground_attenuation_alternative, receiver_level,
 };
 use ricemath_outdoor_sound::{Error, Float};
 
 fn replay_all<T: Float>() {
     let r = common::replay::<T, _>("receiver_level", |_, a| receiver_level(a[0], a[1], &a[2..]));
     assert_eq!((r.rows, r.error_rows), (8, 3));
-    let r = common::replay::<T, _>("meteorological_correction", |_, a| {
-        meteorological_correction(a[0], a[1], a[2], a[3])
-    });
-    assert_eq!((r.rows, r.error_rows), (26, 8));
     let r = common::replay::<T, _>("a_weighted_level", |_, a| {
         let (l, c) = common::halves(a);
         a_weighted_level(l, c)
@@ -46,22 +42,6 @@ fn receiver_level_is_independent_of_attenuation_order() {
         103.0,
         0.0
     ));
-}
-
-#[test]
-fn meteorological_correction_is_continuous_and_tends_to_c0() {
-    let threshold = 10.0 * (2.0 + 3.0);
-    for d in [1.0, threshold] {
-        assert!(common::close(
-            meteorological_correction(3.0_f64, 2.0, 3.0, d).unwrap(),
-            0.0,
-            0.0,
-        ));
-    }
-    let above = meteorological_correction(3.0_f64, 2.0, 3.0, threshold + 1e-10).unwrap();
-    assert!((0.0..1e-10).contains(&above));
-    let far = meteorological_correction(3.0_f64, 2.0, 3.0, 1e16).unwrap();
-    assert!((far - 3.0).abs() < 1e-12);
 }
 
 #[test]
@@ -140,10 +120,6 @@ fn f32_agrees_with_f64() {
         (
             receiver_level(100.0_f32, 3.0, &[10.3, 5.7]).unwrap(),
             receiver_level(100.0_f64, 3.0, &[10.3, 5.7]).unwrap(),
-        ),
-        (
-            meteorological_correction(3.0_f32, 2.0, 3.0, 1000.0).unwrap(),
-            meteorological_correction(3.0_f64, 2.0, 3.0, 1000.0).unwrap(),
         ),
         (
             a_weighted_level(&[60.0_f32, 65.0, 70.0], &[-10.0, -3.0, 0.0]).unwrap(),

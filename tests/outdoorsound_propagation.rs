@@ -2,13 +2,11 @@
 //! exports wrap: nominal bits, the full correlated gradient formula, errors, `near_limit`, corners
 //! and jumps at nearby seams, selective unavailability.
 
-use ricemath_outdoor_sound::absorption::attenuation_coefficient_propagate;
 use ricemath_outdoor_sound::barrier::{
     barrier_path_difference_propagate, kurze_anderson_attenuation_propagate,
 };
 use ricemath_outdoor_sound::budget::{
     ground_attenuation_alternative, ground_attenuation_alternative_propagate,
-    meteorological_correction_propagate,
 };
 use ricemath_outdoor_sound::spreading::{
     divergence_between, divergence_between_propagate, line_source_level_propagate,
@@ -58,41 +56,6 @@ fn reject_invalid_propagation_inputs() {
     }
     let r = line_source_level_propagate(&[100.0, -5.0], &[0.5, 0.1], None);
     assert!(matches!(r, Err(UncertainError::Plain(_))));
-}
-
-#[test]
-fn warn_at_input_limits() {
-    // relative_humidity 99.5 with std_dev 1 reaches 100 within two std_dev.
-    let p = attenuation_coefficient_propagate(
-        &[1000.0, 293.15, 99.5, 101_325.0],
-        &[0.0, 0.0, 1.0, 0.0],
-        None,
-    )
-    .unwrap();
-    let w = p.output.warning.unwrap();
-    assert_eq!(w.kind, WarningKind::NearLimit);
-    assert_eq!(w.input, "relative_humidity");
-    assert!(p.output.std_dev > 0.0);
-}
-
-#[test]
-fn compare_complete_gradients_at_nearby_seams() {
-    // distance = 10 (hs + hr) = 35: linked heights change the band and the result.
-    let v: [f64; 4] = [2.0, 2.0, 1.5, 35.0];
-    let s: [f64; 4] = [0.0, 0.1, 0.1, 1.0];
-    let a = meteorological_correction_propagate(&v, &s, None).unwrap();
-    let corr: [[f64; 4]; 4] = [
-        [1.0, 0.0, 0.0, 0.0],
-        [0.0, 1.0, 0.8, 0.0],
-        [0.0, 0.8, 1.0, 0.0],
-        [0.0, 0.0, 0.0, 1.0],
-    ];
-    let b = meteorological_correction_propagate(&v, &s, Some(&corr)).unwrap();
-    assert!(a.output.warning.is_some() && b.output.warning.is_some());
-    assert!(b.gradient.iter().any(|g| g.abs() > 0.0));
-    // Far from the seam the left side is an exact zero slope.
-    let far = meteorological_correction_propagate(&[2.0_f64, 2.0, 1.5, 5.0], &s, None).unwrap();
-    assert!(far.gradient.iter().all(|g| g.abs() == 0.0) && far.output.warning.is_none());
 }
 
 #[test]

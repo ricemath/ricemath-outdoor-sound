@@ -7,9 +7,8 @@ mod common;
 use common::{Table, num};
 use ricemath_outdoor_sound::Float;
 
-const PLAN: [&str; 25] = [
+const PLAN: [&str; 20] = [
     "a_weighted_level",
-    "attenuation_coefficient",
     "barrier_attenuation",
     "barrier_path_difference",
     "delany_bazley_impedance",
@@ -19,7 +18,6 @@ const PLAN: [&str; 25] = [
     "ground_attenuation_alternative",
     "kurze_anderson_attenuation",
     "line_source_level",
-    "meteorological_correction",
     "molar_concentration_water_vapour",
     "path_length_difference",
     "plane_wave_reflection_coefficient",
@@ -27,9 +25,6 @@ const PLAN: [&str; 25] = [
     "ray_height",
     "ray_radius_of_curvature",
     "receiver_level",
-    "relaxation_frequency_nitrogen",
-    "relaxation_frequency_oxygen",
-    "saturation_pressure_ratio",
     "shadow_zone_distance",
     "specular_cos_angle",
     "two_ray_excess_attenuation",
@@ -95,8 +90,6 @@ fn has_value(t: &Table, function: &str, want: &[f64]) -> bool {
 fn the_hard_cases_have_rows() {
     for t in [Table::read::<f64>(), Table::read::<f32>()] {
         let n = &t.name;
-        let f = [1e20, 293.15, 50.0, 101_325.0];
-        assert!(has_value(&t, "attenuation_coefficient", &f), "{n}");
         assert!(
             has_value(&t, "point_source_level", &[0.0, 1.0, 1e30]),
             "{n}"

@@ -4,12 +4,8 @@ const README: &str = include_str!("../README.md");
 
 /// Text that tells about the work on the repository, not about the library.
 /// The sound functions of the crate root. Each one needs a README section.
-const FUNCTIONS: [&str; 25] = [
-    "saturation_pressure_ratio",
+const FUNCTIONS: [&str; 20] = [
     "molar_concentration_water_vapour",
-    "relaxation_frequency_oxygen",
-    "relaxation_frequency_nitrogen",
-    "attenuation_coefficient",
     "point_source_level",
     "divergence_between",
     "line_source_level",
@@ -27,7 +23,6 @@ const FUNCTIONS: [&str; 25] = [
     "ray_height",
     "shadow_zone_distance",
     "receiver_level",
-    "meteorological_correction",
     "a_weighted_level",
     "ground_attenuation_alternative",
 ];

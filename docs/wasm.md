@@ -107,7 +107,7 @@ import { readFileSync } from 'node:fs';
 import { load } from './wasm/js/outdoor-sound.js';
 
 const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
-console.log(m.f64.saturationPressureRatio(293.15));
+console.log(m.f64.molarConcentrationWaterVapour(50, 293.15, 101.325));
 console.log(m.f64.delanyBazleyImpedance(1000, 20000));
 ```
 
@@ -144,7 +144,7 @@ or the fixture's error kind and argument name before emitting each record.
 Records have eight tab-separated columns: `R`, precision, function number, case
 (one-based row number and variant), argument bits, result bits, full C status, and detail field.
 Bit lists use semicolons and 16 lowercase hex digits per widened f64; empty lists and
-fields use `-`. The last line is `END 1915`.
+fields use `-`. The last line is `END 1456`.
 
 `wasm/tests/replay.mjs` rejects module imports, replays every record through `load` and
 `call`, and compares all result bits (including NaNs), status codes and detail fields.
@@ -201,10 +201,9 @@ A failed call throws `OutdoorSoundError` with `status`, `code`, `input` and `rea
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-saturationPressureRatio(293.15) = 0.023060749597593348
-attenuationCoefficient(1000, 293.15, 50, 101.325) = 0.16390142010219336
+molarConcentrationWaterVapour(50, 293.15, 101.325) = 1153.0374798796674
 kurzeAndersonAttenuation(1) = 13.097309072841162
 pointSourceLevel(100, 1, 10) = 69.00790135977904
 delanyBazleyImpedance(1000, 20000) = 1.482901267442605 -0.6843824406559281
-error status=257 code=invalid_input input=temperature reason=must be greater than 0
+error status=2 code=no_value input= reason=withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```

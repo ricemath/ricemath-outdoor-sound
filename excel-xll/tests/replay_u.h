@@ -197,7 +197,7 @@ static int u_reference_run(HMODULE lib, const char *path)
     }
     (void)fclose(file);
     (void)printf("uncertain reference: %lu rows agree with the table, %d failures\n", checked, failures);
-    return failures + (checked == 74ul ? 0 : 1);
+    return failures + (checked == 60ul ? 0 : 1);
 }
 
 static int u_is_num(const XLOPER12 *cell) { return cell != NULL && cell->xltype == xltypeNum; }
@@ -240,15 +240,14 @@ static int u_exact_check(HMODULE lib, const urow_t *row)
     return failures;
 }
 
-/* near_limit: 1 K with 0.6 K leaves the range; bad std_dev and bad value are #NUM!. */
+/* Withdrawn function: every call, also a bad std_dev or a bad value, gives #NUM!. */
 static int u_limit_check(HMODULE lib, const urow_t *row)
 {
     double v1[1] = {1.0};
     double s1[1] = {0.6};
     FARPROC proc = GetProcAddress(lib, row->proc);
     const XLOPER12 *res = proc == NULL ? NULL : row->call(proc, v1, s1);
-    int failures = u_expect(u_is_num(u_cell(res, 0u, 0u)), "near_limit call gave no value", row->excel);
-    failures += u_expect(u_is_str(u_cell(res, 0u, 2u), 0), "near_limit call gave no note", row->excel);
+    int failures = u_expect(u_is_num_error(res), "withdrawn call is not #NUM!", row->excel);
     s1[0] = -1.0;
     v1[0] = 293.15;
     res = proc == NULL ? NULL : row->call(proc, v1, s1);

@@ -32,39 +32,38 @@ input, in the order of the plain call.
 Plain:
 
 ```rust
-use ricemath_outdoor_sound::absorption::attenuation_coefficient;
+use ricemath_outdoor_sound::absorption::molar_concentration_water_vapour;
 
 fn main() {
-    let alpha = attenuation_coefficient(1000.0_f64, 293.15, 50.0, 101_325.0).unwrap();
-    println!("{alpha:.5} dB/m");
+    let alpha = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();
+    println!("{alpha:.5}");
 }
 ```
 
 ```text
-0.00466 dB/m
+1.15304
 ```
 
 Uncertain (the temperature is known to 0.5 K and the humidity to 2 percent):
 
 ```rust
-use ricemath_outdoor_sound::absorption::attenuation_coefficient_u;
+use ricemath_outdoor_sound::absorption::molar_concentration_water_vapour_u;
 use ricemath_outdoor_sound::uncertain::Measured;
 
 fn main() {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let alpha = attenuation_coefficient_u(
-        m(1000.0_f64, 0.0),
+    let alpha = molar_concentration_water_vapour_u(
+        m(50.0_f64, 2.0),
         m(293.15, 0.5),
-        m(50.0, 2.0),
         m(101_325.0, 0.0),
     )
     .unwrap();
-    println!("{:.5} +/- {:.5} dB/m", alpha.value, alpha.std_dev);
+    println!("{:.5} +/- {:.5}", alpha.value, alpha.std_dev);
 }
 ```
 
 ```text
-0.00466 +/- 0.00008 dB/m
+1.15304 +/- 0.05832
 ```
 
 ### Java
@@ -119,15 +118,14 @@ You get the full result and a warning that names the input. It is not a failure.
 value is outside its range is an error, as in the plain call.
 
 ```rust
-use ricemath_outdoor_sound::absorption::attenuation_coefficient_u;
+use ricemath_outdoor_sound::absorption::molar_concentration_water_vapour_u;
 use ricemath_outdoor_sound::uncertain::Measured;
 
 fn main() {
     let m = |value, std_dev| Measured::new(value, std_dev).unwrap();
-    let alpha = attenuation_coefficient_u(
-        m(1000.0_f64, 0.0),
+    let alpha = molar_concentration_water_vapour_u(
+        m(99.0_f64, 2.0),
         m(293.15, 0.0),
-        m(99.0, 2.0),
         m(101_325.0, 0.0),
     )
     .unwrap();

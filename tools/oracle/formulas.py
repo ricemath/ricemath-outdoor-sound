@@ -34,7 +34,6 @@ def no_value(reason: str) -> NoValueError:
 # ---- constants of ISO 9613-1 (the equations; mpmath values) ----------------------------------
 
 P_REF = mp.mpf(101325)
-T_REF = mp.mpf("293.15")
 T_TRIPLE = mp.mpf("273.16")
 HIGH = 150
 
@@ -81,56 +80,6 @@ def molar_o(rh: mp.mpf, t: mp.mpf, pa: mp.mpf) -> mp.mpf:
 def molar_s(rh: mp.mpf, t: mp.mpf, pa: mp.mpf) -> mp.mpf:
     """Return h = (hr / 100) psat / pa times 100 (route S)."""
     return 100 * ((rh / 100) * (saturation_s(t) * P_REF)) / pa
-
-
-def oxygen_o(h: mp.mpf, pa: mp.mpf) -> mp.mpf:
-    """Return frO = (pa / pr) (24 + 4.04e4 h (0.02 + h) / (0.391 + h)) (route O)."""
-    return (pa / P_REF) * (24 + mp.mpf("4.04e4") * h * (mp.mpf("0.02") + h)
-                           / (mp.mpf("0.391") + h))
-
-
-def oxygen_s(h: mp.mpf, pa: mp.mpf) -> mp.mpf:
-    """Return frO with the quotient written as h (1 - 0.371 / (0.391 + h)) (route S)."""
-    q = h * (1 - mp.mpf("0.371") / (mp.mpf("0.391") + h))
-    return pa * (24 + mp.mpf(40400) * q) / P_REF
-
-
-def nitrogen_o(h: mp.mpf, t: mp.mpf, pa: mp.mpf) -> mp.mpf:
-    """Return frN = (pa/pr) tau^(-1/2) (9 + 280 h exp(-4.170 (tau^(-1/3) - 1))) (route O)."""
-    tau = t / T_REF
-    inner = 9 + 280 * h * mp.exp(mp.mpf("-4.170") * (mp.power(tau, -mp.mpf(1) / 3) - 1))
-    return (pa / P_REF) * mp.power(tau, -mp.mpf(1) / 2) * inner
-
-
-def nitrogen_s(h: mp.mpf, t: mp.mpf, pa: mp.mpf) -> mp.mpf:
-    """Return frN with the powers as exponentials of logarithms (route S)."""
-    lt = mp.ln(t) - mp.ln(T_REF)
-    inner = 9 + 280 * h * mp.exp(mp.mpf("4.17") - mp.mpf("4.17") * mp.exp(-lt / 3))
-    return pa * inner * mp.exp(-lt / 2) / P_REF
-
-
-def attenuation_o(f: mp.mpf, t: mp.mpf, rh: mp.mpf, pa: mp.mpf) -> mp.mpf:
-    """Return alpha in dB/m by the textbook form of ISO 9613-1 (route O)."""
-    h = molar_o(rh, t, pa)
-    fro, frn = oxygen_o(h, pa), nitrogen_o(h, t, pa)
-    tau = t / T_REF
-    xo = mp.mpf("0.01275") * mp.exp(mp.mpf("-2239.1") / t)
-    xn = mp.mpf("0.1068") * mp.exp(mp.mpf("-3352.0") / t)
-    classical = mp.mpf("1.84e-11") * (P_REF / pa) * mp.sqrt(tau)
-    relax = mp.power(tau, -mp.mpf(5) / 2) * (xo / (fro + f * f / fro) + xn / (frn + f * f / frn))
-    return mp.mpf("8.686") * f * f * (classical + relax)
-
-
-def attenuation_s(f: mp.mpf, t: mp.mpf, rh: mp.mpf, pa: mp.mpf) -> mp.mpf:
-    """Return alpha as the sum of three terms, each a product of f^2 and a Debye form (route S)."""
-    h = molar_s(rh, t, pa)
-    fro, frn = oxygen_s(h, pa), nitrogen_s(h, t, pa)
-    tau5 = mp.exp(-mp.mpf(5) / 2 * (mp.ln(t) - mp.ln(T_REF)))
-    terms = [mp.mpf("1.84e-11") * P_REF * mp.sqrt(t / T_REF) / pa * f**2]
-    for x, fr in [(mp.mpf("0.01275") * mp.exp(-mp.mpf("2239.1") / t), fro),
-                  (mp.mpf("0.1068") * mp.exp(-mp.mpf(3352) / t), frn)]:
-        terms.append(tau5 * x * fr * f**2 / (fr**2 + f**2))
-    return mp.mpf("8.686") * mp.fsum(terms)
 
 
 # ---- spreading -------------------------------------------------------------------------------
@@ -402,18 +351,6 @@ def receiver_s(a: list[mp.mpf]) -> mp.mpf:
     return acc + a[1] + a[0]
 
 
-def cmet_o(c0: mp.mpf, hs: mp.mpf, hr: mp.mpf, dp: mp.mpf) -> mp.mpf:
-    """Return 0 for dp <= 10 (hs + hr), else C0 (1 - 10 (hs + hr) / dp) (route O)."""
-    if dp <= 10 * (hs + hr):
-        return mp.mpf(0)
-    return c0 * (1 - 10 * (hs + hr) / dp)
-
-
-def cmet_s(c0: mp.mpf, hs: mp.mpf, hr: mp.mpf, dp: mp.mpf) -> mp.mpf:
-    """Return max(0, C0 (dp - 10 (hs + hr)) / dp) (route S)."""
-    return max(mp.mpf(0), c0 * (dp - 10 * hs - 10 * hr) / dp)
-
-
 def a_weighted_o(a: list[mp.mpf]) -> mp.mpf:
     """Return 10 log10(sum of 10^((L + A) / 10)) (route O)."""
     n = len(a) // 2
@@ -465,20 +402,10 @@ def x_value(fname: str, variant: str, args: list[float]) -> float | None:
 def _iso(fname: str) -> Callable[[str, list[float]], float | None]:
     def run(_variant: str, a: list[float]) -> float | None:
         iso = package("acoustics.standards.iso_9613_1_1993")
-        if fname == "saturation_pressure_ratio":
-            return float(iso.saturation_pressure(a[0])) / 101.325
         if fname == "molar_concentration_water_vapour":
             ps = iso.saturation_pressure(a[1])
             return float(iso.molar_concentration_water_vapour(a[0], ps, a[2] / 1000))
-        if fname == "relaxation_frequency_oxygen":
-            return float(iso.relaxation_frequency_oxygen(a[1] / 1000, a[0]))
-        if fname == "relaxation_frequency_nitrogen":
-            return float(iso.relaxation_frequency_nitrogen(a[2] / 1000, a[1], a[0]))
-        f, t, rh, pk = a[0], a[1], a[2], a[3] / 1000
-        h = iso.molar_concentration_water_vapour(rh, iso.saturation_pressure(t), pk)
-        fo = iso.relaxation_frequency_oxygen(pk, h)
-        fn = iso.relaxation_frequency_nitrogen(pk, t, h)
-        return float(iso.attenuation_coefficient(pk, t, 101.325, 293.15, fn, fo, f))
+        raise ValueError(fname)
 
     return run
 
@@ -539,11 +466,6 @@ def _np_shadow(_v: str, v: np.ndarray) -> np.floating:
     return np.sqrt(hs * (2 * hh - hs)) + np.sqrt(hr * (2 * hh - hr))
 
 
-def _np_cmet(_v: str, v: np.ndarray) -> np.floating:
-    c0, hs, hr, dp = v
-    return np.float64(0) if dp <= 10 * (hs + hr) else c0 * (1 - 10 * (hs + hr) / dp)
-
-
 NUMPY_FORMS: dict[str, Callable[[str, np.ndarray], np.floating]] = {
     "point_source_level": lambda _w, v: v[0] + 10 * np.log10(v[1] / (4 * np.pi * v[2] ** 2)),
     "divergence_between": lambda _w, v: 20 * np.log10(v[1] / v[0]),
@@ -562,7 +484,6 @@ NUMPY_FORMS: dict[str, Callable[[str, np.ndarray], np.floating]] = {
     "ray_height": _np_height,
     "shadow_zone_distance": _np_shadow,
     "receiver_level": lambda _w, v: v[0] + v[1] - np.sum(v[2:]),
-    "meteorological_correction": _np_cmet,
     "a_weighted_level": _np_a_weighted,
     "ground_attenuation_alternative": lambda _w, v: max(
         0.0, 4.8 - (2 * v[0] / v[1]) * (17 + 300 / v[1])),
@@ -579,9 +500,7 @@ def _x_numpy(fname: str) -> Callable[[str, list[float]], float | None]:
     return run
 
 
-ISO_FUNCTIONS = ["saturation_pressure_ratio", "molar_concentration_water_vapour",
-                 "relaxation_frequency_oxygen", "relaxation_frequency_nitrogen",
-                 "attenuation_coefficient"]
+ISO_FUNCTIONS = ["molar_concentration_water_vapour"]
 
 ROUTE_X: dict[str, Callable[[str, list[float]], float | None]] = {
     **{name: _x_numpy(name) for name in NUMPY_FORMS},

@@ -26,8 +26,8 @@ internal static class UncertainTests
     // Plain calls with double and float arguments compile without a cast: no overload is ambiguous.
     private static void PlainCalls()
     {
-        double a = OutdoorSound.SaturationPressureRatio(293.15);
-        float b = OutdoorSound.SaturationPressureRatio(293.15f);
+        double a = OutdoorSound.FresnelNumber(0.5, 0.25);
+        float b = OutdoorSound.FresnelNumber(0.5f, 0.25f);
         double c = OutdoorSound.PointSourceLevel(100.0, 1.0, 50.0);
         float d = OutdoorSound.PointSourceLevel(100f, 1f, 50f);
         Complex z = OutdoorSound.DelanyBazleyImpedance(1000.0, 20000.0);
@@ -70,19 +70,17 @@ internal static class UncertainTests
             rows++;
         }
 
-        Program.Check(rows >= 70, "replayed rows " + rows);
+        Program.Check(rows >= 60, "replayed rows " + rows);
         Console.WriteLine($"replay uncertain_reference.tsv: {rows} rows");
     }
 
     private static void Bits()
     {
-        double plain = OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 50.0, 101325.0);
-        var r = OutdoorSound.AttenuationCoefficient(new Measured(1000.0, 1.0), new Measured(293.15, 0.5),
-            new Measured(50.0, 2.0), new Measured(101325.0, 100.0));
+        double plain = OutdoorSound.FresnelNumber(0.5, 0.25);
+        var r = OutdoorSound.FresnelNumber(new Measured(0.5, 0.01), new Measured(0.25, 0.005));
         Program.Check(BitConverter.DoubleToInt64Bits(r.Value) == BitConverter.DoubleToInt64Bits(plain), "value bits");
-        Program.Check(r.StdDev > 0 && r.Gradient.Count == 4 && r.Warnings.Count == 0, "std_dev and gradient");
-        var x = OutdoorSound.AttenuationCoefficient(Measured.Exact(1000.0), Measured.Exact(293.15),
-            Measured.Exact(50.0), Measured.Exact(101325.0));
+        Program.Check(r.StdDev > 0 && r.Gradient.Count == 2 && r.Warnings.Count == 0, "std_dev and gradient");
+        var x = OutdoorSound.FresnelNumber(Measured.Exact(0.5), Measured.Exact(0.25));
         Program.Check(x.StdDev == 0 && x.Value == plain, "exact inputs give std_dev 0");
         var pair = OutdoorSound.DelanyBazleyImpedance(new Measured(1000.0, 10.0), new Measured(20000.0, 100.0));
         Complex z = OutdoorSound.DelanyBazleyImpedance(1000.0, 20000.0);
@@ -91,23 +89,19 @@ internal static class UncertainTests
 
     private static void Warnings()
     {
-        var r = OutdoorSound.AttenuationCoefficient(new Measured(1000.0, 1.0), new Measured(293.15, 0.5),
-            new Measured(99.9, 0.1), new Measured(101325.0, 100.0));
-        string text = r.ToString();
-        Program.Check(r.Warnings.Count > 0 && r.Warnings[0].Contains("near_limit") && r.Warnings[0].Contains("relative_humidity"),
-            "near_limit warning names the input: " + text);
-        Program.Check(text.Contains("near_limit", StringComparison.Ordinal) && double.IsFinite(r.Value), "ToString shows it");
+        // The withdrawn function refuses every call, also the uncertain form.
+        Program.Assert<OutdoorSoundException>(() => OutdoorSound.AttenuationCoefficient(new Measured(1000.0, 1.0),
+            new Measured(293.15, 0.5), new Measured(99.9, 0.1), new Measured(101325.0, 100.0)));
     }
 
     // The program of the README section, run here; its output must equal the page.
     private static string ReadmeProgram()
     {
         var writer = new StringWriter(CultureInfo.InvariantCulture);
-        double plain = OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 99.0, 101325.0);
-        writer.WriteLine($"Plain: {plain:F6} dB per metre");
-        var result = OutdoorSound.AttenuationCoefficient(Measured.Exact(1000.0), Measured.Exact(293.15),
-            new Measured(99.0, 2.0), Measured.Exact(101325.0));
-        writer.WriteLine($"Uncertain: {result.Value:F6} +/- {result.StdDev:F6} dB per metre");
+        double plain = OutdoorSound.FresnelNumber(0.5, 0.25);
+        writer.WriteLine($"Plain: {plain:F6}");
+        var result = OutdoorSound.FresnelNumber(new Measured(0.5, 0.01), Measured.Exact(0.25));
+        writer.WriteLine($"Uncertain: {result.Value:F6} +/- {result.StdDev:F6}");
         foreach (string warning in result.Warnings)
         {
             writer.WriteLine(warning);

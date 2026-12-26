@@ -250,8 +250,8 @@ fn common_helpers_are_used() {
     assert!(close(part("im", Complex::new(1.0_f64, 2.0)), 2.0, 0.0));
     assert!(close(part("re", Complex::new(1.0_f32, 2.0)), 1.0, 0.0));
     finish("none", &[]);
-    let r = replay::<f64, _>("saturation_pressure_ratio", |_, a| {
-        ricemath_outdoor_sound::saturation_pressure_ratio(a[0])
+    let r = replay::<f64, _>("molar_concentration_water_vapour", |_, a| {
+        ricemath_outdoor_sound::molar_concentration_water_vapour(a[0], a[1], a[2])
     });
     assert!(r.rows > 0);
     assert_eq!(Report::default().rows, 0);

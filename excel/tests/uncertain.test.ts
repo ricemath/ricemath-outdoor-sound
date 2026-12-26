@@ -57,7 +57,7 @@ await test("every row of the reference table agrees with the _U function", async
     assert.ok(same(row[0] ?? Number.NaN, value ?? Number.NaN), `${label}: value bits differ`);
     checked += 1;
   }
-  assert.equal(checked, 74);
+  assert.equal(checked, 60);
 });
 
 await test("an empty standard deviation cell counts as 0 and an exact input gives std_dev 0", (): void => {
@@ -77,7 +77,7 @@ await test("a result with two outputs has two rows", (): void => {
 });
 
 await test("near_limit gives the full result and a note that names the input", (): void => {
-  const rows = uncertain.saturationPressureRatioU(1, 0.6);
+  const rows = uncertain.molarConcentrationWaterVapourU(50, 1, 101325, 2, 0.6, 300);
   const row = rows[0] ?? [];
   assert.equal(typeof row[0], "number");
   assert.match(String(row[2]), /near_limit: temperature/);
@@ -85,11 +85,14 @@ await test("near_limit gives the full result and a note that names the input", (
 
 await test("a bad standard deviation is an error that names std_dev", (): void => {
   for (const bad of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
-    assert.throws(() => uncertain.saturationPressureRatioU(293.15, bad), /std_dev/);
+    assert.throws(
+      () => uncertain.molarConcentrationWaterVapourU(50, 293.15, 101325, 2, bad, 300),
+      /std_dev/,
+    );
   }
 });
 
 await test("a nominal value outside the range is an error as in the plain call", (): void => {
-  assert.throws(() => uncertain.saturationPressureRatioU(-5, 1), /#NUM!/);
-  assert.throws(() => functions.saturationPressureRatio(-5), /#NUM!/);
+  assert.throws(() => uncertain.molarConcentrationWaterVapourU(50, -5, 101325, 2, 1, 300), /#NUM!/);
+  assert.throws(() => functions.molarConcentrationWaterVapour(50, -5, 101325), /#NUM!/);
 });

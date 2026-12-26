@@ -166,19 +166,9 @@ POS, NONNEG, FIN = positive, non_negative, finite
 def build_specs() -> dict[str, Spec]:
     """Return the specs of every function of the plan, in the order of the modules."""
     sp: dict[str, Spec] = {
-        "saturation_pressure_ratio": Spec(_one(F.saturation_o), _one(F.saturation_s),
-                                          rules(("temperature", POS))),
         "molar_concentration_water_vapour": Spec(
             _one(F.molar_o), _one(F.molar_s),
             rules(("relative_humidity", percent), ("temperature", POS), ("pressure", POS))),
-        "relaxation_frequency_oxygen": Spec(_one(F.oxygen_o), _one(F.oxygen_s), rules(
-            ("molar_concentration", NONNEG), ("pressure", POS))),
-        "relaxation_frequency_nitrogen": Spec(_one(F.nitrogen_o), _one(F.nitrogen_s), rules(
-            ("molar_concentration", NONNEG), ("temperature", POS), ("pressure", POS))),
-        "attenuation_coefficient": Spec(
-            _one(F.attenuation_o), _one(F.attenuation_s),
-            rules(("frequency", POS), ("temperature", POS), ("relative_humidity", percent),
-                  ("pressure", POS))),
         "point_source_level": Spec(_one(F.point_o), _one(F.point_s), rules(
             ("sound_power_level", FIN), ("directivity_factor", POS), ("distance", POS))),
         "divergence_between": Spec(_one(F.divergence_o), _one(F.divergence_s), rules(
@@ -215,9 +205,6 @@ def build_specs() -> dict[str, Spec]:
         ("source_height", NONNEG), ("receiver_height", NONNEG), ("sound_speed", POS),
         ("gradient", FIN)))
     sp["receiver_level"] = Spec(_all(F.receiver_o), _all(F.receiver_s), _check_receiver)
-    sp["meteorological_correction"] = Spec(_one(F.cmet_o), _one(F.cmet_s), rules(
-        ("c0", NONNEG), ("source_height", NONNEG), ("receiver_height", NONNEG),
-        ("distance", POS)))
     sp["a_weighted_level"] = Spec(_all(F.a_weighted_o), _all(F.a_weighted_s), _check_a_weighted)
     sp["ground_attenuation_alternative"] = Spec(_one(F.ground_alt_o), _one(F.ground_alt_s),
                                                 rules(("mean_height", NONNEG), ("distance", POS)))
@@ -230,13 +217,6 @@ BAD_POS = [0.0, -1.0, NAN, INF]
 BAD_NONNEG = [-1.0, NAN, INF]
 BAD_FIN = [NAN, INF]
 BAD_PERCENT = [-1.0, 101.0, NAN]
-TEMPS = [1.0, 100.0, 200.0, 233.15, 253.15, 273.15, 273.16, 293.15, 313.15, 323.15, 373.15,
-         500.0, 1000.0]
-AIR = [(293.15, 50.0, 101325.0), (283.15, 80.0, 101325.0), (253.15, 20.0, 101325.0),
-       (313.15, 10.0, 101325.0), (293.15, 0.0, 101325.0), (293.15, 100.0, 50000.0),
-       (323.15, 100.0, 200000.0)]
-FREQS = [1e-3, 10.0, 50.0, 63.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 12500.0,
-         1e5, 1e7]
 GEOM = [(1.5, 1.5, 10.0), (1.5, 1.5, 1e4), (1e-3, 2.0, 1e8), (5.0, 1.2, 50.0), (0.0, 4.0, 100.0),
         (10.0, 10.0, 1e-3), (2.0, 0.5, 0.5)]
 RAY_GEOM = [(1.5, 1.5, 10.0), (1.5, 1.5, 1e4), (5.0, 1.2, 50.0), (0.5, 2.0, 200.0),
@@ -265,25 +245,11 @@ def _plain(rows: list[Args]) -> list[tuple[str, Args]]:
 
 def absorption_rows() -> dict[str, list[tuple[str, Args]]]:
     """Return the rows of the absorption module."""
-    r = {"saturation_pressure_ratio": _plain([[t] for t in [*TEMPS, *BAD_POS]])}
+    r: dict[str, list[tuple[str, Args]]] = {}
     mol = [[rh, t, p] for rh in [0.0, 10.0, 50.0, 100.0] for t in [253.15, 293.15, 323.15]
            for p in [5e4, 101325.0, 2e5]]
     mol += _bad([50.0, 293.15, 101325.0], {0: BAD_PERCENT, 1: BAD_POS, 2: BAD_POS})
     r["molar_concentration_water_vapour"] = _plain(mol)
-    ox = [[h, p] for h in [0.0, 1e-6, 0.01, 0.391, 1.0, 2.3, 5.0, 100.0]
-          for p in [5e4, 101325.0, 2e5]]
-    r["relaxation_frequency_oxygen"] = _plain(ox + _bad([1.0, 101325.0],
-                                                        {0: BAD_NONNEG, 1: BAD_POS}))
-    ni = [[h, t, p] for h in [0.0, 0.01, 1.0, 2.3, 5.0] for t in [233.15, 293.15, 323.15]
-          for p in [101325.0, 5e4]]
-    ni += _bad([1.0, 293.15, 101325.0], {0: BAD_NONNEG, 1: BAD_POS, 2: BAD_POS})
-    r["relaxation_frequency_nitrogen"] = _plain(ni)
-    at = [[f, *air] for air in AIR for f in FREQS]
-    at += [[1e20, 293.15, 50.0, 101325.0], [1e15, 293.15, 50.0, 101325.0],
-           [1e-20, 293.15, 50.0, 101325.0]]
-    at += _bad([1000.0, 293.15, 50.0, 101325.0],
-               {0: BAD_POS, 1: BAD_POS, 2: BAD_PERCENT, 3: BAD_POS})
-    r["attenuation_coefficient"] = _plain(at)
     return r
 
 
@@ -377,10 +343,6 @@ def budget_rows() -> dict[str, list[tuple[str, Args]]]:
     rl = [[100.0, 0.0, 51.0, 2.1, 4.8, 0.0], [94.5, 3.0, 40.0], [120.0, -2.0],
           [80.0, 0.0, 1e-9, -1e-9], [3000.0, 0.5, 2999.0, 0.25]]
     rl += [[NAN, 0.0, 1.0], [1.0, INF, 1.0], [1.0, 0.0, NAN]]
-    cm = [[c0, *g] for c0 in [0.0, 1.0, 2.5] for g in [
-        (1.0, 4.0, 10.0), (1.0, 4.0, 50.0), (1.0, 4.0, 51.0), (1.0, 4.0, 500.0),
-        (5.0, 1.5, 1e4), (0.0, 0.0, 1.0)]]
-    cm += _bad([2.0, 1.0, 4.0, 500.0], {0: [-1.0, NAN], 1: [-1.0], 2: [NAN], 3: BAD_POS})
     sets = [([63.0, 70.0, 75.0, 80.0, 78.0, 72.0, 65.0, 55.0],
              [-25.0, -15.0, -8.0, -3.0, 0.0, 1.0, 1.0, -1.0]),
             ([80.0], [0.0]), ([3500.0, 3490.0], [0.0, 0.0]), ([380.0, 380.0], [0.0, 0.0]),
@@ -388,7 +350,7 @@ def budget_rows() -> dict[str, list[tuple[str, Args]]]:
     aw = [s + a for s, a in sets] + [[], [NAN, 0.0], [1.0, INF]]
     ga = [[hm, d] for hm in [0.0, 1.0, 1.5, 5.0, 30.0] for d in [10.0, 50.0, 200.0, 1e3, 1e5]]
     ga += _bad([1.5, 200.0], {0: [-1.0, NAN], 1: BAD_POS})
-    return {"receiver_level": _plain(rl), "meteorological_correction": _plain(cm),
+    return {"receiver_level": _plain(rl),
             "a_weighted_level": _plain(aw), "ground_attenuation_alternative": _plain(ga)}
 
 

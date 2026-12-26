@@ -21,7 +21,7 @@ plan skip_all => 'repository results required'
 # Given the native results file, when each R line goes through the public sub, then it agrees.
 my ( $rows, $end ) = read_results( results_path() );
 is $end,            scalar @{$rows}, 'R count equals END';
-is scalar @{$rows}, 1915,            'every fixture row is present';
+is scalar @{$rows}, 1456,            'every fixture row is present';
 
 # A withdrawn function (docs/withdrawn.txt) is closed: its rows are not replayed (docs/WITHDRAWN.md).
 my %withdrawn = withdrawn_names("$Bin/../..");
