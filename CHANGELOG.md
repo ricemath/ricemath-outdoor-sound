@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on push only for `main`, `dev-*` and `release/**` branches and for tags, and on pull requests; `task/...` branches are gated locally before merge. Runs for the same ref are grouped, and older runs are cancelled except for tags and release branches.
+
 - Withdrawn functions: `attenuation_coefficient`, `relaxation_frequency_oxygen`, `relaxation_frequency_nitrogen`, `saturation_pressure_ratio`, `meteorological_correction` and their `_propagate` and `_u` forms are marked closed by the owner's decision of 2026-12-25. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md). `tools/check_withdrawn.py` runs in the gate. No result changes in this row.
 - Ada: the gate runs `tests/ada_uncertainty_gate.rs`: each C function with a `_u` or `_propagate` form must have a Measured overload in `ada/` or be in a reasoned list (empty now). `docs/ada.md` lists all Measured overloads, and its example program shows a plain call and a call with an uncertainty. `tools/ada_uncertainty_coverage.py` has a new `--all` option. No function changes.
 - Excel XLL: `tests/excel_xll_uncertain_coverage.rs` (run by `cargo test` in the gate) reads the C header at run time and fails with the name of each function that has a `_u` or `_propagate` form and no `_U` worksheet function in `excel-xll/`. A short list in the test holds functions with a technical reason (empty today). No function changes.
