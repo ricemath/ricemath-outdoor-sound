@@ -1,0 +1,3 @@
+delany_bazley_impedance	fitted coefficients of a paper that was not read; they cannot be derived
+delany_bazley_impedance_propagate	depends on delany_bazley_impedance: the paper was not read
+delany_bazley_impedance_u	depends on delany_bazley_impedance: the paper was not read
