@@ -63,7 +63,9 @@ program replay
     end do
     close (unit)
     if (.not. ended) error stop 'the results file is not complete'
-    if (rows_f64 == 0 .or. rows_f32 == 0 .or. .not. all(seen(:, 1) .or. withdrawn) .or. .not. all(seen(:, 2) .or. withdrawn)) error stop 'a function has no row'
+    if (rows_f64 == 0 .or. rows_f32 == 0 .or. &
+        .not. all(seen(:, 1) .or. withdrawn) .or. .not. all(seen(:, 2) .or. withdrawn)) &
+        error stop 'a function has no row'
     if (differences /= 0) then
         print '(i0, a)', differences, ' rows differ'
         error stop 1
