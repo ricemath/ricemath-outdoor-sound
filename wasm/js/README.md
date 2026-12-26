@@ -70,14 +70,13 @@ cargo build --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-
 
 The build makes the file `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm`.
 
-This program runs in Node and gets three results. Run it from the root of the source repository. Units are SI: hertz, kelvin, pascal, metre, metre per second and radian.
+This program runs in Node and gets three results. Run it in a project where you ran `npm install @ricemath/outdoor-sound`. Units are SI: hertz, kelvin, pascal, metre, metre per second and radian.
 Relative humidity is in percent. Levels and attenuations are in decibels (dB).
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 
 // 50 percent relative humidity, 20 degrees C, 1 atm.
 const h = f64.molarConcentrationWaterVapour(50, 293.15, 101325);
@@ -101,10 +100,9 @@ barrier: 15.78 dB
 This program shows an error. Humidity of 150 percent is not possible, so the call throws an `OutdoorSoundError`.
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 
 try {
   // The humidity 150 percent is not possible.
@@ -126,7 +124,7 @@ reason: must be in the stated closed range
 This short page script does the same in a browser. Serve the `.wasm` file and the wrapper files from your web server. Browsers load ES modules only over `http` or `https`, not from a `file` address.
 
 ```js
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
 const response = await fetch('./ricemath_outdoor_sound_wasm.wasm');
 const { f64 } = await load(await response.arrayBuffer());
@@ -194,10 +192,9 @@ The line above lists helper functions of the Rust number trait. JavaScript has i
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 try {
   f64.saturationPressureRatio(293.15);
 } catch (error) {
@@ -237,10 +234,9 @@ withdrawn: no clear free source, see docs/WITHDRAWN.md
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.molarConcentrationWaterVapour(50, 293.15, 101325);
 console.log(value.toFixed(4));
 ```
@@ -275,10 +271,9 @@ console.log(value.toFixed(4));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 try {
   f64.relaxationFrequencyOxygen(1, 101325);
 } catch (error) {
@@ -318,10 +313,9 @@ withdrawn: no clear free source, see docs/WITHDRAWN.md
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 try {
   f64.relaxationFrequencyNitrogen(1, 293.15, 101325);
 } catch (error) {
@@ -362,10 +356,9 @@ withdrawn: no clear free source, see docs/WITHDRAWN.md
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 try {
   f64.attenuationCoefficient(1000, 293.15, 50, 101325);
 } catch (error) {
@@ -405,10 +398,9 @@ withdrawn: no clear free source, see docs/WITHDRAWN.md
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.pointSourceLevel(100, 1, 50);
 console.log(value.toFixed(2));
 ```
@@ -443,10 +435,9 @@ console.log(value.toFixed(2));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.divergenceBetween(10, 20);
 console.log(value.toFixed(2));
 ```
@@ -481,10 +472,9 @@ console.log(value.toFixed(2));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.lineSourceLevel(80, 25);
 console.log(value.toFixed(2));
 ```
@@ -521,10 +511,9 @@ console.log(value.toFixed(2));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.finiteLineSourceLevel(80, 25, -50, 100);
 console.log(value.toFixed(2));
 ```
@@ -559,10 +548,9 @@ console.log(value.toFixed(2));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const z = f64.delanyBazleyImpedance(1000, 200000);
 console.log(`${z.re.toFixed(4)} ${z.im.toFixed(4)}`);
 ```
@@ -597,10 +585,9 @@ console.log(`${z.re.toFixed(4)} ${z.im.toFixed(4)}`);
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const z = f64.planeWaveReflectionCoefficient({ re: 2, im: 1 }, 0.5);
 console.log(`${z.re.toFixed(4)} ${z.im.toFixed(4)}`);
 ```
@@ -636,10 +623,9 @@ console.log(`${z.re.toFixed(4)} ${z.im.toFixed(4)}`);
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.pathLengthDifference(2, 1.5, 50);
 console.log(value.toFixed(5));
 ```
@@ -675,10 +661,9 @@ console.log(value.toFixed(5));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.specularCosAngle(2, 1.5, 50);
 console.log(value.toFixed(5));
 ```
@@ -716,10 +701,9 @@ console.log(value.toFixed(5));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.twoRayExcessAttenuation(2, 1.5, 50, 18.3, { re: -0.9, im: 0.1 });
 console.log(value.toFixed(2));
 ```
@@ -755,10 +739,9 @@ console.log(value.toFixed(2));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.barrierPathDifference({ x: 0, y: 1 }, { x: 20, y: 4 }, { x: 50, y: 1.5 });
 console.log(value.toFixed(4));
 ```
@@ -793,10 +776,9 @@ console.log(value.toFixed(4));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.fresnelNumber(0.5, 0.343);
 console.log(value.toFixed(3));
 ```
@@ -834,10 +816,9 @@ console.log(value.toFixed(3));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.barrierAttenuation(0.5, 0.343, 20, 1, 0.9);
 console.log(value.toFixed(2));
 ```
@@ -871,10 +852,9 @@ console.log(value.toFixed(2));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.kurzeAndersonAttenuation(1.5);
 console.log(value.toFixed(2));
 ```
@@ -910,10 +890,9 @@ console.log(value.toFixed(2));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.rayRadiusOfCurvature(340, -0.1, 0.05);
 console.log(value.toFixed(1));
 ```
@@ -950,10 +929,9 @@ console.log(value.toFixed(1));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.rayHeight(340, 0.1, 0.05, 500);
 console.log(value.toFixed(3));
 ```
@@ -990,10 +968,9 @@ console.log(value.toFixed(3));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.shadowZoneDistance(2, 1.5, 340, -0.1);
 console.log(value.toFixed(1));
 ```
@@ -1029,10 +1006,9 @@ console.log(value.toFixed(1));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.receiverLevel(100, 0, [34, 0.3, 3, 1.5]);
 console.log(value.toFixed(1));
 ```
@@ -1069,10 +1045,9 @@ console.log(value.toFixed(1));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 try {
   f64.meteorologicalCorrection(2, 2, 1.5, 500);
 } catch (error) {
@@ -1111,10 +1086,9 @@ withdrawn: no clear free source, see docs/WITHDRAWN.md
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.aWeightedLevel([70, 65, 60], [-16.1, -8.6, -3.2]);
 console.log(value.toFixed(2));
 ```
@@ -1149,10 +1123,9 @@ console.log(value.toFixed(2));
 - **Example:**
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 const value = f64.groundAttenuationAlternative(2, 100);
 console.log(value.toFixed(2));
 ```
@@ -1168,6 +1141,10 @@ console.log(value.toFixed(2));
 The plain calls above do not change. Each function except `receiverLevel` and `aWeightedLevel` also accepts a measured number, a record `{ value, stdDev }`, in place of a plain number. Mix plain numbers and records in the original argument order. A plain number is an exact input. A complex argument or a point takes records in its parts, for example `{ re: { value: 2, stdDev: 0.1 }, im: 0 }`.
 
 ```js
+import { load } from '@ricemath/outdoor-sound';
+
+const m = await load();
+
 const plain = m.f64.divergenceBetween(1, 10); // 20
 const u = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 });
 // u.value 20 (the bits of the plain call), u.stdDev 0.971..., u.gradient [-8.68..., 0.868...]
@@ -1178,6 +1155,10 @@ The result has `value`, `stdDev` and `gradient` (the partial derivative for each
 The inputs are independent by default. For correlated inputs, add a last argument `{ correlation }`, a square matrix over the inputs in the order of the call (a point or a complex number counts as two inputs). The variance is the sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * correlation[i][j]`.
 
 ```js
+import { load } from '@ricemath/outdoor-sound';
+
+const m = await load();
+
 const c = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 }, { correlation: [[1, 0.8], [0.8, 1]] });
 // c.stdDev 0.582...
 ```
@@ -1204,10 +1185,9 @@ An error has these fields:
 The object `STATUS` holds the kind numbers.
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const { f64 } = await load();
 
 try {
   f64.rayRadiusOfCurvature(340, 0, 0.1);
