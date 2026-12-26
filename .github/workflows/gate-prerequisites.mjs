@@ -306,3 +306,21 @@ test('given tools/gate.sh in the release check job, when inspected, then the che
   assert.notEqual(withGate, workflow);
   assert.throws(() => assertReleaseWorkflow(withGate));
 });
+
+test('given release-ci.yml, when inspected, then each job tests the unpacked package', () => {
+  const workflow = readFileSync(new URL('./release-ci.yml', import.meta.url), 'utf8');
+  const jobs = workflow.split(/^jobs:\n/m)[1].split(/^  (?=[a-z]+:\n)/m).filter(Boolean);
+  const byName = Object.fromEntries(jobs.map((job) => [job.split(':')[0], job]));
+  for (const name of ['native', 'musl', 'emulated']) {
+    assert.ok(byName[name], `job ${name} exists`);
+    assert.match(byName[name], /cargo package --no-verify --allow-dirty --locked/, `${name} packages the crate`);
+    assert.match(byName[name], /tar -xzf /, `${name} unpacks the .crate file`);
+    assert.match(byName[name], /package-test/, `${name} tests in the unpacked folder`);
+  }
+  for (const name of ['native', 'musl']) {
+    assert.match(byName[name], /expected exactly one \.crate file/, `${name} checks for exactly one .crate file`);
+  }
+  assert.match(byName.native, /RUNNER_OS" = Windows \]; then pkg_dir="\$\(cygpath -u "\$pkg_dir"\)"/, 'the Windows path goes through cygpath');
+  assert.match(byName.emulated, /cross test --release --target \$\{\{ matrix\.target \}\}/, 'the emulated job runs cross in the unpacked folder');
+  assert.match(byName.emulated, /CROSS_CONFIG: \$\{\{ github\.workspace \}\}\/\.github\/cross\.toml/, 'cross reads .github/cross.toml');
+});
