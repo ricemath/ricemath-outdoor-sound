@@ -13,6 +13,14 @@ include = [
     "/src/**", "/benches/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    # Tests of the repository itself (they read documents, tools or other languages of the repository, or start python3, node, git or a compiler) are not in the package. tools/gate.sh runs them.
+    "!/tests/ada_uncertainty_gate.rs", "!/tests/ada_uncertainty_inventory.rs", "!/tests/ada_uncertainty_remaining.rs",
+    "!/tests/benchmarks_doc.rs", "!/tests/bibliography.rs", "!/tests/bibliography/",
+    "!/tests/cobol_uncertain.rs", "!/tests/docs_functions_page.rs", "!/tests/docs_rustdoc.rs",
+    "!/tests/excel_xll_uncertain_coverage.rs", "!/tests/java_propagate_scope.rs", "!/tests/java_release_doc.rs",
+    "!/tests/perl_uncertain.rs", "!/tests/plain_api_unchanged.rs", "!/tests/data/plain_api.txt",
+    "!/tests/refactory_6_lib_lint.rs", "!/tests/uncertainty_guide_doc.rs", "!/tests/uncertainty_scope_doc.rs",
+    "!/tests/tool_present/", "!/tests/test_bdd_outdoorsound_python_uncertainty.py", "!/tests/features/",
 ]
 
 [lib]
