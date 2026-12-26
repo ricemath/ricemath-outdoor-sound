@@ -315,7 +315,9 @@ def write(root: pathlib.Path) -> None:
     if B in text:
         text = re.sub(re.escape(B) + r".*?" + re.escape(E), lambda _: line, text, flags=re.S)
     else:
-        text = text.rstrip("\n") + "\n\n" + line + "\n"
+        at = text.rfind("\n---\n**[justanyone")
+        at = at if at >= 0 else len(text.rstrip("\n"))
+        text = text[:at].rstrip("\n") + "\n\n" + line + "\n" + text[at:]
     readme.write_text(text, encoding="utf-8")
 
 
