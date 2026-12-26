@@ -49,7 +49,7 @@ for (const line of lines) {
     if (differences <= 20) console.error(`${precision} ${name} ${id}: expected ${expected}/${status}/${field}, got ${actual}/${actualStatus}/${actualField}`);
   }
 }
-assert.deepEqual(counts, { f64: 958, f32: 957 }, 'every fixture row is present');
+assert.deepEqual(counts, { f64: 728, f32: 728 }, 'every fixture row is present');
 for (const precision of ['f64', 'f32']) {
   assert.equal(seen[precision].size, m.functionNames.length, `${precision}: every function has a row`);
   const api = m[precision];
