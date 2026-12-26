@@ -28,7 +28,7 @@ import { load } from '@ricemath/outdoor-sound';
 
 const { f64 } = await load();
 console.log(f64.pointSourceLevel(100, 1, 50).toFixed(2)); // prints: 55.03
-console.log(f64.attenuationCoefficient(1000, 293.15, 50, 101325).toFixed(5)); // prints: 0.00466
+console.log(f64.molarConcentrationWaterVapour(50, 293.15, 101325).toFixed(2)); // prints: 1.15
 console.log(f64.kurzeAndersonAttenuation(1.5).toFixed(2)); // prints: 14.78
 ```
 
@@ -79,9 +79,9 @@ import { load } from './wasm/js/outdoor-sound.js';
 
 const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
 
-// 1 kHz, 20 degrees C, 50 percent relative humidity, 1 atm.
-const alpha = f64.attenuationCoefficient(1000, 293.15, 50, 101325);
-console.log(`absorption: ${alpha.toFixed(5)} dB/m`);
+// 50 percent relative humidity, 20 degrees C, 1 atm.
+const h = f64.molarConcentrationWaterVapour(50, 293.15, 101325);
+console.log(`water vapour: ${h.toFixed(2)}`);
 
 // A point source of 100 dB at 50 m.
 console.log(`level: ${f64.pointSourceLevel(100, 1, 50).toFixed(2)} dB`);
@@ -93,7 +93,7 @@ console.log(`barrier: ${f64.kurzeAndersonAttenuation(number).toFixed(2)} dB`);
 ```
 
 ```text
-absorption: 0.00466 dB/m
+water vapour: 1.15
 level: 55.03 dB
 barrier: 15.78 dB
 ```
@@ -108,7 +108,7 @@ const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/r
 
 try {
   // The humidity 150 percent is not possible.
-  f64.attenuationCoefficient(1000, 293.15, 150, 101325);
+  f64.molarConcentrationWaterVapour(150, 293.15, 101325);
 } catch (error) {
   if (!(error instanceof OutdoorSoundError)) throw error;
   console.log('code:', error.code);
@@ -195,15 +195,19 @@ The line above lists helper functions of the Rust number trait. JavaScript has i
 
 ```js
 import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
 
 const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
-const value = f64.saturationPressureRatio(293.15);
-console.log(value.toFixed(5));
+try {
+  f64.saturationPressureRatio(293.15);
+} catch (error) {
+  if (!(error instanceof OutdoorSoundError)) throw error;
+  console.log(error.reason);
+}
 ```
 
 ```text
-0.02306
+withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Uses the saturation pressure equation of ISO 9613-1.
@@ -272,15 +276,19 @@ console.log(value.toFixed(4));
 
 ```js
 import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
 
 const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
-const value = f64.relaxationFrequencyOxygen(1, 101325);
-console.log(value.toFixed(1));
+try {
+  f64.relaxationFrequencyOxygen(1, 101325);
+} catch (error) {
+  if (!(error instanceof OutdoorSoundError)) throw error;
+  console.log(error.reason);
+}
 ```
 
 ```text
-29648.7
+withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
@@ -311,15 +319,19 @@ console.log(value.toFixed(1));
 
 ```js
 import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
 
 const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
-const value = f64.relaxationFrequencyNitrogen(1, 293.15, 101325);
-console.log(value.toFixed(1));
+try {
+  f64.relaxationFrequencyNitrogen(1, 293.15, 101325);
+} catch (error) {
+  if (!(error instanceof OutdoorSoundError)) throw error;
+  console.log(error.reason);
+}
 ```
 
 ```text
-289.0
+withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
@@ -351,15 +363,19 @@ console.log(value.toFixed(1));
 
 ```js
 import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
 
 const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
-const value = f64.attenuationCoefficient(1000, 293.15, 50, 101325);
-console.log(value.toFixed(5));
+try {
+  f64.attenuationCoefficient(1000, 293.15, 50, 101325);
+} catch (error) {
+  if (!(error instanceof OutdoorSoundError)) throw error;
+  console.log(error.reason);
+}
 ```
 
 ```text
-0.00466
+withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Uses the ISO 9613-1 absorption equation with stable forms for its frequency terms.
@@ -1054,15 +1070,19 @@ console.log(value.toFixed(1));
 
 ```js
 import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load, OutdoorSoundError } from './wasm/js/outdoor-sound.js';
 
 const { f64 } = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
-const value = f64.meteorologicalCorrection(2, 2, 1.5, 500);
-console.log(value.toFixed(3));
+try {
+  f64.meteorologicalCorrection(2, 2, 1.5, 500);
+} catch (error) {
+  if (!(error instanceof OutdoorSoundError)) throw error;
+  console.log(error.reason);
+}
 ```
 
 ```text
-1.860
+withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** Uses the ISO 9613-2 distance-and-height relation with caller constant C0.
