@@ -365,6 +365,8 @@ def write_rust(root: pathlib.Path, works: dict, funcs: dict) -> None:
     items = public_items(root)
     for mod in MODULES:
         path = root / "src" / f"{mod}.rs"
+        if not path.exists():
+            continue
         out: list[str] = []
         for line in strip_blocks(path.read_text("utf-8").split("\n")):
             m = re.match(r"pub fn (\w+)", line)

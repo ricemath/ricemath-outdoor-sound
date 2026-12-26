@@ -2,7 +2,9 @@
 
 import pathlib
 import shutil
-import subprocess
+import contextlib
+import importlib.util
+import io
 import sys
 import tempfile
 
@@ -38,10 +40,25 @@ def sample(
     return tmp
 
 
-def run(tmp: pathlib.Path, flag: str) -> subprocess.CompletedProcess:
-    """Run."""
-    cmd = [sys.executable, "-I", str(TOOL), flag, f"--root={tmp}"]
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+class Result:
+    """Exit code and stderr of one run."""
+
+    def __init__(self, returncode: int, stderr: str) -> None:
+        """Keep the values."""
+        self.returncode = returncode
+        self.stderr = stderr
+
+
+def run(tmp: pathlib.Path, flag: str) -> Result:
+    """Run the tool in this process."""
+    spec = importlib.util.spec_from_file_location("bibliography_tool", TOOL)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+        code = mod.main([flag, f"--root={tmp}"])
+    return Result(code, err.getvalue())
 
 
 def expect_fail(name: str, tmp: pathlib.Path, needle: str) -> None:
