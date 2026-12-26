@@ -53,6 +53,10 @@ fn molar<T: Float>(relative_humidity: T, temperature: T, pressure: T) -> T {
 /// let r = saturation_pressure_ratio(1.0_f64);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn saturation_pressure_ratio<T: Float>(temperature: T) -> Result<T, Error> {
     // Withdrawn by the owner's decision of 2026-12-25. See docs/WITHDRAWN.md.
     let _ = (temperature,);
@@ -82,6 +86,11 @@ pub fn saturation_pressure_ratio<T: Float>(temperature: T) -> Result<T, Error> {
 /// let h = molar_concentration_water_vapour(50.0_f64, 293.15, 101_325.0).unwrap();
 /// assert!((h - 1.153).abs() < 1e-3);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Rickley, E. J. and Fleming, G. G. 1998, Computing the Absorption of Sound by the Atmosphere, DTS-34-FA853-LR2, eq. 4: formula, read directly.
+/// - Method: `docs/methods/absorption.md#molar_concentration_water_vapour`.
+/// <!-- bibliography:end -->
 pub fn molar_concentration_water_vapour<T: Float>(
     relative_humidity: T,
     temperature: T,
@@ -118,6 +127,10 @@ pub fn molar_concentration_water_vapour<T: Float>(
 /// let r = relaxation_frequency_oxygen(1.0_f64, 1.0_f64);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn relaxation_frequency_oxygen<T: Float>(
     molar_concentration: T,
     pressure: T,
@@ -150,6 +163,10 @@ pub fn relaxation_frequency_oxygen<T: Float>(
 /// let r = relaxation_frequency_nitrogen(1.0_f64, 1.0_f64, 1.0_f64);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn relaxation_frequency_nitrogen<T: Float>(
     molar_concentration: T,
     temperature: T,
@@ -184,6 +201,10 @@ pub fn relaxation_frequency_nitrogen<T: Float>(
 /// let r = attenuation_coefficient(1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn attenuation_coefficient<T: Float>(
     frequency: T,
     temperature: T,
@@ -233,6 +254,10 @@ fn molar_d(rh: f64, t: f64, p: f64) -> (f64, [f64; 3]) {
 /// let r = saturation_pressure_ratio_propagate(&[1.0_f64; 1], &[0.0; 1], None);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn saturation_pressure_ratio_propagate<T: Float + Copy>(
     values: &[T; 1],
     std_devs: &[T; 1],
@@ -264,6 +289,10 @@ pub fn saturation_pressure_ratio_propagate<T: Float + Copy>(
 /// let r = saturation_pressure_ratio_u(Measured::new(1.0_f64, 0.0).unwrap());
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn saturation_pressure_ratio_u<T: Float + Copy>(
     temperature: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -293,6 +322,10 @@ pub fn saturation_pressure_ratio_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 3);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `molar_concentration_water_vapour`.
+/// <!-- bibliography:end -->
 pub fn molar_concentration_water_vapour_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -329,6 +362,10 @@ pub fn molar_concentration_water_vapour_propagate<T: Float + Copy>(
 /// let plain = molar_concentration_water_vapour(50.0_f64, 293.15, 101325.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `molar_concentration_water_vapour`.
+/// <!-- bibliography:end -->
 pub fn molar_concentration_water_vapour_u<T: Float + Copy>(
     relative_humidity: Measured<T>,
     temperature: Measured<T>,
@@ -371,6 +408,10 @@ pub fn molar_concentration_water_vapour_u<T: Float + Copy>(
 /// let r = relaxation_frequency_oxygen_propagate(&[1.0_f64; 2], &[0.0; 2], None);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn relaxation_frequency_oxygen_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -402,6 +443,10 @@ pub fn relaxation_frequency_oxygen_propagate<T: Float + Copy>(
 /// let r = relaxation_frequency_oxygen_u(Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap());
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn relaxation_frequency_oxygen_u<T: Float + Copy>(
     molar_concentration: Measured<T>,
     pressure: Measured<T>,
@@ -434,6 +479,10 @@ pub fn relaxation_frequency_oxygen_u<T: Float + Copy>(
 /// let r = relaxation_frequency_nitrogen_propagate(&[1.0_f64; 3], &[0.0; 3], None);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn relaxation_frequency_nitrogen_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -465,6 +514,10 @@ pub fn relaxation_frequency_nitrogen_propagate<T: Float + Copy>(
 /// let r = relaxation_frequency_nitrogen_u(Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap());
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn relaxation_frequency_nitrogen_u<T: Float + Copy>(
     molar_concentration: Measured<T>,
     temperature: Measured<T>,
@@ -498,6 +551,10 @@ pub fn relaxation_frequency_nitrogen_u<T: Float + Copy>(
 /// let r = attenuation_coefficient_propagate(&[1.0_f64; 4], &[0.0; 4], None);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn attenuation_coefficient_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -529,6 +586,10 @@ pub fn attenuation_coefficient_propagate<T: Float + Copy>(
 /// let r = attenuation_coefficient_u(Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap());
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn attenuation_coefficient_u<T: Float + Copy>(
     frequency: Measured<T>,
     temperature: Measured<T>,

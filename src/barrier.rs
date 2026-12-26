@@ -82,6 +82,11 @@ use crate::float::Float;
 /// let z = barrier_path_difference([0.0_f64, 0.0], [1.0, 0.0], [2.0, 0.0]).unwrap();
 /// assert!(z.abs() < f64::EPSILON);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Boeker, E. R. and others 2008, Integrated Noise Model (INM) Version 7.0 Technical Manual, FAA-AEE-08-01, eq. 3-34, pp. 90-91: formula, read directly.
+/// - Method: `docs/methods/barrier.md#barrier_path_difference`.
+/// <!-- bibliography:end -->
 pub fn barrier_path_difference<T: Float>(
     source: [T; 2],
     edge: [T; 2],
@@ -140,6 +145,11 @@ pub fn barrier_path_difference<T: Float>(
 /// use ricemath_outdoor_sound::barrier::fresnel_number;
 /// assert_eq!(fresnel_number(1.0_f64, 2.0).unwrap().to_bits(), 1.0_f64.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Boeker, E. R. and others 2008, Integrated Noise Model (INM) Version 7.0 Technical Manual, FAA-AEE-08-01, eq. 3-36, pp. 90-91: formula, read directly.
+/// - Method: `docs/methods/barrier.md#fresnel_number`.
+/// <!-- bibliography:end -->
 pub fn fresnel_number<T: Float>(path_difference: T, wavelength: T) -> Result<T, Error> {
     check_finite("path_difference", path_difference)?;
     check_positive("wavelength", wavelength)?;
@@ -171,6 +181,12 @@ pub fn fresnel_number<T: Float>(path_difference: T, wavelength: T) -> Result<T, 
 /// let dz = barrier_attenuation(0.0_f64, 1.0, 1.0, 1.0, 1.0).unwrap();
 /// assert!((dz - 10.0 * 3.0_f64.log10()).abs() < 1e-14);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. BImSchV), Anlage 2 (Schall 03), section 6, Gl. 21: formula, read directly.
+/// - Maekawa, Z. 1968, Noise reduction by screens, missing: see-also, not read.
+/// - Method: `docs/methods/barrier.md#barrier_attenuation`.
+/// <!-- bibliography:end -->
 pub fn barrier_attenuation<T: Float>(
     path_difference: T,
     wavelength: T,
@@ -217,6 +233,13 @@ pub fn barrier_attenuation<T: Float>(
 /// use ricemath_outdoor_sound::barrier::kurze_anderson_attenuation;
 /// assert_eq!(kurze_anderson_attenuation(0.0_f64).unwrap().to_bits(), 5.0_f64.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Boeker, E. R. and others 2008, Integrated Noise Model (INM) Version 7.0 Technical Manual, FAA-AEE-08-01, eq. 3-35, pp. 90-91: formula, read directly.
+/// - Federal Aviation Administration 2022, Aviation Environmental Design Tool (AEDT) Version 3e Technical Manual, eq. 4-41, p. 206: formula, read directly.
+/// - Kurze, U. J. and Anderson, G. S. 1971, Sound attenuation by barriers, missing: see-also, not read.
+/// - Method: `docs/methods/barrier.md#kurze_anderson_attenuation`.
+/// <!-- bibliography:end -->
 pub fn kurze_anderson_attenuation<T: Float>(fresnel_number: T) -> Result<T, Error> {
     check_non_negative("fresnel_number", fresnel_number)?;
     if fresnel_number <= T::ZERO {
@@ -312,6 +335,10 @@ fn path_difference_model(
 /// assert_eq!(p.gradient.len(), 6);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `barrier_path_difference`.
+/// <!-- bibliography:end -->
 pub fn barrier_path_difference_propagate<T: Float + Copy>(
     values: &[T; 6],
     std_devs: &[T; 6],
@@ -354,6 +381,10 @@ pub fn barrier_path_difference_propagate<T: Float + Copy>(
 /// let plain = barrier_path_difference([0.0_f64, 0.0], [10.0, 0.45], [30.0, 1.5]).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `barrier_path_difference`.
+/// <!-- bibliography:end -->
 pub fn barrier_path_difference_u<T: Float + Copy>(
     source_x: Measured<T>,
     source_y: Measured<T>,
@@ -403,6 +434,10 @@ fn kurze_slope(n: f64) -> f64 {
 /// assert_eq!(p.gradient.len(), 2);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `fresnel_number`.
+/// <!-- bibliography:end -->
 pub fn fresnel_number_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -439,6 +474,10 @@ pub fn fresnel_number_propagate<T: Float + Copy>(
 /// let plain = fresnel_number(1.0_f64, 0.5).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `fresnel_number`.
+/// <!-- bibliography:end -->
 pub fn fresnel_number_u<T: Float + Copy>(
     path_difference: Measured<T>,
     wavelength: Measured<T>,
@@ -470,6 +509,10 @@ pub fn fresnel_number_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 5);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `barrier_attenuation`.
+/// <!-- bibliography:end -->
 pub fn barrier_attenuation_propagate<T: Float + Copy>(
     values: &[T; 5],
     std_devs: &[T; 5],
@@ -523,6 +566,10 @@ pub fn barrier_attenuation_propagate<T: Float + Copy>(
 /// let plain = barrier_attenuation(1.0_f64, 0.5, 20.0, 1.0, 0.9).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `barrier_attenuation`.
+/// <!-- bibliography:end -->
 pub fn barrier_attenuation_u<T: Float + Copy>(
     path_difference: Measured<T>,
     wavelength: Measured<T>,
@@ -569,6 +616,10 @@ pub fn barrier_attenuation_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 1);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `kurze_anderson_attenuation`.
+/// <!-- bibliography:end -->
 pub fn kurze_anderson_attenuation_propagate<T: Float + Copy>(
     values: &[T; 1],
     std_devs: &[T; 1],
@@ -605,6 +656,10 @@ pub fn kurze_anderson_attenuation_propagate<T: Float + Copy>(
 /// let plain = kurze_anderson_attenuation(2.0_f64).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `kurze_anderson_attenuation`.
+/// <!-- bibliography:end -->
 pub fn kurze_anderson_attenuation_u<T: Float + Copy>(
     fresnel_number: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {

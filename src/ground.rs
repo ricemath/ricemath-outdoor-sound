@@ -79,6 +79,10 @@ use crate::{Complex, Error, Float};
 /// assert!(delta.abs() <= f64::EPSILON); // Exactly zero for a source on the ground.
 /// # Ok::<(), ricemath_outdoor_sound::Error>(())
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/ground.md#path_length_difference`.
+/// <!-- bibliography:end -->
 pub fn path_length_difference<T: Float>(
     source_height: T,
     receiver_height: T,
@@ -116,6 +120,10 @@ pub fn path_length_difference<T: Float>(
 /// assert!((cosine - 0.6).abs() < 1e-15);
 /// # Ok::<(), ricemath_outdoor_sound::Error>(())
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/ground.md#specular_cos_angle`.
+/// <!-- bibliography:end -->
 pub fn specular_cos_angle<T: Float>(
     source_height: T,
     receiver_height: T,
@@ -156,6 +164,10 @@ pub fn specular_cos_angle<T: Float>(
 /// assert!(a.abs() <= f64::EPSILON); // Zero reflection gives exactly zero dB.
 /// # Ok::<(), ricemath_outdoor_sound::Error>(())
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/ground.md#two_ray_excess_attenuation`.
+/// <!-- bibliography:end -->
 pub fn two_ray_excess_attenuation<T: Float>(
     source_height: T,
     receiver_height: T,
@@ -210,6 +222,10 @@ use crate::uncertain::{
 /// assert_eq!(p.gradient.len(), 3);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `path_length_difference`.
+/// <!-- bibliography:end -->
 pub fn path_length_difference_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -257,6 +273,10 @@ pub fn path_length_difference_propagate<T: Float + Copy>(
 /// let plain = path_length_difference(2.0_f64, 2.0, 50.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `path_length_difference`.
+/// <!-- bibliography:end -->
 pub fn path_length_difference_u<T: Float + Copy>(
     source_height: Measured<T>,
     receiver_height: Measured<T>,
@@ -296,6 +316,10 @@ pub fn path_length_difference_u<T: Float + Copy>(
 /// let p = specular_cos_angle_propagate(&[2.0, 1.0, 50.0], &[0.1, 0.1, 0.5], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `specular_cos_angle`.
+/// <!-- bibliography:end -->
 pub fn specular_cos_angle_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -335,6 +359,10 @@ pub fn specular_cos_angle_propagate<T: Float + Copy>(
 /// let plain = specular_cos_angle(1.0_f64, 2.0, 4.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `specular_cos_angle`.
+/// <!-- bibliography:end -->
 pub fn specular_cos_angle_u<T: Float + Copy>(
     source_height: Measured<T>,
     receiver_height: Measured<T>,
@@ -399,6 +427,10 @@ fn two_ray_dual(v: &[f64; 6], t: &[f64; 6]) -> f64 {
 /// let p = two_ray_excess_attenuation_propagate(&[2.0, 1.0, 50.0, 3.0, 0.5, -0.2], &[0.1, 0.1, 0.5, 0.0, 0.05, 0.05], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `two_ray_excess_attenuation`.
+/// <!-- bibliography:end -->
 pub fn two_ray_excess_attenuation_propagate<T: Float + Copy>(
     values: &[T; 6],
     std_devs: &[T; 6],
@@ -455,6 +487,10 @@ pub fn two_ray_excess_attenuation_propagate<T: Float + Copy>(
 /// let plain = two_ray_excess_attenuation(2.0_f64, 1.0, 50.0, 3.0, Complex::new(0.5, -0.2)).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `two_ray_excess_attenuation`.
+/// <!-- bibliography:end -->
 pub fn two_ray_excess_attenuation_u<T: Float + Copy>(
     source_height: Measured<T>,
     receiver_height: Measured<T>,

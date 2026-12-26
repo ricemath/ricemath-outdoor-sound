@@ -202,6 +202,8 @@ def ref_text(funcs: dict, works: dict, key: str) -> list[str]:
     e = funcs[key]
     if e.get("kind") == "same-as":
         return [f"Same method as `{e['of']}`."]
+    if e.get("note") == "withdrawn":
+        return ["Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named."]
     out = []
     for r in e.get("refs", []):
         w = works.get(r["work"], {})

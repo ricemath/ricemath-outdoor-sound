@@ -70,6 +70,10 @@ mod avx2 {
 /// Inspect the selected path with [`crate::batch::batch_kernel`].
 /// Read about [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 ///
+/// # References
+/// <!-- bibliography:begin -->
+/// - Definition: see `docs/methods/batch-kernel.md#force_scalar_kernel`.
+/// <!-- bibliography:end -->
 pub fn force_scalar_kernel(force: bool) {
     #[cfg(all(
         feature = "simd",
@@ -92,6 +96,10 @@ pub fn force_scalar_kernel(force: bool) {
 /// The test hook [`crate::batch::force_scalar_kernel`] controls automatic selection.
 /// Read about [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 ///
+/// # References
+/// <!-- bibliography:begin -->
+/// - Definition: see `docs/methods/batch-kernel.md#batch_kernel`.
+/// <!-- bibliography:end -->
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(all(

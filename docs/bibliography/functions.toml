@@ -186,11 +186,11 @@ method = "docs/methods/batch-kernel.md#force_scalar_kernel"
 
 ["Complex::*"]
 kind = "definition"
-method = "docs/methods/types.md#Complex"
+method = "docs/methods/types.md#complex"
 
 ["Measured::*"]
 kind = "definition"
-method = "docs/methods/uncertain.md#Measured"
+method = "docs/methods/uncertain.md#measured"
 
 ["molar_concentration_water_vapour_propagate"]
 kind = "same-as"

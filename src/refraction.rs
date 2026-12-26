@@ -80,6 +80,10 @@ use crate::float::Float;
 /// let radius = ray_radius_of_curvature(340.0_f64, 0.1, 0.0).unwrap();
 /// assert!((radius - 3400.0).abs() < 1e-10);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/refraction.md#ray_radius_of_curvature`.
+/// <!-- bibliography:end -->
 pub fn ray_radius_of_curvature<T: Float>(
     sound_speed: T,
     gradient: T,
@@ -121,6 +125,10 @@ pub fn ray_radius_of_curvature<T: Float>(
 /// let height = ray_height(340.0_f64, 0.0, 0.0, 100.0).unwrap();
 /// assert_eq!(height.to_bits(), 0.0_f64.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/refraction.md#ray_height`.
+/// <!-- bibliography:end -->
 pub fn ray_height<T: Float>(
     sound_speed: T,
     gradient: T,
@@ -224,6 +232,10 @@ fn normalized<T: Float>(mut value: T) -> (T, i32) {
 /// let distance = shadow_zone_distance(0.0_f64, 0.0, 340.0, -0.1).unwrap();
 /// assert_eq!(distance.to_bits(), 0.0_f64.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/refraction.md#shadow_zone_distance`.
+/// <!-- bibliography:end -->
 pub fn shadow_zone_distance<T: Float>(
     source_height: T,
     receiver_height: T,
@@ -333,6 +345,10 @@ fn ray_height_dual(v: &[f64; 4], t: &[f64; 4]) -> (f64, f64, Option<f64>) {
 /// assert_eq!(p.gradient.len(), 3);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `ray_radius_of_curvature`.
+/// <!-- bibliography:end -->
 pub fn ray_radius_of_curvature_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -382,6 +398,10 @@ fn ray_radius_of_curvature_core<T: Float + Copy>(
 /// let plain = ray_radius_of_curvature(340.0_f64, 0.1, 0.2).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `ray_radius_of_curvature`.
+/// <!-- bibliography:end -->
 pub fn ray_radius_of_curvature_u<T: Float + Copy>(
     sound_speed: Measured<T>,
     gradient: Measured<T>,
@@ -419,6 +439,10 @@ pub fn ray_radius_of_curvature_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 4);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `ray_height`.
+/// <!-- bibliography:end -->
 pub fn ray_height_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -479,6 +503,10 @@ fn ray_height_core<T: Float + Copy>(
 /// let plain = ray_height(340.0_f64, -0.05, 0.1, 500.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `ray_height`.
+/// <!-- bibliography:end -->
 pub fn ray_height_u<T: Float + Copy>(
     sound_speed: Measured<T>,
     gradient: Measured<T>,
@@ -523,6 +551,10 @@ pub fn ray_height_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 4);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `shadow_zone_distance`.
+/// <!-- bibliography:end -->
 pub fn shadow_zone_distance_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -603,6 +635,10 @@ fn shadow_zone_distance_core<T: Float + Copy>(
 /// let plain = shadow_zone_distance(2.0_f64, 1.5, 340.0, -0.1).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `shadow_zone_distance`.
+/// <!-- bibliography:end -->
 pub fn shadow_zone_distance_u<T: Float + Copy>(
     source_height: Measured<T>,
     receiver_height: Measured<T>,
