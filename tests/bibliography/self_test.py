@@ -41,7 +41,7 @@ def sample(
 def run(tmp: pathlib.Path, flag: str) -> subprocess.CompletedProcess:
     """Run."""
     cmd = [sys.executable, "-I", str(TOOL), flag, f"--root={tmp}"]
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
+    return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
 
 def expect_fail(name: str, tmp: pathlib.Path, needle: str) -> None:
