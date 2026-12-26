@@ -13,6 +13,7 @@ formula: "X = 1000 f / sigma; Z = 1 + 9.08 X^-0.75 - i 11.9 X^-0.73 (time conven
 range_note: "frequency, flow resistivity finite and > 0; impedance real part finite and >= 0, imaginary part finite; cos_angle in [0, 1] (else InvalidInput with the name); NoValue for a part that is not finite; the range of validity of the model in X was not read: the caller checks it"
 citations:
   - source: "Delany, M. E. and Bazley, E. N., Acoustical properties of fibrous absorbent materials, Applied Acoustics (1970) (the model; the paper was not read in the seed session)"
+    work: delany1970
     locator: "missing"
     read: none
   - source: "The reflection of a plane wave at a locally reacting surface (textbook acoustics; no source text was read)"

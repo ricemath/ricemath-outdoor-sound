@@ -16,11 +16,19 @@ fn python(args: &[&str]) -> std::process::Output {
 #[test]
 fn each_failure_of_the_check_is_proved_on_a_small_sample() {
     let out = python(&["tests/bibliography/self_test.py"]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
 fn the_register_of_this_repository_passes_the_check() {
     let out = python(&["tools/bibliography.py", "--check"]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
