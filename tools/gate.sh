@@ -249,6 +249,7 @@ try:
             shutil.copyfile(repo / line, target)
         manifest = (repo / "Cargo.toml").read_text(encoding="utf-8")
         manifest = manifest.split("# Lint standard v1")[0]
+        manifest = manifest.replace("[lints]\nworkspace = true\n", "")
         manifest = re.sub(r'path = "vendor/', f'path = "{repo.as_posix()}/vendor/', manifest)
         (root / "Cargo.toml").write_text(manifest, encoding="utf-8")
         print("package test: cargo package cannot resolve the unpublished dependency offline; file set from cargo package --list")
