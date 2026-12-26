@@ -1,10 +1,10 @@
 // Given wasm/js/README.md, each public function has a full section and its example prints the shown output.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFile, writeFile, mkdtemp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { installPackage } from './installed-package.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const readme = await readFile(join(root, 'wasm/js/README.md'), 'utf8');
@@ -38,7 +38,8 @@ const parts = readme.split(/^### `(\w+)`\n/m);
 const sections = new Map();
 for (let i = 1; i < parts.length; i += 2) sections.set(parts[i], parts[i + 1].split(/^## /m)[0]);
 assert.deepEqual([...sections.keys()].sort(), [...functions].sort(), 'one section per function');
-const dir = await mkdtemp(join(tmpdir(), 'readme-'));
+// The examples import '@ricemath/outdoor-sound' and call load() with no argument, so they run in a package folder as npm installs it.
+const dir = await installPackage(root, wasm);
 for (const [name, text] of sections) {
   for (const field of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
     assert.ok(text.includes(`**${field}:**`), `${name}: ${field}`);
@@ -49,10 +50,7 @@ for (const [name, text] of sections) {
   const code = blocks.find((b) => b[1] === 'js')[2];
   const shown = blocks.find((b) => b[1] === 'text')[2].trim();
   const file = join(dir, `${name}.mjs`);
-  const source = code
-    .replace("'./wasm/js/outdoor-sound.js'", JSON.stringify(join(root, 'wasm/js/outdoor-sound.js')))
-    .replace(/'target\/[^']+\.wasm'/, JSON.stringify(wasm));
-  await writeFile(file, source);
-  assert.equal(execFileSync('node', [file], { encoding: 'utf8' }).trim(), shown, `${name}: example output`);
+  await writeFile(file, code);
+  assert.equal(execFileSync('node', [file], { cwd: dir, encoding: 'utf8' }).trim(), shown, `${name}: example output`);
 }
 console.log(`readme check: ${sections.size} function sections`);
