@@ -483,7 +483,7 @@ function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
   writeFileSync(join(root, 'target/ada/bin/ada_tests'), `#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\nexit ${testFailure ? 9 : 0}\n`, { mode: 0o755 });
   writeFileSync(join(root, 'target/ada/bin/measured_remaining_test'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
   writeFileSync(join(root, 'target/ada/bin/measured_spreading_test'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
-  for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
+  for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir', 'cat']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
   for (const tool of [...tools, 'gprls']) {
     if (tool === missing) continue;
     const probe = tool === 'gprls' ? `exit ${aunit ? 0 : 1}\n` : '';
@@ -536,7 +536,7 @@ test('Given all Ada tools, when gate runs, then strict checks and AUnit run', (t
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /gprbuild -p -j2/);
   assert.match(result.stdout, /gnatformat --check/);
-  assert.match(result.stdout, /gnatcheck .* -rules -from=ada\/gnatcheck.rules/);
+  assert.match(result.stdout, /gnatcheck .* -rules -from=.*\/ada\/gnatcheck.rules/);
   assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver --warnings=error --checks-as-errors=on/);
   assert.match(result.stdout, /AUNIT: 0\.1\.2/);
 });
@@ -585,6 +585,10 @@ test('Given the Ada crate, when units are counted, then the fixture support file
 ADA_GATE_TESTS
 
 export ADA_BUILD_ROOT="$PWD/target/ada"
+if [ -n "${HOME:-}" ] && [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 skip_ada_tool() { printf '%s: %s\n' SKIPPED "$1"; }
 ada_tool() {
   if ! command -v gprbuild >/dev/null 2>&1 || ! command -v "$1" >/dev/null 2>&1; then
@@ -602,8 +606,20 @@ if ada_tool gnatformat; then
 fi
 step "Ada: gnatcheck"
 if ada_tool gnatcheck; then
+  gnatcheck_log="$ADA_BUILD_ROOT/gnatcheck.messages"
+  mkdir -p "$ADA_BUILD_ROOT"
+  gnatcheck_status=0
   nice -n 10 gnatcheck -P ada/ricemath_outdoor_sound.gpr -U \
-    -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+    -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" \
+    >"$gnatcheck_log" 2>&1 || gnatcheck_status=$?
+  cat "$gnatcheck_log"
+  if [ "$gnatcheck_status" -ne 0 ]; then
+    printf 'gnatcheck failed with exit code %s\n' "$gnatcheck_status" >&2
+    if [ -s "$ADA_BUILD_ROOT/gnatcheck.out" ]; then
+      cat "$ADA_BUILD_ROOT/gnatcheck.out" >&2
+    fi
+    exit "$gnatcheck_status"
+  fi
 fi
 step "Ada: SPARK silver proof at level 2"
 if ada_tool gnatprove; then

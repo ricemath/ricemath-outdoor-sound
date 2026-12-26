@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Gate: the Ada gnatcheck step puts `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH when it exists, uses the four rules of `ada/gnatcheck.rules` in the form gnatcheck knows (`Abort_Statements`, `Metrics_Cyclomatic_Complexity:20`), and goes red with the findings on a non-zero exit. No result changes.
+
 - Rust API change (for release 0.2.0; the package version is unchanged): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are now the shared types of `ricemath-core` (`num_core::measured`), re-exported at `uncertain::` with `Fraction`. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` of it into the local `UncertainError` keeps each input name and text. `WarningKind` has one more variant (`OutsideCalibration`). New `tools/check_core_snapshot.py` in the gate. No result changes.
 
 - CI: the `gate` workflow runs on push only for `main`, `dev-*` and `release/**` branches and for tags, and on pull requests; `task/...` branches are gated locally before merge. Runs for the same ref are grouped, and older runs are cancelled except for tags and release branches.
