@@ -28,6 +28,9 @@ workspace = true
 # Its own workspace: the root package does not need pyo3, and this package keeps its own Cargo.lock.
 [workspace]
 
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 # Copy of the workspace lint tables of the root Cargo.toml; the package inherits them above.
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
