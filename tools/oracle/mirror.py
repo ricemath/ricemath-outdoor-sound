@@ -11,7 +11,7 @@ from collections.abc import Callable
 
 import numpy as np
 
-P_REF, T_REF, T_TRIPLE = 101325.0, 293.15, 273.16
+P_REF, T_TRIPLE = 101325.0, 273.16
 LOG10_4 = math.log10(4.0)
 
 Scalar = np.floating

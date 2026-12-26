@@ -15,7 +15,7 @@ from mpmath import atan2, cos, diff, exp, hypot, log, mp, mpc, mpf, sin, sqrt, t
 Num = Any
 
 mp.dps = 50
-PR, T0, T01 = mpf(101325), mpf("293.15"), mpf("273.16")
+PR, T01 = mpf(101325), mpf("273.16")
 
 
 def psat(t: Num) -> Num:

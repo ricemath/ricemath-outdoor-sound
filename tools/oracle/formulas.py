@@ -34,7 +34,6 @@ def no_value(reason: str) -> NoValueError:
 # ---- constants of ISO 9613-1 (the equations; mpmath values) ----------------------------------
 
 P_REF = mp.mpf(101325)
-T_REF = mp.mpf("293.15")
 T_TRIPLE = mp.mpf("273.16")
 HIGH = 150
 
