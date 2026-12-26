@@ -1,0 +1,3 @@
+- Fixed rules file to the four named rules; gate.sh adds gate-bin to PATH, uses absolute -from/-o paths, prints findings on failure.
+- gnatcheck exits 0 on the code (no findings). Planted goto in absorption.adb: exit 1, "goto statement" finding; file restored.
+- Next: run tools/gate.sh.
