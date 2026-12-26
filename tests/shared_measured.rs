@@ -1,8 +1,8 @@
 //! The shared `num_core::measured` types go into the `_u` functions with no conversion.
 
 use num_core::measured::Measured;
-use ricemath_outdoor_sound::uncertain::UncertainError;
 use ricemath_outdoor_sound::spreading::line_source_level_u;
+use ricemath_outdoor_sound::uncertain::UncertainError;
 
 #[test]
 fn shared_measured_goes_into_a_u_function() {

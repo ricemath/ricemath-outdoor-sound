@@ -263,6 +263,10 @@ step "shared user pages and page-check regression tests"
 python3 -I tools/check_pages.py
 python3 -I tools/check_pages.py --self-test
 
+step "shared core snapshot"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

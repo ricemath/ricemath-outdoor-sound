@@ -12,6 +12,9 @@
 //! formula. The result is complete. At a corner (the value is continuous, the slope changes)
 //! the standard deviation is the largest one that the full gradient of each side gives.
 //! The `f32` forms calculate in `f64` and round once at the end.
+//!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are
+//! shared by the ricemath libraries: they are re-exported from `ricemath-core`.
 
 use core::fmt;
 
@@ -19,7 +22,7 @@ use crate::error::Error;
 use crate::float::Float;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
