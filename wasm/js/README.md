@@ -1141,6 +1141,10 @@ console.log(value.toFixed(2));
 The plain calls above do not change. Each function except `receiverLevel` and `aWeightedLevel` also accepts a measured number, a record `{ value, stdDev }`, in place of a plain number. Mix plain numbers and records in the original argument order. A plain number is an exact input. A complex argument or a point takes records in its parts, for example `{ re: { value: 2, stdDev: 0.1 }, im: 0 }`.
 
 ```js
+import { load } from '@ricemath/outdoor-sound';
+
+const m = await load();
+
 const plain = m.f64.divergenceBetween(1, 10); // 20
 const u = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 });
 // u.value 20 (the bits of the plain call), u.stdDev 0.971..., u.gradient [-8.68..., 0.868...]
@@ -1151,6 +1155,10 @@ The result has `value`, `stdDev` and `gradient` (the partial derivative for each
 The inputs are independent by default. For correlated inputs, add a last argument `{ correlation }`, a square matrix over the inputs in the order of the call (a point or a complex number counts as two inputs). The variance is the sum over i and j of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * correlation[i][j]`.
 
 ```js
+import { load } from '@ricemath/outdoor-sound';
+
+const m = await load();
+
 const c = m.f64.divergenceBetween({ value: 1, stdDev: 0.05 }, { value: 10, stdDev: 1 }, { correlation: [[1, 0.8], [0.8, 1]] });
 // c.stdDev 0.582...
 ```
