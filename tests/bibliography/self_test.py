@@ -1,11 +1,10 @@
 """Proof of each failure of bibliography.py --check on a small sample (standard library only)."""
 
-import pathlib
-import shutil
 import contextlib
 import importlib.util
 import io
-import sys
+import pathlib
+import shutil
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
