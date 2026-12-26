@@ -26,3 +26,4 @@ matlab test_replay: seen-assert excludes 5 withdrawn; committed; rerunning gate
 - 2026-12-26T03:01:17Z launcher: no commit for 60 s; 1656 s elapsed. Files changed so far: docs/worker-notes/demand-be4ae639ddd24de6b16944f12c2e8f49.md, matlab/tests/test_replay.m.
 - 2026-12-26T03:02:18Z launcher: no commit for 60 s; 1717 s elapsed. Files changed so far: docs/worker-notes/demand-be4ae639ddd24de6b16944f12c2e8f49.md, matlab/tests/test_replay.m.
 - 2026-12-26T03:03:18Z launcher: no commit for 60 s; 1777 s elapsed. Files changed so far: docs/worker-notes/demand-be4ae639ddd24de6b16944f12c2e8f49.md, matlab/tests/test_replay.m.
+gate steps all pass through cobol; done
