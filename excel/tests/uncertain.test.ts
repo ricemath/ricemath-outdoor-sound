@@ -85,7 +85,10 @@ await test("near_limit gives the full result and a note that names the input", (
 
 await test("a bad standard deviation is an error that names std_dev", (): void => {
   for (const bad of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
-    assert.throws(() => uncertain.molarConcentrationWaterVapourU(50, 293.15, 101325, 2, bad, 300), /std_dev/);
+    assert.throws(
+      () => uncertain.molarConcentrationWaterVapourU(50, 293.15, 101325, 2, bad, 300),
+      /std_dev/,
+    );
   }
 });
 
