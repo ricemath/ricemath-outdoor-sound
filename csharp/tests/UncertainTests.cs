@@ -26,8 +26,8 @@ internal static class UncertainTests
     // Plain calls with double and float arguments compile without a cast: no overload is ambiguous.
     private static void PlainCalls()
     {
-        double a = OutdoorSound.SaturationPressureRatio(293.15);
-        float b = OutdoorSound.SaturationPressureRatio(293.15f);
+        double a = OutdoorSound.FresnelNumber(0.5, 0.25);
+        float b = OutdoorSound.FresnelNumber(0.5f, 0.25f);
         double c = OutdoorSound.PointSourceLevel(100.0, 1.0, 50.0);
         float d = OutdoorSound.PointSourceLevel(100f, 1f, 50f);
         Complex z = OutdoorSound.DelanyBazleyImpedance(1000.0, 20000.0);
