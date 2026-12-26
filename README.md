@@ -1778,6 +1778,8 @@ true
 If you know how far each input can be wrong, give each input as a measured number (a value and a
 `std_dev`) and read the `std_dev` of the result. The value stays the same.
 
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are shared by the ricemath libraries: they come from `ricemath-core` (`num_core::measured`) and this library re-exports them at `uncertain::`. A `Measured` value of another ricemath library goes into a `_u` function with no conversion; `Measured::from_fraction` makes an input with no uncertainty.
+
 ```rust
 use ricemath_outdoor_sound::absorption::{molar_concentration_water_vapour, molar_concentration_water_vapour_u};
 use ricemath_outdoor_sound::uncertain::Measured;
@@ -1885,7 +1887,7 @@ The licence is MIT. See [LICENSE-MIT](https://github.com/ricemath/ricemath-outdo
 
 Report a problem at [the issue tracker](https://github.com/ricemath/ricemath-outdoor-sound/issues).
 
-<!-- bibliography:begin --> Sources: 60 of 63 public functions show a complete source and method; 3 are in the gap list. See [the bibliography](docs/pages/bibliography.md). <!-- bibliography:end -->
+<!-- bibliography:begin --> Sources: 56 of 59 public functions show a complete source and method; 3 are in the gap list. See [the bibliography](docs/pages/bibliography.md). <!-- bibliography:end -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

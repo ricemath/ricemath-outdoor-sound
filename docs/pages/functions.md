@@ -1103,6 +1103,8 @@ No function of this part has a jump of the value, so no output is unavailable ex
 
 Functions that are not in scope take plain numbers only: `receiver_level` and `a_weighted_level` (they take arrays), the batch functions, the number-type helpers (`new`, `from_f64`, `abs`, `sqrt`, `ln` and the rest of that group) and the checks `is_nan` and `is_finite`. [The guide](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
 
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are shared by the ricemath libraries: they come from `ricemath-core` (`num_core::measured`) and this library re-exports them at `uncertain::`. A `Measured` value of another ricemath library goes into a `_u` function with no conversion; `Measured::from_fraction` makes an input with no uncertainty.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

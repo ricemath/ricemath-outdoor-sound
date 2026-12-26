@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0; the package version is unchanged): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are now the shared types of `ricemath-core` (`num_core::measured`), re-exported at `uncertain::` with `Fraction`. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` of it into the local `UncertainError` keeps each input name and text. `WarningKind` has one more variant (`OutsideCalibration`). New `tools/check_core_snapshot.py` in the gate. No result changes.
+
 - CI: the `gate` workflow runs on push only for `main`, `dev-*` and `release/**` branches and for tags, and on pull requests; `task/...` branches are gated locally before merge. Runs for the same ref are grouped, and older runs are cancelled except for tags and release branches.
 
 - Withdrawn functions: `attenuation_coefficient`, `relaxation_frequency_oxygen`, `relaxation_frequency_nitrogen`, `saturation_pressure_ratio`, `meteorological_correction` and their `_propagate` and `_u` forms are marked closed by the owner's decision of 2026-12-25. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md). `tools/check_withdrawn.py` runs in the gate. No result changes in this row.

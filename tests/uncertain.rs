@@ -338,10 +338,9 @@ fn errors() {
         line_source_level_u(m(100.0, 1.0), m(0.0, 0.1)),
         Err(UncertainError::Plain(_))
     ));
-    assert!(matches!(
-        Measured::new(1.0_f64, -1.0),
-        Err(UncertainError::BadStdDev { .. })
-    ));
+    let converted: Result<Measured<f64>, UncertainError> =
+        Measured::new(1.0_f64, -1.0).map_err(UncertainError::from);
+    assert!(matches!(converted, Err(UncertainError::BadStdDev { .. })));
     let bad = line_source_level_propagate(&[100.0, 50.0], &[f64::NAN, 0.5], None);
     assert!(matches!(
         bad,
