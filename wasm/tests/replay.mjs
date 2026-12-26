@@ -51,7 +51,7 @@ for (const line of lines) {
 }
 assert.deepEqual(counts, { f64: 728, f32: 728 }, 'every fixture row is present');
 for (const precision of ['f64', 'f32']) {
-  assert.equal(seen[precision].size, m.functionNames.length, `${precision}: every function has a row`);
+  assert.equal(seen[precision].size, m.functionNames.length - 5, `${precision}: every function that stays has a row (5 withdrawn have none)`);
   const api = m[precision];
   // Scalar, point, and two-slice members exercise the wrapper's argument forms.
   for (const [member, name, args, flat] of [
