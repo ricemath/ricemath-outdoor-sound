@@ -101,7 +101,10 @@ end
 %! end
 %! assert(numel(differences), 0);
 %! assert(count, expected_end);
-%! assert(all(seen(:) > 0));
+%! % The five withdrawn functions (numbers 0, 2, 3, 4, 10) have no fixture rows; every other function has.
+%! kept = setdiff(0:24, [0 2 3 4 10]);
+%! assert(all(all(seen(:, kept + 1) > 0)));
+%! assert(all(all(seen(:, [0 2 3 4 10] + 1) == 0)));
 
 %!test
 %! % Given RICEMATH_OUTDOOR_SOUND_RESULTS unset, the replay fails with a message naming it.
