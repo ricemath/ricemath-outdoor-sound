@@ -37,7 +37,7 @@ def sample(funcs: str, gaps: str = "", first: str = "", src: str = SRC, works: s
 
 def run(tmp, flag):
     return subprocess.run(
-        [sys.executable, "-I", str(TOOL), flag, f"--root={tmp}"], capture_output=True, text=True
+        [sys.executable, "-I", str(TOOL), flag, f"--root={tmp}"], capture_output=True, text=True, check=False
     )
 
 

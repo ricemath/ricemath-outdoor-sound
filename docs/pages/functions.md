@@ -517,7 +517,7 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### barrier_attenuation
 
-**Sources:** Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. BImSchV), Anlage 2 (Schall 03), section 6, Gl. 21: formula, read directly. Maekawa, Z. 1968, Noise reduction by screens, missing: see-also, not read. Method: `docs/methods/barrier.md#barrier_attenuation`. <!-- bibliography:begin -->
+**Sources:** Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 21: formula, read directly. Maekawa, Z. 1968, Noise reduction by screens, missing: see-also, not read. Method: `docs/methods/barrier.md#barrier_attenuation`. <!-- bibliography:begin -->
 
 **In plain words:** Estimates how much a barrier reduces sound at the listener. Use it when you supply the barrier coefficients and the weather factor for your case.
 
@@ -633,7 +633,7 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### receiver_level
 
-**Sources:** Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. BImSchV), Anlage 2 (Schall 03), section 6, Gl. 10 and 29: formula, read directly. Method: `docs/methods/budget.md#receiver_level`. <!-- bibliography:begin -->
+**Sources:** Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 10 and 29: formula, read directly. Method: `docs/methods/budget.md#receiver_level`. <!-- bibliography:begin -->
 
 **In plain words:** Tells you the level left at the listener after the losses you supply. Use it to combine spreading, air loss, barriers, and other effects.
 
@@ -701,7 +701,7 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### ground_attenuation_alternative
 
-**Sources:** Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. BImSchV), Anlage 2 (Schall 03), section 6, Gl. 14: formula, read directly. Method: `docs/methods/budget.md#ground_attenuation_alternative`. <!-- bibliography:begin -->
+**Sources:** Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 14: formula, read directly. Method: `docs/methods/budget.md#ground_attenuation_alternative`. <!-- bibliography:begin -->
 
 **In plain words:** Estimates the sound reduction due to ground with a simple height-and-distance model. Use it when the alternative ground method suits your case.
 

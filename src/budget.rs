@@ -75,7 +75,7 @@ use crate::float::Float;
 /// ```
 /// # References
 /// <!-- bibliography:begin -->
-/// - Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. BImSchV), Anlage 2 (Schall 03), section 6, Gl. 10 and 29: formula, read directly.
+/// - Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 10 and 29: formula, read directly.
 /// - Method: `docs/methods/budget.md#receiver_level`.
 /// <!-- bibliography:end -->
 pub fn receiver_level<T: Float>(
@@ -211,7 +211,7 @@ pub fn a_weighted_level<T: Float>(band_levels: &[T], a_corrections: &[T]) -> Res
 /// ```
 /// # References
 /// <!-- bibliography:begin -->
-/// - Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. BImSchV), Anlage 2 (Schall 03), section 6, Gl. 14: formula, read directly.
+/// - Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 14: formula, read directly.
 /// - Method: `docs/methods/budget.md#ground_attenuation_alternative`.
 /// <!-- bibliography:end -->
 pub fn ground_attenuation_alternative<T: Float>(mean_height: T, distance: T) -> Result<T, Error> {

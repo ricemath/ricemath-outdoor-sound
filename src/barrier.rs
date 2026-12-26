@@ -183,7 +183,7 @@ pub fn fresnel_number<T: Float>(path_difference: T, wavelength: T) -> Result<T, 
 /// ```
 /// # References
 /// <!-- bibliography:begin -->
-/// - Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. BImSchV), Anlage 2 (Schall 03), section 6, Gl. 21: formula, read directly.
+/// - Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 21: formula, read directly.
 /// - Maekawa, Z. 1968, Noise reduction by screens, missing: see-also, not read.
 /// - Method: `docs/methods/barrier.md#barrier_attenuation`.
 /// <!-- bibliography:end -->

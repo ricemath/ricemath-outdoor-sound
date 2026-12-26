@@ -26,6 +26,7 @@ MODULES = [
 ]
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
+METHOD_KINDS = ("definition", "derived", "published", "textbook", "algorithm", "constants")
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 WORDS = {"direct": "read directly", "via": "taken from a work that was read", "none": "not read"}
@@ -75,8 +76,7 @@ def table(path: pathlib.Path) -> dict[str, str]:
 
 
 def slug(heading: str) -> str:
-    s = re.sub(r"[^\w\- ]", "", heading.strip().lower())
-    return s.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def has_heading(root: pathlib.Path, method: str) -> bool:
@@ -117,13 +117,8 @@ def is_complete(name: str, funcs: dict, root: pathlib.Path, seen: tuple = ()) ->
     return False
 
 
-def check(root: pathlib.Path) -> list[str]:
+def check_gaps(gaps: dict, first: set, items: dict, funcs: dict) -> list[str]:
     errs: list[str] = []
-    works, funcs = load(root)
-    items = public_items(root)
-    gaps = table(root / "docs" / "missing-citations.txt")
-    first = set(table(root / "docs" / "bibliography" / "first-gaps.txt"))
-    withdrawn = set(table(root / "docs" / "withdrawn.txt"))
     for g in gaps:
         if g not in first:
             errs.append(
@@ -133,75 +128,96 @@ def check(root: pathlib.Path) -> list[str]:
             errs.append(f"gap {g} does not exist in src/")
         if not gaps[g]:
             errs.append(f"gap {g} needs a reason after a tab")
+    return errs
+
+
+def check_item(name: str, ctx: dict) -> list[str]:
+    funcs, gaps, withdrawn = ctx["funcs"], ctx["gaps"], ctx["withdrawn"]
+    key = covering(name, funcs)
+    if key is None:
+        if name in gaps:
+            return []
+        return [
+            f"{name} has no entry in docs/bibliography/functions.toml: write one"
+            " or put the name and a reason in docs/missing-citations.txt"
+        ]
+    if name in withdrawn:
+        errs = []
+        e = funcs[key]
+        if e.get("kind") != "definition" or e.get("note") != "withdrawn" or e.get("refs"):
+            errs.append(f'{name} is withdrawn: write kind "definition", note "withdrawn", no refs')
+        if name in gaps:
+            errs.append(f"{name} is withdrawn: remove it from docs/missing-citations.txt")
+        return errs
+    done = is_complete(key, funcs, ctx["root"])
+    if done and name in gaps:
+        return [f"{name} is complete: remove it from docs/missing-citations.txt"]
+    if not done and name not in gaps:
+        return [f"{name} is not complete: add it to docs/missing-citations.txt with a reason"]
+    return []
+
+
+def check_ref(key: str, r: dict, works: dict) -> list[str]:
+    errs = []
+    w = r.get("work")
+    if w not in works:
+        errs.append(f"{key}: the ref names the work {w!r}, which is not in works.toml")
+    if r.get("read") not in READS:
+        errs.append(f"{key}: ref read must be direct, via or none")
+    if r.get("role") not in ROLES:
+        errs.append(f"{key}: ref role must be one of {sorted(ROLES)}")
+    if r.get("read") == "via" and r.get("via") not in works:
+        errs.append(f"{key}: a via ref needs `via` = the key of the work that was read")
+    if r.get("read") in ("direct", "via") and r.get("locator") in (None, "", "missing"):
+        errs.append(f"{key}: a {r.get('read')} ref needs a locator (page, equation, section)")
+    return errs
+
+
+def check_entry(key: str, e: dict, items: dict, ctx: dict) -> list[str]:
+    errs: list[str] = []
+    funcs, root = ctx["funcs"], ctx["root"]
+    base = key.split("::")[0]
+    if key not in items and not (
+        key.endswith("::*") and any(i.startswith(base + "::") for i in items)
+    ):
+        errs.append(f"{key} is in functions.toml but not in src/")
+    if e.get("kind") not in KINDS:
+        errs.append(f"{key}: kind must be one of {sorted(KINDS)}")
+    if e.get("kind") == "same-as":
+        if e.get("of") not in funcs:
+            errs.append(f"{key}: same-as needs `of` = a function with an entry")
+        return errs
+    if key not in ctx["withdrawn"] and e.get("kind") in METHOD_KINDS:
+        if "method" in e and not has_heading(root, e["method"]):
+            errs.append(f"{key}: the heading {e['method']} is missing: write the section")
+        if "method" not in e and key not in ctx["gaps"]:
+            errs.append(f"{key}: write `method` = docs/methods/<module>.md#<heading>")
+    for r in e.get("refs", []):
+        errs.extend(check_ref(key, r, ctx["works"]))
+    return errs
+
+
+def check(root: pathlib.Path) -> list[str]:
+    works, funcs = load(root)
+    items = public_items(root)
+    ctx = {
+        "root": root,
+        "works": works,
+        "funcs": funcs,
+        "gaps": table(root / "docs" / "missing-citations.txt"),
+        "withdrawn": set(table(root / "docs" / "withdrawn.txt")),
+    }
+    first = set(table(root / "docs" / "bibliography" / "first-gaps.txt"))
+    errs = check_gaps(ctx["gaps"], first, items, funcs)
     for name in items:
-        key = covering(name, funcs)
-        if key is None:
-            if name not in gaps:
-                errs.append(
-                    f"{name} has no entry in docs/bibliography/functions.toml: write one"
-                    " or put the name and a reason in docs/missing-citations.txt"
-                )
-            continue
-        if name in withdrawn:
-            e = funcs[key]
-            if e.get("kind") != "definition" or e.get("note") != "withdrawn" or e.get("refs"):
-                errs.append(
-                    f'{name} is withdrawn: write kind "definition", note "withdrawn", no refs'
-                )
-            if name in gaps:
-                errs.append(f"{name} is withdrawn: remove it from docs/missing-citations.txt")
-            continue
-        done = is_complete(key, funcs, root)
-        if done and name in gaps:
-            errs.append(f"{name} is complete: remove it from docs/missing-citations.txt")
-        if not done and name not in gaps:
-            errs.append(
-                f"{name} is not complete: add it to docs/missing-citations.txt with a reason"
-            )
+        errs.extend(check_item(name, ctx))
     for key, e in funcs.items():
-        base = key.split("::")[0]
-        if key not in items and not (
-            key.endswith("::*") and any(i.startswith(base + "::") for i in items)
-        ):
-            errs.append(f"{key} is in functions.toml but not in src/")
-        if e.get("kind") not in KINDS:
-            errs.append(f"{key}: kind must be one of {sorted(KINDS)}")
-        if e.get("kind") == "same-as":
-            if e.get("of") not in funcs:
-                errs.append(f"{key}: same-as needs `of` = a function with an entry")
-            continue
-        if key not in withdrawn and e.get("kind") in (
-            "definition",
-            "derived",
-            "published",
-            "textbook",
-            "algorithm",
-            "constants",
-        ):
-            if "method" in e and not has_heading(root, e["method"]):
-                errs.append(f"{key}: the heading {e['method']} is missing: write the section")
-            if "method" not in e and key not in gaps and key not in withdrawn:
-                errs.append(f"{key}: write `method` = docs/methods/<module>.md#<heading>")
-        for r in e.get("refs", []):
-            w = r.get("work")
-            if w not in works:
-                errs.append(f"{key}: the ref names the work {w!r}, which is not in works.toml")
-            if r.get("read") not in READS:
-                errs.append(f"{key}: ref read must be direct, via or none")
-            if r.get("role") not in ROLES:
-                errs.append(f"{key}: ref role must be one of {sorted(ROLES)}")
-            if r.get("read") == "via" and r.get("via") not in works:
-                errs.append(f"{key}: a via ref needs `via` = the key of the work that was read")
-            if r.get("read") in ("direct", "via") and r.get("locator") in (None, "", "missing"):
-                errs.append(
-                    f"{key}: a {r.get('read')} ref needs a locator (page, equation, section)"
-                )
+        errs.extend(check_entry(key, e, items, ctx))
     errs.extend(spec_errors(root, works, funcs))
     for path, text in generated(root, works, funcs).items():
-        if (root / path).read_text("utf-8") != text if (root / path).is_file() else True:
-            errs.append(
-                f"{path} differs from what --write gives: run tools/bibliography.py --write"
-            )
+        f = root / path
+        if not f.is_file() or f.read_text("utf-8") != text:
+            errs.append(f"{path} differs from what --write gives: run tools/bibliography.py --write")
     return errs
 
 
@@ -245,8 +261,9 @@ def ref_text(funcs: dict, works: dict, key: str) -> list[str]:
     for r in e.get("refs", []):
         w = works.get(r["work"], {})
         via = f" (through {r['via']})" if r.get("via") else ""
+        head = re.sub(r"\b\w*[a-z][A-Z]\w*\b", r"`\g<0>`", f"{short(w)}, {w.get('title', '')}")
         out.append(
-            f"{short(w)}, {w.get('title', '')}, {r['locator']}: {r['role']}, {WORDS[r['read']]}{via}."
+            f"{head}, {r['locator']}: {r['role']}, {WORDS[r['read']]}{via}."
         )
     if e.get("kind") in ("derived", "definition") and e.get("method"):
         what = "Definition" if e["kind"] == "definition" else "Derived in this repository"
@@ -291,8 +308,7 @@ def generated(root: pathlib.Path, works: dict, funcs: dict) -> dict[str, str]:
             page.append(f"DOI {w['doi']}.")
         if "url" in w:
             page.append(f"<{w['url']}>")
-        page.append(f"Data checked: {w.get('checked', 'no')}.")
-        page.append("")
+        page.extend((f"Data checked: {w.get('checked', 'no')}.", ""))
         for fk, e in sorted(funcs.items()):
             for r in e.get("refs", []):
                 if r.get("work") == k:
@@ -310,28 +326,28 @@ def counts(root: pathlib.Path, funcs: dict) -> tuple[int, int, int]:
     return len(live), len([n for n in live if n not in gaps]), len(gaps)
 
 
-def write(root: pathlib.Path) -> None:
-    works, funcs = load(root)
-    for path, text in generated(root, works, funcs).items():
-        (root / path).write_text(text, encoding="utf-8")
+def strip_blocks(lines: list[str]) -> list[str]:
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        if lines[i].strip() == f"/// {B}":
+            while lines[i].strip() != f"/// {E}":
+                i += 1
+            if out and out[-1] == "/// # References":
+                out.pop()
+            i += 1
+            continue
+        out.append(lines[i])
+        i += 1
+    return out
+
+
+def write_rust(root: pathlib.Path, works: dict, funcs: dict) -> None:
     items = public_items(root)
     for mod in MODULES:
         path = root / "src" / f"{mod}.rs"
-        lines = path.read_text("utf-8").split("\n")
         out: list[str] = []
-        i = 0
-        while i < len(lines):  # drop old blocks
-            if lines[i].strip() == f"/// {B}":
-                while lines[i].strip() != f"/// {E}":
-                    i += 1
-                if out and out[-1] == "/// # References":
-                    out.pop()
-                i += 1
-                continue
-            out.append(lines[i])
-            i += 1
-        lines, out = out, []
-        for _n, line in enumerate(lines):
+        for line in strip_blocks(path.read_text("utf-8").split("\n")):
             m = re.match(r"pub fn (\w+)", line)
             if m and m.group(1) in funcs and items.get(m.group(1)) == mod:
                 j = len(out)
@@ -345,25 +361,32 @@ def write(root: pathlib.Path) -> None:
                 out[j:j] = block
             out.append(line)
         path.write_text("\n".join(out), encoding="utf-8")
+
+
+def write_page(root: pathlib.Path, works: dict, funcs: dict) -> None:
     page = root / "docs" / "pages" / "functions.md"
-    if page.is_file():
-        lines = page.read_text("utf-8").split("\n")
-        out = []
-        i = 0
-        while i < len(lines):
-            line = lines[i]
-            if line.startswith("**Sources:**") and line.endswith(B):
-                i += 1
-                if i < len(lines) and lines[i] == "" and out and out[-1] == "":
-                    i += 1
-                continue
-            out.append(line)
-            m = re.match(r"### (\w+)$", line)
-            if m and m.group(1) in funcs:
-                src = " ".join(ref_text(funcs, works, m.group(1)))
-                out += ["", f"**Sources:** {src} {B}"]
+    if not page.is_file():
+        return
+    lines = page.read_text("utf-8").split("\n")
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("**Sources:**") and line.endswith(B):
             i += 1
-        page.write_text("\n".join(out), encoding="utf-8")
+            if i < len(lines) and lines[i] == "" and out and out[-1] == "":
+                i += 1
+            continue
+        out.append(line)
+        m = re.match(r"### (\w+)$", line)
+        if m and m.group(1) in funcs:
+            src = " ".join(ref_text(funcs, works, m.group(1)))
+            out += ["", f"**Sources:** {src} {B}"]
+        i += 1
+    page.write_text("\n".join(out), encoding="utf-8")
+
+
+def write_readme(root: pathlib.Path, funcs: dict) -> None:
     total, done, gaps = counts(root, funcs)
     readme = root / "README.md"
     text = readme.read_text("utf-8")
@@ -378,6 +401,15 @@ def write(root: pathlib.Path) -> None:
         at = at if at >= 0 else len(text.rstrip("\n"))
         text = text[:at].rstrip("\n") + "\n\n" + line + "\n" + text[at:]
     readme.write_text(text, encoding="utf-8")
+
+
+def write(root: pathlib.Path) -> None:
+    works, funcs = load(root)
+    for path, text in generated(root, works, funcs).items():
+        (root / path).write_text(text, encoding="utf-8")
+    write_rust(root, works, funcs)
+    write_page(root, works, funcs)
+    write_readme(root, funcs)
 
 
 def main(argv: list[str]) -> int:
