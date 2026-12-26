@@ -1,4 +1,4 @@
-"""Proof of each failure of tools/bibliography.py --check on a small sample (standard library only)."""
+"""Proof of each failure of bibliography.py --check on a small sample (standard library only)."""
 
 import pathlib
 import shutil
@@ -19,7 +19,10 @@ GOOD = {
 }
 
 
-def sample(funcs: str, gaps: str = "", first: str = "", src: str = SRC, works: str = WORKS):
+def sample(
+    funcs: str, gaps: str = "", first: str = "", src: str = SRC, works: str = WORKS
+) -> pathlib.Path:
+    """Sample."""
     tmp = pathlib.Path(tempfile.mkdtemp())
     for d in ("src", "docs/bibliography", "docs/methods", "docs/pages", "spec"):
         (tmp / d).mkdir(parents=True)
@@ -35,19 +38,22 @@ def sample(funcs: str, gaps: str = "", first: str = "", src: str = SRC, works: s
     return tmp
 
 
-def run(tmp, flag):
-    return subprocess.run(
-        [sys.executable, "-I", str(TOOL), flag, f"--root={tmp}"], capture_output=True, text=True, check=False
-    )
+def run(tmp: pathlib.Path, flag: str) -> subprocess.CompletedProcess:
+    """Run."""
+    cmd = [sys.executable, "-I", str(TOOL), flag, f"--root={tmp}"]
+    return subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
 
 
-def expect_fail(name, tmp, needle) -> None:
+def expect_fail(name: str, tmp: pathlib.Path, needle: str) -> None:
+    """Expect fail."""
     r = run(tmp, "--check")
-    assert r.returncode == 1 and needle in r.stderr, f"{name}: {r.returncode} {r.stderr}"
+    assert r.returncode == 1, f"{name}: {r.returncode} {r.stderr}"
+    assert needle in r.stderr, f"{name}: {r.returncode} {r.stderr}"
     shutil.rmtree(tmp)
 
 
 def main() -> None:
+    """Run every failure case."""
     ok = sample(GOOD["alpha"] + GOOD["beta"])
     assert run(ok, "--check").returncode == 0, run(ok, "--check").stderr
     shutil.rmtree(ok)

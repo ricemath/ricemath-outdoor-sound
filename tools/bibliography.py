@@ -58,6 +58,7 @@ def public_items(root: pathlib.Path) -> dict[str, str]:
 
 
 def load(root: pathlib.Path) -> tuple[dict, dict]:
+    """Load."""
     b = root / "docs" / "bibliography"
     return (
         tomllib.loads((b / "works.toml").read_text(encoding="utf-8")),
@@ -66,6 +67,7 @@ def load(root: pathlib.Path) -> tuple[dict, dict]:
 
 
 def table(path: pathlib.Path) -> dict[str, str]:
+    """Table."""
     out: dict[str, str] = {}
     if path.is_file():
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -76,21 +78,25 @@ def table(path: pathlib.Path) -> dict[str, str]:
 
 
 def slug(heading: str) -> str:
+    """Slug."""
     return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def has_heading(root: pathlib.Path, method: str) -> bool:
+    """Has heading."""
     if not method.startswith("docs/methods/") or "#" not in method:
         return False
     file, _, anchor = method.partition("#")
     path = root / file
     if not path.is_file():
         return False
-    heads = [slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text("utf-8"), re.MULTILINE)]
+    text = path.read_text("utf-8")
+    heads = [slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", text, re.MULTILINE)]
     return anchor in heads
 
 
 def covering(name: str, funcs: dict) -> str | None:
+    """Covering."""
     if name in funcs:
         return name
     if "::" in name and f"{name.split('::', maxsplit=1)[0]}::*" in funcs:
@@ -99,6 +105,7 @@ def covering(name: str, funcs: dict) -> str | None:
 
 
 def is_complete(name: str, funcs: dict, root: pathlib.Path, seen: tuple = ()) -> bool:
+    """Is complete."""
     e = funcs.get(name)
     if e is None or name in seen:
         return False
@@ -118,29 +125,29 @@ def is_complete(name: str, funcs: dict, root: pathlib.Path, seen: tuple = ()) ->
 
 
 def check_gaps(gaps: dict, first: set, items: dict, funcs: dict) -> list[str]:
+    """Check gaps."""
     errs: list[str] = []
-    for g in gaps:
+    for g, why in gaps.items():
         if g not in first:
             errs.append(
                 f"gap {g} is not in docs/bibliography/first-gaps.txt: the list only gets shorter"
             )
         if g not in items and g not in funcs:
             errs.append(f"gap {g} does not exist in src/")
-        if not gaps[g]:
+        if not why:
             errs.append(f"gap {g} needs a reason after a tab")
     return errs
 
 
 def check_item(name: str, ctx: dict) -> list[str]:
+    """Check item."""
     funcs, gaps, withdrawn = ctx["funcs"], ctx["gaps"], ctx["withdrawn"]
     key = covering(name, funcs)
     if key is None:
         if name in gaps:
             return []
-        return [
-            f"{name} has no entry in docs/bibliography/functions.toml: write one"
-            " or put the name and a reason in docs/missing-citations.txt"
-        ]
+        msg = f"{name} has no entry in docs/bibliography/functions.toml: write one"
+        return [msg + " or put the name and a reason in docs/missing-citations.txt"]
     if name in withdrawn:
         errs = []
         e = funcs[key]
@@ -158,6 +165,7 @@ def check_item(name: str, ctx: dict) -> list[str]:
 
 
 def check_ref(key: str, r: dict, works: dict) -> list[str]:
+    """Check ref."""
     errs = []
     w = r.get("work")
     if w not in works:
@@ -174,9 +182,10 @@ def check_ref(key: str, r: dict, works: dict) -> list[str]:
 
 
 def check_entry(key: str, e: dict, items: dict, ctx: dict) -> list[str]:
+    """Check entry."""
     errs: list[str] = []
     funcs, root = ctx["funcs"], ctx["root"]
-    base = key.split("::")[0]
+    base = key.split("::", maxsplit=1)[0]
     if key not in items and not (
         key.endswith("::*") and any(i.startswith(base + "::") for i in items)
     ):
@@ -198,6 +207,7 @@ def check_entry(key: str, e: dict, items: dict, ctx: dict) -> list[str]:
 
 
 def check(root: pathlib.Path) -> list[str]:
+    """Check."""
     works, funcs = load(root)
     items = public_items(root)
     ctx = {
@@ -217,11 +227,12 @@ def check(root: pathlib.Path) -> list[str]:
     for path, text in generated(root, works, funcs).items():
         f = root / path
         if not f.is_file() or f.read_text("utf-8") != text:
-            errs.append(f"{path} differs from what --write gives: run tools/bibliography.py --write")
+            errs.append(f"{path} differs from what --write gives: run bibliography.py --write")
     return errs
 
 
 def register_read(work: str, funcs: dict) -> str:
+    """Register read."""
     best = "none"
     for e in funcs.values():
         for r in e.get("refs", []):
@@ -231,6 +242,7 @@ def register_read(work: str, funcs: dict) -> str:
 
 
 def spec_errors(root: pathlib.Path, works: dict, funcs: dict) -> list[str]:
+    """Spec errors."""
     errs = []
     for spec in sorted((root / "spec").glob("*.yaml")):
         blocks = re.split(r"^  - source:", spec.read_text("utf-8"), flags=re.MULTILINE)[1:]
@@ -247,11 +259,14 @@ def spec_errors(root: pathlib.Path, works: dict, funcs: dict) -> list[str]:
 
 
 def short(w: dict) -> str:
+    """Short."""
     a = w.get("authors", ["?"])
-    return f"{a[0]}{' and others' if len(a) > 2 else (' and ' + a[1] if len(a) == 2 else '')} {w.get('year', '')}"
+    more = {1: "", 2: f" and {a[-1]}"}.get(len(a), " and others")
+    return f"{a[0]}{more} {w.get('year', '')}"
 
 
 def ref_text(funcs: dict, works: dict, key: str) -> list[str]:
+    """Ref text."""
     e = funcs[key]
     if e.get("kind") == "same-as":
         return [f"Same method as `{e['of']}`."]
@@ -273,7 +288,8 @@ def ref_text(funcs: dict, works: dict, key: str) -> list[str]:
     return out
 
 
-def generated(root: pathlib.Path, works: dict, funcs: dict) -> dict[str, str]:
+def generated(_root: pathlib.Path, works: dict, funcs: dict) -> dict[str, str]:
+    """Build the generated files."""
     files: dict[str, str] = {}
     bib = []
     for k, w in sorted(works.items()):
@@ -319,6 +335,7 @@ def generated(root: pathlib.Path, works: dict, funcs: dict) -> dict[str, str]:
 
 
 def counts(root: pathlib.Path, funcs: dict) -> tuple[int, int, int]:
+    """Count live, complete and gap functions."""
     items = public_items(root)
     gaps = table(root / "docs" / "missing-citations.txt")
     withdrawn = set(table(root / "docs" / "withdrawn.txt"))
@@ -327,6 +344,7 @@ def counts(root: pathlib.Path, funcs: dict) -> tuple[int, int, int]:
 
 
 def strip_blocks(lines: list[str]) -> list[str]:
+    """Strip blocks."""
     out: list[str] = []
     i = 0
     while i < len(lines):
@@ -343,6 +361,7 @@ def strip_blocks(lines: list[str]) -> list[str]:
 
 
 def write_rust(root: pathlib.Path, works: dict, funcs: dict) -> None:
+    """Write rust."""
     items = public_items(root)
     for mod in MODULES:
         path = root / "src" / f"{mod}.rs"
@@ -364,6 +383,7 @@ def write_rust(root: pathlib.Path, works: dict, funcs: dict) -> None:
 
 
 def write_page(root: pathlib.Path, works: dict, funcs: dict) -> None:
+    """Write page."""
     page = root / "docs" / "pages" / "functions.md"
     if not page.is_file():
         return
@@ -387,6 +407,7 @@ def write_page(root: pathlib.Path, works: dict, funcs: dict) -> None:
 
 
 def write_readme(root: pathlib.Path, funcs: dict) -> None:
+    """Write readme."""
     total, done, gaps = counts(root, funcs)
     readme = root / "README.md"
     text = readme.read_text("utf-8")
@@ -404,6 +425,7 @@ def write_readme(root: pathlib.Path, funcs: dict) -> None:
 
 
 def write(root: pathlib.Path) -> None:
+    """Write."""
     works, funcs = load(root)
     for path, text in generated(root, works, funcs).items():
         (root / path).write_text(text, encoding="utf-8")
@@ -413,6 +435,7 @@ def write(root: pathlib.Path) -> None:
 
 
 def main(argv: list[str]) -> int:
+    """Run the command line."""
     root = ROOT
     args = [a for a in argv if not a.startswith("--root=")]
     for a in argv:
