@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
 """The bibliography register: --check tests it, --write makes the files that come from it.
 
 Standard library only. Run `python3 -I tools/bibliography.py --check` (the gate does) or `--write`.
 Form of the register: docs/bibliography/README.md.
 """
+
 from __future__ import annotations
 
 import pathlib
@@ -12,8 +12,18 @@ import sys
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["absorption", "barrier", "batch/kernel", "budget", "ground", "reflection",
-           "refraction", "spreading", "types", "uncertain"]
+MODULES = [
+    "absorption",
+    "barrier",
+    "batch/kernel",
+    "budget",
+    "ground",
+    "reflection",
+    "refraction",
+    "spreading",
+    "types",
+    "uncertain",
+]
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
@@ -48,8 +58,10 @@ def public_items(root: pathlib.Path) -> dict[str, str]:
 
 def load(root: pathlib.Path) -> tuple[dict, dict]:
     b = root / "docs" / "bibliography"
-    return (tomllib.loads((b / "works.toml").read_text(encoding="utf-8")),
-            tomllib.loads((b / "functions.toml").read_text(encoding="utf-8")))
+    return (
+        tomllib.loads((b / "works.toml").read_text(encoding="utf-8")),
+        tomllib.loads((b / "functions.toml").read_text(encoding="utf-8")),
+    )
 
 
 def table(path: pathlib.Path) -> dict[str, str]:
@@ -74,15 +86,15 @@ def has_heading(root: pathlib.Path, method: str) -> bool:
     path = root / file
     if not path.is_file():
         return False
-    heads = [slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text("utf-8"), re.M)]
+    heads = [slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text("utf-8"), re.MULTILINE)]
     return anchor in heads
 
 
 def covering(name: str, funcs: dict) -> str | None:
     if name in funcs:
         return name
-    if "::" in name and f"{name.split('::')[0]}::*" in funcs:
-        return f"{name.split('::')[0]}::*"
+    if "::" in name and f"{name.split('::', maxsplit=1)[0]}::*" in funcs:
+        return f"{name.split('::', maxsplit=1)[0]}::*"
     return None
 
 
@@ -92,12 +104,15 @@ def is_complete(name: str, funcs: dict, root: pathlib.Path, seen: tuple = ()) ->
         return False
     kind = e.get("kind")
     if kind == "same-as":
-        return is_complete(e.get("of", ""), funcs, root, seen + (name,))
+        return is_complete(e.get("of", ""), funcs, root, (*seen, name))
     if kind in ("definition", "derived"):
         return has_heading(root, e.get("method", ""))
     for r in e.get("refs", []):
-        if (r.get("read") in ("direct", "via") and r.get("locator") not in (None, "", "missing")
-                and r.get("role") != "see-also"):
+        if (
+            r.get("read") in ("direct", "via")
+            and r.get("locator") not in (None, "", "missing")
+            and r.get("role") != "see-also"
+        ):
             return True
     return False
 
@@ -111,7 +126,9 @@ def check(root: pathlib.Path) -> list[str]:
     withdrawn = set(table(root / "docs" / "withdrawn.txt"))
     for g in gaps:
         if g not in first:
-            errs.append(f"gap {g} is not in docs/bibliography/first-gaps.txt: the list only gets shorter")
+            errs.append(
+                f"gap {g} is not in docs/bibliography/first-gaps.txt: the list only gets shorter"
+            )
         if g not in items and g not in funcs:
             errs.append(f"gap {g} does not exist in src/")
         if not gaps[g]:
@@ -120,13 +137,17 @@ def check(root: pathlib.Path) -> list[str]:
         key = covering(name, funcs)
         if key is None:
             if name not in gaps:
-                errs.append(f"{name} has no entry in docs/bibliography/functions.toml: write one"
-                            " or put the name and a reason in docs/missing-citations.txt")
+                errs.append(
+                    f"{name} has no entry in docs/bibliography/functions.toml: write one"
+                    " or put the name and a reason in docs/missing-citations.txt"
+                )
             continue
         if name in withdrawn:
             e = funcs[key]
             if e.get("kind") != "definition" or e.get("note") != "withdrawn" or e.get("refs"):
-                errs.append(f"{name} is withdrawn: write kind \"definition\", note \"withdrawn\", no refs")
+                errs.append(
+                    f'{name} is withdrawn: write kind "definition", note "withdrawn", no refs'
+                )
             if name in gaps:
                 errs.append(f"{name} is withdrawn: remove it from docs/missing-citations.txt")
             continue
@@ -134,10 +155,14 @@ def check(root: pathlib.Path) -> list[str]:
         if done and name in gaps:
             errs.append(f"{name} is complete: remove it from docs/missing-citations.txt")
         if not done and name not in gaps:
-            errs.append(f"{name} is not complete: add it to docs/missing-citations.txt with a reason")
+            errs.append(
+                f"{name} is not complete: add it to docs/missing-citations.txt with a reason"
+            )
     for key, e in funcs.items():
         base = key.split("::")[0]
-        if key not in items and not (key.endswith("::*") and any(i.startswith(base + "::") for i in items)):
+        if key not in items and not (
+            key.endswith("::*") and any(i.startswith(base + "::") for i in items)
+        ):
             errs.append(f"{key} is in functions.toml but not in src/")
         if e.get("kind") not in KINDS:
             errs.append(f"{key}: kind must be one of {sorted(KINDS)}")
@@ -145,8 +170,14 @@ def check(root: pathlib.Path) -> list[str]:
             if e.get("of") not in funcs:
                 errs.append(f"{key}: same-as needs `of` = a function with an entry")
             continue
-        if key not in withdrawn and e.get("kind") in ("definition", "derived", "published", "textbook",
-                                                      "algorithm", "constants"):
+        if key not in withdrawn and e.get("kind") in (
+            "definition",
+            "derived",
+            "published",
+            "textbook",
+            "algorithm",
+            "constants",
+        ):
             if "method" in e and not has_heading(root, e["method"]):
                 errs.append(f"{key}: the heading {e['method']} is missing: write the section")
             if "method" not in e and key not in gaps and key not in withdrawn:
@@ -162,11 +193,15 @@ def check(root: pathlib.Path) -> list[str]:
             if r.get("read") == "via" and r.get("via") not in works:
                 errs.append(f"{key}: a via ref needs `via` = the key of the work that was read")
             if r.get("read") in ("direct", "via") and r.get("locator") in (None, "", "missing"):
-                errs.append(f"{key}: a {r.get('read')} ref needs a locator (page, equation, section)")
+                errs.append(
+                    f"{key}: a {r.get('read')} ref needs a locator (page, equation, section)"
+                )
     errs.extend(spec_errors(root, works, funcs))
     for path, text in generated(root, works, funcs).items():
         if (root / path).read_text("utf-8") != text if (root / path).is_file() else True:
-            errs.append(f"{path} differs from what --write gives: run tools/bibliography.py --write")
+            errs.append(
+                f"{path} differs from what --write gives: run tools/bibliography.py --write"
+            )
     return errs
 
 
@@ -182,14 +217,16 @@ def register_read(work: str, funcs: dict) -> str:
 def spec_errors(root: pathlib.Path, works: dict, funcs: dict) -> list[str]:
     errs = []
     for spec in sorted((root / "spec").glob("*.yaml")):
-        blocks = re.split(r"^  - source:", spec.read_text("utf-8"), flags=re.M)[1:]
+        blocks = re.split(r"^  - source:", spec.read_text("utf-8"), flags=re.MULTILINE)[1:]
         for b in blocks:
-            w = re.search(r"^\s+work:\s*(\S+)", b, re.M)
-            r = re.search(r"^\s+read:\s*(\S+)", b, re.M)
+            w = re.search(r"^\s+work:\s*(\S+)", b, re.MULTILINE)
+            r = re.search(r"^\s+read:\s*(\S+)", b, re.MULTILINE)
             if w and w.group(1) not in works:
                 errs.append(f"{spec.name}: work {w.group(1)} is not in works.toml")
             elif w and r and RANK.get(r.group(1), 0) > RANK[register_read(w.group(1), funcs)]:
-                errs.append(f"{spec.name}: read {r.group(1)} of {w.group(1)} says more than the register")
+                errs.append(
+                    f"{spec.name}: read {r.group(1)} of {w.group(1)} says more than the register"
+                )
     return errs
 
 
@@ -208,7 +245,9 @@ def ref_text(funcs: dict, works: dict, key: str) -> list[str]:
     for r in e.get("refs", []):
         w = works.get(r["work"], {})
         via = f" (through {r['via']})" if r.get("via") else ""
-        out.append(f"{short(w)}, {w.get('title', '')}, {r['locator']}: {r['role']}, {WORDS[r['read']]}{via}.")
+        out.append(
+            f"{short(w)}, {w.get('title', '')}, {r['locator']}: {r['role']}, {WORDS[r['read']]}{via}."
+        )
     if e.get("kind") in ("derived", "definition") and e.get("method"):
         what = "Definition" if e["kind"] == "definition" else "Derived in this repository"
         out.append(f"{what}: see `{e['method']}`.")
@@ -222,16 +261,30 @@ def generated(root: pathlib.Path, works: dict, funcs: dict) -> dict[str, str]:
     bib = []
     for k, w in sorted(works.items()):
         kind = {"paper": "article", "book": "book"}.get(w.get("kind"), "misc")
-        f = [f"  author = {{{' and '.join(w['authors'])}}}", f"  title = {{{w['title']}}}",
-             f"  year = {{{w['year']}}}"]
-        for field, bk in (("container", "journal"), ("volume", "volume"), ("pages", "pages"),
-                          ("publisher", "publisher"), ("doi", "doi"), ("url", "url")):
+        f = [
+            f"  author = {{{' and '.join(w['authors'])}}}",
+            f"  title = {{{w['title']}}}",
+            f"  year = {{{w['year']}}}",
+        ]
+        for field, bk in (
+            ("container", "journal"),
+            ("volume", "volume"),
+            ("pages", "pages"),
+            ("publisher", "publisher"),
+            ("doi", "doi"),
+            ("url", "url"),
+        ):
             if field in w:
                 f.append(f"  {bk} = {{{w[field]}}}")
         bib.append(f"@{kind}{{{k},\n" + ",\n".join(f) + "\n}\n")
     files["docs/bibliography/works.bib"] = "\n".join(bib)
-    page = ["# Bibliography", "", "Each work of the register, the functions that use it and whether the"
-            " authors read it. A work that was not read stays in the list so that the gap is visible.", ""]
+    page = [
+        "# Bibliography",
+        "",
+        ("Each work of the register, the functions that use it and whether the"
+        " authors read it. A work that was not read stays in the list so that the gap is visible."),
+        "",
+    ]
     for k, w in sorted(works.items()):
         page += [f"## {short(w)}", "", f"{w['title']} ({w.get('kind', '')}). Key `{k}`."]
         if "doi" in w:
@@ -278,13 +331,17 @@ def write(root: pathlib.Path) -> None:
             out.append(lines[i])
             i += 1
         lines, out = out, []
-        for n, line in enumerate(lines):
+        for _n, line in enumerate(lines):
             m = re.match(r"pub fn (\w+)", line)
             if m and m.group(1) in funcs and items.get(m.group(1)) == mod:
                 j = len(out)
                 while j > 0 and out[j - 1].lstrip().startswith("#["):
                     j -= 1
-                block = ["/// # References", f"/// {B}"] + [f"/// - {t}" for t in ref_text(funcs, works, m.group(1))] + [f"/// {E}"]
+                block = (
+                    ["/// # References", f"/// {B}"]
+                    + [f"/// - {t}" for t in ref_text(funcs, works, m.group(1))]
+                    + [f"/// {E}"]
+                )
                 out[j:j] = block
             out.append(line)
         path.write_text("\n".join(out), encoding="utf-8")
@@ -310,10 +367,12 @@ def write(root: pathlib.Path) -> None:
     total, done, gaps = counts(root, funcs)
     readme = root / "README.md"
     text = readme.read_text("utf-8")
-    line = (f"{B} Sources: {done} of {total} public functions show a complete source and method;"
-            f" {gaps} are in the gap list. See [the bibliography](docs/pages/bibliography.md). {E}")
+    line = (
+        f"{B} Sources: {done} of {total} public functions show a complete source and method;"
+        f" {gaps} are in the gap list. See [the bibliography](docs/pages/bibliography.md). {E}"
+    )
     if B in text:
-        text = re.sub(re.escape(B) + r".*?" + re.escape(E), lambda _: line, text, flags=re.S)
+        text = re.sub(re.escape(B) + r".*?" + re.escape(E), lambda _: line, text, flags=re.DOTALL)
     else:
         at = text.rfind("\n---\n**[justanyone")
         at = at if at >= 0 else len(text.rstrip("\n"))
