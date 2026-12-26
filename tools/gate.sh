@@ -335,7 +335,8 @@ print("wheels.yml: publish job checked")
 PY_WHEELS
 
 step "npm: npm.yml publishes only on an npm-v tag from environment npm; a manual run is a dry run"
-python3 -I tools/check_npm_workflow.py --self-test && python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -366,7 +367,8 @@ step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
 step "lint standard v1"
-python3 -I tools/lint/check_lints.py && python3 -I tools/lint/check_lints.py --self-test
+python3 -I tools/lint/check_lints.py
+python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
@@ -759,13 +761,16 @@ c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/
 
 step "C library: C99 smoke test"
 require_tool cc
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/smoke
+smoke
 
 step "C library: C99 test of the measured _u and _f32_u exports"
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/measured && target/capi/measured
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/measured
+measured
 
 step "C library: C99 tests of the _propagate exports and the shared measured types"
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_propagate.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/uncertain_propagate && target/capi/uncertain_propagate
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_propagate.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/uncertain_propagate
+uncertain_propagate
 for order in -DORDER_FIRST_PLAIN -DORDER_SECOND_FIRST; do
   cc -std=c99 -Wall -Wextra -Werror -pedantic "$order" -I capi/include capi/tests/uncertain_layout.c -o target/capi/uncertain_layout
   c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic "$order" -I capi/include capi/tests/uncertain_layout.c -o target/capi/uncertain_layout
