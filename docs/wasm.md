@@ -173,7 +173,7 @@ The output is `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm
 
 ## Use from Node
 
-Use Node 22 or later. Read the `.wasm` file, give the bytes to `load`, then call the members of `f64` or `f32`:
+Use Node 22 or later. Call `load()` with no argument. It reads the `.wasm` file that comes with the package. Then call the members of `f64` or `f32`:
 
 ```js
 import { load } from '@ricemath/outdoor-sound';
