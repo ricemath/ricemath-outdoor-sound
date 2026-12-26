@@ -483,7 +483,7 @@ function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
   writeFileSync(join(root, 'target/ada/bin/ada_tests'), `#!/bin/bash\nprintf "AUNIT: %s\\n" "$1"\nexit ${testFailure ? 9 : 0}\n`, { mode: 0o755 });
   writeFileSync(join(root, 'target/ada/bin/measured_remaining_test'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
   writeFileSync(join(root, 'target/ada/bin/measured_spreading_test'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
-  for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
+  for (const tool of ['nice', 'sed', 'head', 'timeout', 'mkdir', 'cat']) symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
   for (const tool of [...tools, 'gprls']) {
     if (tool === missing) continue;
     const probe = tool === 'gprls' ? `exit ${aunit ? 0 : 1}\n` : '';
@@ -585,7 +585,7 @@ test('Given the Ada crate, when units are counted, then the fixture support file
 ADA_GATE_TESTS
 
 export ADA_BUILD_ROOT="$PWD/target/ada"
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+if [ -n "${HOME:-}" ] && [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
   export PATH
 fi
