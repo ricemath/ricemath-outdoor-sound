@@ -166,11 +166,11 @@ to give `r`. A `std_dev` that is negative, infinite or not a number gives an err
 and corners that give a warning, and the jumps. [The scope](../uncertainty-scope.md) lists the
 functions that take plain numbers only.
 
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are shared by the ricemath libraries: they come from `ricemath-core` (`num_core::measured`) and this library re-exports them at `uncertain::`. A `Measured` value of another ricemath library goes into a `_u` function with no conversion; `Measured::from_fraction` makes an input with no uncertainty.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).
 
 <!-- user-page -->
-
-The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are shared by the ricemath libraries: they come from `ricemath-core` (`num_core::measured`) and this library re-exports them at `uncertain::`. A `Measured` value of another ricemath library goes into a `_u` function with no conversion; `Measured::from_fraction` makes an input with no uncertainty.
