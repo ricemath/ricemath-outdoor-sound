@@ -186,6 +186,98 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYTHON
 
+step "crates.io package: the unpacked package is tested as the user gets it"
+python3 -I <<'PYTHON'
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+CRATE = "ricemath-outdoor-sound"
+TOOLS = ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar")
+BLOCKED = ("python3", "node", "git")
+repo = pathlib.Path.cwd()
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: package test: {message}")
+
+
+def run(command, **kwargs):
+    return subprocess.run(command, capture_output=True, text=True, check=False, **kwargs)
+
+
+tools = {}
+for name in TOOLS:
+    found = shutil.which(name)
+    if found is None:
+        if name in ("cargo", "rustc"):
+            fail(f"{name} is not installed")
+        continue
+    tools[name] = found
+temp = pathlib.Path(tempfile.mkdtemp(prefix="package-test-"))
+try:
+    packed = run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"])
+    crates = sorted((repo / "target" / "package").glob(f"{CRATE}-*.crate"))
+    unpacked = temp / "unpacked"
+    unpacked.mkdir()
+    if packed.returncode == 0:
+        if len(crates) != 1:
+            fail(f"expected exactly one .crate file, found {len(crates)}")
+        with tarfile.open(crates[0]) as tar:
+            tar.extractall(unpacked, filter="data")
+        roots = sorted(unpacked.glob(f"{CRATE}-*"))
+        if len(roots) != 1:
+            fail("the .crate file has no single top folder")
+        root = roots[0]
+    else:
+        # The dependency ricemath-core is not on the offline registry: it comes from the
+        # [patch.crates-io] table. Build the same file set as the package, and give the patch.
+        listed = run(["cargo", "package", "--list", "--allow-dirty", "--offline"])
+        if listed.returncode != 0:
+            fail(f"cargo package failed: {packed.stderr.strip()}")
+        root = unpacked / f"{CRATE}-package"
+        for line in listed.stdout.split():
+            if line in ("Cargo.toml", "Cargo.toml.orig", ".cargo_vcs_info.json", "Cargo.lock"):
+                continue
+            target = root / line
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(repo / line, target)
+        manifest = (repo / "Cargo.toml").read_text(encoding="utf-8")
+        manifest = manifest.split("# Lint standard v1")[0]
+        manifest = manifest.replace("[lints]\nworkspace = true\n", "")
+        manifest = re.sub(r'path = "vendor/', f'path = "{repo.as_posix()}/vendor/', manifest)
+        (root / "Cargo.toml").write_text(manifest, encoding="utf-8")
+        print("package test: cargo package cannot resolve the unpublished dependency offline; file set from cargo package --list")
+    bindir = temp / "bin"
+    bindir.mkdir()
+    for name, found in tools.items():
+        os.symlink(found, bindir / name)
+    for name in BLOCKED:
+        script = bindir / name
+        script.write_text(f"#!/bin/sh\necho '{name}: not available in the package test' >&2\nexit 127\n", encoding="utf-8")
+        script.chmod(0o755)
+    env = dict(os.environ)
+    env["PATH"] = str(bindir)
+    env["CARGO_TARGET_DIR"] = str(repo / "target" / "package-test")
+    env.pop("RICEMATH_REPO_TESTS", None)
+    result = run(["cargo", "test", "--offline"], cwd=root, env=env)
+    output = result.stdout + result.stderr
+    if result.returncode != 0:
+        print(output)
+        fail(f"cargo test in the unpacked package failed (exit {result.returncode})")
+    total = sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", output, re.M))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(temp, ignore_errors=True)
+PYTHON
+
 step "PyPI: wheels.yml publishes only on a py-v tag, with trusted publishing and pinned actions"
 python3 -I - <<'PY_WHEELS'
 import re

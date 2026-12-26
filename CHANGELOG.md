@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Package test: the crate package no longer holds the tests of the repository itself (the Ada, COBOL, Excel, Java, Perl, documentation, lint, bibliography and `plain_api_unchanged` tests, with their support files). `tools/gate.sh` unpacks the package, runs `cargo test` in it with no python3, node or git, and fails when no test runs. `release-ci.yml` tests the unpacked package on each system; the other crates keep their function tests. No result changes.
+
 - Gate: the Ada gnatcheck step puts `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH when it exists, uses the four rules of `ada/gnatcheck.rules` in the form gnatcheck knows (`Abort_Statements`, `Metrics_Cyclomatic_Complexity:20`), and goes red with the findings on a non-zero exit. No result changes.
 
 - Rust API change (for release 0.2.0; the package version is unchanged): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are now the shared types of `ricemath-core` (`num_core::measured`), re-exported at `uncertain::` with `Fraction`. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` of it into the local `UncertainError` keeps each input name and text. `WarningKind` has one more variant (`OutsideCalibration`). New `tools/check_core_snapshot.py` in the gate. No result changes.
