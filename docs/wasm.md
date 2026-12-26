@@ -103,10 +103,9 @@ Each precision object has `call(name, args)` with a flat list of numbers, and on
 | `finiteLineSourceLevel` | `finite_line_source_level` | `soundPowerLevel, distance, start, end` |
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const m = await load();
 console.log(m.f64.molarConcentrationWaterVapour(50, 293.15, 101.325));
 console.log(m.f64.delanyBazleyImpedance(1000, 20000));
 ```
@@ -177,10 +176,9 @@ The output is `target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm
 Use Node 22 or later. Read the `.wasm` file, give the bytes to `load`, then call the members of `f64` or `f32`:
 
 ```js
-import { readFileSync } from 'node:fs';
-import { load } from './wasm/js/outdoor-sound.js';
+import { load } from '@ricemath/outdoor-sound';
 
-const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm'));
+const m = await load();
 console.log(m.f64.pointSourceLevel(100, 1, 10));
 ```
 
