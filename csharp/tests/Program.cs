@@ -169,8 +169,11 @@ internal static class Program
             }
         }
 
-        int functions = (t64?.Count ?? t32!.Count);
-        Check(seen.Count == functions, $"{file}: replayed {seen.Count} of {functions} functions");
+        // The withdrawn functions have no fixture rows; the library refuses them (docs/WITHDRAWN.md).
+        string[] withdrawn = ["attenuation_coefficient", "relaxation_frequency_oxygen", "relaxation_frequency_nitrogen",
+            "saturation_pressure_ratio", "meteorological_correction"];
+        int functions = (t64?.Count ?? t32!.Count) - withdrawn.Length;
+        Check(seen.Count == functions && !withdrawn.Any(seen.Contains), $"{file}: replayed {seen.Count} of {functions} functions");
         Check(errorRows > 0, file + ": no error rows");
         Console.WriteLine($"replay {file}: {rows} rows, {errorRows} error rows, {seen.Count} functions");
     }
