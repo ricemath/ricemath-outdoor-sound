@@ -73,6 +73,11 @@ use crate::float::Float;
 /// let l = receiver_level(100.0_f64, 3.0, &[20.0, 5.0]).unwrap();
 /// assert!((l - 78.0).abs() < 1e-12);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 10 and 29: formula, read directly.
+/// - Method: `docs/methods/budget.md#receiver_level`.
+/// <!-- bibliography:end -->
 pub fn receiver_level<T: Float>(
     sound_power_level: T,
     directivity_correction: T,
@@ -111,6 +116,10 @@ pub fn receiver_level<T: Float>(
 /// let r = meteorological_correction(1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn meteorological_correction<T: Float>(
     c0: T,
     source_height: T,
@@ -147,6 +156,11 @@ pub fn meteorological_correction<T: Float>(
 /// let l = a_weighted_level(&[60.0_f64], &[-3.0]).unwrap();
 /// assert!((l - 57.0).abs() < 1e-12);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - European Commission 2015, Commission Directive (EU) 2015/996 establishing common noise assessment methods, eq. 2.1.1: formula, read directly.
+/// - Method: `docs/methods/budget.md#a_weighted_level`.
+/// <!-- bibliography:end -->
 pub fn a_weighted_level<T: Float>(band_levels: &[T], a_corrections: &[T]) -> Result<T, Error> {
     if band_levels.is_empty() {
         return Err(invalid("band_levels", "must not be empty"));
@@ -195,6 +209,11 @@ pub fn a_weighted_level<T: Float>(band_levels: &[T], a_corrections: &[T]) -> Res
 /// let a = ground_attenuation_alternative(0.0_f64, 100.0).unwrap();
 /// assert!((a - 4.8).abs() < 1e-12);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 14: formula, read directly.
+/// - Method: `docs/methods/budget.md#ground_attenuation_alternative`.
+/// <!-- bibliography:end -->
 pub fn ground_attenuation_alternative<T: Float>(mean_height: T, distance: T) -> Result<T, Error> {
     check_non_negative("mean_height", mean_height)?;
     check_positive("distance", distance)?;
@@ -228,6 +247,10 @@ use crate::uncertain::{
 /// let r = meteorological_correction_propagate(&[1.0_f64; 4], &[0.0; 4], None);
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn meteorological_correction_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -259,6 +282,10 @@ pub fn meteorological_correction_propagate<T: Float + Copy>(
 /// let r = meteorological_correction_u(Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap(), Measured::new(1.0_f64, 0.0).unwrap());
 /// assert!(r.is_err());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named.
+/// <!-- bibliography:end -->
 pub fn meteorological_correction_u<T: Float + Copy>(
     c0: Measured<T>,
     source_height: Measured<T>,
@@ -291,6 +318,10 @@ pub fn meteorological_correction_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 2);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `ground_attenuation_alternative`.
+/// <!-- bibliography:end -->
 pub fn ground_attenuation_alternative_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -332,6 +363,10 @@ pub fn ground_attenuation_alternative_propagate<T: Float + Copy>(
 /// let plain = ground_attenuation_alternative(1.5_f64, 100.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `ground_attenuation_alternative`.
+/// <!-- bibliography:end -->
 pub fn ground_attenuation_alternative_u<T: Float + Copy>(
     mean_height: Measured<T>,
     distance: Measured<T>,

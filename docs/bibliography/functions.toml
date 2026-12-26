@@ -1,0 +1,338 @@
+# One table for each public function. Form: docs/bibliography/README.md
+
+["attenuation_coefficient"]
+kind = "definition"
+note = "withdrawn"
+
+["attenuation_coefficient_propagate"]
+kind = "definition"
+note = "withdrawn"
+
+["attenuation_coefficient_u"]
+kind = "definition"
+note = "withdrawn"
+
+["meteorological_correction"]
+kind = "definition"
+note = "withdrawn"
+
+["meteorological_correction_propagate"]
+kind = "definition"
+note = "withdrawn"
+
+["meteorological_correction_u"]
+kind = "definition"
+note = "withdrawn"
+
+["relaxation_frequency_nitrogen"]
+kind = "definition"
+note = "withdrawn"
+
+["relaxation_frequency_nitrogen_propagate"]
+kind = "definition"
+note = "withdrawn"
+
+["relaxation_frequency_nitrogen_u"]
+kind = "definition"
+note = "withdrawn"
+
+["relaxation_frequency_oxygen"]
+kind = "definition"
+note = "withdrawn"
+
+["relaxation_frequency_oxygen_propagate"]
+kind = "definition"
+note = "withdrawn"
+
+["relaxation_frequency_oxygen_u"]
+kind = "definition"
+note = "withdrawn"
+
+["saturation_pressure_ratio"]
+kind = "definition"
+note = "withdrawn"
+
+["saturation_pressure_ratio_propagate"]
+kind = "definition"
+note = "withdrawn"
+
+["saturation_pressure_ratio_u"]
+kind = "definition"
+note = "withdrawn"
+
+["molar_concentration_water_vapour"]
+kind = "published"
+method = "docs/methods/absorption.md#molar_concentration_water_vapour"
+refs = [
+  { work = "rickley1998", locator = "eq. 4", read = "direct", role = "formula" },
+]
+note = "The code takes psat/pr from the internal helper of the withdrawn saturation function; this entry covers the relation h = hr (psat/pr) (pr/p) only."
+
+["barrier_path_difference"]
+kind = "published"
+method = "docs/methods/barrier.md#barrier_path_difference"
+refs = [
+  { work = "boeker2008", locator = "eq. 3-34, pp. 90-91", read = "direct", role = "formula" },
+]
+note = "The code uses a cross-product form that equals |SE| + |ER| - |SR| without cancellation near the line; the sign is positive above the line SR."
+
+["fresnel_number"]
+kind = "published"
+method = "docs/methods/barrier.md#fresnel_number"
+refs = [
+  { work = "boeker2008", locator = "eq. 3-36, pp. 90-91", read = "direct", role = "formula" },
+]
+
+["barrier_attenuation"]
+kind = "published"
+method = "docs/methods/barrier.md#barrier_attenuation"
+refs = [
+  { work = "schall03", locator = "section 6, Gl. 21", read = "direct", role = "formula" },
+  { work = "maekawa1968", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Same form and constants as the code; c2, c3 and the meteorological factor are caller inputs."
+
+["kurze_anderson_attenuation"]
+kind = "published"
+method = "docs/methods/barrier.md#kurze_anderson_attenuation"
+refs = [
+  { work = "boeker2008", locator = "eq. 3-35, pp. 90-91", read = "direct", role = "formula" },
+  { work = "faa2022", locator = "eq. 4-41, p. 206", read = "direct", role = "formula" },
+  { work = "kurze1971", locator = "missing", read = "none", role = "see-also" },
+]
+note = "The manuals also have a branch for N < 0, which the code does not have: it returns InvalidInput for N < 0. Kurze and Anderson 1971 was not read."
+
+["receiver_level"]
+kind = "published"
+method = "docs/methods/budget.md#receiver_level"
+refs = [
+  { work = "schall03", locator = "section 6, Gl. 10 and 29", read = "direct", role = "formula" },
+]
+
+["a_weighted_level"]
+kind = "published"
+method = "docs/methods/budget.md#a_weighted_level"
+refs = [
+  { work = "eu2015996", locator = "eq. 2.1.1", read = "direct", role = "formula" },
+]
+note = "The code removes the largest corrected level before the energy sum to avoid overflow."
+
+["ground_attenuation_alternative"]
+kind = "published"
+method = "docs/methods/budget.md#ground_attenuation_alternative"
+refs = [
+  { work = "schall03", locator = "section 6, Gl. 14", read = "direct", role = "formula" },
+]
+
+["point_source_level"]
+kind = "derived"
+method = "docs/methods/spreading.md#point_source_level"
+
+["divergence_between"]
+kind = "derived"
+method = "docs/methods/spreading.md#divergence_between"
+
+["line_source_level"]
+kind = "derived"
+method = "docs/methods/spreading.md#line_source_level"
+
+["finite_line_source_level"]
+kind = "derived"
+method = "docs/methods/spreading.md#finite_line_source_level"
+
+["path_length_difference"]
+kind = "derived"
+method = "docs/methods/ground.md#path_length_difference"
+
+["specular_cos_angle"]
+kind = "derived"
+method = "docs/methods/ground.md#specular_cos_angle"
+
+["two_ray_excess_attenuation"]
+kind = "derived"
+method = "docs/methods/ground.md#two_ray_excess_attenuation"
+
+["plane_wave_reflection_coefficient"]
+kind = "derived"
+method = "docs/methods/reflection.md#plane_wave_reflection_coefficient"
+
+["ray_radius_of_curvature"]
+kind = "derived"
+method = "docs/methods/refraction.md#ray_radius_of_curvature"
+
+["ray_height"]
+kind = "derived"
+method = "docs/methods/refraction.md#ray_height"
+
+["shadow_zone_distance"]
+kind = "derived"
+method = "docs/methods/refraction.md#shadow_zone_distance"
+
+["delany_bazley_impedance"]
+kind = "published"
+method = "docs/methods/reflection.md#delany_bazley_impedance"
+refs = [
+  { work = "delany1970", locator = "missing", read = "none", role = "formula" },
+]
+note = "Fitted coefficients cannot be derived; the paper was not read, so the function stays in the gap list."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch-kernel.md#batch_kernel"
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch-kernel.md#force_scalar_kernel"
+
+["Complex::*"]
+kind = "definition"
+method = "docs/methods/types.md#complex"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+
+["molar_concentration_water_vapour_propagate"]
+kind = "same-as"
+of = "molar_concentration_water_vapour"
+
+["molar_concentration_water_vapour_u"]
+kind = "same-as"
+of = "molar_concentration_water_vapour"
+
+["barrier_path_difference_propagate"]
+kind = "same-as"
+of = "barrier_path_difference"
+
+["barrier_path_difference_u"]
+kind = "same-as"
+of = "barrier_path_difference"
+
+["fresnel_number_propagate"]
+kind = "same-as"
+of = "fresnel_number"
+
+["fresnel_number_u"]
+kind = "same-as"
+of = "fresnel_number"
+
+["barrier_attenuation_propagate"]
+kind = "same-as"
+of = "barrier_attenuation"
+
+["barrier_attenuation_u"]
+kind = "same-as"
+of = "barrier_attenuation"
+
+["kurze_anderson_attenuation_propagate"]
+kind = "same-as"
+of = "kurze_anderson_attenuation"
+
+["kurze_anderson_attenuation_u"]
+kind = "same-as"
+of = "kurze_anderson_attenuation"
+
+["ground_attenuation_alternative_propagate"]
+kind = "same-as"
+of = "ground_attenuation_alternative"
+
+["ground_attenuation_alternative_u"]
+kind = "same-as"
+of = "ground_attenuation_alternative"
+
+["path_length_difference_propagate"]
+kind = "same-as"
+of = "path_length_difference"
+
+["path_length_difference_u"]
+kind = "same-as"
+of = "path_length_difference"
+
+["specular_cos_angle_propagate"]
+kind = "same-as"
+of = "specular_cos_angle"
+
+["specular_cos_angle_u"]
+kind = "same-as"
+of = "specular_cos_angle"
+
+["two_ray_excess_attenuation_propagate"]
+kind = "same-as"
+of = "two_ray_excess_attenuation"
+
+["two_ray_excess_attenuation_u"]
+kind = "same-as"
+of = "two_ray_excess_attenuation"
+
+["delany_bazley_impedance_propagate"]
+kind = "same-as"
+of = "delany_bazley_impedance"
+
+["delany_bazley_impedance_u"]
+kind = "same-as"
+of = "delany_bazley_impedance"
+
+["plane_wave_reflection_coefficient_propagate"]
+kind = "same-as"
+of = "plane_wave_reflection_coefficient"
+
+["plane_wave_reflection_coefficient_u"]
+kind = "same-as"
+of = "plane_wave_reflection_coefficient"
+
+["ray_radius_of_curvature_propagate"]
+kind = "same-as"
+of = "ray_radius_of_curvature"
+
+["ray_radius_of_curvature_u"]
+kind = "same-as"
+of = "ray_radius_of_curvature"
+
+["ray_height_propagate"]
+kind = "same-as"
+of = "ray_height"
+
+["ray_height_u"]
+kind = "same-as"
+of = "ray_height"
+
+["shadow_zone_distance_propagate"]
+kind = "same-as"
+of = "shadow_zone_distance"
+
+["shadow_zone_distance_u"]
+kind = "same-as"
+of = "shadow_zone_distance"
+
+["point_source_level_propagate"]
+kind = "same-as"
+of = "point_source_level"
+
+["point_source_level_u"]
+kind = "same-as"
+of = "point_source_level"
+
+["divergence_between_propagate"]
+kind = "same-as"
+of = "divergence_between"
+
+["divergence_between_u"]
+kind = "same-as"
+of = "divergence_between"
+
+["line_source_level_propagate"]
+kind = "same-as"
+of = "line_source_level"
+
+["line_source_level_u"]
+kind = "same-as"
+of = "line_source_level"
+
+["finite_line_source_level_propagate"]
+kind = "same-as"
+of = "finite_line_source_level"
+
+["finite_line_source_level_u"]
+kind = "same-as"
+of = "finite_line_source_level"
+

@@ -1,0 +1,79 @@
+# The works of the register. `checked` says where the publication data were checked.
+[schall03]
+kind = "web"
+authors = ["Bundesrepublik Deutschland"]
+title = "Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. BImSchV), Anlage 2 (Schall 03)"
+year = 2014
+publisher = "Bundesministerium der Justiz"
+url = "https://www.gesetze-im-internet.de/bimschv_16/anlage_2.html"
+checked = "read directly 2026-12-25; official text without copyright (UrhG section 5(1))"
+
+[eu2015996]
+kind = "web"
+authors = ["European Commission"]
+title = "Commission Directive (EU) 2015/996 establishing common noise assessment methods"
+year = 2015
+container = "Official Journal of the European Union"
+volume = "L 168"
+pages = "1.7.2015"
+url = "https://eur-lex.europa.eu/eli/dir/2015/996/oj"
+checked = "read directly 2026-12-25; CC BY 4.0"
+
+[boeker2008]
+kind = "report"
+authors = ["Boeker, E. R.", "Dinges, E.", "He, B.", "Fleming, G.", "Roof, C. J.", "Gerbi, P. J.", "Rapoza, A. S.", "Hemann, J."]
+title = "Integrated Noise Model (INM) Version 7.0 Technical Manual, FAA-AEE-08-01"
+year = 2008
+publisher = "Federal Aviation Administration"
+checked = "read directly 2026-12-25"
+
+[faa2022]
+kind = "report"
+authors = ["Federal Aviation Administration"]
+title = "Aviation Environmental Design Tool (AEDT) Version 3e Technical Manual"
+year = 2022
+publisher = "Federal Aviation Administration"
+checked = "read directly 2026-12-25"
+
+[rickley1998]
+kind = "report"
+authors = ["Rickley, E. J.", "Fleming, G. G."]
+title = "Computing the Absorption of Sound by the Atmosphere, DTS-34-FA853-LR2"
+year = 1998
+checked = "read directly 2026-12-25"
+
+[kurze1971]
+kind = "paper"
+authors = ["Kurze, U. J.", "Anderson, G. S."]
+title = "Sound attenuation by barriers"
+year = 1971
+container = "Applied Acoustics"
+volume = "4"
+issue = "1"
+pages = "35-53"
+doi = "10.1016/0003-682x(71)90024-7"
+checked = "Crossref register 2026-12-25 (publication data only; not read)"
+
+[maekawa1968]
+kind = "paper"
+authors = ["Maekawa, Z."]
+title = "Noise reduction by screens"
+year = 1968
+container = "Applied Acoustics"
+volume = "1"
+issue = "3"
+pages = "157-173"
+doi = "10.1016/0003-682x(68)90020-0"
+checked = "Crossref register 2026-12-25 (publication data only; not read)"
+
+[delany1970]
+kind = "paper"
+authors = ["Delany, M. E.", "Bazley, E. N."]
+title = "Acoustical properties of fibrous absorbent materials"
+year = 1970
+container = "Applied Acoustics"
+volume = "3"
+issue = "2"
+pages = "105-116"
+doi = "10.1016/0003-682x(70)90031-9"
+checked = "Crossref register 2026-12-25 (publication data only; not read)"

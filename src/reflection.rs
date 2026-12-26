@@ -80,6 +80,11 @@ use crate::{Complex, Error, Float};
 /// assert!((z.im + 11.9).abs() < 1e-12);
 /// # Ok::<(), ricemath_outdoor_sound::Error>(())
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Delany, M. E. and Bazley, E. N. 1970, Acoustical properties of fibrous absorbent materials, missing: formula, not read.
+/// - Method: `docs/methods/reflection.md#delany_bazley_impedance`.
+/// <!-- bibliography:end -->
 pub fn delany_bazley_impedance<T: Float>(
     frequency: T,
     flow_resistivity: T,
@@ -119,6 +124,10 @@ pub fn delany_bazley_impedance<T: Float>(
 /// assert_eq!(r.im.to_bits(), 0.0_f64.to_bits());
 /// # Ok::<(), ricemath_outdoor_sound::Error>(())
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/reflection.md#plane_wave_reflection_coefficient`.
+/// <!-- bibliography:end -->
 pub fn plane_wave_reflection_coefficient<T: Float>(
     impedance: Complex<T>,
     cos_angle: T,
@@ -167,6 +176,10 @@ const CLOSED_UNIT: Limit = Limit::new(0.0, true, 1.0, true);
 /// let p = delany_bazley_impedance_propagate(&[1000.0, 1.0e6], &[10.0, 1.0e4], None).unwrap();
 /// assert!(p.re.output.std_dev > 0.0 && p.im.gradient.len() == 2);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `delany_bazley_impedance`.
+/// <!-- bibliography:end -->
 pub fn delany_bazley_impedance_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -216,6 +229,10 @@ pub fn delany_bazley_impedance_propagate<T: Float + Copy>(
 /// let plain = delany_bazley_impedance(1000.0_f64, 1.0e6).unwrap();
 /// assert_eq!(z.re.value.to_bits(), plain.re.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `delany_bazley_impedance`.
+/// <!-- bibliography:end -->
 pub fn delany_bazley_impedance_u<T: Float + Copy>(
     frequency: Measured<T>,
     flow_resistivity: Measured<T>,
@@ -246,6 +263,10 @@ pub fn delany_bazley_impedance_u<T: Float + Copy>(
 /// let p = plane_wave_reflection_coefficient_propagate(&[10.0, -12.0, 0.6], &[0.5, 0.5, 0.01], None).unwrap();
 /// assert!(p.re.output.std_dev > 0.0 && p.im.gradient.len() == 3);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `plane_wave_reflection_coefficient`.
+/// <!-- bibliography:end -->
 pub fn plane_wave_reflection_coefficient_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -304,6 +325,10 @@ pub fn plane_wave_reflection_coefficient_propagate<T: Float + Copy>(
 /// let plain = plane_wave_reflection_coefficient(Complex::new(10.0_f64, -12.0), 0.6).unwrap();
 /// assert_eq!(r.im.value.to_bits(), plain.im.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `plane_wave_reflection_coefficient`.
+/// <!-- bibliography:end -->
 pub fn plane_wave_reflection_coefficient_u<T: Float + Copy>(
     impedance: Complex<Measured<T>>,
     cos_angle: Measured<T>,

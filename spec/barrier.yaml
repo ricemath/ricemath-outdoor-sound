@@ -18,6 +18,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Kurze, U. J. and Anderson, G. S., Sound attenuation by barriers, Applied Acoustics (1971); Maekawa, Z., Noise reduction by screens, Applied Acoustics (1968) (not read in the seed session)"
+    work: kurze1971
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1 (BSD-3-Clause)"

@@ -74,6 +74,10 @@ use crate::{Error, Float};
 /// assert!((level - 79.0).abs() < 0.01);
 /// # Ok::<(), ricemath_outdoor_sound::Error>(())
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/spreading.md#point_source_level`.
+/// <!-- bibliography:end -->
 pub fn point_source_level<T: Float>(
     sound_power_level: T,
     directivity_factor: T,
@@ -110,6 +114,10 @@ pub fn point_source_level<T: Float>(
 /// assert!((loss - 20.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_outdoor_sound::Error>(())
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/spreading.md#divergence_between`.
+/// <!-- bibliography:end -->
 pub fn divergence_between<T: Float>(reference_distance: T, distance: T) -> Result<T, Error> {
     check_positive("reference_distance", reference_distance)?;
     check_positive("distance", distance)?;
@@ -144,6 +152,10 @@ pub fn divergence_between<T: Float>(reference_distance: T, distance: T) -> Resul
 /// assert!((level - 90.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_outdoor_sound::Error>(())
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/spreading.md#line_source_level`.
+/// <!-- bibliography:end -->
 pub fn line_source_level<T: Float>(sound_power_level: T, distance: T) -> Result<T, Error> {
     check_finite("sound_power_level", sound_power_level)?;
     check_positive("distance", distance)?;
@@ -177,6 +189,10 @@ pub fn line_source_level<T: Float>(sound_power_level: T, distance: T) -> Result<
 /// assert!((level - 80.97).abs() < 0.01);
 /// # Ok::<(), ricemath_outdoor_sound::Error>(())
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Derived in this repository: see `docs/methods/spreading.md#finite_line_source_level`.
+/// <!-- bibliography:end -->
 pub fn finite_line_source_level<T: Float>(
     sound_power_level: T,
     distance: T,
@@ -218,6 +234,10 @@ use crate::uncertain::{
 /// assert_eq!(p.gradient.len(), 3);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `point_source_level`.
+/// <!-- bibliography:end -->
 pub fn point_source_level_propagate<T: Float + Copy>(
     values: &[T; 3],
     std_devs: &[T; 3],
@@ -265,6 +285,10 @@ fn point_source_level_core<T: Float + Copy>(
 /// let plain = point_source_level(100.0_f64, 2.0, 50.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `point_source_level`.
+/// <!-- bibliography:end -->
 pub fn point_source_level_u<T: Float + Copy>(
     sound_power_level: Measured<T>,
     directivity_factor: Measured<T>,
@@ -306,6 +330,10 @@ pub fn point_source_level_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 2);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `divergence_between`.
+/// <!-- bibliography:end -->
 pub fn divergence_between_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -353,6 +381,10 @@ fn divergence_between_core<T: Float + Copy>(
 /// let plain = divergence_between(10.0_f64, 100.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `divergence_between`.
+/// <!-- bibliography:end -->
 pub fn divergence_between_u<T: Float + Copy>(
     reference_distance: Measured<T>,
     distance: Measured<T>,
@@ -385,6 +417,10 @@ pub fn divergence_between_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 2);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `line_source_level`.
+/// <!-- bibliography:end -->
 pub fn line_source_level_propagate<T: Float + Copy>(
     values: &[T; 2],
     std_devs: &[T; 2],
@@ -431,6 +467,10 @@ fn line_source_level_core<T: Float + Copy>(
 /// let plain = line_source_level(100.0_f64, 50.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `line_source_level`.
+/// <!-- bibliography:end -->
 pub fn line_source_level_u<T: Float + Copy>(
     sound_power_level: Measured<T>,
     distance: Measured<T>,
@@ -463,6 +503,10 @@ pub fn line_source_level_u<T: Float + Copy>(
 /// assert_eq!(p.gradient.len(), 4);
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `finite_line_source_level`.
+/// <!-- bibliography:end -->
 pub fn finite_line_source_level_propagate<T: Float + Copy>(
     values: &[T; 4],
     std_devs: &[T; 4],
@@ -520,6 +564,10 @@ fn finite_line_source_level_core<T: Float + Copy>(
 /// let plain = finite_line_source_level(100.0_f64, 50.0, -20.0, 30.0).unwrap();
 /// assert_eq!(r.value.to_bits(), plain.to_bits());
 /// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `finite_line_source_level`.
+/// <!-- bibliography:end -->
 pub fn finite_line_source_level_u<T: Float + Copy>(
     sound_power_level: Measured<T>,
     distance: Measured<T>,

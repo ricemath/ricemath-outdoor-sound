@@ -255,6 +255,10 @@ step "withdrawn functions: docs/withdrawn.txt matches src/ (standard-library che
 python3 -I tools/check_withdrawn.py --self-test
 python3 -I tools/check_withdrawn.py
 
+step "bibliography: every public function shows its source and method (standard-library check)"
+python3 -I tests/bibliography/self_test.py
+python3 -I tools/bibliography.py --check
+
 step "shared user pages and page-check regression tests"
 python3 -I tools/check_pages.py
 python3 -I tools/check_pages.py --self-test

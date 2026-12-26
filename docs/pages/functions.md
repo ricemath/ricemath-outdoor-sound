@@ -143,6 +143,8 @@ A passive ground impedance therefore has a negative imaginary part.
 
 ### saturation_pressure_ratio
 
+**Sources:** Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named. <!-- bibliography:begin -->
+
 Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
@@ -163,6 +165,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### molar_concentration_water_vapour
 
+**Sources:** Rickley, E. J. and Fleming, G. G. 1998, Computing the Absorption of Sound by the Atmosphere, DTS-34-FA853-LR2, eq. 4: formula, read directly. Method: `docs/methods/absorption.md#molar_concentration_water_vapour`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you what share of the air molecules are water. Use it to turn a humidity reading into an input for the gas calculations.
 
 **More detail:** The result is the share of air molecules that are water, in percent. It multiplies the [relative humidity](https://en.wikipedia.org/wiki/Relative_humidity) by the saturation pressure ratio, then divides by the air pressure relative to the same reference pressure. The method follows ISO 9613-1. Humidity must lie from 0 to 100 percent, and temperature and pressure must be finite and above 0.
@@ -182,6 +186,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 **Method:** Uses the humidity and saturation pressure relation of ISO 9613-1.
 
 ### relaxation_frequency_oxygen
+
+**Sources:** Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named. <!-- bibliography:begin -->
 
 Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
@@ -204,6 +210,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### relaxation_frequency_nitrogen
 
+**Sources:** Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named. <!-- bibliography:begin -->
+
 Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
@@ -225,6 +233,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### attenuation_coefficient
+
+**Sources:** Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named. <!-- bibliography:begin -->
 
 Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
@@ -251,6 +261,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### point_source_level
 
+**Sources:** Derived in this repository: see `docs/methods/spreading.md#point_source_level`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you the sound level at a chosen distance from a small source. Use it for a source that is small compared with that distance.
 
 **More detail:** The result is the [sound pressure level](https://en.wikipedia.org/wiki/Sound_pressure) at the receiver. Sound from a small source spreads over a sphere, so its energy falls with the square of the distance. That gives a loss of about 6 dB for each doubling of distance. The directivity factor raises or lowers the level for the direction of the receiver.
@@ -271,6 +283,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### divergence_between
 
+**Sources:** Derived in this repository: see `docs/methods/spreading.md#divergence_between`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you how much the level from a small source drops when the listener moves. Use it to compare two distances.
 
 **More detail:** The result is the change in level when you move from one distance to another, with [spherical spreading](https://en.wikipedia.org/wiki/Inverse-square_law). It is 20 times the base-ten [logarithm](https://en.wikipedia.org/wiki/Logarithm) of the ratio of the distances. A longer new distance gives a positive loss, and a shorter one gives a negative loss. The code falls back to a logarithm of each distance when the ratio is extreme.
@@ -290,6 +304,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### line_source_level
 
+**Sources:** Derived in this repository: see `docs/methods/spreading.md#line_source_level`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you the sound level beside a very long line of sources. Use it when the separate sources add sound energy without a fixed timing relation.
 
 **More detail:** A long straight line of independent point sources, such as steady traffic, adds the [sound energy](https://en.wikipedia.org/wiki/Sound_energy) of all its parts. For an infinite line the energy falls with distance, not with its square, so the level drops about 3 dB for each doubling of distance. The model treats the sources as independent, so it adds energy, not pressure. It is a good model near a long line and a poor one far away, where the line looks finite.
@@ -308,6 +324,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 **Method:** Adds the sound energy of an infinite line of independent point sources.
 
 ### finite_line_source_level
+
+**Sources:** Derived in this repository: see `docs/methods/spreading.md#finite_line_source_level`. <!-- bibliography:begin -->
 
 **In plain words:** Tells you the sound level beside a line of sources with two ends. Use it when the length of the line matters.
 
@@ -332,6 +350,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### delany_bazley_impedance
 
+**Sources:** Delany, M. E. and Bazley, E. N. 1970, Acoustical properties of fibrous absorbent materials, missing: formula, not read. Method: `docs/methods/reflection.md#delany_bazley_impedance`. <!-- bibliography:begin -->
+
 **In plain words:** Estimates how a porous ground surface responds to sound. Use it before you calculate how much sound the surface reflects.
 
 **More detail:** The model describes a [porous](https://en.wikipedia.org/wiki/Porosity) ground, such as grass or soil, with one number: the flow resistivity. Delany and Bazley fitted simple power laws to measurements on fibrous materials. The result is a [complex number](https://en.wikipedia.org/wiki/Complex_number) that gives the normalized [impedance](https://en.wikipedia.org/wiki/Acoustic_impedance) of the ground. The code does not enforce the model’s validity range, so check that range for your material.
@@ -350,6 +370,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 **Method:** Uses the one-parameter Delany-Bazley ground model.
 
 ### plane_wave_reflection_coefficient
+
+**Sources:** Derived in this repository: see `docs/methods/reflection.md#plane_wave_reflection_coefficient`. <!-- bibliography:begin -->
 
 **In plain words:** Tells you how much of a wave a ground surface reflects and how its timing changes. Use it when you know the ground response and the angle at which sound meets it.
 
@@ -372,6 +394,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### path_length_difference
 
+**Sources:** Derived in this repository: see `docs/methods/ground.md#path_length_difference`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you how much farther sound travels when it reflects from flat ground. Use it to compare the reflected path with the direct path.
 
 **More detail:** Sound from a source reaches the receiver by a direct path and by a path that bounces off the ground. The difference between the two lengths sets the phase shift that decides if the waves add or cancel. The code uses a [quotient](https://en.wikipedia.org/wiki/Quotient) form so that it does not subtract two nearly equal lengths.
@@ -392,6 +416,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### specular_cos_angle
 
+**Sources:** Derived in this repository: see `docs/methods/ground.md#specular_cos_angle`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you the angle measure needed to calculate a flat ground reflection. Use it with the surface reflection function.
 
 **More detail:** At the bounce point the angle of the reflected ray equals the angle of the incoming ray. The [cosine](https://en.wikipedia.org/wiki/Sine_and_cosine) of that angle from the ground normal is the sum of the two heights divided by the reflected path length. The value lies from 0 to 1 for a source and receiver above the ground.
@@ -411,6 +437,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 **Method:** Uses the source and receiver heights and the reflected path length.
 
 ### two_ray_excess_attenuation
+
+**Sources:** Derived in this repository: see `docs/methods/ground.md#two_ray_excess_attenuation`. <!-- bibliography:begin -->
 
 **In plain words:** Tells you how a ground reflection changes the sound level at a listener. Use it when the direct and reflected sound can strengthen or cancel each other.
 
@@ -440,6 +468,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### barrier_path_difference
 
+**Sources:** Boeker, E. R. and others 2008, Integrated Noise Model (INM) Version 7.0 Technical Manual, FAA-AEE-08-01, eq. 3-34, pp. 90-91: formula, read directly. Method: `docs/methods/barrier.md#barrier_path_difference`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you how much farther sound must travel over a wall edge. Use it to describe the wall position before you calculate its effect.
 
 **More detail:** A wall forces sound to bend over its top, so the path is longer than the straight line. The result is the length of the path over the top minus the length of the direct line. The code uses [cross products](https://en.wikipedia.org/wiki/Cross_product) of vectors, which keep precision near the direct line. The sign tells you if the top is above or below the direct line.
@@ -466,6 +496,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### fresnel_number
 
+**Sources:** Boeker, E. R. and others 2008, Integrated Noise Model (INM) Version 7.0 Technical Manual, FAA-AEE-08-01, eq. 3-36, pp. 90-91: formula, read directly. Method: `docs/methods/barrier.md#fresnel_number`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you how large the detour over an edge is compared with a sound wave. Use it to prepare an input for a barrier estimate.
 
 **More detail:** The [Fresnel number](https://en.wikipedia.org/wiki/Fresnel_number) compares the extra path with the wavelength. A large number means a strong shadow behind the barrier. A negative number means the receiver can see the source, and the code keeps it. The code scales the path difference by the wavelength.
@@ -484,6 +516,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 **Method:** Scales the path difference by the wavelength.
 
 ### barrier_attenuation
+
+**Sources:** Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 21: formula, read directly. Maekawa, Z. 1968, Noise reduction by screens, missing: see-also, not read. Method: `docs/methods/barrier.md#barrier_attenuation`. <!-- bibliography:begin -->
 
 **In plain words:** Estimates how much a barrier reduces sound at the listener. Use it when you supply the barrier coefficients and the weather factor for your case.
 
@@ -507,6 +541,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### kurze_anderson_attenuation
 
+**Sources:** Boeker, E. R. and others 2008, Integrated Noise Model (INM) Version 7.0 Technical Manual, FAA-AEE-08-01, eq. 3-35, pp. 90-91: formula, read directly. Federal Aviation Administration 2022, Aviation Environmental Design Tool (AEDT) Version 3e Technical Manual, eq. 4-41, p. 206: formula, read directly. Kurze, U. J. and Anderson, G. S. 1971, Sound attenuation by barriers, missing: see-also, not read. Method: `docs/methods/barrier.md#kurze_anderson_attenuation`. <!-- bibliography:begin -->
+
 **In plain words:** Estimates the sound reduction from a screen. Use it when you have a nonnegative Fresnel number and want the Kurze-Anderson estimate.
 
 **More detail:** Kurze and Anderson fitted a smooth curve to barrier measurements. The curve gives the loss from the [Fresnel number](https://en.wikipedia.org/wiki/Fresnel_number) with one formula. At zero the result is 5 dB, and the code treats this case on its own. It is an approximation, so the result is an estimate.
@@ -526,6 +562,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 ## Bent sound paths
 
 ### ray_radius_of_curvature
+
+**Sources:** Derived in this repository: see `docs/methods/refraction.md#ray_radius_of_curvature`. <!-- bibliography:begin -->
 
 **In plain words:** Tells you how tightly a sound path bends when sound speed changes steadily with height. Use it to describe the size of the circular path.
 
@@ -547,6 +585,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### ray_height
 
+**Sources:** Derived in this repository: see `docs/methods/refraction.md#ray_height`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you how far a sound path rises or falls at a chosen distance. Use it when sound speed changes steadily with height.
 
 **More detail:** The result is how high a ray lies above its launch point after a horizontal distance. The ray follows a circle under [refraction](https://en.wikipedia.org/wiki/Refraction), as in [`ray_radius_of_curvature`](#ray_radius_of_curvature). The code uses a stable form, so a very small gradient gives the straight-ray result. The height can be negative when the ray bends down.
@@ -567,6 +607,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 **Method:** Uses a stable circular-ray height relation, including the straight-ray limit.
 
 ### shadow_zone_distance
+
+**Sources:** Derived in this repository: see `docs/methods/refraction.md#shadow_zone_distance`. <!-- bibliography:begin -->
 
 **In plain words:** Tells you where direct sound stops reaching the ground-level region in the upward-bending model. Use it when sound speed decreases with height.
 
@@ -591,6 +633,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### receiver_level
 
+**Sources:** Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 10 and 29: formula, read directly. Method: `docs/methods/budget.md#receiver_level`. <!-- bibliography:begin -->
+
 **In plain words:** Tells you the level left at the listener after the losses you supply. Use it to combine spreading, air loss, barriers, and other effects.
 
 **More detail:** The result is the [sound pressure level](https://en.wikipedia.org/wiki/Sound_pressure) at the receiver. It starts from the source power level, adds the direction correction and subtracts the sum of the loss terms that you give. The code does not check what the terms mean, so make sure that they include the spreading and the reference conversion. The structure follows ISO 9613-2.
@@ -610,6 +654,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 **Method:** Adds the direction correction to source power level and subtracts the sum of the supplied losses.
 
 ### meteorological_correction
+
+**Sources:** Withdrawn: closed by the owner, see `docs/withdrawn.txt`. No source is named. <!-- bibliography:begin -->
 
 Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
@@ -634,6 +680,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 
 ### a_weighted_level
 
+**Sources:** European Commission 2015, Commission Directive (EU) 2015/996 establishing common noise assessment methods, eq. 2.1.1: formula, read directly. Method: `docs/methods/budget.md#a_weighted_level`. <!-- bibliography:begin -->
+
 **In plain words:** Combines sound levels from several frequency bands into one level adjusted for human hearing. Use it when you supply the hearing correction for each band.
 
 **More detail:** The [A weighting](https://en.wikipedia.org/wiki/A-weighting) approximates the response of the human ear. This function adds the energy of all frequency bands and converts the sum back to dB. The code removes the largest corrected level before it sums, so the exponentials do not [overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow). Levels add as energy, so two equal levels give 3 dB more than one.
@@ -652,6 +700,8 @@ Withdrawn: see [WITHDRAWN.md](../WITHDRAWN.md).
 **Method:** Sums corrected band energies after removing the largest corrected level to avoid overflow.
 
 ### ground_attenuation_alternative
+
+**Sources:** Bundesrepublik Deutschland 2014, Sechzehnte Verordnung zur Durchfuehrung des Bundes-Immissionsschutzgesetzes (16. `BImSchV`), Anlage 2 (Schall 03), section 6, Gl. 14: formula, read directly. Method: `docs/methods/budget.md#ground_attenuation_alternative`. <!-- bibliography:begin -->
 
 **In plain words:** Estimates the sound reduction due to ground with a simple height-and-distance model. Use it when the alternative ground method suits your case.
 
