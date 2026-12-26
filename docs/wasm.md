@@ -144,7 +144,7 @@ or the fixture's error kind and argument name before emitting each record.
 Records have eight tab-separated columns: `R`, precision, function number, case
 (one-based row number and variant), argument bits, result bits, full C status, and detail field.
 Bit lists use semicolons and 16 lowercase hex digits per widened f64; empty lists and
-fields use `-`. The last line is `END 1915`.
+fields use `-`. The last line is `END 1456`.
 
 `wasm/tests/replay.mjs` rejects module imports, replays every record through `load` and
 `call`, and compares all result bits (including NaNs), status codes and detail fields.

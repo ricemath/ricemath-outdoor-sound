@@ -884,7 +884,7 @@ ground alternative dB 4.2000
 
 `tools/gate.sh` builds each file of `cobol/tests/` with the command above plus `-Wall`, and runs it
 against `target/release/libricemath_outdoor_sound_capi.a`. `cobc` (GnuCOBOL 3 or later) is required; a
-missing `cobc` stops the gate. The replay test prints the number of result rows that it compared, 1915, and says that the bits are equal.
+missing `cobc` stops the gate. The replay test prints the number of result rows that it compared, 1456, and says that the bits are equal.
 
 ### Notes
 
