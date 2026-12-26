@@ -20,3 +20,4 @@ Fixed wasm/tests/uncertain.mjs to use kept fns; rerunning gate.
 - 2026-12-26T01:31:04Z launcher: no commit for 60 s; 1301 s elapsed. Files changed so far: cobol/README.md, docs/wasm.md, docs/worker-notes/demand-b7c6bd9e0bfb4e17bbe3b48dd29da1ce.md, fortran/test/replay.f90, perl/t/10-replay.t, wasm/tests/uncertain.mjs.
 - 2026-12-26T01:32:05Z launcher: no commit for 60 s; 1361 s elapsed. Files changed so far: cobol/README.md, docs/wasm.md, docs/worker-notes/demand-b7c6bd9e0bfb4e17bbe3b48dd29da1ce.md, fortran/test/replay.f90, perl/t/10-replay.t, wasm/tests/uncertain.mjs.
 - 2026-12-26T01:33:05Z launcher: no commit for 60 s; 1422 s elapsed. Files changed so far: cobol/README.md, docs/wasm.md, docs/worker-notes/demand-b7c6bd9e0bfb4e17bbe3b48dd29da1ce.md, fortran/test/replay.f90, perl/t/10-replay.t, wasm/tests/uncertain.mjs.
+Fixed excel/wasm/perl/fortran tests; rerunning gate

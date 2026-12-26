@@ -786,12 +786,11 @@ The file `excel/examples/example.ts` takes the path of the `.wasm` file as its f
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
-=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(293.15) = 0.0230607495976
-=OUTDOORSOUND.ATTENUATION_COEFFICIENT(1000, 293.15, 50, 101.325) = 0.163901420102
+=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(50, 293.15, 101325) = 1.15303747988
 =OUTDOORSOUND.FRESNEL_NUMBER(0.5, 0.343) = 2.91545189504
 =OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION(1) = 13.0973090728
 =OUTDOORSOUND.POINT_SOURCE_LEVEL(100, 1, 10) = 69.0079013598
-=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(-1) = #NUM!  (hover: temperature: must be greater than 0)
+=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(101, 293.15, 101325) = #NUM!  (hover: relative_humidity: must be in the stated closed range)
 =OUTDOORSOUND.UNKNOWN_CALL() = #VALUE!  (hover: bad_call (name): unknown function unknown)
 ```
 
@@ -803,11 +802,10 @@ import { readFileSync } from "node:fs";
 import { load } from "../../wasm/js/outdoor-sound.js";
 import { call, setEngine } from "../src/engine.ts";
 import {
-  attenuationCoefficient,
   fresnelNumber,
   kurzeAndersonAttenuation,
+  molarConcentrationWaterVapour,
   pointSourceLevel,
-  saturationPressureRatio,
 } from "../src/functions.ts";
 
 const path = process.argv[2];
@@ -831,14 +829,15 @@ function cell(formula: string, evaluate: () => number): void {
   }
 }
 
-cell("=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(293.15)", () => saturationPressureRatio(293.15));
-cell("=OUTDOORSOUND.ATTENUATION_COEFFICIENT(1000, 293.15, 50, 101.325)", () =>
-  attenuationCoefficient(1000, 293.15, 50, 101.325),
+cell("=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(50, 293.15, 101325)", () =>
+  molarConcentrationWaterVapour(50, 293.15, 101325),
 );
 cell("=OUTDOORSOUND.FRESNEL_NUMBER(0.5, 0.343)", () => fresnelNumber(0.5, 0.343));
 cell("=OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION(1)", () => kurzeAndersonAttenuation(1));
 cell("=OUTDOORSOUND.POINT_SOURCE_LEVEL(100, 1, 10)", () => pointSourceLevel(100, 1, 10));
-cell("=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(-1)", () => saturationPressureRatio(-1));
+cell("=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(101, 293.15, 101325)", () =>
+  molarConcentrationWaterVapour(101, 293.15, 101325),
+);
 cell("=OUTDOORSOUND.UNKNOWN_CALL()", () => call(() => module.f64.call("unknown", [])[0] ?? 0));
 ```
 
