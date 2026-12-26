@@ -7,3 +7,4 @@ Start: check state vs base, run gate, fix reds.
 - 2026-12-26T01:15:57Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-b7c6bd9e0bfb4e17bbe3b48dd29da1ce.md.
 - 2026-12-26T01:16:57Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-b7c6bd9e0bfb4e17bbe3b48dd29da1ce.md.
 - 2026-12-26T01:17:58Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/worker-notes/demand-b7c6bd9e0bfb4e17bbe3b48dd29da1ce.md.
+Fixed wasm/tests/uncertain.mjs to use kept fns; rerunning gate.
