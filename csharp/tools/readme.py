@@ -220,12 +220,11 @@ It takes spans of values and standard deviations and a correlation matrix.
 using System.Globalization;
 using RiceMath.OutdoorSound;
 
-double plain = OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 99.0, 101325.0);
-Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Plain: {plain:F6} dB per metre"));
-var result = OutdoorSound.AttenuationCoefficient(Measured.Exact(1000.0), Measured.Exact(293.15),
-    new Measured(99.0, 2.0), Measured.Exact(101325.0));
+double plain = OutdoorSound.FresnelNumber(0.5, 0.25);
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Plain: {plain:F6}"));
+var result = OutdoorSound.FresnelNumber(new Measured(0.5, 0.01), Measured.Exact(0.25));
 Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-    $"Uncertain: {result.Value:F6} +/- {result.StdDev:F6} dB per metre"));
+    $"Uncertain: {result.Value:F6} +/- {result.StdDev:F6}"));
 foreach (string warning in result.Warnings)
 {
     Console.WriteLine(warning);
@@ -235,10 +234,8 @@ foreach (string warning in result.Warnings)
 Output:
 
 ```text
-Plain: 0.005411 dB per metre
-Uncertain: 0.005411 +/- 0.000022 dB per metre
-near_limit (input relative_humidity): the point is within 2 standard deviations of a limit \
-or near a corner
+Plain: 4.000000
+Uncertain: 4.000000 +/- 0.080000
 ```
 
 `Value` has the bits of the plain result. `Gradient` holds the partial derivatives.
