@@ -762,15 +762,15 @@ c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/
 step "C library: C99 smoke test"
 require_tool cc
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/smoke
-smoke
+target/capi/smoke
 
 step "C library: C99 test of the measured _u and _f32_u exports"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/measured
-measured
+target/capi/measured
 
 step "C library: C99 tests of the _propagate exports and the shared measured types"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain_propagate.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/uncertain_propagate
-uncertain_propagate
+target/capi/uncertain_propagate
 for order in -DORDER_FIRST_PLAIN -DORDER_SECOND_FIRST; do
   cc -std=c99 -Wall -Wextra -Werror -pedantic "$order" -I capi/include capi/tests/uncertain_layout.c -o target/capi/uncertain_layout
   c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic "$order" -I capi/include capi/tests/uncertain_layout.c -o target/capi/uncertain_layout
