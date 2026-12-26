@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gate: the lint check and its self-test, the npm workflow check, and the C compile-then-run steps run on separate lines, so a failing check stops `tools/gate.sh` (before, `a && b` let a failure on the left continue).
 - Package test: the crate package no longer holds the tests of the repository itself (the Ada, COBOL, Excel, Java, Perl, documentation, lint, bibliography and `plain_api_unchanged` tests, with their support files). `tools/gate.sh` unpacks the package, runs `cargo test` in it with no python3, node or git, and fails when no test runs. `release-ci.yml` tests the unpacked package on each system; the other crates keep their function tests. No result changes.
 
 - Gate: the Ada gnatcheck step puts `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH when it exists, uses the four rules of `ada/gnatcheck.rules` in the form gnatcheck knows (`Abort_Statements`, `Metrics_Cyclomatic_Complexity:20`), and goes red with the findings on a non-zero exit. No result changes.
