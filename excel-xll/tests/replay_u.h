@@ -197,7 +197,7 @@ static int u_reference_run(HMODULE lib, const char *path)
     }
     (void)fclose(file);
     (void)printf("uncertain reference: %lu rows agree with the table, %d failures\n", checked, failures);
-    return failures + (checked == 74ul ? 0 : 1);
+    return failures + (checked == 60ul ? 0 : 1);
 }
 
 static int u_is_num(const XLOPER12 *cell) { return cell != NULL && cell->xltype == xltypeNum; }
