@@ -88,7 +88,6 @@ run(static function (): void {
         echo "replay: {$path}: {$rows} rows\n";
     }
     foreach (headerFunctions(headerText()) as $name) {
-        $method = camelCase(preg_replace('/^rm_outdoor_?sound_/', '', $name));
         $plain = preg_replace('/(_f32)?(_propagate|_u)?(_f32)?$/', '', $name);
         if (isset($seen[camelCase(preg_replace('/^rm_outdoor_?sound_/', '', $name))])) {
             continue;
