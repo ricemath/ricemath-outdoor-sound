@@ -104,6 +104,139 @@ The input limits are numerical checks; you must check the range of the physical 
 Supply table coefficients and limits yourself. The equations do not replace engineering judgement.
 
 <!-- generated: functions begin -->
+| Calls | Inputs | Result |
+| --- | --- | --- |
+| `saturationPressureRatio`, `saturationPressureRatioF32`, `saturationPressureRatioPropagate`, `saturationPressureRatioPropagateF32`, `saturationPressureRatioMeasured`, `saturationPressureRatioMeasuredF32` | `temperature` (K) | Saturation pressure divided by 101325 Pa, with no unit. |
+| `molarConcentrationWaterVapour`, `molarConcentrationWaterVapourF32`, `molarConcentrationWaterVapourPropagate`, `molarConcentrationWaterVapourPropagateF32`, `molarConcentrationWaterVapourMeasured`, `molarConcentrationWaterVapourMeasuredF32` | `relativeHumidity` (%), `temperature` (K), `pressure` (Pa) | Water vapour molar concentration, in percent. |
+| `relaxationFrequencyOxygen`, `relaxationFrequencyOxygenF32`, `relaxationFrequencyOxygenPropagate`, `relaxationFrequencyOxygenPropagateF32`, `relaxationFrequencyOxygenMeasured`, `relaxationFrequencyOxygenMeasuredF32` | `molarConcentration` (%), `pressure` (Pa) | Oxygen relaxation frequency, in Hz. |
+| `relaxationFrequencyNitrogen`, `relaxationFrequencyNitrogenF32`, `relaxationFrequencyNitrogenPropagate`, `relaxationFrequencyNitrogenPropagateF32`, `relaxationFrequencyNitrogenMeasured`, `relaxationFrequencyNitrogenMeasuredF32` | `molarConcentration` (%), `temperature` (K), `pressure` (Pa) | Nitrogen relaxation frequency, in Hz. |
+| `attenuationCoefficient`, `attenuationCoefficientF32`, `attenuationCoefficientPropagate`, `attenuationCoefficientPropagateF32`, `attenuationCoefficientMeasured`, `attenuationCoefficientMeasuredF32` | `frequency` (Hz), `temperature` (K), `relativeHumidity` (%), `pressure` (Pa) | Air attenuation in dB/m; multiply by the path length in m to get loss in dB. |
+| `barrierPathDifference`, `barrierPathDifferenceF32`, `barrierPathDifferencePropagate`, `barrierPathDifferencePropagateF32`, `barrierPathDifferenceMeasured`, `barrierPathDifferenceMeasuredF32` | `source` (m), `edge` (m), `receiver` (m) | Signed extra path length in m; positive above the direct line, negative below it. The y direction points up. All coordinates and the result may use another single length unit. |
+| `fresnelNumber`, `fresnelNumberF32`, `fresnelNumberPropagate`, `fresnelNumberPropagateF32`, `fresnelNumberMeasured`, `fresnelNumberMeasuredF32` | `pathDifference` (m), `wavelength` (m) | Signed Fresnel number, with no unit; negative values are retained. |
+| `barrierAttenuation`, `barrierAttenuationF32`, `barrierAttenuationPropagate`, `barrierAttenuationPropagateF32`, `barrierAttenuationMeasured`, `barrierAttenuationMeasuredF32` | `pathDifference` (m), `wavelength` (m), `c2` (no unit), `c3` (no unit), `meteorologicalFactor` (no unit) | Barrier attenuation in dB; no upper limit is applied. |
+| `kurzeAndersonAttenuation`, `kurzeAndersonAttenuationF32`, `kurzeAndersonAttenuationPropagate`, `kurzeAndersonAttenuationPropagateF32`, `kurzeAndersonAttenuationMeasured`, `kurzeAndersonAttenuationMeasuredF32` | `fresnelNumber` (no unit) | Barrier attenuation in dB; the value at zero is 5 dB. |
+| `receiverLevel`, `receiverLevelF32` | `soundPowerLevel` (dB re 1 pW), `directivityCorrection` (dB), `attenuations` (dB) | Receiver level in dB re 20 micropascals when the supplied loss terms include the reference conversion and spreading. |
+| `meteorologicalCorrection`, `meteorologicalCorrectionF32`, `meteorologicalCorrectionPropagate`, `meteorologicalCorrectionPropagateF32`, `meteorologicalCorrectionMeasured`, `meteorologicalCorrectionMeasuredF32` | `c0` (dB), `sourceHeight` (m), `receiverHeight` (m), `distance` (m) | Weather correction in dB. |
+| `aWeightedLevel`, `aWeightedLevelF32` | `bandLevels` (dB), `aCorrections` (dB) | Combined A-weighted level in dB, with the same reference as the band levels. |
+| `groundAttenuationAlternative`, `groundAttenuationAlternativeF32`, `groundAttenuationAlternativePropagate`, `groundAttenuationAlternativePropagateF32`, `groundAttenuationAlternativeMeasured`, `groundAttenuationAlternativeMeasuredF32` | `meanHeight` (m), `distance` (m) | Ground attenuation in dB, at least 0. |
+| `pathLengthDifference`, `pathLengthDifferenceF32`, `pathLengthDifferencePropagate`, `pathLengthDifferencePropagateF32`, `pathLengthDifferenceMeasured`, `pathLengthDifferenceMeasuredF32` | `sourceHeight` (m), `receiverHeight` (m), `distance` (m) | Reflected path length minus direct path length, in m; any single length unit can be used for all inputs and the result. |
+| `specularCosAngle`, `specularCosAngleF32`, `specularCosAnglePropagate`, `specularCosAnglePropagateF32`, `specularCosAngleMeasured`, `specularCosAngleMeasuredF32` | `sourceHeight` (m), `receiverHeight` (m), `distance` (m) | Cosine of the reflected path angle from the ground normal, with no unit; all input lengths may share another single unit. |
+| `twoRayExcessAttenuation`, `twoRayExcessAttenuationF32`, `twoRayExcessAttenuationPropagate`, `twoRayExcessAttenuationPropagateF32`, `twoRayExcessAttenuationMeasured`, `twoRayExcessAttenuationMeasuredF32` | `sourceHeight` (m), `receiverHeight` (m), `distance` (m), `wavenumber` (rad/m), `reflection` (no unit) | Attenuation relative to the direct path alone, in dB; negative values mean an increase. All lengths may share another unit if the wavenumber uses that unit. |
+| `delanyBazleyImpedance`, `delanyBazleyImpedanceF32`, `delanyBazleyImpedancePropagate`, `delanyBazleyImpedancePropagateF32`, `delanyBazleyImpedanceMeasured`, `delanyBazleyImpedanceMeasuredF32` | `frequency` (Hz), `flowResistivity` (Pa s/m²) | Complex normalized ground impedance, with no unit. |
+| `planeWaveReflectionCoefficient`, `planeWaveReflectionCoefficientF32`, `planeWaveReflectionCoefficientPropagate`, `planeWaveReflectionCoefficientPropagateF32`, `planeWaveReflectionCoefficientMeasured`, `planeWaveReflectionCoefficientMeasuredF32` | `impedance` (no unit), `cosAngle` (no unit) | Complex reflection coefficient, with no unit. |
+| `rayRadiusOfCurvature`, `rayRadiusOfCurvatureF32`, `rayRadiusOfCurvaturePropagate`, `rayRadiusOfCurvaturePropagateF32`, `rayRadiusOfCurvatureMeasured`, `rayRadiusOfCurvatureMeasuredF32` | `soundSpeed` (m/s), `gradient` (1/s), `launchAngle` (rad) | Ray radius in m. |
+| `rayHeight`, `rayHeightF32`, `rayHeightPropagate`, `rayHeightPropagateF32`, `rayHeightMeasured`, `rayHeightMeasuredF32` | `soundSpeed` (m/s), `gradient` (1/s), `launchAngle` (rad), `distance` (m) | Ray height relative to the launch point in m; it can be negative. |
+| `shadowZoneDistance`, `shadowZoneDistanceF32`, `shadowZoneDistancePropagate`, `shadowZoneDistancePropagateF32`, `shadowZoneDistanceMeasured`, `shadowZoneDistanceMeasuredF32` | `sourceHeight` (m), `receiverHeight` (m), `soundSpeed` (m/s), `gradient` (1/s) | Start distance of the shadow zone in m. |
+| `pointSourceLevel`, `pointSourceLevelF32`, `pointSourceLevelPropagate`, `pointSourceLevelPropagateF32`, `pointSourceLevelMeasured`, `pointSourceLevelMeasuredF32` | `soundPowerLevel` (dB re 1 pW), `directivityFactor` (no unit), `distance` (m) | Sound pressure level in dB re 20 micropascals. |
+| `divergenceBetween`, `divergenceBetweenF32`, `divergenceBetweenPropagate`, `divergenceBetweenPropagateF32`, `divergenceBetweenMeasured`, `divergenceBetweenMeasuredF32` | `referenceDistance` (m), `distance` (m) | Spreading loss in dB; negative when the new distance is smaller. |
+| `lineSourceLevel`, `lineSourceLevelF32`, `lineSourceLevelPropagate`, `lineSourceLevelPropagateF32`, `lineSourceLevelMeasured`, `lineSourceLevelMeasuredF32` | `soundPowerLevel` (dB re 1 pW per m), `distance` (m) | Sound pressure level in dB re 20 micropascals. |
+| `finiteLineSourceLevel`, `finiteLineSourceLevelF32`, `finiteLineSourceLevelPropagate`, `finiteLineSourceLevelPropagateF32`, `finiteLineSourceLevelMeasured`, `finiteLineSourceLevelMeasuredF32` | `soundPowerLevel` (dB re 1 pW per m), `distance` (m), `start` (m), `end` (m) | Sound pressure level in dB re 20 micropascals. |
+| `errorKind` | none | Extract the low-byte error kind. |
+| `errorKindName` | none | Return a static, zero-terminated kind name. |
+| `version` | none | Return the static, zero-terminated core version. |
+| `noteText` | none | Static text of an encoded note. |
+
+### saturationPressureRatio
+
+**In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
+
+### molarConcentrationWaterVapour
+
+**In plain words:** Tells you what share of the air molecules are water. Use it to turn a humidity reading into an input for the gas calculations.
+
+### relaxationFrequencyOxygen
+
+**In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
+
+### relaxationFrequencyNitrogen
+
+**In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
+
+### attenuationCoefficient
+
+**In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
+
+### pointSourceLevel
+
+**In plain words:** Tells you the sound level at a chosen distance from a small source. Use it for a source that is small compared with that distance.
+
+### divergenceBetween
+
+**In plain words:** Tells you how much the level from a small source drops when the listener moves. Use it to compare two distances.
+
+### lineSourceLevel
+
+**In plain words:** Tells you the sound level beside a very long line of sources. Use it when the separate sources add sound energy without a fixed timing relation.
+
+### finiteLineSourceLevel
+
+**In plain words:** Tells you the sound level beside a line of sources with two ends. Use it when the length of the line matters.
+
+### delanyBazleyImpedance
+
+**In plain words:** Estimates how a porous ground surface responds to sound. Use it before you calculate how much sound the surface reflects.
+
+### planeWaveReflectionCoefficient
+
+**In plain words:** Tells you how much of a wave a ground surface reflects and how its timing changes. Use it when you know the ground response and the angle at which sound meets it.
+
+### pathLengthDifference
+
+**In plain words:** Tells you how much farther sound travels when it reflects from flat ground. Use it to compare the reflected path with the direct path.
+
+### specularCosAngle
+
+**In plain words:** Tells you the angle measure needed to calculate a flat ground reflection. Use it with the surface reflection function.
+
+### twoRayExcessAttenuation
+
+**In plain words:** Tells you how a ground reflection changes the sound level at a listener. Use it when the direct and reflected sound can strengthen or cancel each other.
+
+### barrierPathDifference
+
+**In plain words:** Tells you how much farther sound must travel over a wall edge. Use it to describe the wall position before you calculate its effect.
+
+### fresnelNumber
+
+**In plain words:** Tells you how large the detour over an edge is compared with a sound wave. Use it to prepare an input for a barrier estimate.
+
+### barrierAttenuation
+
+**In plain words:** Estimates how much a barrier reduces sound at the listener. Use it when you supply the barrier coefficients and the weather factor for your case.
+
+### kurzeAndersonAttenuation
+
+**In plain words:** Estimates the sound reduction from a screen. Use it when you have a nonnegative Fresnel number and want the Kurze-Anderson estimate.
+
+### rayRadiusOfCurvature
+
+**In plain words:** Tells you how tightly a sound path bends when sound speed changes steadily with height. Use it to describe the size of the circular path.
+
+### rayHeight
+
+**In plain words:** Tells you how far a sound path rises or falls at a chosen distance. Use it when sound speed changes steadily with height.
+
+### shadowZoneDistance
+
+**In plain words:** Tells you where direct sound stops reaching the ground-level region in the upward-bending model. Use it when sound speed decreases with height.
+
+### receiverLevel
+
+**In plain words:** Tells you the level left at the listener after the losses you supply. Use it to combine spreading, air loss, barriers, and other effects.
+
+### meteorologicalCorrection
+
+**In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
+
+### aWeightedLevel
+
+**In plain words:** Combines sound levels from several frequency bands into one level adjusted for human hearing. Use it when you supply the hearing correction for each band.
+
+### groundAttenuationAlternative
+
+**In plain words:** Estimates the sound reduction due to ground with a simple height-and-distance model. Use it when the alternative ground method suits your case.
+
+Not in this language: new from_f64 to_f64 abs min max sqrt exp exp_m1 ln ln_1p log10 exp10 powf sin cos tanh atan2 hypot is_nan is_finite
 <!-- generated: functions end -->
 
 ## Release notes

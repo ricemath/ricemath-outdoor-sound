@@ -15,7 +15,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HEADERS = ("capi/include/ricemath_outdoorsound.h", "capi/include/ricemath_outdoor_sound_uncertain.h")
+HEADERS = (
+    "capi/include/ricemath_outdoorsound.h",
+    "capi/include/ricemath_outdoor_sound_uncertain.h",
+)
 BEGIN = "<!-- generated: functions begin -->"
 END = "<!-- generated: functions end -->"
 GENERATED = "DO NOT EDIT: made by tools/gen_php.py from the C headers."
@@ -136,7 +139,9 @@ def php_name(shape: Shape) -> str:
     return camel(shape.base) + suffix + ("F32" if shape.single else "")
 
 
-def plain_in(ctype: str, ct: str, following: tuple[str, str] | None) -> tuple[str, str, bool] | None:
+def plain_in(
+    ctype: str, ct: str, following: tuple[str, str] | None,
+) -> tuple[str, str, bool] | None:
     """Return the PHP type, the C array length code and a flag for a plain input."""
     if ctype == ct:
         return "float", "", False
@@ -210,7 +215,8 @@ def measured_out(ctype: str, method: Method) -> bool:
     if base in {"rm_outdoorsound_uncertain", "rm_outdoorsound_uncertain_f32"}:
         method.ret, method.result = "UncertainResult", "UncertainResult::fromNative($out)"
     elif base in {"rm_outdoorsound_uncertain_complex", "rm_outdoorsound_uncertain_complex_f32"}:
-        method.ret, method.result = "ComplexUncertainResult", "ComplexUncertainResult::fromNative($out)"
+        method.ret = "ComplexUncertainResult"
+        method.result = "ComplexUncertainResult::fromNative($out)"
     else:
         return False
     method.setup.append(f"$out = $ffi->new('{base}');")
