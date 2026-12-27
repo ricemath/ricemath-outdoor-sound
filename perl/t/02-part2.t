@@ -1,3 +1,4 @@
+## no critic (Modules::ProhibitExcessMainComplexity) -- this test script combines independent C library checks
 package main;
 use 5.020;
 use strict;
@@ -6,6 +7,9 @@ use Carp    qw(croak);
 use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Test2::V0;
+use lib "$Bin/lib";
+use NativeLibrary qw(library_available skip_reason);
+plan skip_all => skip_reason() if !library_available();
 use Math::RiceMath::OutdoorSound qw(fresnel_number);
 use lib "$Bin/lib";
 use Replay qw(withdrawn_names);

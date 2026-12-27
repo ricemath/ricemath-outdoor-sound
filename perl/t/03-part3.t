@@ -6,6 +6,9 @@ use Carp    qw(croak);
 use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Test2::V0;
+use lib "$Bin/lib";
+use NativeLibrary qw(library_available skip_reason);
+plan skip_all => skip_reason() if !library_available();
 use Math::RiceMath::OutdoorSound;
 
 plan skip_all => 'repository results required'

@@ -5,6 +5,9 @@ use warnings;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Test2::V0;
+use lib "$Bin/lib";
+use NativeLibrary qw(library_available skip_reason);
+plan skip_all => skip_reason() if !library_available();
 use Math::RiceMath::OutdoorSound;
 use Replay
     qw(withdrawn_names results_path read_results hex_to_double bits_of call_row function_name @NAMES);

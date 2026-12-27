@@ -1,3 +1,4 @@
+## no critic (Modules::ProhibitExcessMainComplexity) -- this test script combines independent gate regression assertions
 package main;
 
 use 5.020;
@@ -11,6 +12,8 @@ use Pod::Checker;
 use Math::RiceMath::OutdoorSound ();
 use FindBin                      qw($Bin);
 use Test2::V0;
+use lib "$Bin/lib";
+use NativeLibrary qw(library_available skip_reason);
 
 sub read_text {
     my ($path) = @_;
@@ -75,13 +78,9 @@ sub check_distribution_pod {
     like $snippet, qr/use[ ]Math::RiceMath::OutdoorSound[ ]qw/xms, 'example imports functions';
     unlike $snippet, qr/\$VERSION/xms, 'example does not merely print VERSION';
 SKIP: {
-        my $path  = eval { Math::RiceMath::OutdoorSound::library_path(); };
-        my $error = $@;
-        skip 'Native library unavailable on this machine', 2
-            if !defined $path
-            && !$ENV{RICEMATH_OUTDOOR_SOUND_LIB}
-            && ref $error
-            && $error->isa('Math::RiceMath::OutdoorSound::Error::LibraryNotFound');
+        my $library_path = NativeLibrary::library_path();
+        skip NativeLibrary::skip_reason(), 2 if !defined $library_path;
+        local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = $library_path;
         open my $process, '-|', $EXECUTABLE_NAME, "-I$Bin/../lib", '-e', $snippet
             or croak "Cannot run SYNOPSIS: $OS_ERROR";
         local $INPUT_RECORD_SEPARATOR = undef;
@@ -93,7 +92,7 @@ SKIP: {
     # Given Changes, when read, then it records the current release.
     my $version = $Math::RiceMath::OutdoorSound::VERSION;
     $version =~ s/\Av//xms;
-    like read_text("$Bin/../Changes"), qr/(?<![\d.])v?\Q$version\E(?![\d.])/xms,
+    like read_text("$Bin/../Changes"), qr/\b(?:v)?\Q$version\E\b/xms,
         'Changes records current version';
     return;
 }

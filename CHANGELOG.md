@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Perl: the tests of the package pass with no C library. A call without the library dies with one sentence that names the missing file, `RICEMATH_OUTDOOR_SOUND_LIB` and the release page. The tests that call the library skip with the reason "C library not installed". `tools/gate.sh` runs `make test` of the unpacked CPAN tarball twice: with no library, and with the library of `target/release`.
+
 - Gate: the lint check and its self-test, the npm workflow check, and the C compile-then-run steps run on separate lines, so a failing check stops `tools/gate.sh` (before, `a && b` let a failure on the left continue).
 - Package test: the crate package no longer holds the tests of the repository itself (the Ada, COBOL, Excel, Java, Perl, documentation, lint, bibliography and `plain_api_unchanged` tests, with their support files). `tools/gate.sh` unpacks the package, runs `cargo test` in it with no python3, node or git, and fails when no test runs. `release-ci.yml` tests the unpacked package on each system; the other crates keep their function tests. No result changes.
 
