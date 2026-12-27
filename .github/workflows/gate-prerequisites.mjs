@@ -325,29 +325,32 @@ test('given release-ci.yml, when inspected, then each job tests the unpacked pac
   assert.match(byName.emulated, /CROSS_CONFIG: \$\{\{ github\.workspace \}\}\/\.github\/cross\.toml/, 'cross reads .github/cross.toml');
 });
 
-// Licence files of the wheels: every step that runs maturin build stages them first, and every
-// job that uploads wheels checks them first. Returns one message per problem.
+// Licence files of the wheels: every step that runs maturin build stages and checks its wheels.
+// Returns one message per problem.
 function licenceProblems(text) {
   const lines = text.split('\n');
   const problems = [];
-  const stepStart = (i) => /^      - /.test(lines[i]);
-  const lastIndex = (from, test) => {
-    for (let i = from; i >= 0; i -= 1) if (test(lines[i], i)) return i;
-    return -1;
-  };
-  lines.forEach((line, i) => {
-    if (line.includes('maturin build')) {
-      const s = lastIndex(i, (l) => /^      - /.test(l));
-      const staged = lines.slice(Math.max(s, 0), i).some((l) => l.includes('stage_licences.sh'));
-      if (!staged) problems.push(`line ${i + 1}: maturin build has no call of stage_licences.sh before it`);
+  const jobs = text.split(/^  (?=[a-z][a-z0-9_-]*:\n)/m);
+  for (const job of jobs) {
+    if (!job.startsWith('  ') || !job.includes('wheelhouse/*.whl')) continue;
+    const linesInJob = job.split('\n');
+    for (let i = 0; i < linesInJob.length; i += 1) {
+      if (!linesInJob[i].includes('maturin build')) continue;
+      let start = i;
+      while (start > 0 && !/^      - /.test(linesInJob[start])) start -= 1;
+      const step = linesInJob.slice(start, i + 1).join('\n');
+      if (!step.includes('stage_licences.sh')) {
+        problems.push(`maturin build at line ${i + 1} has no call of stage_licences.sh in its step`);
+      }
     }
-    if (line.includes('path: wheelhouse/*.whl')) {
-      const job = lastIndex(i, (l) => /^  [a-z]+:$/.test(l));
-      const s = lastIndex(i, (l) => stepStart(lines.indexOf(l)) && /^      - /.test(l));
-      const checked = lines.slice(Math.max(job, 0), Math.max(s, 0)).some((l) => l.includes('check_wheel_licences.py'));
-      if (!checked) problems.push(`line ${i + 1}: wheel upload has no call of check_wheel_licences.py before it`);
+    if (!linesInJob.some((line) => line.includes('check_wheel_licences.py'))) {
+      problems.push('wheel job has no call of check_wheel_licences.py');
     }
-  });
+    const upload = linesInJob.findIndex((line) => line.includes('path: wheelhouse/*.whl'));
+    if (upload >= 0 && !linesInJob.slice(0, upload).some((line) => line.includes('check_wheel_licences.py'))) {
+      problems.push('wheel upload has no call of check_wheel_licences.py before it');
+    }
+  }
   return problems;
 }
 
@@ -363,6 +366,12 @@ test('given a maturin build step without stage_licences.sh, when inspected, then
     '          (cd python && python -m maturin build');
   assert.notEqual(changed, wheelsWorkflow);
   assert.ok(licenceProblems(changed).some((p) => p.includes('stage_licences.sh')));
+});
+
+test('given a maturin build step without a wheel check, when inspected, then the check refuses it', () => {
+  const changed = wheelsWorkflow.replace('          python3 tools/python/check_wheel_licences.py wheelhouse\n', '');
+  assert.notEqual(changed, wheelsWorkflow);
+  assert.ok(licenceProblems(changed).some((p) => p.includes('check_wheel_licences.py')));
 });
 
 test('given a wheel job without check_wheel_licences.py, when inspected, then the check refuses it', () => {
