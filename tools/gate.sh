@@ -906,7 +906,7 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 step "Perl: perl -c and podchecker (perl/)"
 require_tool perl
 require_tool podchecker
-mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+mapfile -d '' perl_files < <(/usr/bin/find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
 for f in "${perl_files[@]}"; do
   perl -Iperl/lib -c "$f"
   if [[ "$f" == *.pm ]]; then
