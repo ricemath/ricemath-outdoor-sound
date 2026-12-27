@@ -13,3 +13,4 @@ The first full gate passed Python but stopped in staticcheck because its default
 - 2026-12-27T03:04:23Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
 With XDG_CACHE_HOME set to a writable /tmp directory, the gate has passed Go analysis and is progressing through cached Rust validation; no source issue has appeared.
 - 2026-12-27T03:05:54Z launcher: no commit for 60 s; 608 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
+- 2026-12-27T03:06:55Z launcher: no commit for 60 s; 668 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
