@@ -512,8 +512,10 @@ def replay_entry(func: CFunc) -> str:
 
 def emit_replay(plain: list[CFunc]) -> str:
     """Return the test file that maps fixture names to calls."""
-    parts = [BANNER + "// Maps the function names of the replay data to Swift calls.\n"]
-    parts.append("import RiceMathOutdoorSound\n")
+    parts = [
+        BANNER + "// Maps the function names of the replay data to Swift calls.\n",
+        "import RiceMathOutdoorSound\n",
+    ]
     for single, label in ((False, "Double"), (True, "Float")):
         name = "replayTableF32" if single else "replayTable"
         parts.append(f"/// Calls with {label} arguments; each returns re and im.")
@@ -558,10 +560,7 @@ def forms(group: str, funcs: list[CFunc]) -> str:
 def emit_page(root: Path, funcs: list[CFunc]) -> str:
     """Return the function table and the function sections of the page."""
     reference = load_reference(root)
-    groups = []
-    for func in funcs:
-        if func.name not in CUSTOM and func.group not in groups:
-            groups.append(func.group)
+    groups = list(dict.fromkeys(f.group for f in funcs if f.name not in CUSTOM))
     rows = ["| Function | Inputs | Result | Forms |", "| --- | --- | --- | --- |"]
     sections = []
     for group in groups:
