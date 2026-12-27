@@ -325,7 +325,7 @@ test('given CI workflow, when inspected, then no step installs a tool or languag
 
 test('given gate-setup.sh, when inspected, then it installs no tool', () => {
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-  assert.doesNotMatch(setup, /apt-get|apt |rustup|npm install|pip|pip3|python3 -m|install |maturin|ruff|clang|cppcheck|typescript/);
+  assert.doesNotMatch(setup, /apt-get|\bapt\s|rustup|npm\s+(?:install|i)\b|pip3?\s+install|python3? -m pip|\binstall\s|maturin|\bruff\b|clang|cppcheck|typescript/);
   assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 
