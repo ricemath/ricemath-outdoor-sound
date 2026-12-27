@@ -12,7 +12,7 @@ You can then compare the result with a case that has a wall between the pump and
 The C library is a thin layer around the Rust library. It has 25 operations.
 Each operation has a `double` form and a `float` form (the name ends in `_f32`).
 The header is written in C99. The header also compiles as C++11.
-See [the function reference](functions.md) for the shared plain-language descriptions.
+See [the function reference](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/functions.md) for the shared plain-language descriptions.
 
 ## Install
 

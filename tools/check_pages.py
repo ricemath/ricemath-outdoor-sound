@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check shared user-page text with the Python standard library."""
 import argparse
+import posixpath
 import re
 from pathlib import Path
 
@@ -120,6 +121,55 @@ def check_functions(path: str, text: str, reference: dict[str, str]) -> list[str
     return errors
 
 
+REPO_PREFIX = "https://github.com/ricemath/ricemath-outdoor-sound/blob/main/"
+TEMPLATE_MARK = re.compile(r"@@[A-Z][A-Z0-9_]*@@")
+LINK = re.compile(r"\[[^\]\n]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"\n]*\")?\s*\)")
+INLINE_CODE = re.compile(r"`[^`\n]*`")
+FENCE = re.compile(r"\s*(```|~~~)")
+
+
+def visible_lines(text: str) -> list[tuple[int, str]]:
+    """Return numbered lines outside fenced code blocks, without inline code."""
+    lines = []
+    fenced = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if FENCE.match(line):
+            fenced = not fenced
+        elif not fenced:
+            lines.append((number, INLINE_CODE.sub("", line)))
+    return lines
+
+
+def link_faults(path: str, text: str, root: Path) -> list[str]:
+    """Return template marks and links to own files that are not in the work tree."""
+    faults = []
+    for number, line in visible_lines(text):
+        for mark in TEMPLATE_MARK.findall(line):
+            faults.append(f"{path}:{number}: template mark {mark}")
+        for target in LINK.findall(line):
+            target = target.split("#", 1)[0].split("?", 1)[0]
+            if not target:
+                continue
+            if target.startswith(REPO_PREFIX):
+                own = target[len(REPO_PREFIX):]
+            elif re.match(r"[a-z][a-z0-9+.-]*:", target) or target.startswith("/"):
+                continue
+            else:
+                own = posixpath.normpath(posixpath.join(Path(path).parent.as_posix(), target))
+            if own.startswith("..") or not (root / own).exists():
+                faults.append(f"{path}:{number}: link to missing file {target}")
+    return faults
+
+
+def link_pages(root: Path) -> list[Path]:
+    """Read the pages whose marks and own-file links the gate checks."""
+    pages = [root / "README.md", *sorted((root / "docs").rglob("*.md"))]
+    for pattern in ("*/README.md", "*/*/README.md"):
+        pages.extend(sorted(path for path in root.glob(pattern)
+                            if path.parts[len(root.parts)] not in {"vendor", "target", ".git"}))
+    return pages
+
+
 def check(root: Path) -> list[str]:
     """Check the canonical page and every marked page in the assigned locations."""
     canonical = root / "docs/pages/functions.md"
@@ -161,6 +211,10 @@ def check(root: Path) -> list[str]:
         if path.is_file():
             errors.extend(check_page(path.relative_to(root).as_posix(),
                                      path.read_text(encoding="utf-8"), reference))
+    for path in link_pages(root):
+        if path.is_file():
+            errors.extend(link_faults(path.relative_to(root).as_posix(),
+                                      path.read_text(encoding="utf-8"), root))
     return errors
 
 
@@ -195,6 +249,14 @@ def self_test() -> None:
     assert check_page("sample.md", page.replace("**In plain words:**", "**Inputs:**"), reference)
     duplicate = page.replace("### SoundLevel", "### sound_level\n### SoundLevel")
     assert check_page("sample.md", duplicate, reference)
+    assert not link_faults("docs/sample.md", "[ok](c-api.md) and `f(x)[n](y)`\n"
+                           "```\n[bad](no-such.md) @@NAME@@\n```\n"
+                           f"[repo]({REPO_PREFIX}README.md)\n", ROOT)
+    mark = link_faults("docs/sample.md", "Text @@NAME@@ here.\n", ROOT)
+    assert any("template mark @@NAME@@" in error for error in mark), mark
+    gone = link_faults("docs/sample.md", "See [it](no-such.md) and [x](" + REPO_PREFIX
+                       + "no-such.md).\n", ROOT)
+    assert len(gone) == 2 and all("link to missing file" in error for error in gone), gone
     assert {"attenuation_coefficient", "new", "ln_1p"} <= public_names(ROOT)
     assert not check(ROOT)
     print("page check: self-test passed")
