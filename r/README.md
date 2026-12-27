@@ -12,11 +12,18 @@ The calculations run in a compiled C library, so they are fast.
 
 ## Install
 
-You need R 4.0 or later and a C compiler. Install the package from the source folder `r` of the project:
+You need R 4.0 or later, a C compiler, and Rust (`cargo`). The package calls the C library of the project, so build that library first. Run these commands in a shell, from the first line to the last, in a new folder:
 
 ```sh
-R CMD INSTALL r
+git clone https://github.com/ricemath/ricemath-outdoor-sound.git
+cd ricemath-outdoor-sound
+cargo build --release -p ricemath-outdoor-sound-capi
+PKG_CPPFLAGS="-I$PWD/capi/include" \
+PKG_LIBS="$PWD/target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm" \
+  R CMD INSTALL r
 ```
+
+The two variables tell the R build where the C header and the library are. The library file ends in `.a` on Linux and macOS.
 
 Then load it in R:
 
