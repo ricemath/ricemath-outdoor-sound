@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/outdoor-sound",
+    "description": "Outdoor sound calculations over the C library of the ricemath outdoor sound project, with the FFI extension.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\OutdoorSound\\": "src/"
+        }
+    }
+}
