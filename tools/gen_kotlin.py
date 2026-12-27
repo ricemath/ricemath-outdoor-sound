@@ -4,6 +4,7 @@ The wrappers come from the public static methods of the Java class OutdoorSound.
 Use no option to write the files. Use --check to fail on a difference.
 """
 import argparse
+import importlib
 import re
 import sys
 from pathlib import Path
@@ -11,7 +12,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_pages import plain_words
+plain_words = importlib.import_module("check_pages").plain_words
 
 JAVA = ROOT / "java/src/main/java/com/ricemath/outdoorsound/OutdoorSound.java"
 KOTLIN_DIR = ROOT / "kotlin/src/main/kotlin/com/ricemath/outdoorsound/kotlin"
