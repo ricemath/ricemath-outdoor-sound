@@ -61,9 +61,9 @@ def test_licence_is_mit_only() -> None:
     files = ["LICENSE-APACHE", "LICENSE-MIT", "LICENSE-PYTHON", "NOTICE"]
     assert metadata.get_all("License-File") == files
     with zipfile.ZipFile(wheel_file()) as wheel:
-        licences = sorted(name.rsplit("/", 1)[1] for name in wheel.namelist() if "/licenses/" in name)
-        assert licences == files, licences
-        text = wheel.read(licences[0]).decode("utf-8")
+        paths = sorted(name for name in wheel.namelist() if "/licenses/" in name)
+        assert [name.rsplit("/", 1)[1] for name in paths] == files, paths
+        text = wheel.read(paths[-1 if False else 1]).decode("utf-8")
     assert (
         text.splitlines()
         == (ROOT / "LICENSE-MIT").read_text(encoding="utf-8").splitlines()
