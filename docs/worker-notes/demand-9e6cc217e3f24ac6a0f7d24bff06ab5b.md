@@ -3,3 +3,4 @@
 - workflow steps added (relocated run moved after RUN_LEVEL-setting step). next: run workflow tests, docs, changelog
 - docs + changelog done. next: run gate
 - 2026-12-27T18:11:18Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-9e6cc217e3f24ac6a0f7d24bff06ab5b.md.
+- 2026-12-27T18:12:19Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-9e6cc217e3f24ac6a0f7d24bff06ab5b.md.
