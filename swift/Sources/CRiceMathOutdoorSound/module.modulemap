@@ -1,0 +1,6 @@
+module CRiceMathOutdoorSound [system] {
+    header "../../../capi/include/ricemath_outdoorsound.h"
+    header "../../../capi/include/ricemath_outdoor_sound_uncertain.h"
+    link "ricemath_outdoor_sound_capi"
+    export *
+}
