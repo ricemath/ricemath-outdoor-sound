@@ -14,6 +14,7 @@ sub skip_reason {
 # True when the loader finds the shared library; a call without it dies with a clear sentence.
 sub library_available {
     my $path = eval { Math::RiceMath::OutdoorSound::library_path() };
+    $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = $path if defined $path;
     return defined $path;
 }
 
