@@ -133,10 +133,9 @@ call. Every function that has an uncertainty form in the C library has a `Measur
 `barrier_path_difference`), `Fresnel_Number`, `Attenuation` (the C name is `barrier_attenuation`) and
 `Kurze_Anderson_Attenuation`; `Refraction.Ray_Radius_Of_Curvature`, `Ray_Height` and `Shadow_Zone_Distance`;
 `Budget.Meteorological_Correction` and `Ground_Attenuation_Alternative`. `Receiver_Level` and
-`A_Weighted_Level` take arrays and have no uncertainty form in C. A test of the gate
-(`tests/ada_uncertainty_gate.rs`) fails when a function of the C header has no Ada form.
-The program of the Example section shows one plain call and one call with an uncertainty; the gate builds
-and runs it.
+`A_Weighted_Level` take arrays and have no uncertainty form in C. Every function of the C header has an Ada form.
+The program of the Example section shows one plain call and one call with an uncertainty; it is built
+and run.
 
 ```ada
 package Spread is new Spreading (Long_Float, Double);

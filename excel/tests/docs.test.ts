@@ -57,12 +57,12 @@ await test("the document names every function and has its sections", async (): P
     const wanted = id.endsWith("_U") ? `\`OUTDOORSOUND.${id}\`` : `### \`OUTDOORSOUND.${id}\``;
     assert.ok(doc.includes(wanted), `docs/excel.md lacks ${id}`);
   }
-  const sections = ["Status", "Install", "Quick start", "Functions", "Errors", "Number types"];
+  const sections = ["Install", "Quick start", "Functions", "Errors", "Number types"];
   sections.push("Accuracy", "Release notes", "Help", "Technical notes", "How it works");
   sections.push("Lint and tests", "Example");
   for (const name of sections) {
     assert.ok(new RegExp(`^#+ ${name}$`, "m").test(doc), `docs/excel.md lacks section ${name}`);
   }
   assert.ok(!doc.includes("TODO"), "docs/excel.md has a TODO");
-  assert.ok(doc.includes("owner step"), "the sideload steps are not marked as owner steps");
+  assert.ok(doc.includes("by hand"), "the sideload steps are not marked as manual steps");
 });

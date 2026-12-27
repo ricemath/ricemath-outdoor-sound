@@ -4,19 +4,15 @@
 
 This add-in gives Excel the sound functions of the library. You can estimate how much sound reaches a place outdoors. You write a formula in a cell, for example `=OUTDOORSOUND.POINT_SOURCE_LEVEL(100, 1, 10)`, and Excel shows the result. The functions cover the loss in air, the effect of the ground, the effect of a wall, and the spread of sound from a source. All numbers come from the Rust library through a WebAssembly module. Excel does not do the calculation itself.
 
-## Status
-
-Nothing is published. The add-in is not in AppSource and not on npm. The build and sideload steps below are owner steps. A native XLL add-in for desktop Excel follows later and is not part of this page.
-
 ## Install
 
-These steps are owner steps. The gate does not run them.
+Nothing is published. The add-in is not in AppSource and not on npm. A native XLL add-in for desktop Excel is not available yet and is not part of this page. Do these steps by hand on your computer.
 
 1. Build the module: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm`.
 2. Build the add-in files: `node excel/tools/addin.mjs build target/excel/dist`.
 3. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`. The URLs in `manifest.xml` are placeholders. Replace them with your own URLs.
 4. In Excel, choose Insert > Add-ins > Upload My Add-in. Choose `excel/manifest.xml`.
-5. The online check `office-addin-manifest validate` is an owner check. The gate does not run it.
+5. The online check `office-addin-manifest validate` is a check that you can run.
 
 ## Quick start
 
@@ -766,7 +762,7 @@ Release 0.1: the first version. 25 functions and 23 functions with `_U` at the e
 
 ## Help
 
-Write to the maintainers at https://justanyone.com. The owner steps for the build are in the Install section. The next sections hold the technical details.
+Write to the maintainers at https://justanyone.com. The steps for the build are in the Install section. The next sections hold the technical details.
 
 ## Technical notes
 

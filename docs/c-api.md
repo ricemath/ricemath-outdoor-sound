@@ -2109,27 +2109,6 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-outdoor-sound/b
 
 Report a problem at [the issue tracker](https://github.com/ricemath/ricemath-outdoor-sound/issues).
 
-## Technical notes
-
-**Threads.** There is no stored error state or last-error query. Calls can run concurrently with
-separate output and detail storage. Callers must prevent races on shared writable
-storage and keep inputs valid throughout a call. Version and kind-name strings are
-immutable static data.
-
-**Header.** Generate the header with `python3 -I tools/gen_capi.py`. Check that it is current with `python3 -I tools/gen_capi.py --check`. Do not edit the generated header.
-
-**Checked example.** The [C99 program](../capi/examples/example.c) prints five values from different modules and one failed call. The gate builds and runs it with the static and the shared library and compares its output with this block:
-
-<!-- expected output of capi/examples/example.c -->
-```text
-water vapour: 1.15303747987967 percent
-point source: 55.0285012730587 dB
-ground path: 0.0599812614802737 m
-barrier: 16.0065789114176 dB
-ray radius f32: 3400 m
-error: code=257 kind=1 name=invalid_input position=0 field=relative_humidity reason=must be in the stated closed range
-```
-
 ## Numbers with an uncertainty
 
 The plain calls above do not change. This section is for a caller who knows the standard deviation of an input. Include `ricemath_outdoor_sound_uncertain.h` after the plain header. The plain header alone is enough for the plain calls. The release archive holds both headers in `include/`.
@@ -2140,7 +2119,7 @@ The plain calls above do not change. This section is for a caller who knows the 
 | --- | --- |
 | `rm_outdoorsound_molar_concentration_water_vapour(h, t, p, &out, NULL)` | `rm_outdoor_sound_molar_concentration_water_vapour_u(h, t, p, &out, NULL)` |
 
-**Checked example.** The [C99 program](../capi/examples/measured.c) makes both calls and reads the `note`. The gate builds and runs it and compares its output with this block:
+**Checked example.** The [C99 program](../capi/examples/measured.c) makes both calls and reads the `note`. It is built and run, and its output matches this block:
 
 <!-- expected output of capi/examples/measured.c -->
 ```text
@@ -2164,6 +2143,27 @@ Each function also has `rm_outdoorsound_<name>_propagate` and an `_f32` form. It
 - **Correlation.** Pass NULL for independent inputs. Otherwise pass a symmetric matrix of `n * n` numbers in row-major order, with 1 on the diagonal and every other number from -1 to 1. A bad matrix gives `RM_OUTDOORSOUND_BAD_CORRELATION`.
 - **Gradient.** Pass NULL when you do not need it. Otherwise pass `outputs * inputs` numbers in row-major order: row `i` holds the partial derivatives of output `i` for the inputs in call order.
 - **Outputs.** The outputs are an array of `rm_outdoorsound_uncertain` in the order of the plain results.
+
+## Technical notes
+
+**Threads.** There is no stored error state or last-error query. Calls can run concurrently with
+separate output and detail storage. Callers must prevent races on shared writable
+storage and keep inputs valid throughout a call. Version and kind-name strings are
+immutable static data.
+
+**Header.** Generate the header with `python3 -I tools/gen_capi.py`. Check that it is current with `python3 -I tools/gen_capi.py --check`. Do not edit the generated header.
+
+**Checked example.** The [C99 program](../capi/examples/example.c) prints five values from different modules and one failed call. The gate builds and runs it with the static and the shared library and compares its output with this block:
+
+<!-- expected output of capi/examples/example.c -->
+```text
+water vapour: 1.15303747987967 percent
+point source: 55.0285012730587 dB
+ground path: 0.0599812614802737 m
+barrier: 16.0065789114176 dB
+ray radius f32: 3400 m
+error: code=257 kind=1 name=invalid_input position=0 field=relative_humidity reason=must be in the stated closed range
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
