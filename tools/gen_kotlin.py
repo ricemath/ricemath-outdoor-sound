@@ -11,7 +11,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_pages import plain_words  # noqa: E402
+from check_pages import plain_words
 
 JAVA = ROOT / "java/src/main/java/com/ricemath/outdoorsound/OutdoorSound.java"
 KOTLIN_DIR = ROOT / "kotlin/src/main/kotlin/com/ricemath/outdoorsound/kotlin"
