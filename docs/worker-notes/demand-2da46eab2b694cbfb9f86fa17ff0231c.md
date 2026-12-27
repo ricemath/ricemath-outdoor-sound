@@ -9,3 +9,4 @@
 - 2026-12-27T17:24:49Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:25:50Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:26:51Z launcher: no commit for 60 s; 487 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
+- Gate green after cargo clean -p of target/package-test (stale cached test binary w/ baked CARGO_MANIFEST_DIR). perl/LICENSE Apache text verbatim == docs/LICENSE-APACHE; 21-dist.t checks; CHANGELOG line present (from earlier commits). No code change this run.
