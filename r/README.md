@@ -23,7 +23,7 @@ PKG_LIBS="$PWD/target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -l
   R CMD INSTALL r
 ```
 
-The two variables tell the R build where the C header and the library are. The library file ends in `.a` on Linux and macOS.
+The two variables tell the R build where the C header and the library are.
 
 Then load it in R:
 
