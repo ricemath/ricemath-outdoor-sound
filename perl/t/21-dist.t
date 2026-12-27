@@ -84,8 +84,8 @@ my $license = do {
     local $INPUT_RECORD_SEPARATOR = undef;
     <$handle>;
 };
-like $license, qr/^Permission is hereby granted, free of charge/xms, 'full MIT text';
-like $license, qr/TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION/xms,
+like $license, qr/^Permission is hereby granted, free of charge/ms, 'full MIT text';
+like $license, qr/TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION/ms,
     'full Apache-2.0 text';
 my $resources = $meta->resources;
 is $resources->{repository}{web}, 'https://github.com/ricemath/ricemath-outdoor-sound',
