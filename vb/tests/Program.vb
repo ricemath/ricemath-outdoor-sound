@@ -47,7 +47,7 @@ Module Program
     Private Function Rows(tsv As String, name As String) As List(Of Dictionary(Of String, String))
         Dim result As New List(Of Dictionary(Of String, String))()
         Dim head As String() = Nothing
-        For Each line As String In File.ReadLines(path)
+        For Each line As String In File.ReadLines(tsv)
             If line.StartsWith("#", StringComparison.Ordinal) Then
                 Continue For
             End If
