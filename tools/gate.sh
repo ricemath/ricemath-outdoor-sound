@@ -426,6 +426,26 @@ cmp NOTICE go/NOTICE
 cp NOTICE python/NOTICE
 cp LICENSE-MIT python/LICENSE-MIT
 cp go/LICENSE-APACHE python/LICENSE-APACHE
+python3 -I - <<'PY_NOTICE_COPIES'
+import json
+import re
+from pathlib import Path
+
+root = Path(".")
+# The npm package and the C archive carry the same NOTICE (build script and release workflow copy it).
+for path, pattern in (
+    ("wasm/build-npm.sh", r'for name in LICENSE-MIT LICENSE-APACHE NOTICE;'),
+    (".github/workflows/c-release.yml", r'cp LICENSE-MIT LICENSE-APACHE NOTICE "\$package/"'),
+):
+    if not re.search(pattern, (root / path).read_text(encoding="utf-8")):
+        raise SystemExit(f"notices: {path} does not copy NOTICE")
+# The npm package says MIT, as Cargo.toml does.
+cargo = re.search(r'^license = "([^"]+)"', (root / "wasm/Cargo.toml").read_text(encoding="utf-8"), re.M)
+npm = json.loads((root / "wasm/js/package.json").read_text(encoding="utf-8"))["license"]
+if not cargo or cargo.group(1) != npm:
+    raise SystemExit(f"notices: wasm/js/package.json licence {npm} differs from Cargo.toml")
+print("notices: npm package and C archive carry NOTICE; npm licence matches Cargo.toml")
+PY_NOTICE_COPIES
 
 step "Python lint v1 (python/)"
 ruff check --config tools/lint/ruff.toml python
@@ -476,8 +496,7 @@ cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-de
 rm -rf target/sdist target/sdist-run
 mkdir -p target/sdist
 # The root LICENSE-MIT and NOTICE enter the source package; the copies in python/ would clash with them.
-rm -f python/LICENSE-MIT python/NOTICE python/LICENSE-APACHE
-(cd python && maturin sdist --out ../target/sdist)
+bash tools/python/build_sdist.sh target/sdist
 python3 -I - target/sdist <<'PY_SDIST'
 import sys
 import tarfile
