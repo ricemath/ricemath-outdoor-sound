@@ -385,8 +385,7 @@ test('given a maturin build step without a wheel check, when inspected, then the
 });
 
 test('given a wheel job without check_wheel_licences.py, when inspected, then the check refuses it', () => {
-  const changed = wheelsWorkflow.replace('        run: python3 tools/python/check_wheel_licences.py wheelhouse\n      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n        with:\n          name: extra-freethreaded',
-    '      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n        with:\n          name: extra-freethreaded');
+  const changed = wheelsWorkflow.replace('        run: python3 tools/python/check_wheel_licences.py wheelhouse\n', '');
   assert.notEqual(changed, wheelsWorkflow);
   assert.ok(licenceProblems(changed).some((p) => p.includes('check_wheel_licences.py')));
 });
