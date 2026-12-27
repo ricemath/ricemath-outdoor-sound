@@ -8,7 +8,10 @@ use English    qw(-no_match_vars);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
+use FindBin qw($Bin);
 use Test2::V0;
+use lib "$Bin/lib";
+use NativeLibrary qw(library_available skip_reason);
 use version                      ();
 use Math::RiceMath::OutdoorSound qw(fresnel_number divergence_between ray_height);
 
@@ -72,10 +75,23 @@ sub discovery_order {
 # Given several sources, when resolved, then the first existing file wins.
 discovery_order();
 
+# Given no library file, when a call is made, then one sentence names the file, the variable and the archive.
+{
+    my $missing = File::Spec->catfile( tempdir( CLEANUP => 1 ), 'no-library' );
+    local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = $missing;
+    my ($name) = Math::RiceMath::OutdoorSound::library_names($^O);
+    my $error = dies { fresnel_number( 1, 2 ); };
+    isa_ok $error, 'Math::RiceMath::OutdoorSound::Error::LibraryNotFound';
+    like "$error", qr/\Q$name\E/xms,                         'missing file named';
+    like "$error", qr/RICEMATH_OUTDOOR_SOUND_LIB/xms,        'variable named';
+    like "$error", qr{https://github[.]com/ricemath/ricemath-outdoor-sound/releases}xms,
+        'archive place named';
+    unlike "$error", qr/\n/xms, 'one line';
+}
+
 # Given no installed library, when a CPAN tester runs, then only live calls skip.
 SKIP: {
-    my $path = eval { Math::RiceMath::OutdoorSound::library_path(); };
-    skip "Native library unavailable: $@", 3 if !defined $path;
+    skip NativeLibrary::skip_reason(), 3 if !NativeLibrary::library_available();
     is fresnel_number( 1, 2 ),       1, 'Fresnel number through FFI';
     is divergence_between( 10, 10 ), 0, 'equal distances through FFI';
     is ray_height( 340, 0, 0, 10 ),  0, 'straight ray through FFI';
