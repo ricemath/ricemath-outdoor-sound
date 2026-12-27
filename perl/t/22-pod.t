@@ -78,7 +78,9 @@ sub check_distribution_pod {
     like $snippet, qr/use[ ]Math::RiceMath::OutdoorSound[ ]qw/xms, 'example imports functions';
     unlike $snippet, qr/\$VERSION/xms, 'example does not merely print VERSION';
 SKIP: {
-        skip NativeLibrary::skip_reason(), 2 if !NativeLibrary::library_available();
+        my $library_path = NativeLibrary::library_path();
+        skip NativeLibrary::skip_reason(), 2 if !defined $library_path;
+        local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = $library_path;
         open my $process, '-|', $EXECUTABLE_NAME, "-I$Bin/../lib", '-e', $snippet
             or croak "Cannot run SYNOPSIS: $OS_ERROR";
         local $INPUT_RECORD_SEPARATOR = undef;

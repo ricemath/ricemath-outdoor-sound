@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::OutdoorSound ();
-our @EXPORT_OK = qw(library_available skip_reason);
+our @EXPORT_OK = qw(library_available library_path skip_reason);
 
 # One reason for every test that calls the C library, so the skips read the same everywhere.
 sub skip_reason {
@@ -12,10 +12,12 @@ sub skip_reason {
 }
 
 # True when the loader finds the shared library; a call without it dies with a clear sentence.
+sub library_path {
+    return eval { Math::RiceMath::OutdoorSound::library_path() };
+}
+
 sub library_available {
-    my $path = eval { Math::RiceMath::OutdoorSound::library_path() };
-    $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = $path if defined $path;
-    return defined $path;
+    return defined library_path();
 }
 
 1;
