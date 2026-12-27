@@ -31,3 +31,4 @@ PerlCritic and perltidy now pass. The SYNOPSIS test now scopes the detected libr
 The corrected full gate has passed Rust tests, no_std, SIMD, Ada checks and C tests; Java replay is running before WebAssembly, Fortran and Perl packaging.
 - 2026-12-27T03:25:09Z launcher: no commit for 60 s; 1762 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/22-pod.t, perl/t/lib/NativeLibrary.pm.
 The no-library Perl suite passes with the native tests skipped; the library-enabled suite passes all 3,334 tests after regenerating fixture output. Added the missing no-library guard to the docs example test. Running final full gate now.
+- 2026-12-27T03:28:11Z launcher: no commit for 60 s; 1945 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/lib/Math/RiceMath/OutdoorSound.pm, perl/t/01-smoke.t, perl/t/20-docs.t, perl/t/22-pod.t, perl/t/lib/NativeLibrary.pm.
