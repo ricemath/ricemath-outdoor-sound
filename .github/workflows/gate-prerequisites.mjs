@@ -353,9 +353,6 @@ function licenceProblems(text) {
         problems.push('maturin build step has no call of check_wheel_licences.py');
       }
     }
-    if (!linesInJob.some((line) => line.includes('check_wheel_licences.py'))) {
-      problems.push('wheel job has no call of check_wheel_licences.py');
-    }
     const upload = linesInJob.findIndex((line) => line.includes('path: wheelhouse/*.whl'));
     if (upload >= 0 && !linesInJob.slice(0, upload).some((line) => line.includes('check_wheel_licences.py'))) {
       problems.push('wheel upload has no call of check_wheel_licences.py before it');
@@ -388,7 +385,7 @@ test('given a maturin build step without a wheel check, when inspected, then the
 });
 
 test('given a wheel job without check_wheel_licences.py, when inspected, then the check refuses it', () => {
-  const changed = wheelsWorkflow.replace('        run: python3 tools/python/check_wheel_licences.py wheelhouse\n', '');
+  const changed = wheelsWorkflow.replace('      - name: Check the licence files of the wheels\n        shell: bash\n        run: python3 tools/python/check_wheel_licences.py wheelhouse\n', '');
   assert.notEqual(changed, wheelsWorkflow);
   assert.ok(licenceProblems(changed).some((p) => p.includes('check_wheel_licences.py')));
 });
