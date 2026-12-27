@@ -330,7 +330,7 @@ test('given release-ci.yml, when inspected, then each job tests the unpacked pac
 function licenceProblems(text) {
   const lines = text.split('\n');
   const problems = [];
-  const jobs = text.split(/^  (?=[a-z][a-z0-9_-]*:\n)/m);
+  const jobs = text.split(/^  (?=[a-z][a-z0-9_-]*:\s*(?:#.*)?$)/m);
   for (const job of jobs) {
     if (!job.startsWith('  ') || !job.includes('wheelhouse/*.whl')) continue;
     const linesInJob = job.split('\n');
@@ -343,14 +343,12 @@ function licenceProblems(text) {
       } else {
         current.push(linesInJob[i]);
       }
-      if (!linesInJob[i].includes('maturin build')) continue;
-      const step = current.join('\n');
-      if (!step.includes('stage_licences.sh')) {
-        problems.push(`maturin build at line ${i + 1} has no call of stage_licences.sh in its step`);
-      }
     }
     if (current.length > 0) steps.push(current.join('\n'));
     for (const step of steps.filter((value) => value.includes('maturin build'))) {
+      if (!step.includes('stage_licences.sh')) {
+        problems.push('maturin build step has no call of stage_licences.sh');
+      }
       if (!step.includes('check_wheel_licences.py')) {
         problems.push('maturin build step has no call of check_wheel_licences.py');
       }
