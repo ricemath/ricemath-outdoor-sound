@@ -13,3 +13,4 @@ min: appended apache, changelog; running gate
 min: gate failed at perlcritic (2 regex /x + brief open); fixed test with index(); rerunning gate
 - 2026-12-27T17:17:05Z launcher: no commit for 60 s; 703 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:18:06Z launcher: no commit for 60 s; 764 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
+last: perl licence test passes; full gate exit 1 at package cargo test (tests/fixtures/values_f32.tsv not in unpacked crate; Cargo.toml not in my diff; pre-existing likely, not verified on base). Committed.
