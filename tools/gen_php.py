@@ -14,6 +14,9 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_pages import plain_words
+
 ROOT = Path(__file__).resolve().parents[1]
 HEADERS = (
     "capi/include/ricemath_outdoorsound.h",
@@ -349,13 +352,6 @@ def read_exclusions(root: Path) -> dict[str, str]:
             name, _, reason = line.partition("\t")
             result[name] = reason.strip()
     return result
-
-
-def plain_words(body: str) -> str:
-    """Read the plain-words paragraph of a function section."""
-    match = re.search(
-        r"\*\*In plain words:\*\*[ \t]*(?:\n)?((?![ *#])[^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body)
-    return " ".join(match[1].split()) if match else ""
 
 
 def read_reference(root: Path) -> dict[str, dict[str, str]]:
