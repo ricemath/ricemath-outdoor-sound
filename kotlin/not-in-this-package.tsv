@@ -1,0 +1,67 @@
+rm_outdoor_sound_attenuation_coefficient_f32_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_attenuation_coefficient_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_barrier_attenuation_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_barrier_attenuation_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_barrier_path_difference_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_barrier_path_difference_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_delany_bazley_impedance_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_delany_bazley_impedance_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_divergence_between_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_divergence_between_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_finite_line_source_level_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_finite_line_source_level_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_fresnel_number_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_fresnel_number_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_ground_attenuation_alternative_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_ground_attenuation_alternative_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_kurze_anderson_attenuation_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_kurze_anderson_attenuation_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_line_source_level_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_line_source_level_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_meteorological_correction_f32_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_meteorological_correction_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_molar_concentration_water_vapour_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_molar_concentration_water_vapour_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_note_text	the Java result type calls it inside value(), stdDev() and gradient() for an unavailable output
+rm_outdoor_sound_path_length_difference_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_path_length_difference_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_plane_wave_reflection_coefficient_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_plane_wave_reflection_coefficient_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_point_source_level_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_point_source_level_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_ray_height_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_ray_height_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_ray_radius_of_curvature_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_ray_radius_of_curvature_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_relaxation_frequency_nitrogen_f32_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_relaxation_frequency_nitrogen_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_relaxation_frequency_oxygen_f32_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_relaxation_frequency_oxygen_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_saturation_pressure_ratio_f32_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_saturation_pressure_ratio_u	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoor_sound_shadow_zone_distance_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_shadow_zone_distance_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_specular_cos_angle_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_specular_cos_angle_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoor_sound_two_ray_excess_attenuation_f32_u	the Java package has no single precision form of the uncertain call; use the Float form with Propagate or the Measured form
+rm_outdoor_sound_two_ray_excess_attenuation_u	the Java package does not call this function; a Measured call goes to the propagate function
+rm_outdoorsound_attenuation_coefficient	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_attenuation_coefficient_f32	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_attenuation_coefficient_propagate	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_attenuation_coefficient_propagate_f32	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_meteorological_correction	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_meteorological_correction_f32	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_meteorological_correction_propagate	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_meteorological_correction_propagate_f32	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_relaxation_frequency_nitrogen	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_relaxation_frequency_nitrogen_f32	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_relaxation_frequency_nitrogen_propagate	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_relaxation_frequency_nitrogen_propagate_f32	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_relaxation_frequency_oxygen	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_relaxation_frequency_oxygen_f32	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_relaxation_frequency_oxygen_propagate	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_relaxation_frequency_oxygen_propagate_f32	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_saturation_pressure_ratio	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_saturation_pressure_ratio_f32	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_saturation_pressure_ratio_propagate	withdrawn function: see docs/WITHDRAWN.md
+rm_outdoorsound_saturation_pressure_ratio_propagate_f32	withdrawn function: see docs/WITHDRAWN.md
