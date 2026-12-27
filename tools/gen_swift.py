@@ -518,8 +518,12 @@ def emit_replay(plain: list[CFunc]) -> str:
     ]
     for single, label in ((False, "Double"), (True, "Float")):
         name = "replayTableF32" if single else "replayTable"
-        parts.append(f"/// Calls with {label} arguments; each returns re and im.")
-        parts.append(f"let {name}: [String: @Sendable ([Double]) throws -> [Double]] = [")
+        parts.extend(
+            (
+                f"/// Calls with {label} arguments; each returns re and im.",
+                f"let {name}: [String: @Sendable ([Double]) throws -> [Double]] = [",
+            )
+        )
         parts.extend(replay_entry(f) for f in plain if f.single == single)
         parts.append("]\n")
     return "\n".join(parts)
