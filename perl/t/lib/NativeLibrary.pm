@@ -18,3 +18,14 @@ sub library_available {
 }
 
 1;
+
+=head1 NAME
+
+NativeLibrary - shared native-library availability checks for tests
+
+=head1 DESCRIPTION
+
+This test helper reports whether the distribution loader can find the native
+library and supplies the common reason used when native-dependent tests skip.
+
+=cut
