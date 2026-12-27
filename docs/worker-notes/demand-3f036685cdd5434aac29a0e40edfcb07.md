@@ -28,3 +28,4 @@ PerlCritic and perltidy now pass. The SYNOPSIS test now scopes the detected libr
 - 2026-12-27T03:21:06Z launcher: no commit for 60 s; 1520 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/22-pod.t, perl/t/lib/NativeLibrary.pm.
 - 2026-12-27T03:22:07Z launcher: no commit for 60 s; 1580 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/22-pod.t, perl/t/lib/NativeLibrary.pm.
 - 2026-12-27T03:23:07Z launcher: no commit for 60 s; 1641 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/22-pod.t, perl/t/lib/NativeLibrary.pm.
+The corrected full gate has passed Rust tests, no_std, SIMD, Ada checks and C tests; Java replay is running before WebAssembly, Fortran and Perl packaging.
