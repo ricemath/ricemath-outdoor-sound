@@ -1,3 +1,4 @@
+## no critic (Modules::ProhibitExcessMainComplexity) -- this test script combines independent gate regression assertions
 package main;
 
 use 5.020;
@@ -89,7 +90,7 @@ SKIP: {
     # Given Changes, when read, then it records the current release.
     my $version = $Math::RiceMath::OutdoorSound::VERSION;
     $version =~ s/\Av//xms;
-    like read_text("$Bin/../Changes"), qr/(?<![\d.])v?\Q$version\E(?![\d.])/xms,
+    like read_text("$Bin/../Changes"), qr/\b(?:v)?\Q$version\E\b/xms,
         'Changes records current version';
     return;
 }
