@@ -77,6 +77,16 @@ is $meta->meta_spec_version, 2,                                     'meta-spec v
 is [ $meta->authors ],       ['Kevin J. Rice <info@ricemath.com>'], 'author';
 my %licenses = map { $_ => 1 } $meta->licenses;
 is [ sort keys %licenses ], ['mit'], 'MIT license';
+
+# Given the LICENSE of the distribution, when read, then it holds the full MIT and Apache-2.0 texts.
+my $license = do {
+    open my $handle, '<', "$Bin/../LICENSE" or croak "Cannot read LICENSE: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    <$handle>;
+};
+like $license, qr/^Permission is hereby granted, free of charge/xms, 'full MIT text';
+like $license, qr/TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION/xms,
+    'full Apache-2.0 text';
 my $resources = $meta->resources;
 is $resources->{repository}{web}, 'https://github.com/ricemath/ricemath-outdoor-sound',
     'repository web';
