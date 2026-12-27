@@ -1,1 +1,2 @@
 - Plan: loader check in perl/lib, skip library tests when absent, sentence test, make-dist unpacked-test step in tools/gate.sh, docs, CHANGELOG.
+- No-library prove passes (418 tests, 4 files skipped). Next: build capi release and run with library.
