@@ -2,7 +2,7 @@ package NativeLibrary;
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
+use Exporter                     qw(import);
 use Math::RiceMath::OutdoorSound ();
 our @EXPORT_OK = qw(library_available library_path skip_reason);
 

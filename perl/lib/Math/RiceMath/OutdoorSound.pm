@@ -80,7 +80,8 @@ sub library_missing {
         kind_name => 'library_not_found',
         reason    => "C library file $names[0] is missing ($location); set the environment "
             . 'variable RICEMATH_OUTDOOR_SOUND_LIB to its full path, or get the C archive from '
-            . 'https://github.com/ricemath/ricemath-outdoor-sound/releases' );
+            . 'https://github.com/ricemath/ricemath-outdoor-sound/releases'
+    );
     return;
 }
 

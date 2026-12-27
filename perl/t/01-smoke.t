@@ -8,10 +8,10 @@ use English    qw(-no_match_vars);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Test2::V0;
 use lib "$Bin/lib";
-use NativeLibrary qw(library_available skip_reason);
+use NativeLibrary                qw(library_available skip_reason);
 use version                      ();
 use Math::RiceMath::OutdoorSound qw(fresnel_number divergence_between ray_height);
 
@@ -82,8 +82,8 @@ discovery_order();
     my ($name) = Math::RiceMath::OutdoorSound::library_names($^O);
     my $error = dies { fresnel_number( 1, 2 ); };
     isa_ok $error, 'Math::RiceMath::OutdoorSound::Error::LibraryNotFound';
-    like "$error", qr/\Q$name\E/xms,                         'missing file named';
-    like "$error", qr/RICEMATH_OUTDOOR_SOUND_LIB/xms,        'variable named';
+    like "$error", qr/\Q$name\E/xms,                  'missing file named';
+    like "$error", qr/RICEMATH_OUTDOOR_SOUND_LIB/xms, 'variable named';
     like "$error", qr{https://github[.]com/ricemath/ricemath-outdoor-sound/releases}xms,
         'archive place named';
     unlike "$error", qr/\n/xms, 'one line';
