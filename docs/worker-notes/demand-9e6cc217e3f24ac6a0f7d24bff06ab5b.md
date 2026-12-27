@@ -12,3 +12,4 @@
 - 2026-12-27T18:18:24Z launcher: no commit for 60 s; 547 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-9e6cc217e3f24ac6a0f7d24bff06ab5b.md.
 - 2026-12-27T18:19:26Z launcher: no commit for 60 s; 609 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-9e6cc217e3f24ac6a0f7d24bff06ab5b.md.
 - 2026-12-27T18:20:27Z launcher: no commit for 60 s; 670 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-9e6cc217e3f24ac6a0f7d24bff06ab5b.md.
+- gate GREEN (exit 0). committing.
