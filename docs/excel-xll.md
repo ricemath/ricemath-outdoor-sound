@@ -8,11 +8,11 @@ Use 64-bit Excel for Windows. If you use the Office.js add-in, do not load the X
 
 ## Install
 
-These steps are for the owner of the computer.
+These steps are for the person who owns the computer.
 
 1. Build the file (see Technical notes). The output is `target/xll/ricemath_outdoorsound.xll`.
 2. Copy the file to a trusted folder.
-3. The add-in is never signed (owner decision D55). Right-click the file, choose Properties, tick Unblock, then choose OK.
+3. The add-in is never code-signed. Right-click the file, choose Properties, tick Unblock, then choose OK.
 4. In Excel, choose File > Options > Add-ins. In the Manage box choose Excel Add-ins, then Go, then Browse. Choose the file.
 5. Windows SmartScreen or Excel can show a warning for an unsigned add-in. Read the warning, then continue only if you trust the file.
 

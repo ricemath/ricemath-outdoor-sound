@@ -880,7 +880,20 @@ a weighted level dB 61.6447
 ground alternative dB 4.2000
 ```
 
-## Tests
+## Release notes
+
+**COBOL 0.1.2, 2026-12-25**
+
+- The COBOL page now describes every function of the library, in double and single precision.
+- It says which number helpers of the Rust crate are not in COBOL.
+
+## Help
+
+Report a problem or ask a question at [the issue tracker](https://github.com/ricemath/ricemath-outdoor-sound/issues).
+
+## Technical notes
+
+### Tests
 
 `tools/gate.sh` builds each file of `cobol/tests/` with the command above plus `-Wall`, and runs it
 against `target/release/libricemath_outdoor_sound_capi.a`. `cobc` (GnuCOBOL 3 or later) is required; a
@@ -895,17 +908,6 @@ text. `example/notes.cob` shows a valid result with a `near_limit` note, a core 
 standard deviation.
 
 The plain calls do not change: their signatures, types, errors and result bits stay as before.
-
-## Release notes
-
-**COBOL 0.1.2, 2026-12-25**
-
-- The COBOL page now describes every function of the library, in double and single precision.
-- It says which number helpers of the Rust crate are not in COBOL.
-
-## Help
-
-Report a problem or ask a question at [the issue tracker](https://github.com/ricemath/ricemath-outdoor-sound/issues).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
