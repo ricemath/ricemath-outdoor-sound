@@ -82,8 +82,7 @@ private fun findMethod(name: String, single: Boolean, count: Int): Method? {
     val wanted = if (single) Float::class.javaPrimitiveType else Double::class.javaPrimitiveType
     val arrays = if (single) FloatArray::class.java else DoubleArray::class.java
     return wrapper.methods.firstOrNull { m ->
-        m.name == name && m.parameterTypes.isNotEmpty() && m.parameterTypes.all { it == wanted || it == arrays } &&
-            m.parameterCount <= count
+        m.name == name && m.parameterTypes.isNotEmpty() && m.parameterTypes.all { it == wanted || it == arrays }
     }
 }
 
