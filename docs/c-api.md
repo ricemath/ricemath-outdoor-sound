@@ -84,6 +84,7 @@ Each archive has an `include/` folder and a `lib/` folder.
 The header is `ricemath_outdoorsound.h`.
 The archive also includes a copy named `ricemath_outdoor_sound.h`.
 Linux and macOS include shared and static libraries.
+A program finds the shared library by its name, not by the build folder: on Linux the SONAME is `libricemath_outdoor_sound_capi.so`, and on macOS the install name is `@rpath/libricemath_outdoor_sound_capi.dylib`, so link with `-Wl,-rpath` to a folder that holds it, or put it in a standard library folder.
 Windows includes the DLL, its import library, and the static library.
 Each archive includes `LICENSE-MIT` and `NOTICE`.
 
