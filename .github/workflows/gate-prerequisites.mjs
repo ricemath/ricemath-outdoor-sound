@@ -169,9 +169,6 @@ test('given CI workflow, when inspected, then both events run setup, tests and t
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /node-version: 22/);
   const commands = [
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs',
@@ -305,6 +302,31 @@ test('given tools/gate.sh in the release check job, when inspected, then the che
   const withGate = workflow.replace('      - run: cargo package --locked\n', '      - run: nice -n 10 tools/gate.sh\n      - run: cargo package --locked\n');
   assert.notEqual(withGate, workflow);
   assert.throws(() => assertReleaseWorkflow(withGate));
+});
+
+// Gate job: runs in the shared tool image by digest, with a full checkout and the safe.directory line.
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+test('given CI workflow, when inspected, then the gate job uses the shared image by its sha256 digest', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.includes(`    container:\n      image: ${gateImage}\n`), 'gate job runs in the pinned image');
+  assert.doesNotMatch(workflow, /image: ghcr\.io\/ricemath\/ricemath-gate:/);
+});
+
+test('given CI workflow, when inspected, then the checkout has fetch-depth 0 and safe.directory is set', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.ok(workflow.includes('- run: git config --global --add safe.directory "$GITHUB_WORKSPACE"'), 'safe.directory line exists');
+});
+
+test('given CI workflow, when inspected, then no step installs a tool or language', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(workflow, /apt-get|rustup|setup-node|setup-python|dtolnay|npm install|pip install|cargo install/);
+});
+
+test('given gate-setup.sh, when inspected, then it installs no tool', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.doesNotMatch(setup, /apt-get|\bapt\s|rustup|npm\s+(?:install|i)\b|pip3?\s+install|python3? -m pip|\binstall\s|maturin|\bruff\b|clang|cppcheck|typescript/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 
 test('given release-ci.yml, when inspected, then each job tests the unpacked package', () => {
