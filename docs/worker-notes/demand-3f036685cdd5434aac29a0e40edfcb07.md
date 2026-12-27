@@ -20,3 +20,4 @@ With XDG_CACHE_HOME set to a writable /tmp directory, the gate has passed Go ana
 - 2026-12-27T03:10:58Z launcher: no commit for 60 s; 911 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
 The writable-cache rerun reached Perl and found the environment’s find shim returning a malformed example path; `/usr/bin/find` returns the real path, and the same Perl syntax/POD loop passes with it. I’ll rerun with `/usr/bin/find` first in PATH.
 - 2026-12-27T03:13:00Z launcher: no commit for 60 s; 1033 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
+- 2026-12-27T03:14:01Z launcher: no commit for 60 s; 1094 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
