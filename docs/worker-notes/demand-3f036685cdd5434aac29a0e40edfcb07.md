@@ -25,3 +25,4 @@ The writable-cache rerun reached Perl and found the environment’s find shim re
 The environment-adjusted run has again cleared Perl-free checks through Go; it is in Ada gate regression tests now. It should continue into the relevant Perl package path with the corrected `find` resolution.
 - 2026-12-27T03:17:03Z launcher: no commit for 60 s; 1276 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
 PerlCritic and perltidy now pass. The SYNOPSIS test now scopes the detected library path into its child process; `t/22-pod.t` passes both with an invalid override (skip path) and with the discovered release library. Starting the complete gate again.
+- 2026-12-27T03:21:06Z launcher: no commit for 60 s; 1520 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/22-pod.t, perl/t/lib/NativeLibrary.pm.
