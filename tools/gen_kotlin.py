@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the Kotlin wrapper files and the function table of the Kotlin page.
 
 The wrappers come from the public static methods of the Java class OutdoorSound.
@@ -42,7 +41,8 @@ TYPES = {
     "OutdoorSoundException.Kind": "ErrorKind",
 }
 ALIASES = (
-    ("Measured", "com.ricemath.outdoorsound.Measured", "A measured input: a value and its standard deviation."),
+    ("Measured", "com.ricemath.outdoorsound.Measured",
+     "A measured input: a value and its standard deviation."),
     ("UncertainResult", "com.ricemath.outdoorsound.UncertainResult",
      "One output with its value, standard deviation, note and gradient."),
     ("ComplexUncertainResult", "com.ricemath.outdoorsound.ComplexUncertainResult",
@@ -50,7 +50,8 @@ ALIASES = (
     ("OutdoorSoundException", "com.ricemath.outdoorsound.OutdoorSoundException",
      "The error of a rejected calculation."),
     ("ErrorKind", "com.ricemath.outdoorsound.OutdoorSoundException.Kind", "The kind of an error."),
-    ("Complex", "com.ricemath.outdoorsound.OutdoorSound.Complex", "A double precision complex result."),
+    ("Complex", "com.ricemath.outdoorsound.OutdoorSound.Complex",
+     "A double precision complex result."),
     ("ComplexF32", "com.ricemath.outdoorsound.OutdoorSound.ComplexF32",
      "A single precision complex result."),
 )
@@ -173,7 +174,7 @@ def selected(methods: list[Method]) -> list[Method]:
 
 def functions_file(methods: list[Method]) -> str:
     """Return the text of the wrapper file."""
-    lines = [HEADER.rstrip("\n"), "package com.ricemath.outdoorsound.kotlin", "",
+    lines = [HEADER.rstrip("\n"), "", "package com.ricemath.outdoorsound.kotlin", "",
              "import com.ricemath.outdoorsound.OutdoorSound as Java", ""]
     for method in selected(methods):
         lines.extend(kotlin_function(method))
@@ -182,7 +183,7 @@ def functions_file(methods: list[Method]) -> str:
 
 def types_file() -> str:
     """Return the text of the file with the type names."""
-    lines = [HEADER.rstrip("\n"), "package com.ricemath.outdoorsound.kotlin", ""]
+    lines = [HEADER.rstrip("\n"), "", "package com.ricemath.outdoorsound.kotlin", ""]
     for name, target, text in ALIASES:
         lines.extend([f"/** {text} */", f"typealias {name} = {target}", ""])
     return "\n".join(lines).rstrip("\n") + "\n"
