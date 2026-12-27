@@ -74,7 +74,9 @@ fun main() {
 Output:
 
 ```text
-OUTPUT
+Receiver: 55.029 dB
+Measured: 55.029 dB, standard deviation 1.004 dB, warnings []
+INVALID_INPUT: fresnel_number
 ```
 
 ## Read an error
