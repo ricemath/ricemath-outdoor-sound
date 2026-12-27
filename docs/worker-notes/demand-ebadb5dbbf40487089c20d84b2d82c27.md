@@ -3,3 +3,4 @@ Plan: read AGENTS.md, java sources, write tools/gen_kotlin.py, kotlin/gate.sh, t
 16:21:20 read java/headers/pages; design: gen_kotlin.py parses Java -> Kotlin top-level wrappers + README table; withdrawn functions skipped (tsv); _u/_f32_u C fns in tsv
 16:22:36 gen_kotlin.py, page skeleton, tsv done; next TestMain.kt, gate.sh, example output
 16:24:46 TestMain.kt+gate.sh pass; final checks
+16:25:51 all checks green; done
