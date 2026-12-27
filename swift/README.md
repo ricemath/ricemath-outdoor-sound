@@ -2,6 +2,147 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/cobol/README.md)
 
+This library estimates how much sound reaches a place outdoors.
+It calculates air loss, spreading, ground reflection, barriers and bent sound rays.
+You supply air conditions, distances and the coefficients that your model requires.
+Use Swift 6 on Linux. The package has no Swift dependency.
+The parts for iPhone and Mac are not in this release.
+
+## Install and run
+
+The package is not in a package index. Build it from the source. Use a copy of the repository.
+The Swift package is in the
+[swift folder](https://github.com/ricemath/ricemath-outdoor-sound/tree/main/swift).
+
+1. Install Rust and build the C library:
+
+   ```sh
+   cargo build --release -p ricemath-outdoor-sound-capi
+   ```
+
+2. In your own package, add a path dependency on the `swift/` folder of the repository.
+   In `Package.swift` of your package (use the real path):
+
+   ```swift
+   dependencies: [
+       .package(name: "RiceMathOutdoorSound", path: "../ricemath-outdoor-sound/swift"),
+   ],
+   targets: [
+       .executableTarget(
+           name: "YourProgram",
+           dependencies: [.product(name: "RiceMathOutdoorSound", package: "RiceMathOutdoorSound")]),
+   ],
+   ```
+
+3. Build and run with the folder of the C library. The `-L` flag finds the library when you link.
+   The `-rpath` flag finds it when the program runs:
+
+   ```sh
+   swift run -Xlinker -L -Xlinker "$PWD/../ricemath-outdoor-sound/target/release" \
+       -Xlinker -rpath -Xlinker "$PWD/../ricemath-outdoor-sound/target/release" YourProgram
+   ```
+
+To test the package and run the example of this page, use the script of the repository:
+
+```sh
+bash swift/gate.sh
+```
+
+The script prints `SKIPPED: Swift:` and stops when `swift` is not installed.
+
+## Example
+
+This complete program is `swift/Sources/RiceMathOutdoorSoundExample/main.swift`:
+
+```swift
+import Foundation
+import RiceMathOutdoorSound
+
+do {
+    let level = try OutdoorSound.pointSourceLevel(
+        soundPowerLevel: 100, directivityFactor: 1, distance: 50)
+    print(String(format: "Receiver: %.3f dB", level))
+
+    let measured = try OutdoorSound.pointSourceLevel(
+        soundPowerLevel: Measured(value: 100, stdDev: 1),
+        directivityFactor: Measured(value: 1),
+        distance: Measured(value: 50, stdDev: 0.5))
+    print(String(format: "Measured: %.3f dB, standard deviation %.3f dB",
+                 measured.value, measured.stdDev))
+    print("Note: \(measured.hasNote ? measured.noteText : "none")")
+
+    _ = try OutdoorSound.kurzeAndersonAttenuation(fresnelNumber: -1)
+} catch let error as OutdoorSoundError {
+    print("\(error.kind): \(error.field)")
+}
+```
+
+Output:
+
+```text
+Receiver: 55.029 dB
+Measured: 55.029 dB, standard deviation 1.004 dB
+Note: none
+invalidInput: fresnel_number
+```
+
+## Calls
+
+All calls are static methods of `OutdoorSound`. Each call has labels that name its inputs.
+Each calculation has a `Double` form and a `Float` form with the same name.
+The `Float` form returns a `Float`. Write a number with a decimal point when you mean `Float`
+and give it a `Float` variable; a plain literal uses `Double`.
+`delanyBazleyImpedance` and `planeWaveReflectionCoefficient` return `Complex` or `ComplexF32`
+with `re` and `im`. A complex input and a point are arrays of two numbers: real part first.
+A list input is an array. An array of the wrong length gives an error before the C call.
+All result types are `Sendable`. The calls keep no state, so threads can call them together.
+
+Lengths use metres, temperatures kelvin, pressures pascals and angles radians.
+Humidity and molar concentration use percent. Levels and losses use decibels.
+The input limits are numerical checks. You must check the range of your physical model.
+Supply the table coefficients and limits yourself.
+
+## Read an error
+
+A call that the C library refuses throws `OutdoorSoundError`. It has these values:
+
+- `kind`: `invalidInput`, `noValue`, `nullPointer`, `panic`, `unknownError`, `badStdDev`,
+  `badCorrelation` or `unavailable`.
+- `field`: the name of the C input that caused the error.
+- `reason`: a sentence that explains the error.
+- `parameterPosition`: the one-based C position of the input, or zero when unknown.
+- `expected`, `found`, `index`, `expectedValue` and `foundValue`: numbers that the library
+  sets only for some errors. Each is `nil` when the library did not set it.
+
+Use `OutdoorSound.errorKind(_:)` and `OutdoorSound.errorKindName(_:)` to read a raw C code.
+
+## Uncertainty
+
+Each calculation with an uncertain form also has a call that takes `Measured` inputs.
+A `Measured` has a `value` and a `stdDev` (a standard deviation, not negative; the default is 0).
+The call returns an `Uncertain` with `value`, `stdDev` and `note`.
+`value` is the same number that the plain call gives. `stdDev` is the standard deviation of the result.
+
+Always read the note. `hasNote` is true when the note is not zero. `noteText` gives the text.
+A note means that an input is near a limit of the calculation, or that the standard deviation
+is not available. Then the standard deviation is less reliable or has no meaning.
+
+A complex result is an `UncertainComplex` with `re` and `im`.
+Each of these calculations also has a call with the name ending `Propagate`. It takes the arrays
+`values` and `stdDevs`, and an optional `correlation` (a row-major square matrix; `nil` means
+independent inputs). It returns `values` (one `Uncertain`, or two for a complex result)
+and the `gradient` (one row for each output, one column for each input).
+A bad standard deviation gives the kind `badStdDev`. A bad matrix gives `badCorrelation`.
+The `Float` forms use `MeasuredF32` and `UncertainF32`. See also
+[the guide](../docs/guide/numbers-with-an-uncertainty.md).
+
+## Functions
+
+Each line of the table is one calculation. The `Forms` column shows the calls that exist:
+`Double`, `Float`, `Measured` (also in `Float`) and `Propagate` (also in `Float`).
+A function that the library has withdrawn still has its calls; see the note in its section.
+The library has no `bulk` or `batch` call at this time.
+
 <!-- functions:begin -->
 
 | Function | Inputs | Result | Forms |
@@ -144,9 +285,12 @@ Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound
 
 <!-- functions:end -->
 
+Not in this language: new, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, log10, exp10, powf, sin, cos, tanh, atan2, hypot, is_nan, is_finite
+
 ## Release notes
 
-No release yet.
+This is the first version of the Swift package. It covers all the calculations of the C library for Swift 6 on Linux.
+The parts for iPhone and Mac are not in this release.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
