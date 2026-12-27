@@ -10,6 +10,9 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_pages import plain_words  # noqa: E402
+
 JAVA = ROOT / "java/src/main/java/com/ricemath/outdoorsound/OutdoorSound.java"
 KOTLIN_DIR = ROOT / "kotlin/src/main/kotlin/com/ricemath/outdoorsound/kotlin"
 PAGE = ROOT / "kotlin/README.md"
@@ -187,13 +190,6 @@ def types_file() -> str:
     for name, target, text in ALIASES:
         lines.extend([f"/** {text} */", f"typealias {name} = {target}", ""])
     return "\n".join(lines).rstrip("\n") + "\n"
-
-
-def plain_words(body: str) -> str:
-    """Return the plain words paragraph of a function section."""
-    match = re.search(
-        r"\*\*In plain words:\*\*[ \t]*(?:\n)?((?![ *#])[^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body)
-    return " ".join(match[1].split()) if match else ""
 
 
 def reference() -> dict[str, tuple[str, str, str]]:
