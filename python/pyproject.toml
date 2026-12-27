@@ -62,6 +62,8 @@ python-packages = ["pyrmathoutdoorsound"]
 include = ["pyrmathoutdoorsound/py.typed", "pyrmathoutdoorsound/__init__.pyi"]
 exclude = [
     { path = "pyo3/**", format = "wheel" },
+    { path = "LICENSE-MIT", format = "sdist" },
+    { path = "LICENSE-APACHE", format = "sdist" },
     "tests/**",
     "examples/**",
 ]
