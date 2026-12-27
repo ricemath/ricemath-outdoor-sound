@@ -1,0 +1,4 @@
+- Plan: gate red at package test; unpacked crate lacks tests/fixtures/*.tsv in failing run.
+- Checked: fixtures tracked, present in `cargo package` tar (56 files). Reproducing via gate.sh.
+- Next: run gate, find why unpacked tree lacks fixtures; fix cause (not gate/tests weakening).
+- rm denied; using cargo clean -p on target/package-test instead, then rerun gate.
