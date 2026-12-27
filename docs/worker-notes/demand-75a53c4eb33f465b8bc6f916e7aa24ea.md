@@ -1,2 +1,3 @@
 - Plan: loader check in perl/lib, skip library tests when absent, sentence test, make-dist unpacked-test step in tools/gate.sh, docs, CHANGELOG.
 - No-library prove passes (418 tests, 4 files skipped). Next: build capi release and run with library.
+- 2026-12-27T04:09:12Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-75a53c4eb33f465b8bc6f916e7aa24ea.md.
