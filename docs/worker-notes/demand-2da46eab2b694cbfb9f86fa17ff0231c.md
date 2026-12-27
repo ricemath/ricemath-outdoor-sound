@@ -2,3 +2,4 @@
 min2: perl/LICENSE has NO apache sentence (premise off); root LICENSE-APACHE absent, real text docs/LICENSE-APACHE. Plan: test first in 21-dist.t, then append docs/LICENSE-APACHE bytes to perl/LICENSE, CHANGELOG bullet.
 min: appended apache, changelog; running gate
 - 2026-12-27T17:07:23Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
+- 2026-12-27T17:08:24Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
