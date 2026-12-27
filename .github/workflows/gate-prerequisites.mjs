@@ -332,7 +332,7 @@ function licenceProblems(text) {
   const problems = [];
   const jobs = text.split(/^  (?=[a-z][a-z0-9_-]*:\s*(?:#.*)?$)/m);
   for (const job of jobs) {
-    if (!job.startsWith('  ') || !job.includes('wheelhouse/*.whl')) continue;
+    if (!job.startsWith('wheels:') && !job.startsWith('freethreaded:')) continue;
     const linesInJob = job.split('\n');
     const steps = [];
     let current = [];
