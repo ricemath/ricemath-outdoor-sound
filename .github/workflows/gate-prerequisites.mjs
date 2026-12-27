@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -323,4 +323,131 @@ test('given release-ci.yml, when inspected, then each job tests the unpacked pac
   assert.match(byName.native, /RUNNER_OS" = Windows \]; then pkg_dir="\$\(cygpath -u "\$pkg_dir"\)"/, 'the Windows path goes through cygpath');
   assert.match(byName.emulated, /cross test --release --target \$\{\{ matrix\.target \}\}/, 'the emulated job runs cross in the unpacked folder');
   assert.match(byName.emulated, /CROSS_CONFIG: \$\{\{ github\.workspace \}\}\/\.github\/cross\.toml/, 'cross reads .github/cross.toml');
+});
+
+// Licence files of the wheels: every step that runs maturin build stages and checks its wheels.
+// Returns one message per problem.
+function licenceProblems(text) {
+  const lines = text.split('\n');
+  const problems = [];
+  const jobs = text.split(/^  (?=[a-z][a-z0-9_-]*:\s*(?:#.*)?$)/m);
+  for (const job of jobs) {
+    if (!job.startsWith('wheels:') && !job.startsWith('freethreaded:')) continue;
+    const linesInJob = job.split('\n');
+    const steps = [];
+    let current = [];
+    for (let i = 0; i < linesInJob.length; i += 1) {
+      if (/^      - /.test(linesInJob[i])) {
+        if (current.length > 0) steps.push(current.join('\n'));
+        current = [linesInJob[i]];
+      } else {
+        current.push(linesInJob[i]);
+      }
+    }
+    if (current.length > 0) steps.push(current.join('\n'));
+    for (const step of steps.filter((value) => value.includes('maturin build'))) {
+      if (!step.includes('stage_licences.sh')) {
+        problems.push('maturin build step has no call of stage_licences.sh');
+      }
+      if (!step.includes('check_wheel_licences.py')) {
+        problems.push('maturin build step has no call of check_wheel_licences.py');
+      }
+    }
+    const upload = linesInJob.findIndex((line) => line.includes('path: wheelhouse/*.whl'));
+    if (upload >= 0 && !linesInJob.slice(0, upload).some((line) => line.includes('check_wheel_licences.py'))) {
+      problems.push('wheel upload has no call of check_wheel_licences.py before it');
+    }
+  }
+  return problems;
+}
+
+const wheelsWorkflow = readFileSync(new URL('./wheels.yml', import.meta.url), 'utf8');
+
+test('given wheels.yml, when inspected, then every maturin build stages the licence files and every wheel upload checks them', () => {
+  assert.ok(wheelsWorkflow.split('maturin build').length > 3, 'the workflow has maturin build steps');
+  assert.deepEqual(licenceProblems(wheelsWorkflow), []);
+});
+
+test('given a maturin build step without stage_licences.sh, when inspected, then the check refuses it', () => {
+  const changed = wheelsWorkflow.replace('          bash tools/python/stage_licences.sh\n          (cd python && python -m maturin build',
+    '          (cd python && python -m maturin build');
+  assert.notEqual(changed, wheelsWorkflow);
+  assert.ok(licenceProblems(changed).some((p) => p.includes('stage_licences.sh')));
+});
+
+test('given a maturin build step without a wheel check, when inspected, then the check refuses it', () => {
+  const changed = wheelsWorkflow.replace('          python3 tools/python/check_wheel_licences.py wheelhouse\n', '');
+  assert.notEqual(changed, wheelsWorkflow);
+  assert.ok(licenceProblems(changed).some((p) => p.includes('check_wheel_licences.py')));
+});
+
+test('given a wheel job without check_wheel_licences.py, when inspected, then the check refuses it', () => {
+  const changed = wheelsWorkflow.replaceAll('python3 tools/python/check_wheel_licences.py wheelhouse', 'python3 true');
+  assert.notEqual(changed, wheelsWorkflow);
+  assert.ok(licenceProblems(changed).some((p) => p.includes('check_wheel_licences.py')));
+});
+
+function wheelWith(t, notice, { crlf = false } = {}) {
+  const root = sandbox(t);
+  const repo = fileURLToPath(new URL('../../', import.meta.url));
+  const licence = readFileSync(join(repo, 'LICENSE-MIT'));
+  const wheel = join(root, 'pkg-0.1.0-py3-none-any.whl');
+  const body = Buffer.from(notice);
+  const script = `import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], 'w') as z:
+    z.writestr('pkg-0.1.0.dist-info/licenses/LICENSE-MIT', open(sys.argv[2], 'rb').read())
+    z.writestr('pkg-0.1.0.dist-info/licenses/NOTICE', open(sys.argv[3], 'rb').read())
+`;
+  const noticeFile = join(root, 'notice.txt');
+  const licenceFile = join(root, 'licence.txt');
+  writeFileSync(licenceFile, crlf ? licence.toString('utf8').replace(/\n/g, '\r\n') : licence);
+  writeFileSync(noticeFile, body);
+  const made = spawnSync('python3', ['-I', '-c', script, wheel, licenceFile, noticeFile]);
+  assert.equal(made.status, 0, made.stderr.toString());
+  return root;
+}
+
+function runWheelCheck(folder) {
+  const script = fileURLToPath(new URL('../../tools/python/check_wheel_licences.py', import.meta.url));
+  return spawnSync('python3', ['-I', script, folder], { encoding: 'utf8' });
+}
+
+test('given a wheel whose NOTICE is the root file, when checked, then it passes', (t) => {
+  const repo = fileURLToPath(new URL('../../', import.meta.url));
+  const root = wheelWith(t, readFileSync(join(repo, 'NOTICE')));
+  const result = runWheelCheck(root);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('given a wheel whose NOTICE is a changed copy, when checked, then it is refused and named', (t) => {
+  const root = wheelWith(t, 'a changed notice\n');
+  const result = runWheelCheck(root);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /NOTICE differs from the root file/);
+});
+
+test('given a wheel with CRLF line ends in the licence text, when checked, then it passes', (t) => {
+  const repo = fileURLToPath(new URL('../../', import.meta.url));
+  const root = wheelWith(t, readFileSync(join(repo, 'NOTICE')).toString('utf8').replace(/\n/g, '\r\n'), { crlf: true });
+  const result = runWheelCheck(root);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('given a folder with no wheel, when checked, then it fails', (t) => {
+  const result = runWheelCheck(sandbox(t));
+  assert.notEqual(result.status, 0);
+});
+
+test('given a root with no NOTICE, when staged, then the script stops and copies nothing', (t) => {
+  const root = sandbox(t);
+  mkdirSync(join(root, 'tools/python'), { recursive: true });
+  mkdirSync(join(root, 'python'));
+  const repo = fileURLToPath(new URL('../../', import.meta.url));
+  writeFileSync(join(root, 'tools/python/stage_licences.sh'), readFileSync(join(repo, 'tools/python/stage_licences.sh')));
+  writeFileSync(join(root, 'LICENSE-MIT'), readFileSync(join(repo, 'LICENSE-MIT')));
+  const result = spawnSync('bash', [join(root, 'tools/python/stage_licences.sh')], { encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /NOTICE is missing/);
+  assert.equal(readFileSync(join(repo, 'LICENSE-MIT')).length > 0, true);
+  assert.deepEqual(readdirSync(join(root, 'python')), []);
 });

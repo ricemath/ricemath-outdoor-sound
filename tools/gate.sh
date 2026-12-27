@@ -458,7 +458,9 @@ step "Python: wheel (maturin, pyo3 abi3) build, install in a new venv, tests wit
 cmp LICENSE-MIT python/LICENSE-PYTHON
 rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheel-run
+bash tools/python/stage_licences.sh
 (cd python && maturin build --release --offline --locked $J --compatibility linux --quiet -o ../target/wheels)
+python3 -I tools/python/check_wheel_licences.py target/wheels
 wheels=$(find target/wheels -name '*.whl' | sort)
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "wheel: want exactly one wheel, got: $wheels"
 case "$(basename "$wheels")" in

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Release wheels: every step of `wheels.yml` that runs `maturin build` (the Linux image, macOS, Windows and the free-threaded job) first copies LICENSE-MIT and NOTICE into `python/` with `tools/python/stage_licences.sh`, which stops when one is missing in the root. Each wheel job checks its wheels before the upload with `tools/python/check_wheel_licences.py`, which refuses a wheel whose `*.dist-info/licenses/` lacks either file or holds a changed copy (line ends are compared after CRLF to LF). The gate runs both before and after its wheel build. `.github/workflows/gate-prerequisites.mjs` tests the workflow steps and the check.
 - Licence: NOTICE ends with the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`; the gate fails when it is old). The wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE. The package licence is MIT only: libm is MIT.
 - Perl: the tests of the package pass with no C library. A call without the library dies with one sentence that names the missing file, `RICEMATH_OUTDOOR_SOUND_LIB` and the release page. The tests that call the library skip with the reason "C library not installed". `tools/gate.sh` runs `make test` of the unpacked CPAN tarball twice: with no library, and with the library of `target/release`.
 
