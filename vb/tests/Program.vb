@@ -44,7 +44,7 @@ Module Program
     End Function
 
     ' Read the replay rows of one function: the columns by name.
-    Private Function Rows(path As String, name As String) As List(Of Dictionary(Of String, String))
+    Private Function Rows(tsv As String, name As String) As List(Of Dictionary(Of String, String))
         Dim result As New List(Of Dictionary(Of String, String))()
         Dim head As String() = Nothing
         For Each line As String In File.ReadLines(path)
@@ -82,17 +82,17 @@ Module Program
               y.ToString("R", CultureInfo.InvariantCulture) & ", oracle " & o.ToString("R", CultureInfo.InvariantCulture))
     End Sub
 
-    Private Function Replayed(path As String, name As String, call64 As Func(Of Double(), String, Double),
+    Private Function Replayed(tsv As String, name As String, call64 As Func(Of Double(), String, Double),
                               eps As Double) As Integer
         Dim count As Integer = 0
-        For Each row In Rows(path, name)
+        For Each row In Rows(tsv, name)
             If row("error") <> "-" Then
                 Continue For
             End If
-            Compare(Path.GetFileName(path), row, call64(Args(row), row("variant")), eps)
+            Compare(Path.GetFileName(tsv), row, call64(Args(row), row("variant")), eps)
             count += 1
         Next
-        Check(count > 0, path & " " & name & ": no rows replayed")
+        Check(count > 0, tsv & " " & name & ": no rows replayed")
         Return count
     End Function
 

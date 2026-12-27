@@ -16,7 +16,7 @@ done
 
 export RICEMATH_OUTDOOR_SOUND_LIB="$lib"
 dotnet target/vb/bin/RiceMath.OutdoorSound.Vb.Tests/Release/net10.0/RiceMath.OutdoorSound.Vb.Tests.dll
-dotnet target/vb/bin/RiceMath.OutdoorSound.Vb.Example/Release/net10.0/RiceMath.OutdoorSound.Vb.Example.dll > target/vb/example-actual.txt
+dotnet target/vb/bin/Example/Release/net10.0/RiceMath.OutdoorSound.Vb.Example.dll > target/vb/example-actual.txt
 
 # The example and its output come from the page; the page output must equal the program output.
 python3 -I - vb/README.md target/vb/example-actual.txt <<'PYTHON'
