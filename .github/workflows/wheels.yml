@@ -63,7 +63,8 @@ jobs:
           export RUSTUP_TOOLCHAIN=stable
           export RUSTFLAGS="$IMAGE_RUSTFLAGS"
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
-          cp NOTICE python/NOTICE && cp LICENSE-MIT python/LICENSE-MIT && cp go/LICENSE-APACHE python/LICENSE-APACHE
+          bash tools/python/stage_licences.sh
+          cp go/LICENSE-APACHE python/LICENSE-APACHE
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -93,7 +94,8 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
-          cp NOTICE python/NOTICE && cp LICENSE-MIT python/LICENSE-MIT && cp go/LICENSE-APACHE python/LICENSE-APACHE
+          bash tools/python/stage_licences.sh
+          cp go/LICENSE-APACHE python/LICENSE-APACHE
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -107,6 +109,9 @@ jobs:
           cargo run --release --locked --quiet --example "$LIB_REPLAY_EXAMPLE" -- --fixture-results > fixture_results.tsv
           mkdir -p wheel-run && cd wheel-run
           RICEMATH_OUTDOOR_SOUND_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" PYRMATHOUTDOORSOUND_WHEEL="$(ls "$GITHUB_WORKSPACE"/wheelhouse/*.whl)" python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$GITHUB_WORKSPACE/python/tests"
+      - name: Check the licence files of the wheels
+        shell: bash
+        run: python3 tools/python/check_wheel_licences.py wheelhouse
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
@@ -161,6 +166,7 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
+          bash tools/python/stage_licences.sh
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the wheel with the replay and the 4-thread test
         shell: bash
@@ -172,6 +178,9 @@ jobs:
           cargo run --release --locked --quiet --example "$LIB_REPLAY_EXAMPLE" -- --fixture-results > fixture_results.tsv
           mkdir -p wheel-run && cd wheel-run
           RICEMATH_OUTDOOR_SOUND_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_threads_four.py"
+      - name: Check the licence files of the wheels
+        shell: bash
+        run: python3 tools/python/check_wheel_licences.py wheelhouse
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}
