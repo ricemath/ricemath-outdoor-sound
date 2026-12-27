@@ -122,6 +122,7 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) and the documents of the Python package |
+| `kotlin/`, `php/`, `swift/`, `vb/` | One folder for each language: its package, its tests, its page (`README.md`) and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`. |
 | `python/` | The Python package `pyrmathoutdoorsound`: pyo3 module (`python/pyo3/`, its own workspace, the only place with the dependency pyo3), stub, tests. A new public function of the crate needs both forms here |
 
 ## C library error details

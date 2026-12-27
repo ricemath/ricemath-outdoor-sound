@@ -35,6 +35,7 @@ FOOTER = (
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
 # Pages that must carry the user-page marker, so that the checks below cannot be skipped.
+PREPARING = "<!-- package: in preparation -->"
 REQUIRED_MARKED = ("cobol/README.md",)
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -94,7 +95,9 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     main = re.split(r"^## Technical notes\s*$", text, maxsplit=1, flags=re.MULTILINE)
     checked = main[0] if len(main) == 2 and not re.search(r"^## ", main[1], re.MULTILINE) else text
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in checked.lower())
-    if not guide and Path(path).name != "under-construction.md":
+    # A page that says the package is in preparation has no function text to check yet.
+    preparing = PREPARING in text.splitlines()
+    if not guide and not preparing and Path(path).name != "under-construction.md":
         errors.extend(check_functions(path, text, reference))
     return [f"{path}: {error}" for error in errors]
 
@@ -203,7 +206,8 @@ def check(root: Path) -> list[str]:
                           if f"**{label}:**" not in matches[0])
     paths = {root / name for name in ("README.md", "python/README.md", "wasm/js/README.md",
                                      "go/README.md", "fortran/README.md", "java/README.md",
-                                     "r/README.md")}
+                                     "r/README.md", "kotlin/README.md", "php/README.md",
+                                     "swift/README.md", "vb/README.md")}
     # The legacy XLL page has its own format; excel-xll/tests/docs.h checks
     # its function coverage and executable examples in the gate's C harness.
     paths.update(path for path in (root / "docs").glob("*.md")
@@ -253,6 +257,13 @@ def self_test() -> None:
     wrong = page.replace("### SoundLevel", "Not in this language: other_name\n### Other")
     assert any("missing function" in e for e in check_page("sample.md", wrong, reference))
     assert not check_page("sample.md", "unmarked page", reference)
+    nofunctions = page.replace("### SoundLevel\n**In plain words:** " + reference["sound_level"],
+                               "No function text.")
+    for lang_page in ("kotlin", "php", "swift", "vb"):
+        name = lang_page + "/README.md"
+        assert any("missing function" in e for e in check_page(name, nofunctions, reference))
+        preparing = nofunctions.replace("\n## Release", "\n" + PREPARING + "\n## Release")
+        assert not check_page(name, preparing, reference)
     technical = page.replace("\n\n" + FOOTER, "\n## Technical notes\nfixture\n\n" + FOOTER)
     assert not check_page("sample.md", technical, reference)
     assert check_page("sample.md", technical.replace("fixture", "fixture\n## More"), reference)
