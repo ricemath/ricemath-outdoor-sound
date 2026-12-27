@@ -45,9 +45,12 @@ impl Table {
 
     /// Reads `tests/fixtures/<name>`.
     pub(crate) fn read_file(name: &str) -> Self {
-        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
-            .iter()
-            .collect();
+        // `cargo test` sets CARGO_MANIFEST_DIR at run time. The run-time value is read first, so a
+        // test binary cached from an earlier folder (the package test unpacks into a new one) still
+        // finds the fixtures of the folder it runs in; the compile-time value is the fallback.
+        let manifest = std::env::var("CARGO_MANIFEST_DIR")
+            .unwrap_or_else(|_| env!("CARGO_MANIFEST_DIR").to_string());
+        let path: PathBuf = [manifest.as_str(), "tests", "fixtures", name].iter().collect();
         let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
