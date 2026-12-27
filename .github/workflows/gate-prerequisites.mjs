@@ -334,13 +334,25 @@ function licenceProblems(text) {
   for (const job of jobs) {
     if (!job.startsWith('  ') || !job.includes('wheelhouse/*.whl')) continue;
     const linesInJob = job.split('\n');
+    const steps = [];
+    let current = [];
     for (let i = 0; i < linesInJob.length; i += 1) {
+      if (/^      - /.test(linesInJob[i])) {
+        if (current.length > 0) steps.push(current.join('\n'));
+        current = [linesInJob[i]];
+      } else {
+        current.push(linesInJob[i]);
+      }
       if (!linesInJob[i].includes('maturin build')) continue;
-      let start = i;
-      while (start > 0 && !/^      - /.test(linesInJob[start])) start -= 1;
-      const step = linesInJob.slice(start, i + 1).join('\n');
+      const step = current.join('\n');
       if (!step.includes('stage_licences.sh')) {
         problems.push(`maturin build at line ${i + 1} has no call of stage_licences.sh in its step`);
+      }
+    }
+    if (current.length > 0) steps.push(current.join('\n'));
+    for (const step of steps.filter((value) => value.includes('maturin build'))) {
+      if (!step.includes('check_wheel_licences.py')) {
+        problems.push('maturin build step has no call of check_wheel_licences.py');
       }
     }
     if (!linesInJob.some((line) => line.includes('check_wheel_licences.py'))) {
