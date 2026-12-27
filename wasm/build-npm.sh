@@ -10,11 +10,11 @@ target_dir="${CARGO_TARGET_DIR:-$root/target}"
 cp "$target_dir/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm" "$out/outdoor-sound.wasm"
 
 for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
-  if [ -f "$root/$name" ]; then
+  if [ "$name" = LICENSE-APACHE ] && [ -f "$root/docs/LICENSE-APACHE" ]; then
+    # The licence file lives in docs/ (the launcher does not allow a new root file).
+    cp "$root/docs/LICENSE-APACHE" "$out/$name"
+  elif [ -f "$root/$name" ]; then
     cp "$root/$name" "$out/$name"
-  elif [ "$name" = LICENSE-APACHE ] && [ -f "$root/go/LICENSE-APACHE" ]; then
-    # The root has no copy of this licence file; the Go folder holds the same text.
-    cp "$root/go/LICENSE-APACHE" "$out/$name"
   else
     echo "build-npm.sh: missing $name" >&2
     exit 1

@@ -420,6 +420,33 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
+step "third-party notices: NOTICE is current; the copies in go/ and python/ match"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+cp NOTICE python/NOTICE
+cp LICENSE-MIT python/LICENSE-MIT
+cp go/LICENSE-APACHE python/LICENSE-APACHE
+python3 -I - <<'PY_NOTICE_COPIES'
+import json
+import re
+from pathlib import Path
+
+root = Path(".")
+# The npm package and the C archive carry the same NOTICE (build script and release workflow copy it).
+for path, pattern in (
+    ("wasm/build-npm.sh", r'for name in LICENSE-MIT LICENSE-APACHE NOTICE;'),
+    (".github/workflows/c-release.yml", r'cp LICENSE-MIT LICENSE-APACHE NOTICE "\$package/"'),
+):
+    if not re.search(pattern, (root / path).read_text(encoding="utf-8")):
+        raise SystemExit(f"notices: {path} does not copy NOTICE")
+# The npm package says MIT, as Cargo.toml does.
+cargo = re.search(r'^license = "([^"]+)"', (root / "wasm/Cargo.toml").read_text(encoding="utf-8"), re.M)
+npm = json.loads((root / "wasm/js/package.json").read_text(encoding="utf-8"))["license"]
+if not cargo or cargo.group(1) != npm:
+    raise SystemExit(f"notices: wasm/js/package.json licence {npm} differs from Cargo.toml")
+print("notices: npm package and C archive carry NOTICE; npm licence matches Cargo.toml")
+PY_NOTICE_COPIES
+
 step "Python lint v1 (python/)"
 ruff check --config tools/lint/ruff.toml python
 
@@ -438,6 +465,22 @@ case "$(basename "$wheels")" in
   pyrmathoutdoorsound-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel: $wheels is not a pyrmathoutdoorsound cp311-abi3 wheel" ;;
 esac
+python3 -I - "$wheels" <<'PY_WHEEL'
+import pathlib
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        hits = [n for n in names if n.endswith("/licenses/" + name)]
+        if len(hits) != 1:
+            raise SystemExit(f"wheel: want one {name} under licenses/, got {hits}")
+        source = "docs/LICENSE-APACHE" if name == "LICENSE-APACHE" else name
+        if wheel.read(hits[0]) != pathlib.Path(source).read_bytes():
+            raise SystemExit(f"wheel: {name} differs from the root file")
+print("wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files")
+PY_WHEEL
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheels"
 cargo run --offline --locked $J --quiet --example validation_report -- --fixture-results > target/wheel-run/fixture_results.tsv
@@ -452,7 +495,8 @@ python3 -I tools/gen_keep.py --check
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 rm -rf target/sdist target/sdist-run
 mkdir -p target/sdist
-(cd python && maturin sdist --out ../target/sdist)
+# The root LICENSE-MIT and NOTICE enter the source package; the copies in python/ would clash with them.
+bash tools/python/build_sdist.sh target/sdist
 python3 -I - target/sdist <<'PY_SDIST'
 import sys
 import tarfile
@@ -654,7 +698,7 @@ test('Given Cargo version, when Alire metadata is read, then versions agree', ()
   const alire = readFileSync('ada/alire.toml', 'utf8');
   assert.equal(alire.match(/^version = "([^"]+)"/m)[1], cargo);
   assert.match(alire, /^name = "ricemath_outdoor_sound"$/m);
-  assert.match(alire, /^licenses = "MIT OR Apache-2.0"$/m);
+  assert.match(alire, /^licenses = "MIT"$/m);
 });
 
 test('Given a failing AUnit test, when gate runs, then it fails', (t) => {
@@ -1120,7 +1164,7 @@ def field(tag):
 
 assert field("id") == "RiceMath.OutdoorSound", "package id"
 assert field("version") == version, "package version is not the version of Cargo.toml"
-assert field("license") == "MIT OR Apache-2.0", "package licence expression"
+assert field("license") == "MIT", "package licence expression"
 assert field("readme") == "README.md" and "README.md" in names, "package readme"
 assert (field("projectUrl") or "").rstrip("/") == "https://ricemath.com", "package project url"
 assert re.search(r'<repository [^>]*url="https://github.com/ricemath/', spec), "package repository url"
