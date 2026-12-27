@@ -1,3 +1,4 @@
+## no critic (Modules::ProhibitExcessMainComplexity) -- this test script combines independent C library checks
 package main;
 use 5.020;
 use strict;

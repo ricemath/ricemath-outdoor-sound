@@ -84,8 +84,8 @@ discovery_order();
     isa_ok $error, 'Math::RiceMath::OutdoorSound::Error::LibraryNotFound';
     like "$error", qr/\Q$name\E/xms,                  'missing file named';
     like "$error", qr/RICEMATH_OUTDOOR_SOUND_LIB/xms, 'variable named';
-    like "$error", qr{https://github[.]com/ricemath/ricemath-outdoor-sound/releases}xms,
-        'archive place named';
+    my $releases = 'https://github.com/ricemath/ricemath-outdoor-sound/releases';
+    like "$error", qr/\Q$releases\E/xms, 'archive place named';
     unlike "$error", qr/\n/xms, 'one line';
 }
 
