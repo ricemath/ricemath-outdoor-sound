@@ -26,6 +26,8 @@ The package is not on CPAN yet. Until then, build it from the source. Use a copy
 The module reads the C library from `target/release`. To use another path, set `RICEMATH_OUTDOOR_SOUND_LIB` to the file.
 You can also download a prebuilt C library from [GitHub Releases](https://github.com/ricemath/ricemath-outdoor-sound/releases) when a release has one. Extract the archive and set `RICEMATH_OUTDOOR_SOUND_LIB` to the shared library.
 
+Without the C library, a call dies with one sentence that names the missing file, the variable `RICEMATH_OUTDOOR_SOUND_LIB` and the release page. The tests that call the library are skipped with the reason "C library not installed", so `make test` of an unpacked package passes with no C library and with one.
+
 When the package is on CPAN, this command installs it:
 
 ```sh

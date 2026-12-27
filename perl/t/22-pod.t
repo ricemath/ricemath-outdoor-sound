@@ -11,7 +11,7 @@ use Pod::Checker;
 use Math::RiceMath::OutdoorSound ();
 use FindBin                      qw($Bin);
 use Test2::V0;
-use lib "$Bin/../t/lib";
+use lib "$Bin/lib";
 use NativeLibrary qw(library_available skip_reason);
 
 sub read_text {

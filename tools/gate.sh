@@ -951,6 +951,7 @@ export RICEMATH_OUTDOOR_SOUND_LIB="$PWD/target/release/$perl_library_name"
 RICEMATH_OUTDOOR_SOUND_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "Perl: standalone CPAN tarball"
+repo_root="$PWD"
 require_tool make
 require_tool tar
 perl_dist_build=$(mktemp -d)
@@ -966,7 +967,13 @@ tar -xzf "$perl_dist_build/Math-RiceMath-OutdoorSound-v0.1.2.tar.gz" -C "$perl_d
 (
   cd "$perl_dist_unpack/Math-RiceMath-OutdoorSound-v0.1.2"
   perl Makefile.PL
-  env -u RICEMATH_OUTDOOR_SOUND_RESULTS make test
+  make
+  # Run 1: no C library. The unpacked copy sits outside the repository, so no fallback finds target/release.
+  echo "Perl CPAN tarball: make test with no C library"
+  env -u RICEMATH_OUTDOOR_SOUND_RESULTS -u RICEMATH_OUTDOOR_SOUND_LIB make test
+  # Run 2: with the C library of target/release.
+  echo "Perl CPAN tarball: make test with the C library of target/release"
+  env -u RICEMATH_OUTDOOR_SOUND_RESULTS RICEMATH_OUTDOOR_SOUND_LIB="$repo_root/target/release/$perl_library_name" make test
 )
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"

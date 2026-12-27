@@ -75,7 +75,7 @@ sub discovery_order {
 # Given several sources, when resolved, then the first existing file wins.
 discovery_order();
 
-# Given no library file, when a call is made, then one sentence names the file, the variable and the archive.
+# Given no library file, when a call is made, then one sentence names file, variable and archive.
 {
     my $missing = File::Spec->catfile( tempdir( CLEANUP => 1 ), 'no-library' );
     local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = $missing;
