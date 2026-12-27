@@ -382,7 +382,7 @@ test('given a maturin build step without a wheel check, when inspected, then the
 });
 
 test('given a wheel job without check_wheel_licences.py, when inspected, then the check refuses it', () => {
-  const changed = wheelsWorkflow.replace('      - name: Check the licence files of the wheels\n        shell: bash\n        run: python3 tools/python/check_wheel_licences.py wheelhouse\n', '');
+  const changed = wheelsWorkflow.replaceAll('python3 tools/python/check_wheel_licences.py wheelhouse', 'python3 true');
   assert.notEqual(changed, wheelsWorkflow);
   assert.ok(licenceProblems(changed).some((p) => p.includes('check_wheel_licences.py')));
 });
