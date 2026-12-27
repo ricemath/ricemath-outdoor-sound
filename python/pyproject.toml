@@ -64,6 +64,7 @@ exclude = [
     { path = "pyo3/**", format = "wheel" },
     { path = "LICENSE-MIT", format = "sdist" },
     { path = "LICENSE-APACHE", format = "sdist" },
+    { path = "NOTICE", format = "sdist" },
     "tests/**",
     "examples/**",
 ]
