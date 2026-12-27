@@ -475,6 +475,8 @@ python3 -I tools/gen_keep.py --check
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 rm -rf target/sdist target/sdist-run
 mkdir -p target/sdist
+# The root LICENSE-MIT and NOTICE enter the source package; the copies in python/ would clash with them.
+rm -f python/LICENSE-MIT python/NOTICE python/LICENSE-APACHE
 (cd python && maturin sdist --out ../target/sdist)
 python3 -I - target/sdist <<'PY_SDIST'
 import sys
