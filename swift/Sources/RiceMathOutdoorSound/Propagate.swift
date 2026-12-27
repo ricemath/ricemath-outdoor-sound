@@ -20,6 +20,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `saturation_pressure_ratio`: 1 inputs.
+    @_disfavoredOverload
     public static func saturationPressureRatioPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 1, "values")
@@ -52,6 +53,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `molar_concentration_water_vapour`: 3 inputs.
+    @_disfavoredOverload
     public static func molarConcentrationWaterVapourPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 3, "values")
@@ -84,6 +86,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `relaxation_frequency_oxygen`: 2 inputs.
+    @_disfavoredOverload
     public static func relaxationFrequencyOxygenPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 2, "values")
@@ -116,6 +119,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `relaxation_frequency_nitrogen`: 3 inputs.
+    @_disfavoredOverload
     public static func relaxationFrequencyNitrogenPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 3, "values")
@@ -148,6 +152,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `attenuation_coefficient`: 4 inputs.
+    @_disfavoredOverload
     public static func attenuationCoefficientPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 4, "values")
@@ -180,6 +185,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `fresnel_number`: 2 inputs.
+    @_disfavoredOverload
     public static func fresnelNumberPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 2, "values")
@@ -212,6 +218,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `barrier_attenuation`: 5 inputs.
+    @_disfavoredOverload
     public static func barrierAttenuationPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 5, "values")
@@ -244,6 +251,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `barrier_path_difference`: 6 inputs.
+    @_disfavoredOverload
     public static func barrierPathDifferencePropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 6, "values")
@@ -276,6 +284,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `kurze_anderson_attenuation`: 1 inputs.
+    @_disfavoredOverload
     public static func kurzeAndersonAttenuationPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 1, "values")
@@ -308,6 +317,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `meteorological_correction`: 4 inputs.
+    @_disfavoredOverload
     public static func meteorologicalCorrectionPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 4, "values")
@@ -340,6 +350,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `ground_attenuation_alternative`: 2 inputs.
+    @_disfavoredOverload
     public static func groundAttenuationAlternativePropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 2, "values")
@@ -372,6 +383,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `path_length_difference`: 3 inputs.
+    @_disfavoredOverload
     public static func pathLengthDifferencePropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 3, "values")
@@ -404,6 +416,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `specular_cos_angle`: 3 inputs.
+    @_disfavoredOverload
     public static func specularCosAnglePropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 3, "values")
@@ -436,6 +449,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `two_ray_excess_attenuation`: 6 inputs.
+    @_disfavoredOverload
     public static func twoRayExcessAttenuationPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 6, "values")
@@ -468,6 +482,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `delany_bazley_impedance`: 2 inputs.
+    @_disfavoredOverload
     public static func delanyBazleyImpedancePropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 2, "values")
@@ -500,6 +515,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `plane_wave_reflection_coefficient`: 3 inputs.
+    @_disfavoredOverload
     public static func planeWaveReflectionCoefficientPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 3, "values")
@@ -532,6 +548,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `ray_radius_of_curvature`: 3 inputs.
+    @_disfavoredOverload
     public static func rayRadiusOfCurvaturePropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 3, "values")
@@ -564,6 +581,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `ray_height`: 4 inputs.
+    @_disfavoredOverload
     public static func rayHeightPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 4, "values")
@@ -596,6 +614,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `shadow_zone_distance`: 4 inputs.
+    @_disfavoredOverload
     public static func shadowZoneDistancePropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 4, "values")
@@ -628,6 +647,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `point_source_level`: 3 inputs.
+    @_disfavoredOverload
     public static func pointSourceLevelPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 3, "values")
@@ -660,6 +680,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `divergence_between`: 2 inputs.
+    @_disfavoredOverload
     public static func divergenceBetweenPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 2, "values")
@@ -692,6 +713,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `line_source_level`: 2 inputs.
+    @_disfavoredOverload
     public static func lineSourceLevelPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 2, "values")
@@ -724,6 +746,7 @@ extension OutdoorSound {
     }
 
     /// Propagate standard deviations through `finite_line_source_level`: 4 inputs.
+    @_disfavoredOverload
     public static func finiteLineSourceLevelPropagate(values: [Float],
         stdDevs: [Float], correlation: [Float]? = nil) throws -> PropagatedF32 {
         try requireCount(values, 4, "values")

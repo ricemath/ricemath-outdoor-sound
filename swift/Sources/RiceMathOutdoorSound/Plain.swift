@@ -13,6 +13,7 @@ extension OutdoorSound {
     }
 
     /// Saturation pressure ratio at temperature in kelvin.
+    @_disfavoredOverload
     public static func saturationPressureRatio(temperature: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -31,6 +32,7 @@ extension OutdoorSound {
     }
 
     /// Water vapour molar concentration in percent.
+    @_disfavoredOverload
     public static func molarConcentrationWaterVapour(relativeHumidity: Float, temperature: Float, pressure: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -49,6 +51,7 @@ extension OutdoorSound {
     }
 
     /// Oxygen relaxation frequency in hertz.
+    @_disfavoredOverload
     public static func relaxationFrequencyOxygen(molarConcentration: Float, pressure: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -67,6 +70,7 @@ extension OutdoorSound {
     }
 
     /// Nitrogen relaxation frequency in hertz.
+    @_disfavoredOverload
     public static func relaxationFrequencyNitrogen(molarConcentration: Float, temperature: Float, pressure: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -85,6 +89,7 @@ extension OutdoorSound {
     }
 
     /// Atmospheric attenuation coefficient in dB/m.
+    @_disfavoredOverload
     public static func attenuationCoefficient(frequency: Float, temperature: Float, relativeHumidity: Float, pressure: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -106,6 +111,7 @@ extension OutdoorSound {
     }
 
     /// Signed path difference over a thin barrier edge.
+    @_disfavoredOverload
     public static func barrierPathDifference(source: [Float], edge: [Float], receiver: [Float]) throws -> Float {
         try requireCount(source, 2, "source")
         try requireCount(edge, 2, "edge")
@@ -127,6 +133,7 @@ extension OutdoorSound {
     }
 
     /// Dimensionless Fresnel number.
+    @_disfavoredOverload
     public static func fresnelNumber(pathDifference: Float, wavelength: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -145,6 +152,7 @@ extension OutdoorSound {
     }
 
     /// Barrier attenuation with caller coefficients in decibels.
+    @_disfavoredOverload
     public static func barrierAttenuation(pathDifference: Float, wavelength: Float, c2: Float, c3: Float, meteorologicalFactor: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -163,6 +171,7 @@ extension OutdoorSound {
     }
 
     /// Kurze-Anderson attenuation in decibels.
+    @_disfavoredOverload
     public static func kurzeAndersonAttenuation(fresnelNumber: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -181,6 +190,7 @@ extension OutdoorSound {
     }
 
     /// Receiver level in decibels.
+    @_disfavoredOverload
     public static func receiverLevel(soundPowerLevel: Float, directivityCorrection: Float, attenuations: [Float]) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -199,6 +209,7 @@ extension OutdoorSound {
     }
 
     /// Meteorological correction in decibels.
+    @_disfavoredOverload
     public static func meteorologicalCorrection(c0: Float, sourceHeight: Float, receiverHeight: Float, distance: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -217,6 +228,7 @@ extension OutdoorSound {
     }
 
     /// A-weighted band energy sum in decibels.
+    @_disfavoredOverload
     public static func aWeightedLevel(bandLevels: [Float], aCorrections: [Float]) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -235,6 +247,7 @@ extension OutdoorSound {
     }
 
     /// Alternative ground attenuation in decibels.
+    @_disfavoredOverload
     public static func groundAttenuationAlternative(meanHeight: Float, distance: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -253,6 +266,7 @@ extension OutdoorSound {
     }
 
     /// Path length difference of the reflected ray in metres.
+    @_disfavoredOverload
     public static func pathLengthDifference(sourceHeight: Float, receiverHeight: Float, distance: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -271,6 +285,7 @@ extension OutdoorSound {
     }
 
     /// Cosine of the specular grazing angle.
+    @_disfavoredOverload
     public static func specularCosAngle(sourceHeight: Float, receiverHeight: Float, distance: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -290,6 +305,7 @@ extension OutdoorSound {
     }
 
     /// Two-ray excess attenuation in decibels; reflection is real part then imaginary part.
+    @_disfavoredOverload
     public static func twoRayExcessAttenuation(sourceHeight: Float, receiverHeight: Float, distance: Float, wavenumber: Float, reflection: [Float]) throws -> Float {
         try requireCount(reflection, 2, "reflection")
         var out: Float = 0
@@ -309,6 +325,7 @@ extension OutdoorSound {
     }
 
     /// Delany-Bazley normalised impedance.
+    @_disfavoredOverload
     public static func delanyBazleyImpedance(frequency: Float, flowResistivity: Float) throws -> ComplexF32 {
         var out = rm_outdoorsound_complex_f32()
         var detail = rm_outdoorsound_error_detail()
@@ -328,6 +345,7 @@ extension OutdoorSound {
     }
 
     /// Plane-wave reflection coefficient; impedance is real part then imaginary part.
+    @_disfavoredOverload
     public static func planeWaveReflectionCoefficient(impedance: [Float], cosAngle: Float) throws -> ComplexF32 {
         try requireCount(impedance, 2, "impedance")
         var out = rm_outdoorsound_complex_f32()
@@ -347,6 +365,7 @@ extension OutdoorSound {
     }
 
     /// Ray radius of curvature in metres.
+    @_disfavoredOverload
     public static func rayRadiusOfCurvature(soundSpeed: Float, gradient: Float, launchAngle: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -365,6 +384,7 @@ extension OutdoorSound {
     }
 
     /// Ray height in metres.
+    @_disfavoredOverload
     public static func rayHeight(soundSpeed: Float, gradient: Float, launchAngle: Float, distance: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -383,6 +403,7 @@ extension OutdoorSound {
     }
 
     /// Shadow zone distance in metres.
+    @_disfavoredOverload
     public static func shadowZoneDistance(sourceHeight: Float, receiverHeight: Float, soundSpeed: Float, gradient: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -401,6 +422,7 @@ extension OutdoorSound {
     }
 
     /// Point source sound level in decibels.
+    @_disfavoredOverload
     public static func pointSourceLevel(soundPowerLevel: Float, directivityFactor: Float, distance: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -419,6 +441,7 @@ extension OutdoorSound {
     }
 
     /// Geometric divergence between two distances in decibels.
+    @_disfavoredOverload
     public static func divergenceBetween(referenceDistance: Float, distance: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -437,6 +460,7 @@ extension OutdoorSound {
     }
 
     /// Infinite line source level in decibels.
+    @_disfavoredOverload
     public static func lineSourceLevel(soundPowerLevel: Float, distance: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()
@@ -455,6 +479,7 @@ extension OutdoorSound {
     }
 
     /// Finite line source level in decibels.
+    @_disfavoredOverload
     public static func finiteLineSourceLevel(soundPowerLevel: Float, distance: Float, start: Float, end: Float) throws -> Float {
         var out: Float = 0
         var detail = rm_outdoorsound_error_detail()

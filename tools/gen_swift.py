@@ -211,6 +211,11 @@ def out_decl(func: CFunc) -> tuple[str, str]:
     raise GenError(message)
 
 
+def disfavour(func: CFunc) -> list[str]:
+    """Return the attribute that makes Double win for integer literals."""
+    return ["    @_disfavoredOverload"] if func.single and func.kind != "measured" else []
+
+
 def emit_call(func: CFunc, shapes: dict[str, Shape]) -> str:
     """Return the Swift method of one C function."""
     if func.kind == "propagate":
@@ -225,6 +230,7 @@ def emit_call(func: CFunc, shapes: dict[str, Shape]) -> str:
     lines = [f"    /// {func.doc}"] if func.doc and func.kind == "plain" else []
     if func.kind == "measured":
         lines = [f"    /// Measured form of `{func.group}`: standard deviation and note."]
+    lines.extend(disfavour(func))
     lines.append(f"    public static func {name}({', '.join(swift)}) throws -> {ret} {{")
     lines.extend(checks)
     lines.extend(
@@ -254,6 +260,7 @@ def emit_propagate(func: CFunc, shapes: dict[str, Shape]) -> str:
     n_in, n_out = shape.inputs, shape.outputs
     lines = [
         f"    /// Propagate standard deviations through `{func.group}`: {n_in} inputs.",
+        *disfavour(func),
         f"    public static func {camel(func.group)}Propagate(values: [{real}],",
         f"        stdDevs: [{real}], correlation: [{real}]? = nil) throws -> Propagated{tag} {{",
         f'        try requireCount(values, {n_in}, "values")',
