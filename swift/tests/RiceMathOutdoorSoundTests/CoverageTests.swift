@@ -6,7 +6,7 @@ final class CoverageTests: XCTestCase {
         XCTAssertFalse(names.isEmpty, "the headers have no function names")
         let missing = uncovered(names: names, wrapper: try wrapperText(), reasons: try exclusions())
         XCTAssertEqual(missing, [], "no Swift call and no line in not-in-this-package.tsv")
-        print("coverage: \(names.count) C functions are called or have a reason")
+        print("coverage: each C function is called or has a reason")
     }
 
     func testAMissingFunctionIsFoundByName() throws {

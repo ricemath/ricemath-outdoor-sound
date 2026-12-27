@@ -77,9 +77,10 @@ func requireCount<T>(_ values: [T], _ count: Int, _ name: String) throws {
 
 /// The calculations. Each one throws `OutdoorSoundError` when the C library refuses the input.
 public enum OutdoorSound {
-    /// The kind of a C return code; nil for success.
+    /// The kind of a C return code; nil for success, `unknownError` for an unknown number.
     public static func errorKind(_ code: Int32) -> OutdoorSoundErrorKind? {
-        OutdoorSoundErrorKind(rawValue: rm_outdoorsound_error_kind(code))
+        let kind = rm_outdoorsound_error_kind(code)
+        return kind == 0 ? nil : OutdoorSoundErrorKind(rawValue: kind) ?? .unknownError
     }
 
     /// The static name of the kind of a C return code.
