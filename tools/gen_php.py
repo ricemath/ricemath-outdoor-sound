@@ -25,7 +25,7 @@ TOKEN = re.compile(
     r"|(?P<func>[^;{}#/]+?\brm_\w+\([^;]*\);)",
     re.DOTALL | re.MULTILINE,
 )
-SUFFIXES = (("Measured", "_u"), ("Propagate", "_propagate"))
+DETAIL = "rm_outdoorsound_error_detail *"
 
 
 @dataclass(frozen=True)
@@ -130,6 +130,8 @@ def classify(func: Func) -> Shape | None:
 
 def php_name(shape: Shape) -> str:
     """Return the PHP method name of a shape."""
+    if shape.form == "info":
+        return INFO[shape.base][0]
     suffix = {"plain": "", "measured": "Measured", "propagate": "Propagate"}[shape.form]
     return camel(shape.base) + suffix + ("F32" if shape.single else "")
 
@@ -220,7 +222,7 @@ def simple_method(func: Func, shape: Shape) -> Method | None:
     """Build a plain or measured method, or return None when the shape is unknown."""
     ct = "float" if shape.single else "double"
     ins, out, detail = func.params[:-2], func.params[-2], func.params[-1]
-    if len(func.params) < 2 or detail != ("rm_outdoorsound_error_detail *", "detail") or out[1] != "out":
+    if len(func.params) < 2 or detail != (DETAIL, "detail") or out[1] != "out":
         return None
     method = Method(php_name(shape), "", [], [], [], "")
     if shape.form == "plain":
@@ -235,7 +237,7 @@ def propagate_method(func: Func, shape: Shape) -> Method | None:
     sizes = re.search(r"(\d+) inputs?, (\d+) outputs?", func.comment)
     ct = "float" if shape.single else "double"
     unc = "rm_outdoorsound_uncertain" + ("_f32" if shape.single else "")
-    want = [f"const {ct} *"] * 3 + [f"{unc} *", f"{ct} *", "rm_outdoorsound_error_detail *"]
+    want = [f"const {ct} *"] * 3 + [f"{unc} *", f"{ct} *", DETAIL]
     if sizes is None or [t for t, _ in func.params] != want:
         return None
     n, m = int(sizes[1]), int(sizes[2])
@@ -247,17 +249,19 @@ def propagate_method(func: Func, shape: Shape) -> Method | None:
         f"Native::checkLength('correlation', $correlation, {n * n});",
         f"$valuesC = Native::array($ffi, '{ct}', $values);",
         f"$stdDevsC = Native::array($ffi, '{ct}', $stdDevs);",
-        f"$correlationC = $correlation === null ? null : Native::array($ffi, '{ct}', $correlation);",
+        f"$correlationC = $correlation === null ? null : Native::array($ffi, '{ct}', $correlation);"
+        .replace(" ? null : ", "\n            ? null\n            : "),
         f"$out = $ffi->new('{unc}[{m}]');",
         f"$gradient = $ffi->new('{ct}[{m * n}]');",
     ]
-    method.args = ["$valuesC", "$stdDevsC", "$correlationC", "$out", "$gradient", "FFI::addr($detail)"]
+    method.args = ["$valuesC", "$stdDevsC", "$correlationC", "$out", "$gradient"]
     rows = [f"UncertainResult::fromNative($out[{i}], Native::list($gradient, {i * n}, {n}))"
             for i in range(m)]
     method.result = rows[0] if m == 1 else f"new ComplexUncertainResult({', '.join(rows)})"
-    method.setup[2] = "if ($correlation !== null) {\n"
-    method.setup[2] += f"            Native::checkLength('correlation', $correlation, {n * n});\n        }}"
-    method.args.pop()
+    method.setup[2] = (
+        "if ($correlation !== null) {\n"
+        f"            Native::checkLength('correlation', $correlation, {n * n});\n        }}"
+    )
     return method
 
 
@@ -309,7 +313,7 @@ def build_methods(funcs: list[Func]) -> tuple[list[tuple[Func, Shape, str]], lis
         shape = classify(func)
         method = None
         if func.name in INFO:
-            done.append((func, Shape(func.name, "info", False), render_info(func)))
+            done.append((func, Shape(func.name, "info", single=False), render_info(func)))
             continue
         if shape is not None:
             build = propagate_method if shape.form == "propagate" else simple_method
