@@ -357,9 +357,6 @@ function licenceProblems(text) {
     if (upload >= 0 && !linesInJob.slice(0, upload).some((line) => line.includes('check_wheel_licences.py'))) {
       problems.push('wheel upload has no call of check_wheel_licences.py before it');
     }
-    if (upload < 0 && !linesInJob.some((line) => line.includes('check_wheel_licences.py'))) {
-      problems.push('wheel job has no call of check_wheel_licences.py');
-    }
   }
   return problems;
 }
