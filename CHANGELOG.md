@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation and names the page to use now. The Languages line links to them, `tools/gate.sh` has a step for each, and `tools/check_pages.py` checks a page in preparation without function texts.
+
 - C library: the shared library names itself (SONAME on Linux, install name `@rpath/` on macOS), so a program that links with it starts on another machine; the release workflow checks the name and runs the library from a folder with no build folder.
 
 - Perl: `perl/LICENSE` holds the full text of the MIT licence and of the Apache License 2.0 (copied from `docs/LICENSE-APACHE`), and `perl/t/21-dist.t` checks both texts. No result changes.
