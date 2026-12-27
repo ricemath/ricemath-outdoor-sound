@@ -456,7 +456,8 @@ with zipfile.ZipFile(sys.argv[1]) as wheel:
         hits = [n for n in names if n.endswith("/licenses/" + name)]
         if len(hits) != 1:
             raise SystemExit(f"wheel: want one {name} under licenses/, got {hits}")
-        if wheel.read(hits[0]) != pathlib.Path(name).read_bytes():
+        source = "docs/LICENSE-APACHE" if name == "LICENSE-APACHE" else name
+        if wheel.read(hits[0]) != pathlib.Path(source).read_bytes():
             raise SystemExit(f"wheel: {name} differs from the root file")
 print("wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files")
 PY_WHEEL
