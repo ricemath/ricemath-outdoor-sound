@@ -8,6 +8,8 @@ use Carp    qw(croak);
 use English qw( -no_match_vars );
 use FindBin qw($Bin);
 use Test2::V0;
+use lib "$Bin/lib";
+use NativeLibrary qw(library_path skip_reason);
 
 use Math::RiceMath::OutdoorSound ();
 
@@ -37,18 +39,23 @@ if ( $at >= 0 ) {
 ok defined $expected, 'expected output block found after the marker';
 
 # Given the example, when run, then its output equals the document block line by line.
-open my $process, '-|', $EXECUTABLE_NAME, "-I$Bin/../lib", $script
-    or croak "Cannot run the example: $OS_ERROR";
-local $INPUT_RECORD_SEPARATOR = undef;
-my $output = <$process>;
-ok close($process), 'example exits with zero';
-my @got  = split /\n/xms, $output;
 my @want = split /\n/xms, defined $expected ? $expected : q{};
-is scalar @got, scalar @want, 'output has the documented number of lines';
+SKIP: {
+    my $library_path = NativeLibrary::library_path();
+    skip NativeLibrary::skip_reason(), 2 + @want if !defined $library_path;
+    local $ENV{RICEMATH_OUTDOOR_SOUND_LIB} = $library_path;
+    open my $process, '-|', $EXECUTABLE_NAME, "-I$Bin/../lib", $script
+        or croak "Cannot run the example: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $output = <$process>;
+    ok close($process), 'example exits with zero';
+    my @got = split /\n/xms, $output;
+    is scalar @got, scalar @want, 'output has the documented number of lines';
 
-for my $index ( 0 .. $#want ) {
-    is $got[$index], $want[$index],
-        'output line ' . ( $index + 1 ) . " equals the document: $want[$index]";
+    for my $index ( 0 .. $#want ) {
+        is $got[$index], $want[$index],
+            'output line ' . ( $index + 1 ) . " equals the document: $want[$index]";
+    }
 }
 
 # Given the document, when its perl block is read, then it equals the script.
