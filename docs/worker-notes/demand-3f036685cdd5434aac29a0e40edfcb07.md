@@ -1,3 +1,5 @@
 I’ll inspect the retained base and the reported POD failure.
 I’ll keep changes within the packet’s Perl/gate/document scope.
 I’ll correct the test/tooling issue, then run focused Perl checks and the project gate.
+The helper lacked POD, which caused the reported Perl gate error; added a concise POD section.
+Perl syntax, POD, and the 22-pod test pass (93 assertions); running the full gate next.
