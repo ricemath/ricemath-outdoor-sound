@@ -22,3 +22,4 @@ The writable-cache rerun reached Perl and found the environment’s find shim re
 - 2026-12-27T03:13:00Z launcher: no commit for 60 s; 1033 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
 - 2026-12-27T03:14:01Z launcher: no commit for 60 s; 1094 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
 - 2026-12-27T03:15:01Z launcher: no commit for 60 s; 1155 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
+The environment-adjusted run has again cleared Perl-free checks through Go; it is in Ada gate regression tests now. It should continue into the relevant Perl package path with the corrected `find` resolution.
