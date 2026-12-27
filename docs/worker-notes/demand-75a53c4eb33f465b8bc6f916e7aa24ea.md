@@ -1,0 +1,1 @@
+- Plan: loader check in perl/lib, skip library tests when absent, sentence test, make-dist unpacked-test step in tools/gate.sh, docs, CHANGELOG.
