@@ -85,8 +85,8 @@ discovery_order();
     like "$error", qr/\Q$name\E/xms,                  'missing file named';
     like "$error", qr/RICEMATH_OUTDOOR_SOUND_LIB/xms, 'variable named';
     my $releases = 'https://github.com/ricemath/ricemath-outdoor-sound/releases';
-    like "$error", qr/\Q$releases\E/xms, 'archive place named';
-    unlike "$error", qr/\n/xms, 'one line';
+    like "$error",   qr/\Q$releases\E/xms, 'archive place named';
+    unlike "$error", qr/\n/xms,            'one line';
 }
 
 # Given no installed library, when a CPAN tester runs, then only live calls skip.
