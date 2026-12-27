@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Licence: NOTICE ends with the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`; the gate fails when it is old). The wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE. The package licence is MIT only: libm is MIT.
 - Perl: the tests of the package pass with no C library. A call without the library dies with one sentence that names the missing file, `RICEMATH_OUTDOOR_SOUND_LIB` and the release page. The tests that call the library skip with the reason "C library not installed". `tools/gate.sh` runs `make test` of the unpacked CPAN tarball twice: with no library, and with the library of `target/release`.
 
 - Gate: the lint check and its self-test, the npm workflow check, and the C compile-then-run steps run on separate lines, so a failing check stops `tools/gate.sh` (before, `a && b` let a failure on the left continue).

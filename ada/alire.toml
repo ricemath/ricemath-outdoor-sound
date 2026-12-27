@@ -12,6 +12,6 @@ website = "https://ricemath.com/outdoorsound"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
 maintainers-logins = ["justanyone"]
-licenses = "MIT OR Apache-2.0"
+licenses = "MIT"
 tags = ["acoustics", "sound", "noise", "physics", "spark"]
 project-files = ["ricemath_outdoor_sound.gpr"]

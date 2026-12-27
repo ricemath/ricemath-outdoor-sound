@@ -46,6 +46,10 @@ func TestModulePathAndReleaseFiles(t *testing.T) {
 	if err != nil || !strings.Contains(string(notice), "Licensed under MIT") {
 		t.Fatalf("NOTICE: %v", err)
 	}
+	rootNotice, rootErr := os.ReadFile(filepath.Join("..", "NOTICE"))
+	if rootErr != nil || string(rootNotice) != string(notice) {
+		t.Fatalf("go/NOTICE differs from the root NOTICE: %v", rootErr)
+	}
 	doc, err := os.ReadFile("doc.go")
 	if err != nil || !strings.Contains(string(doc), "Package outdoorsound") {
 		t.Fatalf("doc.go: %v", err)

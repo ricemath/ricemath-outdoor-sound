@@ -420,6 +420,13 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
+step "third-party notices: NOTICE is current; the copies in go/ and python/ match"
+python3 -I tools/third_party_notices.py --check
+cmp NOTICE go/NOTICE
+cp NOTICE python/NOTICE
+cp LICENSE-MIT python/LICENSE-MIT
+cp go/LICENSE-APACHE python/LICENSE-APACHE
+
 step "Python lint v1 (python/)"
 ruff check --config tools/lint/ruff.toml python
 
@@ -438,6 +445,21 @@ case "$(basename "$wheels")" in
   pyrmathoutdoorsound-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel: $wheels is not a pyrmathoutdoorsound cp311-abi3 wheel" ;;
 esac
+python3 -I - "$wheels" <<'PY_WHEEL'
+import pathlib
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        hits = [n for n in names if n.endswith("/licenses/" + name)]
+        if len(hits) != 1:
+            raise SystemExit(f"wheel: want one {name} under licenses/, got {hits}")
+        if wheel.read(hits[0]) != pathlib.Path(name).read_bytes():
+            raise SystemExit(f"wheel: {name} differs from the root file")
+print("wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files")
+PY_WHEEL
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheels"
 cargo run --offline --locked $J --quiet --example validation_report -- --fixture-results > target/wheel-run/fixture_results.tsv
@@ -654,7 +676,7 @@ test('Given Cargo version, when Alire metadata is read, then versions agree', ()
   const alire = readFileSync('ada/alire.toml', 'utf8');
   assert.equal(alire.match(/^version = "([^"]+)"/m)[1], cargo);
   assert.match(alire, /^name = "ricemath_outdoor_sound"$/m);
-  assert.match(alire, /^licenses = "MIT OR Apache-2.0"$/m);
+  assert.match(alire, /^licenses = "MIT"$/m);
 });
 
 test('Given a failing AUnit test, when gate runs, then it fails', (t) => {
@@ -1120,7 +1142,7 @@ def field(tag):
 
 assert field("id") == "RiceMath.OutdoorSound", "package id"
 assert field("version") == version, "package version is not the version of Cargo.toml"
-assert field("license") == "MIT OR Apache-2.0", "package licence expression"
+assert field("license") == "MIT", "package licence expression"
 assert field("readme") == "README.md" and "README.md" in names, "package readme"
 assert (field("projectUrl") or "").rstrip("/") == "https://ricemath.com", "package project url"
 assert re.search(r'<repository [^>]*url="https://github.com/ricemath/', spec), "package repository url"
