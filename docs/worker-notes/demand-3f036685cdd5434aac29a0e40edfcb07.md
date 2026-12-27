@@ -7,3 +7,4 @@ The full gate has passed its prerequisite checks, package checks, specs, bibliog
 Rust and language lint checks have passed. The full gate is in cargo test; once complete I’ll confirm the Perl package steps and final gate line.
 - 2026-12-27T02:59:19Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
 - 2026-12-27T03:00:19Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
+- 2026-12-27T03:01:21Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: docs/worker-notes/demand-3f036685cdd5434aac29a0e40edfcb07.md, perl/t/lib/NativeLibrary.pm.
