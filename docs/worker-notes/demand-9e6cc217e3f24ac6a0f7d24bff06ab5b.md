@@ -1,2 +1,4 @@
 - start: adding capi/build.rs SONAME/install_name, linux test in capi/tests, workflow checks, docs+changelog line. Plan: read AGENTS.md, capi/, c-release.yml.
 - wrote capi/build.rs (spec text). next: capi/tests/soname.rs, workflow steps, docs, changelog
+- workflow steps added (relocated run moved after RUN_LEVEL-setting step). next: run workflow tests, docs, changelog
+- docs + changelog done. next: run gate

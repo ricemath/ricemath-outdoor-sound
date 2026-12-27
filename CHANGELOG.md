@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C library: the shared library names itself (SONAME on Linux, install name `@rpath/` on macOS), so a program that links with it starts on another machine; the release workflow checks the name and runs the library from a folder with no build folder.
+
 - Perl: `perl/LICENSE` holds the full text of the MIT licence and of the Apache License 2.0 (copied from `docs/LICENSE-APACHE`), and `perl/t/21-dist.t` checks both texts. No result changes.
 
 - Release wheels: every step of `wheels.yml` that runs `maturin build` (the Linux image, macOS, Windows and the free-threaded job) first copies LICENSE-MIT and NOTICE into `python/` with `tools/python/stage_licences.sh`, which stops when one is missing in the root. Each wheel job checks its wheels before the upload with `tools/python/check_wheel_licences.py`, which refuses a wheel whose `*.dist-info/licenses/` lacks either file or holds a changed copy (line ends are compared after CRLF to LF). The gate runs both before and after its wheel build. `.github/workflows/gate-prerequisites.mjs` tests the workflow steps and the check.

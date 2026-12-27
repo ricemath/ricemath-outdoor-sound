@@ -43,20 +43,18 @@ fn needed(dynamic: &str) -> Vec<String> {
         .collect()
 }
 
-#[test]
-fn given_linux_build_when_read_then_soname_is_short_name() -> Result<(), String> {
-    let root = root();
+fn build() -> Result<(), String> {
     run(
         env!("CARGO"),
         &["build", "--offline", "-p", "ricemath-outdoor-sound-capi"],
     )
-    .or_else(|_| {
-        run(
-            "cargo",
-            &["build", "--offline", "-p", "ricemath-outdoor-sound-capi"],
-        )
-    })
-    .map(|_| ())?;
+    .map(|_| ())
+}
+
+#[test]
+fn given_linux_build_when_read_then_soname_is_short_name() -> Result<(), String> {
+    build()?;
+    let root = root();
     let shared = root.join("target/debug").join(SHORT);
     let shared_text = shared.to_str().ok_or("path is not utf8")?;
     let dynamic = run("readelf", &["-d", shared_text])?;
@@ -69,6 +67,7 @@ fn given_program_linked_by_full_path_when_read_then_needed_has_short_name() -> R
     if run("cc", &["--version"]).is_err() {
         return Ok(());
     }
+    build()?;
     let root = root();
     let stage = root.join("target").join("soname-test");
     std::fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
