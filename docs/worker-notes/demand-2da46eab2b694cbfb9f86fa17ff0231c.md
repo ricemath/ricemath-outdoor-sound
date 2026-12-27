@@ -10,3 +10,4 @@ min: appended apache, changelog; running gate
 - 2026-12-27T17:13:31Z launcher: no commit for 60 s; 490 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:14:32Z launcher: no commit for 60 s; 551 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:15:34Z launcher: no commit for 60 s; 612 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-2da46eab2b694cbfb9f86fa17ff0231c.md, perl/LICENSE, perl/t/21-dist.t.
+min: gate failed at perlcritic (2 regex /x + brief open); fixed test with index(); rerunning gate
