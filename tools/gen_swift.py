@@ -261,8 +261,10 @@ def emit_propagate(func: CFunc, shapes: dict[str, Shape]) -> str:
         "        if let matrix = correlation {",
         f'            try requireCount(matrix, {n_in * n_in}, "correlation")',
         "        }",
-        f"        var out = [rm_outdoorsound_uncertain{'_f32' if tag else ''}]("
-        + f"repeating: .init(), count: {n_out})",
+        (
+            f"        var out = [rm_outdoorsound_uncertain{'_f32' if tag else ''}]("
+            f"repeating: .init(), count: {n_out})"
+        ),
         f"        var gradient = [{real}](repeating: 0, count: {n_out * n_in})",
         "        var detail = rm_outdoorsound_error_detail()",
         f"        let code = {func.name}(values, stdDevs, correlation, &out, &gradient, &detail)",
@@ -395,7 +397,8 @@ func check(_ code: Int32, _ detail: rm_outdoorsound_error_detail) throws {
 func requireCount<T>(_ values: [T], _ count: Int, _ name: String) throws {
     if values.count != count {
         throw OutdoorSoundError(
-            kind: .invalidInput, field: name, reason: "expected \\(count) values, found \\(values.count)")
+            kind: .invalidInput, field: name,
+            reason: "expected \\(count) values, found \\(values.count)")
     }
 }
 
@@ -505,7 +508,7 @@ def emit_replay(plain: list[CFunc]) -> str:
     parts.append("import RiceMathOutdoorSound\n")
     for single, label in ((False, "Double"), (True, "Float")):
         name = "replayTableF32" if single else "replayTable"
-        parts.append(f"/// Calls with {label} arguments; each returns the real and imaginary parts.")
+        parts.append(f"/// Calls with {label} arguments; each returns re and im.")
         parts.append(f"let {name}: [String: @Sendable ([Double]) throws -> [Double]] = [")
         parts.extend(replay_entry(f) for f in plain if f.single == single)
         parts.append("]\n")
