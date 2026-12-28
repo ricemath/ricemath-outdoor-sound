@@ -1,3 +1,4 @@
 Plan: read AGENTS.md, withdrawn list, affected pages; fix examples; add page check in tools/ with self-test; run gate.
 turn7: added page check to tools/check_withdrawn.py (self-test ok). Violations: csharp/README, docs/ada, docs/excel-xll, docs/excel, docs/go, go/README, go/testdata/docs/go.md, wasm/js/README. Next: fix pages.
 turn14: go probe: PointSourceLevel(100,1,50)=55.02850127; (…,0) err 'invalid input distance: must be greater than 0'; PointSourceLevelU value 55.02850127 sd 0.0868589. Fixing go example_test/docs/go README, csharp, then reference sections. ~25min used. go/zz_probe is a scratch dir: do NOT git add it.
+last: go docs tests pass; csharp, go pages, wasm, excel.md fixed. REMAINING: docs/ada.md example (needs gnat run), docs/excel-xll.md lines 27/30. go/zz_probe is untracked scratch, not committed.
