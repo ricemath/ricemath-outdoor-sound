@@ -61,6 +61,8 @@ The namespace is `OUTDOORSOUND`. All functions use double precision only. A rang
 
 ### `OUTDOORSOUND.SATURATION_PRESSURE_RATIO`
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
@@ -78,10 +80,6 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **Example:**
 
-```text
-=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(293.15)
-0.0230607495976
-```
 
 **Method:** The add-in calls the Rust function `saturation_pressure_ratio` through the WebAssembly module, in double precision.
 
@@ -113,6 +111,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN`
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -131,14 +131,12 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **Example:**
 
-```text
-=OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN(1.2, 101325)
-37199.1099937
-```
 
 **Method:** The add-in calls the Rust function `relaxation_frequency_oxygen` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN`
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
@@ -159,14 +157,12 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **Example:**
 
-```text
-=OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN(1.2, 293.15, 101325)
-345
-```
 
 **Method:** The add-in calls the Rust function `relaxation_frequency_nitrogen` through the WebAssembly module, in double precision.
 
 ### `OUTDOORSOUND.ATTENUATION_COEFFICIENT`
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
@@ -188,10 +184,6 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **Example:**
 
-```text
-=OUTDOORSOUND.ATTENUATION_COEFFICIENT(1000, 293.15, 50, 101.325)
-0.163901420102
-```
 
 **Method:** The add-in calls the Rust function `attenuation_coefficient` through the WebAssembly module, in double precision.
 
@@ -326,6 +318,8 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 ### `OUTDOORSOUND.METEOROLOGICAL_CORRECTION`
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
@@ -346,10 +340,6 @@ Withdrawn: see [WITHDRAWN.md](WITHDRAWN.md).
 
 **Example:**
 
-```text
-=OUTDOORSOUND.METEOROLOGICAL_CORRECTION(2, 1.5, 1.5, 100)
-1.4
-```
 
 **Method:** The add-in calls the Rust function `meteorological_correction` through the WebAssembly module, in double precision.
 
