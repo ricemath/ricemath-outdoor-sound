@@ -47,9 +47,10 @@ impl Table {
     pub(crate) fn read_file(name: &str) -> Self {
         // Resolved at run time: a cached test binary keeps the folder it was built in,
         // and the package test runs in a new temporary folder each time.
-        let root = std::env::var_os("CARGO_MANIFEST_DIR")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| std::env::current_dir().expect("current folder"));
+        let root = std::env::var_os("CARGO_MANIFEST_DIR").map_or_else(
+            || std::env::current_dir().expect("current folder"),
+            PathBuf::from,
+        );
         let path: PathBuf = root.join("tests").join("fixtures").join(name);
         let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
