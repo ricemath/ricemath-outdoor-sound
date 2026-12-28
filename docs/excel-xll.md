@@ -24,13 +24,13 @@ Type these formulas in a cell. The values are checked by the test harness.
 
 <!-- expected output of the XLL harness example -->
 ```text
-OUTDOORSOUND.SATURATION_PRESSURE_RATIO(293.15) = #NUM!
+OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(50, 293.15, 101325) = 1.15303747988
 OUTDOORSOUND.FRESNEL_NUMBER(0.5, 0.25) = 4
 OUTDOORSOUND.DIVERGENCE_BETWEEN(1, 100) = 40
-OUTDOORSOUND.SATURATION_PRESSURE_RATIO(-5) = #NUM!
+OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(101, 293.15, 101325) = #NUM!
 ```
 
-The last line is an error case: a temperature below zero gives `#NUM!`.
+The last line is an error case: a relative humidity above 100 gives `#NUM!`.
 
 ## Functions
 

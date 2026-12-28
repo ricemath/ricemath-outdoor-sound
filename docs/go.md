@@ -141,15 +141,15 @@ These snippets are function bodies from `go/example_test.go`. Put them in a func
 `outdoorsound "ricemath.com/outdoor-sound"`. Values print to 10 significant digits.
 
 ```go
-ratio, err := outdoorsound.SaturationPressureRatio(100.0)
+level, err := outdoorsound.PointSourceLevel(100.0, 1.0, 50.0)
 if err != nil {
 	panic(err)
 }
-fmt.Printf("Saturation pressure ratio: %.10g\n", ratio)
+fmt.Printf("Receiver level: %.10g dB\n", level)
 ```
 
 ```go
-_, err := outdoorsound.SaturationPressureRatio(0.0)
+_, err := outdoorsound.PointSourceLevel(100.0, 1.0, 0.0)
 fmt.Printf("Invalid input: %t\n", errors.Is(err, outdoorsound.ErrInvalidInput))
 var input *outdoorsound.InvalidInputError
 if errors.As(err, &input) {
@@ -161,11 +161,11 @@ fmt.Printf("Error: %v\n", err)
 <!-- expected output of go/example_test.go -->
 
 ```text
-Saturation pressure ratio: 2.223511691e-20
+Receiver level: 55.02850127 dB
 Invalid input: true
-Argument: temperature
+Argument: distance
 Reason: must be greater than 0
-Error: invalid input temperature: must be greater than 0
+Error: invalid input distance: must be greater than 0
 ```
 
 ## Numbers with an uncertainty
@@ -173,14 +173,14 @@ Error: invalid input temperature: must be greater than 0
 Each function has a `U` form that takes `Measured` inputs (a value and a standard deviation) and returns an `Uncertain` result, and a `Propagate`
 form that also returns the gradient. The plain calls do not change: their signatures, errors, return types and result bits stay as they were. The
 `U` form gives the same value, with the bits of the plain result, plus a standard deviation. The example calls the plain function and the `U`
-function with the same temperature. It is the body of `ExampleSaturationPressureRatioU` in `go/example_test.go`.
+function with the same inputs. It is the body of `ExamplePointSourceLevelU` in `go/example_test.go`.
 
 ```go
-plain, err := outdoorsound.SaturationPressureRatio(293.15)
+plain, err := outdoorsound.PointSourceLevel(100.0, 1.0, 50.0)
 if err != nil {
 	panic(err)
 }
-u, err := outdoorsound.SaturationPressureRatioU(outdoorsound.Measured[float64]{Value: 293.15, StdDev: 0.5})
+u, err := outdoorsound.PointSourceLevelU(outdoorsound.Measured[float64]{Value: 100.0, StdDev: 0.0}, outdoorsound.Measured[float64]{Value: 1.0, StdDev: 0.0}, outdoorsound.Measured[float64]{Value: 50.0, StdDev: 0.5})
 if err != nil {
 	panic(err)
 }
@@ -192,9 +192,9 @@ fmt.Printf("Standard deviation: %.6g\n", u.StdDev)
 <!-- expected output of ExampleSaturationPressureRatioU -->
 
 ```text
-Plain: 0.0230607496
-Value: 0.0230607496
-Standard deviation: 0.000714034
+Plain: 55.02850127
+Value: 55.02850127
+Standard deviation: 0.0868589
 ```
 
 The tests replay every row of `tests/data/uncertain_reference.tsv` (copied unchanged to `go/testdata/uncertain_reference.tsv`, with a byte-equality

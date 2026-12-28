@@ -171,6 +171,8 @@ The line above lists helper functions of the Rust number trait. JavaScript has i
 
 ### `saturationPressureRatio`
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 - **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 - **Call:** `f64.saturationPressureRatio(temperature: number): number`. The single precision form is `f32.saturationPressureRatio`, with the same arguments. Both objects come from the module that `load` gives you.
@@ -191,21 +193,7 @@ The line above lists helper functions of the Rust number trait. JavaScript has i
 
 - **Example:**
 
-```js
-import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load();
-try {
-  f64.saturationPressureRatio(293.15);
-} catch (error) {
-  if (!(error instanceof OutdoorSoundError)) throw error;
-  console.log(error.reason);
-}
-```
-
-```text
-withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
 
 - **Method:** Uses the saturation pressure equation of ISO 9613-1.
 
@@ -249,6 +237,8 @@ console.log(value.toFixed(4));
 
 ### `relaxationFrequencyOxygen`
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 - **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 - **Call:** `f64.relaxationFrequencyOxygen(molarConcentration: number, pressure: number): number`. The single precision form is `f32.relaxationFrequencyOxygen`, with the same arguments. Both objects come from the module that `load` gives you.
@@ -270,25 +260,13 @@ console.log(value.toFixed(4));
 
 - **Example:**
 
-```js
-import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load();
-try {
-  f64.relaxationFrequencyOxygen(1, 101325);
-} catch (error) {
-  if (!(error instanceof OutdoorSoundError)) throw error;
-  console.log(error.reason);
-}
-```
-
-```text
-withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
 
 - **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `relaxationFrequencyNitrogen`
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -312,25 +290,13 @@ withdrawn: no clear free source, see docs/WITHDRAWN.md
 
 - **Example:**
 
-```js
-import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load();
-try {
-  f64.relaxationFrequencyNitrogen(1, 293.15, 101325);
-} catch (error) {
-  if (!(error instanceof OutdoorSoundError)) throw error;
-  console.log(error.reason);
-}
-```
-
-```text
-withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
 
 - **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### `attenuationCoefficient`
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 - **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -355,21 +321,7 @@ withdrawn: no clear free source, see docs/WITHDRAWN.md
 
 - **Example:**
 
-```js
-import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load();
-try {
-  f64.attenuationCoefficient(1000, 293.15, 50, 101325);
-} catch (error) {
-  if (!(error instanceof OutdoorSoundError)) throw error;
-  console.log(error.reason);
-}
-```
-
-```text
-withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
 
 - **Method:** Uses the ISO 9613-1 absorption equation with stable forms for its frequency terms.
 
@@ -1021,6 +973,8 @@ console.log(value.toFixed(1));
 
 ### `meteorologicalCorrection`
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 - **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
 - **Call:** `f64.meteorologicalCorrection(c0: number, sourceHeight: number, receiverHeight: number, distance: number): number`. The single precision form is `f32.meteorologicalCorrection`, with the same arguments. Both objects come from the module that `load` gives you.
@@ -1044,21 +998,7 @@ console.log(value.toFixed(1));
 
 - **Example:**
 
-```js
-import { load, OutdoorSoundError } from '@ricemath/outdoor-sound';
 
-const { f64 } = await load();
-try {
-  f64.meteorologicalCorrection(2, 2, 1.5, 500);
-} catch (error) {
-  if (!(error instanceof OutdoorSoundError)) throw error;
-  console.log(error.reason);
-}
-```
-
-```text
-withdrawn: no clear free source, see docs/WITHDRAWN.md
-```
 
 - **Method:** Uses the ISO 9613-2 distance-and-height relation with caller constant C0.
 

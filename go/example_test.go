@@ -7,17 +7,17 @@ import (
 	outdoorsound "ricemath.com/outdoor-sound"
 )
 
-func ExampleSaturationPressureRatio() {
+func ExamplePointSourceLevel() {
 	// docs:start
-	ratio, err := outdoorsound.SaturationPressureRatio(100.0)
+	level, err := outdoorsound.PointSourceLevel(100.0, 1.0, 50.0)
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("Saturation pressure ratio: %.10g\n", ratio)
+	fmt.Printf("Receiver level: %.10g dB\n", level)
 	// docs:end
 
 	// Output:
-	// Saturation pressure ratio: 2.223511691e-20
+	// Receiver level: 55.02850127 dB
 }
 
 func ExampleBarrierPathDifference() {
@@ -53,7 +53,7 @@ func ExampleRayRadiusOfCurvature() {
 
 func Example_errors() {
 	// docs:start
-	_, err := outdoorsound.SaturationPressureRatio(0.0)
+	_, err := outdoorsound.PointSourceLevel(100.0, 1.0, 0.0)
 	fmt.Printf("Invalid input: %t\n", errors.Is(err, outdoorsound.ErrInvalidInput))
 	var input *outdoorsound.InvalidInputError
 	if errors.As(err, &input) {
@@ -64,18 +64,18 @@ func Example_errors() {
 
 	// Output:
 	// Invalid input: true
-	// Argument: temperature
+	// Argument: distance
 	// Reason: must be greater than 0
-	// Error: invalid input temperature: must be greater than 0
+	// Error: invalid input distance: must be greater than 0
 }
 
-func ExampleSaturationPressureRatioU() {
+func ExamplePointSourceLevelU() {
 	// uncertain-docs:start
-	plain, err := outdoorsound.SaturationPressureRatio(293.15)
+	plain, err := outdoorsound.PointSourceLevel(100.0, 1.0, 50.0)
 	if err != nil {
 		panic(err)
 	}
-	u, err := outdoorsound.SaturationPressureRatioU(outdoorsound.Measured[float64]{Value: 293.15, StdDev: 0.5})
+	u, err := outdoorsound.PointSourceLevelU(outdoorsound.Measured[float64]{Value: 100.0, StdDev: 0.0}, outdoorsound.Measured[float64]{Value: 1.0, StdDev: 0.0}, outdoorsound.Measured[float64]{Value: 50.0, StdDev: 0.5})
 	if err != nil {
 		panic(err)
 	}
@@ -85,7 +85,7 @@ func ExampleSaturationPressureRatioU() {
 	// uncertain-docs:end
 
 	// Output:
-	// Plain: 0.0230607496
-	// Value: 0.0230607496
-	// Standard deviation: 0.000714034
+	// Plain: 55.02850127
+	// Value: 55.02850127
+	// Standard deviation: 0.0868589
 }
