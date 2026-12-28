@@ -21,11 +21,11 @@ Type these formulas in cells. The namespace is `OUTDOORSOUND`.
 ```text
 =OUTDOORSOUND.POINT_SOURCE_LEVEL(100, 1, 10)
 69.0079013598
-=OUTDOORSOUND.SATURATION_PRESSURE_RATIO(-1)
+=OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR(101, 293.15, 101325)
 #NUM!
 ```
 
-The first formula gives the level at 10 m from a source of 100 dB with a directivity factor of 1. The second input is not valid: the temperature must be greater than 0. Excel shows `#NUM!`. Point at the cell to read the message `temperature: must be greater than 0`.
+The first formula gives the level at 10 m from a source of 100 dB with a directivity factor of 1. The second input is not valid: the relative humidity must be from 0 to 100. Excel shows `#NUM!`. Point at the cell to read the message `relative_humidity: must be in the stated closed range`.
 
 ## Functions
 
