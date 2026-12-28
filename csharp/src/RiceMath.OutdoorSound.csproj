@@ -21,7 +21,7 @@
   </ItemGroup>
   <!-- NativeDir is a folder that holds RID/native/LIBRARY-FILE for each platform. -->
   <ItemGroup Condition="'$(NativeDir)' != ''">
-    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/" />
   </ItemGroup>
   <!-- NativeStage is a folder that holds runtimes/RID/native/LIBRARY-FILE. -->
   <ItemGroup Condition="'$(NativeStage)' != ''">
