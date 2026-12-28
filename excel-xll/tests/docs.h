@@ -7,16 +7,16 @@
 
 typedef struct {
     const char *name;
-    double args[2];
+    double args[3];
     size_t count;
 } example_t;
 
-/* Three modules (absorption, barrier, spreading) and one invalid input. */
+/* Absorption, barrier and spreading modules; one invalid input (relative humidity above 100). */
 static const example_t EXAMPLES[EXAMPLE_COUNT] = {
-    {"saturation_pressure_ratio", {293.15, 0.0}, 1u},
-    {"fresnel_number", {0.5, 0.25}, 2u},
-    {"divergence_between", {1.0, 100.0}, 2u},
-    {"saturation_pressure_ratio", {-5.0, 0.0}, 1u},
+    {"molar_concentration_water_vapour", {50.0, 293.15, 101325.0}, 3u},
+    {"fresnel_number", {0.5, 0.25, 0.0}, 2u},
+    {"divergence_between", {1.0, 100.0, 0.0}, 2u},
+    {"molar_concentration_water_vapour", {101.0, 293.15, 101325.0}, 3u},
 };
 
 static const row_t *docs_find(const char *name)

@@ -32,7 +32,7 @@ import outdoorsound "ricemath.com/outdoor-sound"
 
 ## Quick start
 
-This program finds the air loss at 1000 Hz over a path of 50 m. It prints the loss in dB.
+This program finds the sound level 50 m from a point source. It prints the level in dB.
 
 ```go
 package main
@@ -44,21 +44,21 @@ import (
 )
 
 func main() {
-	perMetre, err := outdoorsound.AttenuationCoefficient(1000.0, 293.15, 50.0, 101325.0)
+	level, err := outdoorsound.PointSourceLevel(100.0, 1.0, 50.0)
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("Air loss: %.10g dB\n", perMetre*50.0)
+	fmt.Printf("Receiver level: %.10g dB\n", level)
 }
 ```
 
 Output:
 
 ```text
-Air loss: 0.2332365937 dB
+Receiver level: 55.02850127 dB
 ```
 
-This program shows how to catch an error. A temperature of 0 K is not valid.
+This program shows how to catch an error. A distance of 0 m is not valid.
 
 ```go
 package main
@@ -71,7 +71,7 @@ import (
 )
 
 func main() {
-	_, err := outdoorsound.SaturationPressureRatio(0.0)
+	_, err := outdoorsound.PointSourceLevel(100.0, 1.0, 0.0)
 	fmt.Printf("Invalid input: %t\n", errors.Is(err, outdoorsound.ErrInvalidInput))
 	var input *outdoorsound.InvalidInputError
 	if errors.As(err, &input) {
@@ -85,9 +85,9 @@ Output:
 
 ```text
 Invalid input: true
-Argument: temperature
+Argument: distance
 Reason: must be greater than 0
-Error: invalid input temperature: must be greater than 0
+Error: invalid input distance: must be greater than 0
 ```
 
 ## Functions
@@ -128,6 +128,8 @@ Not in this language: new from_f64 to_f64 abs min max sqrt exp exp_m1 ln ln_1p l
 
 ### `SaturationPressureRatio`
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 **In plain words:** Tells you how much water vapour the air can hold at a given temperature. Use it when you need the saturation pressure relative to a fixed air pressure.
 
 **Call:** `func SaturationPressureRatio[T Float](temperature T) (T, error)`. Pass `float32` or `float64` values. Check the error before you use the result.
@@ -144,29 +146,9 @@ Not in this language: new from_f64 to_f64 abs min max sqrt exp exp_m1 ln ln_1p l
 
 **Example:**
 
-```go
-package main
-
-import (
-	"fmt"
-
-	outdoorsound "ricemath.com/outdoor-sound"
-)
-
-func main() {
-	result, err := outdoorsound.SaturationPressureRatio(293.15)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("Result: %.10g\n", result)
-}
-```
 
 Output:
 
-```text
-Result: 0.0230607496
-```
 
 **Method:** Uses the saturation pressure equation of ISO 9613-1.
 
@@ -218,6 +200,8 @@ Result: 1.15303748
 
 ### `RelaxationFrequencyOxygen`
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 **In plain words:** Tells you the frequency that describes how oxygen takes up sound energy. Use it to calculate the sound lost in air.
 
 **Call:** `func RelaxationFrequencyOxygen[T Float](molarConcentration T, pressure T) (T, error)`. Pass `float32` or `float64` values. Check the error before you use the result.
@@ -235,33 +219,15 @@ Result: 1.15303748
 
 **Example:**
 
-```go
-package main
-
-import (
-	"fmt"
-
-	outdoorsound "ricemath.com/outdoor-sound"
-)
-
-func main() {
-	result, err := outdoorsound.RelaxationFrequencyOxygen(1.0, 101325.0)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("Result: %.10g\n", result)
-}
-```
 
 Output:
 
-```text
-Result: 29648.73041
-```
 
 **Method:** Uses the oxygen relaxation equation of ISO 9613-1.
 
 ### `RelaxationFrequencyNitrogen`
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 **In plain words:** Tells you the frequency that describes how nitrogen takes up sound energy. Use it to calculate the sound lost in air.
 
@@ -281,33 +247,15 @@ Result: 29648.73041
 
 **Example:**
 
-```go
-package main
-
-import (
-	"fmt"
-
-	outdoorsound "ricemath.com/outdoor-sound"
-)
-
-func main() {
-	result, err := outdoorsound.RelaxationFrequencyNitrogen(1.0, 293.15, 101325.0)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("Result: %.10g\n", result)
-}
-```
 
 Output:
 
-```text
-Result: 289
-```
 
 **Method:** Uses the nitrogen relaxation equation of ISO 9613-1.
 
 ### `AttenuationCoefficient`
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 **In plain words:** Tells you how much sound the air removes per metre at one frequency. Use it to estimate the air loss between a source and a listener.
 
@@ -328,29 +276,9 @@ Result: 289
 
 **Example:**
 
-```go
-package main
-
-import (
-	"fmt"
-
-	outdoorsound "ricemath.com/outdoor-sound"
-)
-
-func main() {
-	result, err := outdoorsound.AttenuationCoefficient(1000.0, 293.15, 50.0, 101325.0)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("Result: %.10g\n", result)
-}
-```
 
 Output:
 
-```text
-Result: 0.004664731874
-```
 
 **Method:** Uses the ISO 9613-1 absorption equation with stable forms for its frequency terms.
 
@@ -1152,6 +1080,8 @@ Result: 65.5
 
 ### `MeteorologicalCorrection`
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 **In plain words:** Tells you the weather correction for a source and listener at a chosen distance. Use it with the weather constant for your application.
 
 **Call:** `func MeteorologicalCorrection[T Float](c0 T, sourceHeight T, receiverHeight T, distance T) (T, error)`. Pass `float32` or `float64` values. Check the error before you use the result.
@@ -1171,29 +1101,9 @@ Result: 65.5
 
 **Example:**
 
-```go
-package main
-
-import (
-	"fmt"
-
-	outdoorsound "ricemath.com/outdoor-sound"
-)
-
-func main() {
-	result, err := outdoorsound.MeteorologicalCorrection(2.0, 2.0, 1.5, 200.0)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("Result: %.10g\n", result)
-}
-```
 
 Output:
 
-```text
-Result: 1.65
-```
 
 **Method:** Uses the ISO 9613-2 distance-and-height relation with caller constant C0.
 

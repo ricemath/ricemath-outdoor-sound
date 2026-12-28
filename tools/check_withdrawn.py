@@ -41,6 +41,101 @@ def rustdoc(source: str, name: str) -> str | None:
     return None
 
 
+SKIP_DIRS = {".git", "target", "vendor", "node_modules"}
+
+
+def spellings(name: str) -> list[str]:
+    """Return the spellings of a snake_case name in the languages of the repository."""
+    parts = name.split("_")
+    camel = parts[0] + "".join(p.capitalize() for p in parts[1:])
+    pascal = "".join(p.capitalize() for p in parts)
+    ada = "_".join(p.capitalize() for p in parts)
+    upper = name.upper()
+    return [name, camel, pascal, ada, upper]
+
+
+def name_pattern(names: list[str]) -> re.Pattern[str]:
+    """Return one pattern that matches any withdrawn name in any spelling, with its form suffix."""
+    alternatives = []
+    for name in names:
+        for spelled in spellings(name):
+            if spelled == name:
+                prefix = r"(?:\w*_)?"
+                suffix = r"(?:_u|_propagate|_f32)?"
+            else:
+                prefix = r"(?:\w*\.)?"
+                suffix = r"(?:U|Propagate|_U|_PROPAGATE)?"
+            alternatives.append(prefix + re.escape(spelled) + suffix)
+    return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(alternatives) + r")(?![A-Za-z0-9])")
+
+
+def page_sections(text: str) -> list[tuple[str, bool]]:
+    """Split a page into parts (heading to heading).
+
+    Return each part's code text and whether the part says withdrawn.
+    """
+    parts: list[tuple[str, bool]] = []
+    code: list[str] = []
+    prose: list[str] = []
+    in_code = False
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            code.append(line)
+        elif line.startswith("#") and not in_code:
+            parts.append(("\n".join(code), "withdrawn" in "\n".join(prose).lower()))
+            code, prose = [], []
+        else:
+            prose.append(line)
+    parts.append(("\n".join(code), "withdrawn" in "\n".join(prose).lower()))
+    return parts
+
+
+def page_errors(text: str, names: list[str], label: str) -> list[str]:
+    """Return one error line for each code block that calls a withdrawn name unannounced.
+
+    A part that says "withdrawn" in its prose is exempt.
+    """
+    pattern = name_pattern(names)
+    errors: list[str] = []
+    for code, says in page_sections(text):
+        if says:
+            continue
+        errors.extend(
+            f"{label}: code block calls withdrawn name {match.group(0)!r}"
+            for match in pattern.finditer(code)
+        )
+    return errors
+
+
+def page_check(root: Path, names: list[str]) -> list[str]:
+    """Return the error lines of every Markdown page of the repository."""
+    errors = []
+    for page in sorted(root.rglob("*.md")):
+        if SKIP_DIRS & set(page.relative_to(root).parts):
+            continue
+        errors += page_errors(page.read_text(encoding="utf-8"), names, str(page.relative_to(root)))
+    return errors
+
+
+def page_self_test() -> None:
+    """Check one bad page and one good page of the page check."""
+    names = ["saturation_pressure_ratio", "attenuation_coefficient"]
+    bad = "# Ex\n\n```go\nr, _ := outdoorsound.SaturationPressureRatio(1.0)\n```\n"
+    good = (
+        "# Ex\n\nWithdrawn: this function gives an error and no value.\n\n"
+        "```go\nr, _ := outdoorsound.SaturationPressureRatio(1.0)\n```\n"
+    )
+    other = "# Ex\n\n```go\nr, _ := outdoorsound.PointSourceLevel(1.0)\n```\n"
+    assert page_errors(bad, names, "bad.md"), "bad page passed"
+    assert not page_errors(good, names, "good.md"), "good page failed"
+    assert not page_errors(other, names, "other.md"), "page of a live function failed"
+    assert page_errors("```rust\nlet x = attenuation_coefficient_u(1.0);\n```\n", names, "bad2.md")
+    assert not page_errors("Use attenuation_coefficient in prose.\n", names, "prose.md")
+
+
 def check(root: Path) -> list[str]:
     """Return the error lines for the repository at root."""
     errors = []
@@ -73,6 +168,7 @@ def self_test() -> None:
     assert plain is not None
     assert not plain.startswith("Withdrawn:")
     assert names("a\tb\n") == ["a"]
+    page_self_test()
     try:
         names("a b\n")
     except ValueError:
@@ -87,7 +183,9 @@ def main() -> int:
     if "--self-test" in sys.argv:
         print("check_withdrawn: self-test ok")
         return 0
-    errors = check(Path(__file__).resolve().parent.parent)
+    root = Path(__file__).resolve().parent.parent
+    errors = check(root)
+    errors += page_check(root, names((root / "docs/withdrawn.txt").read_text()))
     for e in errors:
         print(f"check_withdrawn: {e}", file=sys.stderr)
     return 1 if errors else 0

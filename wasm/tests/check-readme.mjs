@@ -46,6 +46,11 @@ for (const [name, text] of sections) {
   }
   assert.match(text, /\| Name \| Type \| Unit \| Meaning \| Limits \|/, `${name}: inputs table`);
   assert.ok(readme.includes(`](#${name.toLowerCase()})`), `${name}: index link`);
+  // A withdrawn function has no example: its section says so, and it has no code block to run.
+  if (text.includes('Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.')) {
+    assert.ok(!/```js/.test(text), `${name}: withdrawn section has a js example`);
+    continue;
+  }
   const blocks = [...text.matchAll(/```(\w+)\n([\s\S]*?)```/g)];
   const code = blocks.find((b) => b[1] === 'js')[2];
   const shown = blocks.find((b) => b[1] === 'text')[2].trim();

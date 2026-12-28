@@ -56,7 +56,7 @@ double level = OutdoorSound.PointSourceLevel(100.0, 1.0, 50.0);
 Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Receiver: {level:F3} dB"));
 try
 {
-    OutdoorSound.AttenuationCoefficient(1000.0, 293.15, 150.0, 101325.0);
+    OutdoorSound.PointSourceLevel(100.0, 1.0, 0.0);
 }
 catch (OutdoorSoundException error)
 {
@@ -68,7 +68,7 @@ Output:
 
 ```text
 Receiver: 55.029 dB
-InvalidInput: relative_humidity
+InvalidInput: distance
 ```
 
 The same assembly works from F#:
