@@ -70,7 +70,10 @@ def name_pattern(names: list[str]) -> re.Pattern[str]:
 
 
 def page_sections(text: str) -> list[tuple[str, bool]]:
-    """Split a page into parts (heading to heading); return each part's code text and whether it says withdrawn."""
+    """Split a page into parts (heading to heading).
+
+    Return each part's code text and whether the part says withdrawn.
+    """
     parts: list[tuple[str, bool]] = []
     code: list[str] = []
     prose: list[str] = []
@@ -91,14 +94,19 @@ def page_sections(text: str) -> list[tuple[str, bool]]:
 
 
 def page_errors(text: str, names: list[str], label: str) -> list[str]:
-    """Return one error line for each code block of a page that calls a withdrawn name without saying so."""
+    """Return one error line for each code block that calls a withdrawn name unannounced.
+
+    A part that says "withdrawn" in its prose is exempt.
+    """
     pattern = name_pattern(names)
-    errors = []
+    errors: list[str] = []
     for code, says in page_sections(text):
         if says:
             continue
-        for match in pattern.finditer(code):
-            errors.append(f"{label}: code block calls withdrawn name {match.group(0)!r}")
+        errors.extend(
+            f"{label}: code block calls withdrawn name {match.group(0)!r}"
+            for match in pattern.finditer(code)
+        )
     return errors
 
 
