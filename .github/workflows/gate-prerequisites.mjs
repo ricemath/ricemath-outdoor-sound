@@ -305,7 +305,7 @@ test('given tools/gate.sh in the release check job, when inspected, then the che
 });
 
 // Gate job: runs in the shared tool image by digest, with a full checkout and the safe.directory line.
-const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9';
 test('given CI workflow, when inspected, then the gate job uses the shared image by its sha256 digest', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.ok(workflow.includes(`    container:\n      image: ${gateImage}\n`), 'gate job runs in the pinned image');
