@@ -82,21 +82,18 @@ package body Example is
    end Image;
 
    function Output return String is
-      Ratio : constant Double.Result := Air.Saturation_Pressure_Ratio (293.15);
-      Loss  : constant Double.Result :=
-        Air.Attenuation_Coefficient (1000.0, 293.15, 50.0, 101_325.0);
+      Ratio : constant Double.Result :=
+        Air.Molar_Concentration_Water_Vapour (50.0, 293.15, 101_325.0);
       Level : constant Double.Result :=
         Spread.Point_Source_Level (100.0, 2.0, 50.0);
       Unc   : constant Spread.U.Measured_Result :=
         Spread.Point_Source_Level ((100.0, 1.0), (2.0, 0.1), (50.0, 0.5));
-      Bad   : constant Double.Result := Air.Saturation_Pressure_Ratio (0.0);
+      Bad   : constant Double.Result :=
+        Air.Molar_Concentration_Water_Vapour (-5.0, 293.15, 101_325.0);
    begin
       return
-        "Saturation pressure ratio: "
+        "Molar concentration of water vapour: "
         & Image (Ratio)
-        & ASCII.LF
-        & "Air loss in dB/m: "
-        & Image (Loss)
         & ASCII.LF
         & "Level in dB: "
         & Image (Level)
@@ -114,11 +111,10 @@ end Example;
 <!-- expected output of ada/examples/example_main.adb -->
 
 ```text
-Saturation pressure ratio: 2.306074960E-2
-Air loss in dB/m: 4.664731874E-3
+Molar concentration of water vapour: 1.153037480E+0
 Level in dB: 5.803880123E+1
 Std dev of level in dB: 1.026984611E+0
-Error: invalid input temperature: must be greater than 0
+Error: invalid input relative_humidity: must be in the stated closed range
 ```
 
 ## Uncertain numbers
