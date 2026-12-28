@@ -15,7 +15,7 @@ A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_out
 The Perl package is not on CPAN yet. Build it from the source: see [docs/perl.md](docs/perl.md).
 - [Excel XLL](docs/excel-xll.md)
 The [Excel add-in](docs/excel.md) is in `excel/`; it is not published.
-The crate works with `f32` and `f64`. It allocates no memory and has two dependencies: `libm`, for the elementary functions (square root, exponential, logarithm, sine and so on), and `ricemath-core`, which supplies the shared measured-value types (`Measured`, `Uncertain`, `Warning` and the others) and the `Fraction` type used by the `_u` functions. There is no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
+The crate works with `f32` and `f64`. It allocates no memory and has two dependencies: `libm`, for the elementary functions (square root, exponential, logarithm, sine and so on), and `ricemath-core`, which supplies the shared measured-value types (`Measured`, `Warning`, `Field` and the others) and the `Fraction` type used by the `_u` functions. There is no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 
 ## Install
 
