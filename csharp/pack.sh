@@ -68,6 +68,8 @@ cat > "$out/pkgtest/PackageReplay.csproj" <<XML
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.OutdoorSound.Tests</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -81,4 +83,4 @@ cat > "$out/pkgtest/PackageReplay.csproj" <<XML
 XML
 dotnet restore "$out/pkgtest" --source "$out/pkg"
 dotnet build "$out/pkgtest" --no-restore -o "$out/pkgtest/out"
-dotnet "$out/pkgtest/out/PackageReplay.dll"
+dotnet "$out/pkgtest/out/RiceMath.OutdoorSound.Tests.dll"
