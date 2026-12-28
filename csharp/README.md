@@ -548,6 +548,6 @@ Includes structured errors, span arguments and complex result records.
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT).
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0: [MIT](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/LICENSE-MIT) or Apache-2.0.
 
 <!-- user-page -->

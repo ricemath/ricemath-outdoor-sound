@@ -7,7 +7,7 @@
     <Authors>Kevin J. Rice</Authors>
     <Description>Outdoor sound propagation calculations over the ricemath C library. The package holds the C library for each platform that its readme names.</Description>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-outdoor-sound</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -18,6 +18,10 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- NativeDir is a folder that holds RID/native/LIBRARY-FILE for each platform. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/" />
   </ItemGroup>
   <!-- NativeStage is a folder that holds runtimes/RID/native/LIBRARY-FILE. -->
   <ItemGroup Condition="'$(NativeStage)' != ''">
