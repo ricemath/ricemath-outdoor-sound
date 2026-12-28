@@ -1,0 +1,2 @@
+- Plan: fix README/lib.rs dependency claims (libm + ricemath-core), leave changelog history and other-language pages; run gate.
+- Edited README line 18 (two deps). CHANGELOG has no 'only dependency' line; lib.rs has none. Next: gate.
