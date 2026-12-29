@@ -14,9 +14,14 @@ end
 %!endfunction
 
 %!function restore(folder, prefix, arch, list_file, old_path)
-%!  pkg('prefix', prefix, arch);
-%!  pkg('local_list', list_file);
 %!  path(old_path);
+%!  pkg('prefix', prefix, arch);
+%!  list_folder = fileparts(list_file);
+%!  if ~isempty(list_folder) && exist(list_folder, 'dir') == 0
+%!    [ok, message] = mkdir(list_folder);
+%!    assert(ok, message);
+%!  end
+%!  pkg('local_list', list_file);
 %!  confirm_recursive_rmdir(false, 'local');
 %!  % Return status so a busy temporary file does not fail the test.
 %!  [ok, message] = rmdir(folder, 's');
