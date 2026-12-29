@@ -22,6 +22,7 @@ end
 %!    assert(ok, message);
 %!  end
 %!  pkg('local_list', list_file);
+%!  path(old_path);
 %!  confirm_recursive_rmdir(false, 'local');
 %!  % Return status so a busy temporary file does not fail the test.
 %!  [ok, message] = rmdir(folder, 's');
