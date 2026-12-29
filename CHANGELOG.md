@@ -3,6 +3,7 @@
 ## Unreleased
 
 - CI: the GitHub check runs with corrected tool versions.
+- MATLAB tests: restore the Octave path before and after package cleanup, create the local package list folder when needed, and fail with the file name when a test file runs no tests.
 
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation and names the page to use now. The Languages line links to them, `tools/gate.sh` has a step for each, and `tools/check_pages.py` checks a page in preparation without function texts.
 
