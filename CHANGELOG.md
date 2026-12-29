@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- MATLAB tests: restore the Octave path before package cleanup, create the local package list folder when needed, and fail with the file name when a test file runs no tests.
+
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation and names the page to use now. The Languages line links to them, `tools/gate.sh` has a step for each, and `tools/check_pages.py` checks a page in preparation without function texts.
 
 - C library: the shared library names itself (SONAME on Linux, install name `@rpath/` on macOS), so a program that links with it starts on another machine; the release workflow checks the name and runs the library from a folder with no build folder.
