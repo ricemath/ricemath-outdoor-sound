@@ -1,2 +1,3 @@
 Plan: add tools check_basics/make_sbom/c_pkg_config, fix findings, workflow edits, gate.d step, gil probe.
 Done: tools, fixes, workflows (edit_workflows semver), gate.d/50-basics.sh, gil probe, changelog. Next: run gate.
+- 2026-12-30T18:47:08Z launcher: no commit for 60 s; 185 s elapsed. Files changed so far: .gitattributes, .github/workflows/c-release.yml, .github/workflows/release.yml, .gitignore, CHANGELOG.d/repository-basics.md, README.md, docs/c-api.md, docs/commit-msg.txt, docs/worker-notes/demand-985ea97fa65441c48bebaa066acbb979.md, python/README.md, python/tests/gil_probe.py, python/tests/test_gil_probe.py.
