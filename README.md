@@ -1830,11 +1830,11 @@ The results do not replace the judgement of a qualified engineer.
 - The authors did not read the text of these standards and papers. The equations were not checked against the standard text.
 - The crate copies no code. It was written from the mathematics.
 
-See [PROVENANCE.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/PROVENANCE.md) for the sources and what was read.
+See [PROVENANCE.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/PROVENANCE.d/_frame.md) for the sources and what was read.
 
 ## Release notes
 
-Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/CHANGELOG.md).
+Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/CHANGELOG.d/_frame.md).
 
 **Rust 0.1.1 — 2026-12-08**
 
@@ -1887,7 +1887,7 @@ The licence is MIT. See [LICENSE-MIT](https://github.com/ricemath/ricemath-outdo
 
 Report a problem at [the issue tracker](https://github.com/ricemath/ricemath-outdoor-sound/issues).
 
-The [bibliography](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
