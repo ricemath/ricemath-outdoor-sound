@@ -1,7 +1,8 @@
 """Compare the code and the output of each example of docs/pages/examples.md with the page.
 
 Usage: check_examples.py OUTPUT_DIR. The gate runs each example and saves its output as
-OUTPUT_DIR/NAME.txt. Standard library only. Each example is marked `<!-- example: NAME -->`, followed by a rust block
+OUTPUT_DIR/NAME.txt. Standard library only.
+Each example is marked `<!-- example: NAME -->`, followed by a rust block
 (the file examples/NAME.rs without its `//!` lines) and, later, a text block with the output.
 """
 import re
