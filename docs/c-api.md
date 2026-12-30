@@ -2104,7 +2104,7 @@ You supply every table value from the standards, for example band corrections an
 - It adds three query functions: `rm_outdoorsound_error_kind`, `rm_outdoorsound_error_kind_name` and `rm_outdoorsound_version`.
 - Prebuilt archives are built for six targets and two processor levels. See the Install section.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/CHANGELOG.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

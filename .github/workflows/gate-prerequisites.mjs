@@ -278,7 +278,7 @@ function assertReleaseWorkflow(workflow) {
   assert.match(publishJob, /https:\/\/index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
   assert.match(publishJob, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
   assert.match(publishJob, /^      - run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/m);
-  assert.equal(publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 2);
+  assert.equal(publishJob.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 3);
   for (const line of workflow.split('\n').filter((line) => /^\s*(?:-\s+)?uses:/.test(line))) {
     assert.match(line, /@[0-9a-f]{40} # \S.*$/);
   }

@@ -1038,7 +1038,7 @@ See [the validation report](https://github.com/ricemath/ricemath-outdoor-sound/b
 - The first release gave the 25 functions in these groups: air absorption, spreading, ground reflection, ground paths, barriers, bent sound paths and combined levels.
 - The library supplies equations, without text or tables from standards.
 
-Read [the full change log](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/CHANGELOG.md).
+Read [the full change log](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
