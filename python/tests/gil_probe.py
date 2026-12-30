@@ -1,4 +1,4 @@
-"""Print the state of the GIL before and after the import of the package, as JSON, in a fresh process."""
+"""Print the GIL state before and after the import of the package, as JSON."""
 
 import json
 import sys
@@ -10,7 +10,7 @@ def gil_enabled() -> bool:
     return True if probe is None else bool(probe())
 
 
-def same_or_off(before: bool, after: bool, free_threaded: bool) -> bool:
+def same_or_off(*, before: bool, after: bool, free_threaded: bool) -> bool:
     """Return True when the import left the GIL as it was; a free-threaded Python needs both off."""
     if free_threaded:
         return not before and not after
