@@ -1,0 +1,1 @@
+- started: add tools/gate_scope.py verbatim, gate.sh hook, rust self-test, changelog line; then self-test and scoped run
