@@ -13,7 +13,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NEEDED = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "CITATION.cff", ".zenodo.json", "deny.toml")
+# MIT only: owner decision 2026-12-06 (no LICENSE-APACHE in the root folder)
+NEEDED = ("LICENSE-MIT", "NOTICE", "CITATION.cff", ".zenodo.json", "deny.toml")
 JUNK = re.compile(
     r"(^|/)octave-workspace$|\.egg-info/|(^|/)commit[-_]msg|\.(probe|orig|rej|swp|pyc|class|o|so|dll)$"
     r"|(^|/)(gate-logs|gate-output|mutants\.out)/|(^|/)[\w-]*gate[\w-]*\.(log|out)$",
