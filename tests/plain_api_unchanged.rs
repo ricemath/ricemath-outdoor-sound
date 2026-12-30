@@ -10,6 +10,9 @@
 //! // not here: meteorological_correction: withdrawn, see docs/withdrawn.txt
 //! // not here: batch_kernel: helper that selects a kernel, it has no number to test
 //! // not here: force_scalar_kernel: helper that selects a kernel, it has no number to test
+//! // not here: error_kind: gives a text or a code for an error, no number to test
+//! // not here: error_kind_name: gives a text or a code for an error, no number to test
+//! // not here: version: gives a text, no number to test
 //!
 //! The test never writes the data. A new function is allowed; a changed or missing pinned line fails.
 
