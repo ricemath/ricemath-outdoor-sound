@@ -1,16 +1,16 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
 //!
-//! // not here: saturation_pressure_ratio: withdrawn, see docs/withdrawn.txt
-//! // not here: relaxation_frequency_oxygen: withdrawn, see docs/withdrawn.txt
-//! // not here: relaxation_frequency_nitrogen: withdrawn, see docs/withdrawn.txt
-//! // not here: attenuation_coefficient: withdrawn, see docs/withdrawn.txt
-//! // not here: meteorological_correction: withdrawn, see docs/withdrawn.txt
-//! // not here: batch_kernel: helper that selects a kernel, it has no number to test
-//! // not here: force_scalar_kernel: helper that selects a kernel, it has no number to test
-//! // not here: error_kind: gives a text or a code for an error, no number to test
-//! // not here: error_kind_name: gives a text or a code for an error, no number to test
-//! // not here: version: gives a text, no number to test
+// not here: saturation_pressure_ratio: withdrawn, see docs/withdrawn.txt
+// not here: relaxation_frequency_oxygen: withdrawn, see docs/withdrawn.txt
+// not here: relaxation_frequency_nitrogen: withdrawn, see docs/withdrawn.txt
+// not here: attenuation_coefficient: withdrawn, see docs/withdrawn.txt
+// not here: meteorological_correction: withdrawn, see docs/withdrawn.txt
+// not here: batch_kernel: helper that selects a kernel, it has no number to test
+// not here: force_scalar_kernel: helper that selects a kernel, it has no number to test
+// not here: error_kind: gives a text or a code for an error, no number to test
+// not here: error_kind_name: gives a text or a code for an error, no number to test
+// not here: version: gives a text, no number to test
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;

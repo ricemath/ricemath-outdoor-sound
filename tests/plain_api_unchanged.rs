@@ -3,16 +3,16 @@
 //!
 //! The data is `tests/data/plain_api.txt`. To write it again, run from the repository root:
 //! `cargo test --offline --test plain_api_unchanged -- --ignored --nocapture print_data 2>/dev/null | sed -n 's/^DATA //p' > tests/data/plain_api.txt`
-//! // not here: saturation_pressure_ratio: withdrawn, see docs/withdrawn.txt
-//! // not here: relaxation_frequency_oxygen: withdrawn, see docs/withdrawn.txt
-//! // not here: relaxation_frequency_nitrogen: withdrawn, see docs/withdrawn.txt
-//! // not here: attenuation_coefficient: withdrawn, see docs/withdrawn.txt
-//! // not here: meteorological_correction: withdrawn, see docs/withdrawn.txt
-//! // not here: batch_kernel: helper that selects a kernel, it has no number to test
-//! // not here: force_scalar_kernel: helper that selects a kernel, it has no number to test
-//! // not here: error_kind: gives a text or a code for an error, no number to test
-//! // not here: error_kind_name: gives a text or a code for an error, no number to test
-//! // not here: version: gives a text, no number to test
+// not here: saturation_pressure_ratio: withdrawn, see docs/withdrawn.txt
+// not here: relaxation_frequency_oxygen: withdrawn, see docs/withdrawn.txt
+// not here: relaxation_frequency_nitrogen: withdrawn, see docs/withdrawn.txt
+// not here: attenuation_coefficient: withdrawn, see docs/withdrawn.txt
+// not here: meteorological_correction: withdrawn, see docs/withdrawn.txt
+// not here: batch_kernel: helper that selects a kernel, it has no number to test
+// not here: force_scalar_kernel: helper that selects a kernel, it has no number to test
+// not here: error_kind: gives a text or a code for an error, no number to test
+// not here: error_kind_name: gives a text or a code for an error, no number to test
+// not here: version: gives a text, no number to test
 //!
 //! The test never writes the data. A new function is allowed; a changed or missing pinned line fails.
 
