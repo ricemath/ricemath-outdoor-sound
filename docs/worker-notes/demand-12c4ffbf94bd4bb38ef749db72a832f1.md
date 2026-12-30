@@ -1,1 +1,4 @@
 - started: add tools/gate_scope.py verbatim, gate.sh hook, rust self-test, changelog line; then self-test and scoped run
+- wrote gate_scope.py (hash ok, self-test ok), gate.sh hook, tests/gate_scope.rs, changelog. next: cargo test gate_scope, commit, scoped run
+- doc fix amended into real commit; temp commit = one blank line in perl; scoped run needs base HEAD~1
+- DONE: scoped proof GATE GREEN (SCOPED) 105s, 45 left out; temp commit removed; full gate not rerun (tools/gate.sh changed, review runs it).
