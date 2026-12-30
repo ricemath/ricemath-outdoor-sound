@@ -55,8 +55,18 @@ fn absorption_water_vapour_is_linear_in_humidity() {
 fn barrier_fresnel_number_scale_laws_and_attenuation_order() {
     law(12, [(0.01, 5.0), (0.05, 2.0)], |[d, w]| {
         let n = fresnel_number(d, w).unwrap();
-        close("path scale", fresnel_number(3.0 * d, w).unwrap(), 3.0 * n, 1e-13);
-        close("wavelength scale", fresnel_number(d, 4.0 * w).unwrap(), n / 4.0, 1e-13);
+        close(
+            "path scale",
+            fresnel_number(3.0 * d, w).unwrap(),
+            3.0 * n,
+            1e-13,
+        );
+        close(
+            "wavelength scale",
+            fresnel_number(d, 4.0 * w).unwrap(),
+            n / 4.0,
+            1e-13,
+        );
     });
     law(14, [(0.0, 50.0), (0.0, 50.0)], |[a, b]| {
         let (low, high) = if a <= b { (a, b) } else { (b, a) };
@@ -93,56 +103,99 @@ fn budget_levels_add_and_ignore_order() {
 
 #[test]
 fn ground_geometry_is_symmetric_and_bounded() {
-    law(17, [(0.1, 20.0), (0.1, 20.0), (1.0, 500.0)], |[hs, hr, d]| {
-        let a = path_length_difference(hs, hr, d).unwrap();
-        let b = path_length_difference(hr, hs, d).unwrap();
-        close("swap heights", a, b, 1e-12);
-        assert!(a >= 0.0);
-        let c = specular_cos_angle(hs, hr, d).unwrap();
-        assert!((0.0..=1.0).contains(&c), "cosine {c}");
-        close("cosine symmetric", c, specular_cos_angle(hr, hs, d).unwrap(), 1e-12);
-    });
+    law(
+        17,
+        [(0.1, 20.0), (0.1, 20.0), (1.0, 500.0)],
+        |[hs, hr, d]| {
+            let a = path_length_difference(hs, hr, d).unwrap();
+            let b = path_length_difference(hr, hs, d).unwrap();
+            close("swap heights", a, b, 1e-12);
+            assert!(a >= 0.0);
+            let c = specular_cos_angle(hs, hr, d).unwrap();
+            assert!((0.0..=1.0).contains(&c), "cosine {c}");
+            close(
+                "cosine symmetric",
+                c,
+                specular_cos_angle(hr, hs, d).unwrap(),
+                1e-12,
+            );
+        },
+    );
 }
 
 #[test]
 fn reflection_scales_and_does_not_gain_energy() {
-    law(18, [(50.0, 8000.0), (1.0e4, 5.0e5), (0.5, 20.0)], |[f, s, k]| {
-        let z = delany_bazley_impedance(f, s).unwrap();
-        let scaled = delany_bazley_impedance(k * f, k * s).unwrap();
-        close("re of the impedance", scaled.re, z.re, 1e-11);
-        close("im of the impedance", scaled.im.abs(), z.im.abs(), 1e-11);
-    });
-    law(19, [(0.0, 30.0), (-30.0, 30.0), (0.0, 1.0)], |[re, im, c]| {
-        let r = plane_wave_reflection_coefficient(Complex::new(re, im), c).unwrap();
-        assert!(r.re.hypot(r.im) <= 1.0 + 1e-12, "gain: {r:?}");
-    });
+    law(
+        18,
+        [(50.0, 8000.0), (1.0e4, 5.0e5), (0.5, 20.0)],
+        |[f, s, k]| {
+            let z = delany_bazley_impedance(f, s).unwrap();
+            let scaled = delany_bazley_impedance(k * f, k * s).unwrap();
+            close("re of the impedance", scaled.re, z.re, 1e-11);
+            close("im of the impedance", scaled.im.abs(), z.im.abs(), 1e-11);
+        },
+    );
+    law(
+        19,
+        [(0.0, 30.0), (-30.0, 30.0), (0.0, 1.0)],
+        |[re, im, c]| {
+            let r = plane_wave_reflection_coefficient(Complex::new(re, im), c).unwrap();
+            assert!(r.re.hypot(r.im) <= 1.0 + 1e-12, "gain: {r:?}");
+        },
+    );
 }
 
 #[test]
 fn refraction_scale_and_straight_ray_laws() {
-    law(20, [(320.0, 360.0), (0.01, 0.5), (-1.2, 1.2), (2.0, 5.0)], |[c, g, a, k]| {
-        let radius = ray_radius_of_curvature(c, g, a).unwrap();
-        close("speed scale", ray_radius_of_curvature(k * c, g, a).unwrap(), k * radius, 1e-13);
-        close("sign of the gradient", ray_radius_of_curvature(c, -g, a).unwrap(), radius, 1e-13);
-    });
-    law(21, [(320.0, 360.0), (-1.2, 1.2), (1.0, 500.0)], |[c, a, x]| {
-        let height = ray_height(c, 0.0, a, x).unwrap();
-        close("straight ray", height, x * a.tan(), 1e-11);
-    });
+    law(
+        20,
+        [(320.0, 360.0), (0.01, 0.5), (-1.2, 1.2), (2.0, 5.0)],
+        |[c, g, a, k]| {
+            let radius = ray_radius_of_curvature(c, g, a).unwrap();
+            close(
+                "speed scale",
+                ray_radius_of_curvature(k * c, g, a).unwrap(),
+                k * radius,
+                1e-13,
+            );
+            close(
+                "sign of the gradient",
+                ray_radius_of_curvature(c, -g, a).unwrap(),
+                radius,
+                1e-13,
+            );
+        },
+    );
+    law(
+        21,
+        [(320.0, 360.0), (-1.2, 1.2), (1.0, 500.0)],
+        |[c, a, x]| {
+            let height = ray_height(c, 0.0, a, x).unwrap();
+            close("straight ray", height, x * a.tan(), 1e-11);
+        },
+    );
 }
 
 #[test]
 fn spreading_follows_the_distance_laws() {
     let six = 20.0 * core::f64::consts::LOG10_2;
-    law(22, [(80.0, 120.0), (1.0, 4.0), (1.0, 300.0)], |[l, q, d]| {
-        let near_level = point_source_level(l, q, d).unwrap();
-        let far_level = point_source_level(l, q, 2.0 * d).unwrap();
-        near("doubling the distance", near_level - far_level, six);
-    });
-    law(23, [(1.0, 50.0), (51.0, 200.0), (201.0, 900.0)], |[a, b, c]| {
-        let sum = divergence_between(a, b).unwrap() + divergence_between(b, c).unwrap();
-        near("chain of distances", sum, divergence_between(a, c).unwrap());
-    });
+    law(
+        22,
+        [(80.0, 120.0), (1.0, 4.0), (1.0, 300.0)],
+        |[l, q, d]| {
+            let near_level = point_source_level(l, q, d).unwrap();
+            let far_level = point_source_level(l, q, 2.0 * d).unwrap();
+            near("doubling the distance", near_level - far_level, six);
+        },
+    );
+    law(
+        23,
+        [(1.0, 50.0), (51.0, 200.0), (201.0, 900.0)],
+        |[a, b, c]| {
+            let sum = divergence_between(a, b).unwrap() + divergence_between(b, c).unwrap();
+            near("chain of distances", sum, divergence_between(a, c).unwrap());
+        },
+    );
     law(24, [(60.0, 110.0), (1.0, 300.0)], |[l, d]| {
         let drop = line_source_level(l, d).unwrap() - line_source_level(l, 2.0 * d).unwrap();
         near("line source", drop, six / 2.0);

@@ -125,7 +125,9 @@ fn empty_lists_and_wrong_lengths() {
     let none: [f64; 0] = [];
     run("receiver_level", &[], || receiver_level(1.0, 1.0, &none));
     run("a_weighted_level", &[], || a_weighted_level(&none, &none));
-    run("a_weighted_level", &[1.0], || a_weighted_level(&[1.0], &none));
+    run("a_weighted_level", &[1.0], || {
+        a_weighted_level(&[1.0], &none)
+    });
     run("a_weighted_level", &[1.0], || {
         a_weighted_level(&none, &[1.0])
     });

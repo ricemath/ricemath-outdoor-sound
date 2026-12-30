@@ -343,7 +343,10 @@ fn every_pinned_function_has_three_points_and_a_value() {
 fn libm_version_is_exact() {
     for (name, text) in [
         ("Cargo.toml", include_str!("../Cargo.toml")),
-        ("go/testdata/Cargo.toml", include_str!("../go/testdata/Cargo.toml")),
+        (
+            "go/testdata/Cargo.toml",
+            include_str!("../go/testdata/Cargo.toml"),
+        ),
     ] {
         let line = text
             .lines()
