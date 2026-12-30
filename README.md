@@ -1887,7 +1887,7 @@ The licence is MIT. See [LICENSE-MIT](https://github.com/ricemath/ricemath-outdo
 
 Report a problem at [the issue tracker](https://github.com/ricemath/ricemath-outdoor-sound/issues).
 
-<!-- bibliography:begin --> Sources: 56 of 59 public functions show a complete source and method; 3 are in the gap list. See [the bibliography](docs/pages/bibliography.md). <!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
