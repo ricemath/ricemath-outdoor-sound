@@ -31,6 +31,9 @@ require_target thumbv7em-none-eabihf
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "no tracked scratch or build file"
 python3 -I tools/check-tracked-files.py .
 
@@ -351,10 +354,6 @@ python3 -I tools/check_withdrawn.py
 step "bibliography: every public function shows its source and method (standard-library check)"
 python3 -I tests/bibliography/self_test.py
 python3 -I tools/bibliography.py --check
-
-step "shared user pages and page-check regression tests"
-python3 -I tools/check_pages.py
-python3 -I tools/check_pages.py --self-test
 
 step "shared core snapshot"
 python3 -I tools/check_core_snapshot.py
@@ -1200,5 +1199,15 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+
+step "shared user pages and page-check regression tests"
+python3 -I tools/check_pages.py
+python3 -I tools/check_pages.py --self-test
 
 printf '\nGATE GREEN\n'

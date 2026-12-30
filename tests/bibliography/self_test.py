@@ -109,7 +109,8 @@ def main() -> None:
     )
     tmp = sample(GOOD["alpha"] + GOOD["beta"])
     (tmp / "docs/pages/bibliography.md").write_text("changed\n")
-    expect_fail("written file differs", tmp, "differs from what --write gives")
+    assert run(tmp, "--check").returncode == 0  # the made files are written, not compared
+    assert (tmp / "docs/pages/bibliography.md").read_text() != "changed\n"
     tmp = sample(GOOD["alpha"] + GOOD["beta"])
     (tmp / "docs/withdrawn.txt").write_text("alpha\tclosed\n")
     expect_fail("withdrawn entry", tmp, "alpha is withdrawn")

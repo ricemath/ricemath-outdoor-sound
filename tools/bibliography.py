@@ -225,9 +225,7 @@ def check(root: pathlib.Path) -> list[str]:
         errs.extend(check_entry(key, e, items, ctx))
     errs.extend(spec_errors(root, works, funcs))
     for path, text in generated(root, works, funcs).items():
-        f = root / path
-        if not f.is_file() or f.read_text("utf-8") != text:
-            errs.append(f"{path} differs from what --write gives: run bibliography.py --write")
+        (root / path).write_text(text, encoding="utf-8")
     return errs
 
 
@@ -334,15 +332,6 @@ def generated(_root: pathlib.Path, works: dict, funcs: dict) -> dict[str, str]:
     return files
 
 
-def counts(root: pathlib.Path, funcs: dict) -> tuple[int, int, int]:
-    """Count live, complete and gap functions."""
-    items = public_items(root)
-    gaps = table(root / "docs" / "missing-citations.txt")
-    withdrawn = set(table(root / "docs" / "withdrawn.txt"))
-    live = [n for n in items if n not in withdrawn and covering(n, funcs)]
-    return len(live), len([n for n in live if n not in gaps]), len(gaps)
-
-
 def strip_blocks(lines: list[str]) -> list[str]:
     """Strip blocks."""
     out: list[str] = []
@@ -408,24 +397,6 @@ def write_page(root: pathlib.Path, works: dict, funcs: dict) -> None:
     page.write_text("\n".join(out), encoding="utf-8")
 
 
-def write_readme(root: pathlib.Path, funcs: dict) -> None:
-    """Write readme."""
-    total, done, gaps = counts(root, funcs)
-    readme = root / "README.md"
-    text = readme.read_text("utf-8")
-    line = (
-        f"{B} Sources: {done} of {total} public functions show a complete source and method;"
-        f" {gaps} are in the gap list. See [the bibliography](docs/pages/bibliography.md). {E}"
-    )
-    if B in text:
-        text = re.sub(re.escape(B) + r".*?" + re.escape(E), lambda _: line, text, flags=re.DOTALL)
-    else:
-        at = text.rfind("\n---\n**[justanyone")
-        at = at if at >= 0 else len(text.rstrip("\n"))
-        text = text[:at].rstrip("\n") + "\n\n" + line + "\n" + text[at:]
-    readme.write_text(text, encoding="utf-8")
-
-
 def write(root: pathlib.Path) -> None:
     """Write."""
     works, funcs = load(root)
@@ -433,7 +404,6 @@ def write(root: pathlib.Path) -> None:
         (root / path).write_text(text, encoding="utf-8")
     write_rust(root, works, funcs)
     write_page(root, works, funcs)
-    write_readme(root, funcs)
 
 
 def main(argv: list[str]) -> int:

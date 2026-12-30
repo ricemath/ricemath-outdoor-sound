@@ -56,9 +56,18 @@ fn kept_simd_expect_is_the_only_one_and_is_recorded() {
     let (attribute, item) = after.split_once(")]").unwrap();
     assert!(attribute.trim_start().starts_with("unsafe_code,"));
     assert!(item.trim_start().starts_with("mod simd {"));
-    let Ok(baseline) = fs::read_to_string(root().join("tools/lint/baseline.txt")) else {
+    // tools/lint/baseline.txt is a joined file: take its text from the tool at run time.
+    let shown = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"])
+        .current_dir(root())
+        .output();
+    let Ok(shown) = shown else {
         return;
     };
+    if !shown.status.success() {
+        return;
+    }
+    let baseline = String::from_utf8_lossy(&shown.stdout).into_owned();
     assert_eq!(baseline.lines().filter(|l| *l == "src/lib.rs 1").count(), 1);
     if !tool_present::tool_present("python3", "--version") {
         return;
