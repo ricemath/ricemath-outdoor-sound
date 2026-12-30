@@ -3,6 +3,17 @@
 //!
 //! The data is `tests/data/plain_api.txt`. To write it again, run from the repository root:
 //! `cargo test --offline --test plain_api_unchanged -- --ignored --nocapture print_data 2>/dev/null | sed -n 's/^DATA //p' > tests/data/plain_api.txt`
+// not here: saturation_pressure_ratio: withdrawn, see docs/withdrawn.txt
+// not here: relaxation_frequency_oxygen: withdrawn, see docs/withdrawn.txt
+// not here: relaxation_frequency_nitrogen: withdrawn, see docs/withdrawn.txt
+// not here: attenuation_coefficient: withdrawn, see docs/withdrawn.txt
+// not here: meteorological_correction: withdrawn, see docs/withdrawn.txt
+// not here: batch_kernel: helper that selects a kernel, it has no number to test
+// not here: force_scalar_kernel: helper that selects a kernel, it has no number to test
+// not here: error_kind: gives a text or a code for an error, no number to test
+// not here: error_kind_name: gives a text or a code for an error, no number to test
+// not here: version: gives a text, no number to test
+//!
 //! The test never writes the data. A new function is allowed; a changed or missing pinned line fails.
 
 use std::collections::BTreeMap;
@@ -324,5 +335,24 @@ fn every_pinned_function_has_three_points_and_a_value() {
         for a in points {
             assert_ne!(render::<f64>(name, a), "err", "{name} {a:?}");
         }
+    }
+}
+
+/// The version of `libm` is exact in each manifest, so that all ricemath libraries use the same one.
+#[test]
+fn libm_version_is_exact() {
+    for (name, text) in [
+        ("Cargo.toml", include_str!("../Cargo.toml")),
+        (
+            "go/testdata/Cargo.toml",
+            include_str!("../go/testdata/Cargo.toml"),
+        ),
+    ] {
+        let line = text
+            .lines()
+            .find(|l| l.trim_start().starts_with("libm"))
+            .unwrap_or_default();
+        assert!(line.contains("\"=0.2.16\""), "{name}: {line}");
+        assert!(!text.contains("force-soft-floats"), "{name}");
     }
 }

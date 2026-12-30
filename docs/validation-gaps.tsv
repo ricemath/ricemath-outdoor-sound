@@ -1,0 +1,11 @@
+# function	reason: functions that the validation report does not hold
+saturation_pressure_ratio	withdrawn, see docs/withdrawn.txt
+relaxation_frequency_oxygen	withdrawn, see docs/withdrawn.txt
+relaxation_frequency_nitrogen	withdrawn, see docs/withdrawn.txt
+attenuation_coefficient	withdrawn, see docs/withdrawn.txt
+meteorological_correction	withdrawn, see docs/withdrawn.txt
+batch_kernel	helper that selects a kernel, no number to test
+force_scalar_kernel	helper that selects a kernel, no number to test
+error_kind	gives a code for an error, no number to test
+error_kind_name	gives a text
+version	gives a text
