@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import json
-import subprocess
 import sys
 import sysconfig
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 HERE = Path(__file__).resolve().parent
 
 
-def _probe_module():  # noqa: ANN202
+def _probe_module() -> ModuleType:
     """Load gil_probe.py from the folder of this file."""
     spec = importlib.util.spec_from_file_location("gil_probe", HERE / "gil_probe.py")
     assert spec is not None
@@ -24,13 +28,21 @@ def _probe_module():  # noqa: ANN202
 
 def test_import_keeps_the_gil_state() -> None:
     """A fresh process reads one state before and after the import (both off when free-threaded)."""
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, "-I", str(HERE / "gil_probe.py")],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    seen = json.loads(done.stdout.strip().splitlines()[-1])
+
+    async def run() -> tuple[int | None, bytes, bytes]:
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-I",
+            str(HERE / "gil_probe.py"),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        out, err = await proc.communicate()
+        return proc.returncode, out, err
+
+    code, out, err = asyncio.run(run())
+    assert code == 0, err
+    seen = json.loads(out.decode().strip().splitlines()[-1])
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
     assert _probe_module().same_or_off(
         before=seen["before"], after=seen["after"], free_threaded=free

@@ -1,5 +1,6 @@
 """Print the GIL state before and after the import of the package, as JSON."""
 
+import importlib
 import json
 import sys
 
@@ -20,7 +21,7 @@ def same_or_off(*, before: bool, after: bool, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the state, import the package, read the state again."""
     before = gil_enabled()
-    import pyrmathoutdoorsound  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathoutdoorsound")
 
     print(json.dumps({"before": before, "after": gil_enabled()}))
 
