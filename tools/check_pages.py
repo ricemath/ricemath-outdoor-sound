@@ -97,7 +97,8 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in checked.lower())
     # A page that says the package is in preparation has no function text to check yet.
     preparing = PREPARING in text.splitlines()
-    if not guide and not preparing and Path(path).name not in {"under-construction.md", "examples.md"}:
+    own_text = {"under-construction.md", "examples.md"}
+    if not guide and not preparing and Path(path).name not in own_text:
         errors.extend(check_functions(path, text, reference))
     return [f"{path}: {error}" for error in errors]
 

@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
-"""Run each example of docs/pages/examples.md and compare code and output with the page.
+"""Compare the code and the output of each example of docs/pages/examples.md with the page.
 
-Standard library only. Each example is marked `<!-- example: NAME -->`, followed by a rust block
+Usage: check_examples.py OUTPUT_DIR. The gate runs each example and saves its output as
+OUTPUT_DIR/NAME.txt. Standard library only. Each example is marked `<!-- example: NAME -->`, followed by a rust block
 (the file examples/NAME.rs without its `//!` lines) and, later, a text block with the output.
 """
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -24,12 +23,9 @@ def main() -> int:
         want = "\n".join(line for line in lines if not line.startswith("//!")).strip("\n")
         if code != want:
             errors.append(f"{name}: page code differs from examples/{name}.rs")
-        run = subprocess.run(["cargo", "run", "-q", "--offline", "--example", name],
-                             capture_output=True, text=True, check=False, cwd=ROOT)
-        if run.returncode != 0:
-            errors.append(f"{name}: example failed: {run.stderr.strip()}")
-        elif run.stdout != expected:
-            errors.append(f"{name}: output differs from the page: {run.stdout!r}")
+        saved = Path(sys.argv[1]) / f"{name}.txt"
+        if not saved.is_file() or saved.read_text(encoding="utf-8") != expected:
+            errors.append(f"{name}: output differs from the page")
     for error in errors:
         print(f"check_examples: {error}", file=sys.stderr)
     return 1 if errors else 0
