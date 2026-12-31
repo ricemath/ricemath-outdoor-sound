@@ -1,0 +1,1 @@
+- Number forms: add a generator for `f32` and ratio forms, module lists, and a gate check for their consistency.
