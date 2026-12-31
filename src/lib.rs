@@ -24,6 +24,8 @@
 //! Five functions and their `_propagate` and `_u` forms are withdrawn: each call returns
 //! [`Error::NoValue`]. The reason and the decision of 2026-12-25 are in `docs/WITHDRAWN.md`.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
@@ -52,6 +54,7 @@
 
 mod error;
 mod float;
+mod number;
 mod types;
 
 pub mod absorption;
@@ -82,6 +85,7 @@ mod simd {
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::Complex;
 
 // Root-level re-exports of all 25 functions of the six function modules and the seed module.
