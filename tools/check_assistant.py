@@ -60,6 +60,8 @@ def public(package: ModuleType) -> dict[str, Function]:
 
 def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
+    if isinstance(value, dict) and value.keys() == {"re", "im"}:
+        return complex(value["re"], value["im"])
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
     if isinstance(value, list) and typing.get_args(kind):
@@ -69,6 +71,8 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
+    if isinstance(value, complex):
+        return {"re": value.real, "im": value.imag}
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
@@ -91,7 +95,18 @@ def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = typing.get_type_hints(function)
     arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    withdrawn = {line.split("\t")[0] for line in (ROOT / "docs/withdrawn.txt").read_text().splitlines()}
+    package = importlib.import_module("pyrmathoutdoorsound")
+    try:
+        result = function(**{k: build(kinds.get(k), v) for k, v in arguments.items()})
+    except package.NoValueError as error:
+        if entry["function"] not in withdrawn:
+            raise
+        return {"error": type(error).__name__, "reason": error.reason}
+    if entry["function"] in withdrawn:
+        message = f"{entry['function']}: withdrawn function unexpectedly returned a value"
+        raise ValueError(message)
+    return simple(result)
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
