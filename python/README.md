@@ -28,8 +28,8 @@ Wheels exist for these platforms:
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows with CPython 3.11 or later | wheel (abi3) | on PyPI |
-| Any other system that has Rust (for example FreeBSD) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t | wheel (free-threaded build) | built by the workflow, not on PyPI yet |
+| Any other system that has Rust (for example FreeBSD) | source package | build from the source |
+| Free-threaded Python 3.14t | wheel (free-threaded build) | built by the workflow |
 
 The package has no dependency. Use this import line:
 
