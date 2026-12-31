@@ -747,16 +747,6 @@ awk '$3 ~ /^rm_outdoor_?sound_/ { print $3 }' target/capi/symbols.txt | LC_ALL=C
 sed -n 's/^[^#]* \(rm_outdoor_\{0,1\}sound_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_outdoorsound.h capi/include/ricemath_outdoor_sound_uncertain.h | LC_ALL=C sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 
-step "C library: header is valid C99 and C++11"
-require_tool cc
-require_tool c++
-printf '#include "ricemath_outdoorsound.h"\n' > target/capi/header.c
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-c.o
-c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-cpp.o
-printf '#include "ricemath_outdoor_sound_uncertain.h"\n' > target/capi/header_uncertain.c
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header_uncertain.c -o target/capi/header-uncertain-c.o
-c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header_uncertain.c -o target/capi/header-uncertain-cpp.o
-
 step "C library: C99 smoke test"
 require_tool cc
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_outdoor_sound_capi.a -ldl -lpthread -lm -o target/capi/smoke
@@ -907,20 +897,6 @@ mapfile -d '' perl_files < <(/usr/bin/find perl -type f \( -name '*.pm' -o -name
 for f in "${perl_files[@]}"; do
   perl -Iperl/lib -c "$f"
 done
-
-step "Perl: lint exception reasons"
-# Validate exceptions independently of perlcritic's installed policies.
-perl -e '
-  for my $file (@ARGV) {
-    open my $input, "<", $file or die "$file: $!\n";
-    while (<$input>) {
-      next unless /##\s*no\s+critic\b/;
-      /## no critic \([A-Za-z]\w*(?:::\w+)+(?:[ ,]+[A-Za-z]\w*(?:::\w+)+)*\) -- \S/
-        or die "$file:$.: lint exception requires named policies and a reason\n";
-    }
-    close $input or die "$file: $!\n";
-  }
-' "${perl_files[@]}"
 
 step "Perl: tests under prove"
 require_tool prove

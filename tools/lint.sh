@@ -38,6 +38,8 @@ lint_capi() {
         gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null || return 1
     done
     for h in $(files capi 'include/*.h'); do
+        cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -x c -c "$h" -o "$OUT/header-c.o" || return 1
+        c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c "$h" -o "$OUT/header-cpp.o" || return 1
         echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c - || return 1
         echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ - || return 1
     done
@@ -116,6 +118,17 @@ lint_perl() {
             case "$pod_output" in *'*** ERROR'*|*'*** WARNING'*) echo "$pod_output"; return 1 ;; esac
         fi
     done
+    perl -e '
+  for my $file (@ARGV) {
+    open my $input, "<", $file or die "$file: $!\n";
+    while (<$input>) {
+      next unless /##\s*no\s+critic\b/;
+      /## no critic \([A-Za-z]\w*(?:::\w+)+(?:[ ,]+[A-Za-z]\w*(?:::\w+)+)*\) -- \S/
+        or die "$file:$.: lint exception requires named policies and a reason\n";
+    }
+    close $input or die "$file: $!\n";
+  }
+' $perl_files || return 1
     perlcritic --profile perl/.perlcriticrc $perl_files || return 1
     for f in $perl_files; do
         perltidy --profile=perl/.perltidyrc -st "$f" >"$OUT/perltidy" || return 1
