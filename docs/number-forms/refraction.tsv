@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ray_radius_of_curvature	yes	native	yes	rounded	yes		340.0_f64, 0.1, 0.0	
+ray_height	yes	native	yes	rounded	yes		340.0_f64, 0.0, 0.0, 100.0	
+shadow_zone_distance	yes	native	yes	rounded	yes		0.0_f64, 0.0, 340.0, -0.1	

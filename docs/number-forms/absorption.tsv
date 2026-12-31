@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+saturation_pressure_ratio	yes	native	yes	rounded	yes		1.0_f64	
+molar_concentration_water_vapour	yes	native	yes	rounded	yes		50.0_f64, 293.15, 101_325.0	
+relaxation_frequency_oxygen	yes	native	yes	rounded	yes		1.0_f64, 1.0_f64	
+relaxation_frequency_nitrogen	yes	native	yes	rounded	yes		1.0_f64, 1.0_f64, 1.0_f64	
+attenuation_coefficient	yes	native	yes	rounded	yes		1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64	

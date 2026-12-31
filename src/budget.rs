@@ -378,3 +378,8 @@ pub fn ground_attenuation_alternative_u<T: Float + Copy>(
     )
     .map(|p| p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/budget.rs"]
+mod forms;
+pub use forms::*;

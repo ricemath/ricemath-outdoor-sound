@@ -348,3 +348,8 @@ pub fn plane_wave_reflection_coefficient_u<T: Float + Copy>(
     )
     .map(|p| Complex::new(p.re.output, p.im.output))
 }
+
+#[rustfmt::skip]
+#[path = "generated/reflection.rs"]
+mod forms;
+pub use forms::*;

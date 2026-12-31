@@ -670,3 +670,8 @@ pub fn kurze_anderson_attenuation_u<T: Float + Copy>(
     )
     .map(|p| p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/barrier.rs"]
+mod forms;
+pub use forms::*;

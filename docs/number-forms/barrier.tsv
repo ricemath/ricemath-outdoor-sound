@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+barrier_path_difference	yes	native	yes	-	-			?
+fresnel_number	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+barrier_attenuation	yes	native	yes	rounded	yes		0.0_f64, 1.0, 1.0, 1.0, 1.0	
+kurze_anderson_attenuation	yes	native	yes	rounded	yes		0.0_f64	

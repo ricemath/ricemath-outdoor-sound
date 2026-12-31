@@ -603,6 +603,11 @@ pub fn attenuation_coefficient_u<T: Float + Copy>(
     }))
 }
 
+#[rustfmt::skip]
+#[path = "generated/absorption.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{
