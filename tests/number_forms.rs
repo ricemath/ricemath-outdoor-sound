@@ -41,7 +41,7 @@ fn generator_check_names_new_functions_and_open_cells() {
     )
     .unwrap();
     assert!(tool(&root, &["--write", "a"]).0);
-    assert!(tool(&root, &["--check", "--complete"]).0);
+    assert!(tool(&root, &["--check"]).0);
 
     let text = fs::read_to_string(&source).unwrap();
     fs::write(
@@ -49,16 +49,14 @@ fn generator_check_names_new_functions_and_open_cells() {
         format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
     )
     .unwrap();
-    let (ok, message) = tool(&root, &["--check", "--complete"]);
+    let (ok, message) = tool(&root, &["--check"]);
     assert!(!ok && message.contains("a.tsv: is old"), "{message}");
     assert!(tool(&root, &["--write", "a"]).0);
-    let (ok, message) = tool(&root, &["--check", "--complete"]);
+    let (ok, message) = tool(&root, &["--check"]);
     assert!(
         !ok && message.contains("twice: replace the `?`"),
         "{message}"
     );
-    let (ok, message) = tool(&root, &["--check"]);
-    assert!(!ok && message.contains("without a list: none"), "{message}");
     fs::remove_dir_all(&root).unwrap();
 }
 
