@@ -122,3 +122,11 @@ for (const tool of ['gnatformat', 'gnatcheck']) {
     assert.match(missing.stdout, /lint: ada has findings/);
   });
 }
+
+test('Given missing git, when selecting changed languages, then it fails', (t) => {
+  const s = setup(t); if (!s) return;
+  rmSync(join(s.root, 'bin/git'));
+  const out = s.run();
+  assert.equal(out.status, 1, out.stdout + out.stderr);
+  assert.match(out.stderr, /required tool git is not installed/);
+});

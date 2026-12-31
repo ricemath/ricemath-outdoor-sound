@@ -181,6 +181,11 @@ lint_vb() {
     DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace vb --folder --verify-no-changes
 }
 
+# Selection and file discovery require git; do not hide a missing prerequisite in a pipeline.
+if [ "${1-}" != --list ] && ! command -v git >/dev/null 2>&1; then
+    echo "lint: required tool git is not installed" >&2
+    exit 1
+fi
 case "${1-}" in
     --all | --list) selected=$LANGUAGES ;;
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
