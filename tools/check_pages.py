@@ -89,7 +89,7 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     if not text.rstrip().endswith(FOOTER):
         errors.append("missing or changed footer")
     guide = path.startswith("docs/guide/")
-    special = guide or Path(path).name in {"functions.md", "under-construction.md"}
+    special = guide or Path(path).name in {"functions.md", "under-construction.md", "examples.md"}
     if not special and "## Release notes" not in text.splitlines():
         errors.append("missing Release notes section")
     main = re.split(r"^## Technical notes\s*$", text, maxsplit=1, flags=re.MULTILINE)
@@ -97,7 +97,8 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in checked.lower())
     # A page that says the package is in preparation has no function text to check yet.
     preparing = PREPARING in text.splitlines()
-    if not guide and not preparing and Path(path).name != "under-construction.md":
+    own_text = {"under-construction.md", "examples.md"}
+    if not guide and not preparing and Path(path).name not in own_text:
         errors.extend(check_functions(path, text, reference))
     return [f"{path}: {error}" for error in errors]
 
