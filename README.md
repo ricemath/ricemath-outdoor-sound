@@ -43,6 +43,8 @@ use ricemath_outdoor_sound::molar_concentration_water_vapour;
 
 The sister crate `ricemath-acoustics` gives decibel arithmetic, bands, frequency weightings and room acoustics. The two crates do not depend on each other.
 
+Guides for common tasks, with a list of questions and the function for each: [docs/guide/index.md](docs/guide/index.md).
+
 ## Optional feature `simd`
 
 The feature `simd` adds vector kernels for the batch functions. It is off by default. Turn it on with:
