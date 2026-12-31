@@ -1,2 +1,0 @@
-- Head already has install-text work. Remaining lint: cargo fmt on tests/install_texts.rs, ruff PT018 at tools/check_pages.py:306. Fixing both, then focused tests.
-- fmt OK, ruff OK, page check OK, install_texts 3/3 pass. Committing.
