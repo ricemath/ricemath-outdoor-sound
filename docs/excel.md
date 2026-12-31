@@ -6,7 +6,7 @@ This add-in gives Excel the sound functions of the library. You can estimate how
 
 ## Install
 
-Nothing is published. The add-in is not in AppSource and not on npm. A native XLL add-in for desktop Excel is not available yet and is not part of this page. Do these steps by hand on your computer.
+Install the add-in package: `npm install ricemath-outdoor-sound-excel@0.1.0`. If the registry does not have this version, build it from the source. A native XLL add-in for desktop Excel is not part of this page. Do these steps by hand on your computer.
 
 1. Build the module: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-outdoor-sound-wasm`.
 2. Build the add-in files: `node excel/tools/addin.mjs build target/excel/dist`.

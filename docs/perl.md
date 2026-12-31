@@ -15,7 +15,7 @@ Each function also has a single-precision form with the suffix `_f32`.
 
 It needs Perl 5.20 or later. It runs on the platforms where the C library and `FFI::Platypus` run, such as Linux and macOS.
 
-The package is not on CPAN yet. Until then, build it from the source. Use a copy of the repository:
+Install the package: `cpanm Math::RiceMath::OutdoorSound@0.1.2`. If the registry does not have this version, build it from the source. Use a copy of the repository:
 
 1. Build the C library: `cargo build --release -p ricemath-outdoor-sound-capi`.
 2. Install `FFI::Platypus` 2.00 or later: `cpanm FFI::Platypus`.
