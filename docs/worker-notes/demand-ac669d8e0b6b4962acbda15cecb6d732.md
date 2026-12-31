@@ -1,0 +1,1 @@
+- Plan: read AGENTS.md, gate page checks; reword install texts in listed pages to install-command-first form; add check in tools/gate.sh (or tools/gate.d) failing on 'not on/not yet on/not in' + registry names; add Rust test under tests/.
