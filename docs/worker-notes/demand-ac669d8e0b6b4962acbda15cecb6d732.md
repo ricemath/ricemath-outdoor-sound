@@ -1,5 +1,0 @@
-- Plan: read AGENTS.md, gate page checks; reword install texts in listed pages to install-command-first form; add check in tools/gate.sh (or tools/gate.d) failing on 'not on/not yet on/not in' + registry names; add Rust test under tests/.
-- Edits: 7 pages (README, perl, java, kotlin, excel, python README table) to install-cmd-first; add ABSENT regex in tools/check_pages.py; add tests/install_texts.rs
-- check_pages edited; self-test run; next Rust test tests/install_texts.rs
-- wrote tests/install_texts.rs; running cargo test --test install_texts
-- readme test run; next commit
