@@ -1,7 +1,7 @@
 // Isolated regression tests for the shared language lint entry point.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -129,4 +129,17 @@ test('Given missing git, when selecting changed languages, then it fails', (t) =
   const out = s.run();
   assert.equal(out.status, 1, out.stdout + out.stderr);
   assert.match(out.stderr, /required tool git is not installed/);
+});
+
+test('Given the Excel ESLint configuration, when the gate is inspected, then its strict lint step remains', () => {
+  if (!existsSync(dirname(source))) {
+    console.log('tools/ is absent from this package; gate lint test does not apply');
+    return;
+  }
+  const gate = readFileSync(join(dirname(source), 'gate.sh'), 'utf8');
+  assert.ok(existsSync(join(dirname(source), '../excel/eslint.config.mjs')));
+  assert.ok(gate.includes('require_tool eslint'));
+  assert.ok(gate.includes('require_tool prettier'));
+  assert.ok(gate.includes('eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests'));
+  assert.ok(gate.includes('prettier --config excel/package.json --check excel'));
 });
