@@ -1,7 +1,5 @@
 //! Number-form inventories and the public exact-input contract.
 
-mod tool_present;
-
 #[cfg(test)]
 mod common;
 
@@ -24,7 +22,12 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn generator_check_names_new_functions_and_open_cells() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+    if Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_err()
+        || !here.join("tools").is_dir()
+    {
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
