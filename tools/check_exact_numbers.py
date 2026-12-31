@@ -10,11 +10,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LEXEME = re.compile(
-    r'(?P<block>/\*)|(?P<comment>//[^\n]*)'
+    r"(?P<block>/\*)|(?P<comment>//[^\n]*)"
     r'|(?P<raw>(?:br|cr|r)(?P<hashes>\#*)"[\s\S]*?"(?P=hashes))'
     r'|(?P<string>(?:b|c)?"(?:\\[\s\S]|[^"\\])*")'
     r"|(?P<char>b?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])')"
-    r'|(?P<word>[^\W\d]\w*)|(?P<other>[\s\S])'
+    r"|(?P<word>[^\W\d]\w*)|(?P<other>[\s\S])"
 )
 TOKENS = re.compile(
     r"(?P<number>0[xob][0-9a-fA-F_]+(?:[iu](?:8|16|32|64|128|size))?"
@@ -42,7 +42,9 @@ def mask_rust(text: str) -> tuple[str, dict[int, str]]:
     while offset < len(text):
         match = LEXEME.match(text, offset)
         assert match is not None
-        end = block_end(text, match.end()) if match.lastgroup == "block" else match.end()
+        end = (
+            block_end(text, match.end()) if match.lastgroup == "block" else match.end()
+        )
         value = text[offset:end]
         if match.lastgroup == "comment":
             comments[line] = value[2:].strip()
@@ -100,8 +102,13 @@ def check_text(path: str, text: str) -> list[str]:
             errors.append(f"{path}:{line}: {error}")
         for match in TOKENS.finditer(content):
             literal = match[0]
-            if (match.lastgroup == "number" and previous != "." and is_decimal(literal)
-                    and not allowed and not is_exact(literal)):
+            if (
+                match.lastgroup == "number"
+                and previous != "."
+                and is_decimal(literal)
+                and not allowed
+                and not is_exact(literal)
+            ):
                 errors.append(
                     f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
                 )
@@ -131,22 +138,36 @@ def self_test() -> None:
         "// exact-ok-begin: generator sqrt(2)\n1.4142135623730951\n// exact-ok-end",
         "// cited-begin: source\n0.1; // an ordinary comment\n// cited-end",
         '"#[cfg(test)]"; /* #[cfg(test)] */ 0.5',
-
     )
     failures = (
-        "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
-        "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
-        "// cited-begin:", "// cited-end\n0.1", "0.1; // note: cited: x",
-        "// exact-ok-begin:", "// exact-ok-begin: \t", "// cited: \t",
+        "0.3333333333333333",
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
+        "0.1; // cited:",
+        "0.1; // exact-ok:",
+        "// cited-begin:",
+        "// cited-end\n0.1",
+        "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// exact-ok-begin: \t",
+        "// cited: \t",
         "// exact-ok-begin: generator\n0.3\n// exact-ok-end\n0.3",
-        '"// cited: source"; 0.1', "/* // cited: source */ 0.1",
-        'r#"#[cfg(test)]"#; 0.1', "// #[cfg(test)]\n0.1",
+        '"// cited: source"; 0.1',
+        "/* // cited: source */ 0.1",
+        'r#"#[cfg(test)]"#; 0.1',
+        "// #[cfg(test)]\n0.1",
         "/* outer /* nested */ end */\n0.1",
         "'x'; 0.1; fn f<'a>(x: &'a f64) {}",
-        "1usize; 0.1; 2isize", "value.0 + 0.1", "1..2; 0.1",
+        "1usize; 0.1; 2isize",
+        "value.0 + 0.1",
+        "1..2; 0.1",
         "// cited-begin: source\n0.1\n// cited-end\n0.2",
         "0.1; // exact-ok-begin:",
-
     )
     for source in passes:
         assert not check_text("case.rs", source), source
@@ -161,7 +182,9 @@ def self_test() -> None:
 def check_scope(root: Path) -> list[str]:
     """Check every listed file and report missing files as failures."""
     errors: list[str] = []
-    for entry in (root / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines():
+    for entry in (
+        (root / "tools/exact_scope.txt").read_text(encoding="utf-8").splitlines()
+    ):
         if not entry.strip():
             continue
         path = root / entry
