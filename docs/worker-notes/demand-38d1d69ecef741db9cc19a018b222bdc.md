@@ -1,1 +1,0 @@
-- Wrote 4 task guides, index, README line, tests/guides_doc.rs; fmt, clippy, check_pages pass. Gate not run (refused).
