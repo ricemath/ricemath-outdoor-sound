@@ -38,6 +38,7 @@ data = json.loads(Path(check.DATA).read_text())
 entries = {e["function"]: e for e in data["functions"]}
 assert check.simple(check.build(complex, {"re": 3.0, "im": -1.0})) == {"re": 3.0, "im": -1.0}
 withdrawn = {line.split("\\t")[0] for line in Path("docs/withdrawn.txt").read_text().splitlines()}
+assert len(withdrawn & entries.keys()) == 5
 for name in withdrawn & entries.keys():
     entry = entries[name]
     assert "withdrawn" in entry["summary"]
