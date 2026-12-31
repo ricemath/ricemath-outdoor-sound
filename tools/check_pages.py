@@ -303,7 +303,8 @@ def self_test() -> None:
     assert len(gone) == 2, gone
     assert all("link to missing file" in error for error in gone), gone
     absent = absent_text("docs/nuget.md", "# Title\nThe package is not on NuGet yet\n")
-    assert len(absent) == 1 and absent[0].startswith("docs/nuget.md:2: "), absent
+    assert len(absent) == 1, absent
+    assert absent[0].startswith("docs/nuget.md:2: "), absent
     assert not absent_text("docs/nuget.md", "Install: dotnet add package RiceMath.OutdoorSound\n")
     assert absent_text("docs/npm.md", "It is NOT YET ON npm.\n")
     assert {"attenuation_coefficient", "new", "ln_1p"} <= public_names(ROOT)

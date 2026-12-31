@@ -8,9 +8,18 @@ const PAGES: [(&str, &str); 6] = [
     ("README.md", "cpanm Math::RiceMath::OutdoorSound@0.1.2"),
     ("docs/perl.md", "cpanm Math::RiceMath::OutdoorSound@0.1.2"),
     ("perl/README.md", "cpanm Math::RiceMath::OutdoorSound@0.1.2"),
-    ("docs/excel.md", "npm install ricemath-outdoor-sound-excel@0.1.0"),
-    ("java/README.md", "<artifactId>ricemath-outdoor-sound</artifactId>"),
-    ("kotlin/README.md", "implementation(\"com.ricemath:ricemath-outdoor-sound:0.1.2\")"),
+    (
+        "docs/excel.md",
+        "npm install ricemath-outdoor-sound-excel@0.1.0",
+    ),
+    (
+        "java/README.md",
+        "<artifactId>ricemath-outdoor-sound</artifactId>",
+    ),
+    (
+        "kotlin/README.md",
+        "implementation(\"com.ricemath:ricemath-outdoor-sound:0.1.2\")",
+    ),
 ];
 
 /// The sentence that must follow the install command and come before the build steps.
@@ -18,9 +27,18 @@ const FALLBACK: &str = "If the registry does not have this version, build it fro
 
 /// Words that say a package is absent from a registry (matched without case).
 const ABSENT: [&str; 12] = [
-    "not on nuget", "not yet on nuget", "not in nuget", "not on maven central",
-    "not yet on maven central", "not on npm", "not yet on npm", "not on cpan",
-    "not yet on cpan", "not on pypi", "not yet on pypi", "not on crates.io",
+    "not on nuget",
+    "not yet on nuget",
+    "not in nuget",
+    "not on maven central",
+    "not yet on maven central",
+    "not on npm",
+    "not yet on npm",
+    "not on cpan",
+    "not yet on cpan",
+    "not on pypi",
+    "not yet on pypi",
+    "not on crates.io",
 ];
 
 fn page_text(path: &str) -> Option<String> {
@@ -39,7 +57,10 @@ fn no_user_page_says_a_package_is_absent_from_a_registry() {
         checked += 1;
         let lower = text.to_lowercase();
         for word in ABSENT {
-            assert!(!lower.contains(word), "{path} says the package is absent: {word}");
+            assert!(
+                !lower.contains(word),
+                "{path} says the package is absent: {word}"
+            );
         }
     }
     eprintln!("install texts: {checked} pages checked");
@@ -58,12 +79,19 @@ fn each_page_gives_the_install_command_before_the_build_steps() {
         let Some(fallback) = text.find(FALLBACK) else {
             panic!("{path} has no fallback sentence: {FALLBACK}");
         };
-        assert!(install < fallback, "{path}: the install command must come before the build steps");
+        assert!(
+            install < fallback,
+            "{path}: the install command must come before the build steps"
+        );
     }
 }
 
 #[test]
 fn a_registry_absence_sentence_is_detected() {
     let sample = "The package is not on NuGet yet";
-    assert!(ABSENT.iter().any(|word| sample.to_lowercase().contains(word)));
+    assert!(
+        ABSENT
+            .iter()
+            .any(|word| sample.to_lowercase().contains(word))
+    );
 }
