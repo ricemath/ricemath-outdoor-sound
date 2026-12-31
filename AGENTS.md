@@ -162,3 +162,5 @@ git), and put the lines that your branch added into your own part. In src/MODULE
 text at run time from `python3 -I tools/parts.py --show NAME` (std::process::Command, current_dir CARGO_MANIFEST_DIR); it never uses `include_str!`
 or `read_to_string` on a joined file. A test that reads files outside of the package and cannot pass in the package gets a line `"!/tests/NAME.rs"`
 in `include` of Cargo.toml.
+
+The licence of this library is MIT, by decision (owner, 2026-12-06).

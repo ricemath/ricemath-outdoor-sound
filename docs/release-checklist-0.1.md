@@ -59,7 +59,7 @@ and other languages; the platform matrix of the owner decision of 2026-11-28; a 
 - Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step): none. The tests
   read only `tests/fixtures/` (through `tests/common/mod.rs`), which is under `/tests/**`; no
   `include_str!` or `include_bytes!` in `src/` reads a file.
-- `LICENSE-APACHE` is in the `include` list and in the allowed paths, but the gate step does not
+- `LICENSE-APACHE` is not in the root and not in the `include` list; the gate step does not
   require it: the file is not in the repository (owner decision 2026-12-06, licence MIT only). When
   the owner adds it back, add it to `REQUIRED` of the gate step.
 - `.github/workflows/release.yml` on a pushed `v*` tag runs a light check job (`cargo fetch`, `cargo test`,
