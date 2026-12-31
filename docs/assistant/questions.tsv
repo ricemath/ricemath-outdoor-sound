@@ -1,0 +1,25 @@
+How loud is a small pump at a house fifty metres away?	point_source_level
+How many decibels do I lose when I double the distance?	divergence_between
+How loud is a very long road at a given distance?	line_source_level
+What is the noise beside a short railway segment?	finite_line_source_level
+What percentage of the air molecules are water vapour?	molar_concentration_water_vapour
+What is the water condensation pressure ratio?	saturation_pressure_ratio
+What frequency describes oxygen exchanging sound energy?	relaxation_frequency_oxygen
+What frequency describes nitrogen exchanging sound energy?	relaxation_frequency_nitrogen
+How much sound does air absorb per metre?	attenuation_coefficient
+What is the acoustic impedance of porous soil?	delany_bazley_impedance
+How strong is the surface echo at this incidence angle?	plane_wave_reflection_coefficient
+How much farther does a ground reflected wave travel?	path_length_difference
+What is the cosine of the ground incidence angle?	specular_cos_angle
+How much does ground interference change the sound level?	two_ray_excess_attenuation
+How long is the detour over a wall edge?	barrier_path_difference
+What is the diffraction path ratio to the wavelength?	fresnel_number
+How much noise does a wall reduce with my barrier coefficients?	barrier_attenuation
+What is the noise screen insertion loss for a Fresnel number of one?	kurze_anderson_attenuation
+What is the bending radius of a sound ray in a linear speed profile?	ray_radius_of_curvature
+How high is the curved sound trajectory after one hundred metres?	ray_height
+Where does the acoustic shadow start when sound bends upward?	shadow_zone_distance
+What is the total received noise after all propagation losses?	receiver_level
+What is the long term weather adjustment to the noise level?	meteorological_correction
+How do I combine frequency bands into a hearing weighted total?	a_weighted_level
+What is the simplified ground absorption loss using mean path height?	ground_attenuation_alternative
