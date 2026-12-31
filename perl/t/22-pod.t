@@ -106,8 +106,11 @@ if ( !-e "$Bin/../../.git" ) {
 # Given POD diagnostics, when checked, then filenames do not count as errors.
 my $root       = "$Bin/..";
 my $gate       = read_text("$root/../tools/gate.sh");
-my ($pod_step) = $gate =~ /(step[ ]"Perl:[ ]perl[ ]-c.*?)(?=step[ ]"Perl:[ ]perlcritic)/xms;
-ok defined $pod_step, 'Perl syntax and POD gate step exists';
+my $lint       = read_text("$root/../tools/lint.sh");
+my ($pod_step) = $lint =~ /(for[ ]f[ ]in[ ]\$perl_files;[ ]do.*?done)/xms;
+ok defined $pod_step, 'independent POD lint step exists';
+$pod_step
+    = 'check_pod() { perl_files="$POD_TEST_MODULE"; ' . ( $pod_step // q{} ) . "; }\ncheck_pod";
 my $temporary = tempdir( CLEANUP => 1 );
 my $module    = "$temporary/Error.pm";
 open my $module_file, '>', $module or croak "Cannot create $module: $OS_ERROR";
@@ -144,7 +147,7 @@ is run_shell("$setup\npodchecker() { return 7; }\n$pod_step")->[0], 1,
     'nonzero POD checker exit fails';
 
 # Given a lint exception, when checked, then it needs policies and a reason.
-my ($exception_step) = $gate =~ /(\#\ Validate\ exceptions.*?)(?=require_tool\ perlcritic)/xms;
+my ($exception_step) = $lint =~ /(perl[ ]-e[ ]'.*?)(?=[ ]{4}perlcritic)/xms;
 ok defined $exception_step, 'independent exception check exists';
 my $directive = '## no ' . 'critic';
 for my $case (
@@ -157,7 +160,7 @@ for my $case (
     open my $exception, '>', $module or croak "Cannot create $module: $OS_ERROR";
     print {$exception} "$case->[0]\n" or croak "Cannot write $module: $OS_ERROR";
     close $exception                  or croak "Cannot close $module: $OS_ERROR";
-    is run_shell("$setup\nperl_files=(\"\$POD_TEST_MODULE\")\n$exception_step")->[0],
+    is run_shell("$setup\nperl_files=\"\$POD_TEST_MODULE\"\n$exception_step")->[0],
         $case->[1], "exception validation: $case->[0]";
 }
 
