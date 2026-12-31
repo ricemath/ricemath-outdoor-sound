@@ -139,6 +139,8 @@ The spreading level functions assume an air impedance of 400 pascal seconds per 
 The wave convention advances phase with time and decreases phase along a travelling wave.
 A passive ground impedance therefore has a negative imaginary part.
 
+The plain form `fresnel_number` takes `f64`; `fresnel_number_f32` takes `f32` and rounds its result once; `fresnel_number_u` takes measured numbers; and `fresnel_number_ratio` takes integers and exact ratios. For example, `fresnel_number(0.5_f64, 0.25)` returns `Ok(4.0)`, `fresnel_number_f32(0.5_f32, 0.25)` returns `Ok(4.0)`, `fresnel_number_u(Measured::exact(0.5), Measured::exact(0.25))` returns a measured value of 4, and `fresnel_number_ratio((1, 2), (1, 4))` returns an exact fraction equal to 4. A ratio result is exact when its formula uses only addition, subtraction, multiplication, division and whole-number powers; other ratio forms round each input once to `f64` and return the plain form's result. An integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
+
 ## Air absorption
 
 ### saturation_pressure_ratio

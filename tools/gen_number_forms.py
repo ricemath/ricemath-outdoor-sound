@@ -681,6 +681,8 @@ def files_of(module: str) -> dict[Path, str]:
     if forms and link not in current:
         before, mark, after = current.partition("#[cfg(test)]")
         current = before.rstrip() + "\n\n" + link + (f"\n{mark}{after}" if mark else "")
+    elif not forms and link in current:
+        current = current.replace(f"\n{link}", "\n").rstrip() + "\n"
     here = source.parent / f"generated/{source.name}"
     return {LISTS / f"{module}.tsv": text, here: forms, source: current}
 
@@ -692,9 +694,9 @@ def modules() -> list[str]:
         for p in sorted((ROOT / "src").rglob("*.rs"))
     ]
     skip = {"lib", "number"}
-    return [
+    return sorted(
         m for m in found if m not in skip and "generated/" not in m and read_module(m)
-    ]
+    )
 
 
 def joined(listed: list[str]) -> str:
