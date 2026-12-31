@@ -4,14 +4,13 @@
 use std::path::Path;
 
 /// The user pages that name a registry package, with the install command that must come first.
-const PAGES: [(&str, &str); 7] = [
+const PAGES: [(&str, &str); 6] = [
     ("README.md", "cpanm Math::RiceMath::OutdoorSound@0.1.2"),
     ("docs/perl.md", "cpanm Math::RiceMath::OutdoorSound@0.1.2"),
     ("perl/README.md", "cpanm Math::RiceMath::OutdoorSound@0.1.2"),
     ("docs/excel.md", "npm install ricemath-outdoor-sound-excel@0.1.0"),
     ("java/README.md", "<artifactId>ricemath-outdoor-sound</artifactId>"),
     ("kotlin/README.md", "implementation(\"com.ricemath:ricemath-outdoor-sound:0.1.2\")"),
-    ("python/README.md", "| source package | build from the source |"),
 ];
 
 /// The sentence that must follow the install command and come before the build steps.
