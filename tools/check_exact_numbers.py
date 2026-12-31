@@ -126,11 +126,11 @@ def self_test() -> None:
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
         "'x'; '\\n'; '\\u{31}'; '\\x31'; b'x'; r\"0.1\"; br##\"0.2\"##",
-        "r###\"0.1 \"# 0.2\"###; c\"0.3\"; cr#\"0.3\"#",
+        'r###"0.1 "# 0.2"###; c"0.3"; cr#"0.3"#',
         "1..=2; 2.; 2.f64_method(); item_0_1; 0xdead_beefusize",
         "// exact-ok-begin: generator sqrt(2)\n1.4142135623730951\n// exact-ok-end",
         "// cited-begin: source\n0.1; // an ordinary comment\n// cited-end",
-        "\"#[cfg(test)]\"; /* #[cfg(test)] */ 0.5",
+        '"#[cfg(test)]"; /* #[cfg(test)] */ 0.5',
 
     )
     failures = (
@@ -139,8 +139,8 @@ def self_test() -> None:
         "// cited-begin:", "// cited-end\n0.1", "0.1; // note: cited: x",
         "// exact-ok-begin:", "// exact-ok-begin: \t", "// cited: \t",
         "// exact-ok-begin: generator\n0.3\n// exact-ok-end\n0.3",
-        "\"// cited: source\"; 0.1", "/* // cited: source */ 0.1",
-        "r#\"#[cfg(test)]\"#; 0.1", "// #[cfg(test)]\n0.1",
+        '"// cited: source"; 0.1', "/* // cited: source */ 0.1",
+        'r#"#[cfg(test)]"#; 0.1', "// #[cfg(test)]\n0.1",
         "/* outer /* nested */ end */\n0.1",
         "'x'; 0.1; fn f<'a>(x: &'a f64) {}",
         "1usize; 0.1; 2isize", "value.0 + 0.1", "1..2; 0.1",
