@@ -949,6 +949,17 @@ else
   skip_excel_part excel/tools/addin.mjs
 fi
 
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required package typescript-eslint is not installed under $JS_TOOLS"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' --exclude-dir=node_modules \
+  | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- .+'; then
+  fail "eslint-disable needs a rule and ' -- <reason>' (lines above)"
+fi
+
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   require_tool node

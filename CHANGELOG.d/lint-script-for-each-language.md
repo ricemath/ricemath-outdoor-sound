@@ -1,1 +1,2 @@
 - Add one shared lint entry point for every non-Rust/Python language, with branch change selection and isolated failure tests.
+- Retain the strict Excel ESLint and Prettier gate step alongside the shared lint entry point.
