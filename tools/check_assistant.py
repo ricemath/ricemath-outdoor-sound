@@ -95,7 +95,10 @@ def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = typing.get_type_hints(function)
     arguments = entry["example"]["arguments"]
-    withdrawn = {line.split("\t")[0] for line in (ROOT / "docs/withdrawn.txt").read_text().splitlines()}
+    withdrawn = {
+        line.split("\t")[0]
+        for line in (ROOT / "docs/withdrawn.txt").read_text(encoding="utf-8").splitlines()
+    }
     package = importlib.import_module("pyrmathoutdoorsound")
     try:
         result = function(**{k: build(kinds.get(k), v) for k, v in arguments.items()})

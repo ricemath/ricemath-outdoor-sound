@@ -1,0 +1,1 @@
+- Add assistant descriptions, units, examples and search words for the Python functions, a packaged JSON resource, and checks of natural-language search questions. Withdrawn functions are labelled and demonstrate their errors only.
