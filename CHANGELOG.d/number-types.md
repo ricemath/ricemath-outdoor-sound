@@ -1,0 +1,1 @@
+- Numeric inputs: add exact `Fraction` and integer types for ratio forms, plus checked conversion to `f64`.
