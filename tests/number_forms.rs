@@ -22,12 +22,7 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn generator_check_names_new_functions_and_open_cells() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_err()
-        || !here.join("tools").is_dir()
-    {
+    if Command::new("python3").arg("--version").output().is_err() || !here.join("tools").is_dir() {
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
@@ -49,12 +44,19 @@ fn generator_check_names_new_functions_and_open_cells() {
     assert!(tool(&root, &["--check", "--complete"]).0);
 
     let text = fs::read_to_string(&source).unwrap();
-    fs::write(&source, format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n")).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
     let (ok, message) = tool(&root, &["--check", "--complete"]);
     assert!(!ok && message.contains("a.tsv: is old"), "{message}");
     assert!(tool(&root, &["--write", "a"]).0);
     let (ok, message) = tool(&root, &["--check", "--complete"]);
-    assert!(!ok && message.contains("twice: replace the `?`"), "{message}");
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
     let (ok, message) = tool(&root, &["--check"]);
     assert!(!ok && message.contains("without a list: none"), "{message}");
     fs::remove_dir_all(&root).unwrap();
