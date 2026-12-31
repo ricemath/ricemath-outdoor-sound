@@ -1,10 +1,61 @@
 //! Number-form inventories and the public exact-input contract.
 
+mod tool_present;
+
 #[cfg(test)]
 mod common;
 
 use ricemath_outdoor_sound as r;
-use std::path::Path;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn tool(root: &Path, args: &[&str]) -> (bool, String) {
+    let run = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/gen_number_forms.py"))
+        .args(args)
+        .output()
+        .unwrap();
+    let text = [run.stdout, run.stderr].concat();
+    (run.status.success(), String::from_utf8(text).unwrap())
+}
+
+#[test]
+fn generator_check_names_new_functions_and_open_cells() {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::create_dir_all(root.join("tools")).unwrap();
+    fs::copy(
+        here.join("tools/gen_number_forms.py"),
+        root.join("tools/gen_number_forms.py"),
+    )
+    .unwrap();
+    let source = root.join("src/a.rs");
+    fs::write(
+        &source,
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n",
+    )
+    .unwrap();
+    assert!(tool(&root, &["--write", "a"]).0);
+    assert!(tool(&root, &["--check", "--complete"]).0);
+
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(&source, format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n")).unwrap();
+    let (ok, message) = tool(&root, &["--check", "--complete"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(tool(&root, &["--write", "a"]).0);
+    let (ok, message) = tool(&root, &["--check", "--complete"]);
+    assert!(!ok && message.contains("twice: replace the `?`"), "{message}");
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(!ok && message.contains("without a list: none"), "{message}");
+    fs::remove_dir_all(&root).unwrap();
+}
 
 #[test]
 fn assigned_lists_have_all_forms_or_reasons() {
@@ -15,6 +66,8 @@ fn assigned_lists_have_all_forms_or_reasons() {
     }
     for module in [
         "absorption",
+        "batch",
+        "batch/kernel",
         "barrier",
         "budget",
         "ground",
