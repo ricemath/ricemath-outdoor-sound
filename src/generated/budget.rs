@@ -18,19 +18,6 @@ pub fn receiver_level_ratio(
     super::receiver_level(number::real(sound_power_level, "sound_power_level")?, number::real(directivity_correction, "directivity_correction")?, attenuations_f64)
 }
 
-/// [`meteorological_correction`](super::meteorological_correction) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn meteorological_correction_ratio(
-    c0: impl ExactNumber,
-    source_height: impl ExactNumber,
-    receiver_height: impl ExactNumber,
-    distance: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::meteorological_correction(number::real(c0, "c0")?, number::real(source_height, "source_height")?, number::real(receiver_height, "receiver_height")?, number::real(distance, "distance")?)
-}
-
 /// [`a_weighted_level`](super::a_weighted_level) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -66,13 +53,6 @@ mod tests {
         assert_eq!(receiver_level_ratio(100_i64, 3_i64, &[20_i64, 5_i64], &mut [0.0; 64]), super::super::receiver_level(100.0, 3.0, &[20.0, 5.0]));
         let big = receiver_level_ratio(9_007_199_254_740_993_i64, 3_i64, &[20_i64, 5_i64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("sound_power_level")));
-    }
-
-    #[test]
-    fn meteorological_correction_forms() {
-        assert_eq!(meteorological_correction_ratio(1_i64, 1_i64, 1_i64, 1_i64), super::super::meteorological_correction(1.0, 1.0, 1.0, 1.0));
-        let big = meteorological_correction_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64);
-        assert_eq!(big.err(), Some(number::refused("c0")));
     }
 
     #[test]

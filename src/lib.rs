@@ -90,20 +90,25 @@ pub use types::Complex;
 
 // Root-level re-exports of all 25 functions of the six function modules and the seed module.
 pub use absorption::{
-    attenuation_coefficient, molar_concentration_water_vapour, relaxation_frequency_nitrogen,
-    relaxation_frequency_oxygen, saturation_pressure_ratio,
+    attenuation_coefficient, molar_concentration_water_vapour, molar_concentration_water_vapour_ratio, relaxation_frequency_nitrogen, relaxation_frequency_oxygen, saturation_pressure_ratio,
 };
 pub use barrier::{
-    barrier_attenuation, barrier_path_difference, fresnel_number, kurze_anderson_attenuation,
+    barrier_attenuation, barrier_attenuation_ratio, barrier_path_difference, fresnel_number, fresnel_number_ratio, kurze_anderson_attenuation, kurze_anderson_attenuation_ratio,
 };
 pub use budget::{
-    a_weighted_level, ground_attenuation_alternative, meteorological_correction, receiver_level,
+    a_weighted_level, a_weighted_level_ratio, ground_attenuation_alternative, ground_attenuation_alternative_ratio, meteorological_correction, receiver_level, receiver_level_ratio,
 };
-pub use ground::{path_length_difference, specular_cos_angle, two_ray_excess_attenuation};
-pub use reflection::{delany_bazley_impedance, plane_wave_reflection_coefficient};
-pub use refraction::{ray_height, ray_radius_of_curvature, shadow_zone_distance};
+pub use ground::{
+    path_length_difference, path_length_difference_ratio, specular_cos_angle, specular_cos_angle_ratio, two_ray_excess_attenuation, two_ray_excess_attenuation_ratio,
+};
+pub use reflection::{
+    delany_bazley_impedance, delany_bazley_impedance_ratio, plane_wave_reflection_coefficient, plane_wave_reflection_coefficient_ratio,
+};
+pub use refraction::{
+    ray_height, ray_height_ratio, ray_radius_of_curvature, ray_radius_of_curvature_ratio, shadow_zone_distance, shadow_zone_distance_ratio,
+};
 pub use spreading::{
-    divergence_between, finite_line_source_level, line_source_level, point_source_level,
+    divergence_between, divergence_between_ratio, finite_line_source_level, finite_line_source_level_ratio, line_source_level, line_source_level_ratio, point_source_level, point_source_level_ratio,
 };
 
 /// The crate version, from `Cargo.toml`.

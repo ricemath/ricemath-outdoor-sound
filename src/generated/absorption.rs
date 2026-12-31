@@ -3,14 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`saturation_pressure_ratio`](super::saturation_pressure_ratio) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn saturation_pressure_ratio_ratio(temperature: impl ExactNumber) -> Result<f64, Error> {
-    super::saturation_pressure_ratio(number::real(temperature, "temperature")?)
-}
-
 /// [`molar_concentration_water_vapour`](super::molar_concentration_water_vapour) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -23,78 +15,14 @@ pub fn molar_concentration_water_vapour_ratio(
     super::molar_concentration_water_vapour(number::real(relative_humidity, "relative_humidity")?, number::real(temperature, "temperature")?, number::real(pressure, "pressure")?)
 }
 
-/// [`relaxation_frequency_oxygen`](super::relaxation_frequency_oxygen) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn relaxation_frequency_oxygen_ratio(
-    molar_concentration: impl ExactNumber,
-    pressure: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::relaxation_frequency_oxygen(number::real(molar_concentration, "molar_concentration")?, number::real(pressure, "pressure")?)
-}
-
-/// [`relaxation_frequency_nitrogen`](super::relaxation_frequency_nitrogen) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn relaxation_frequency_nitrogen_ratio(
-    molar_concentration: impl ExactNumber,
-    temperature: impl ExactNumber,
-    pressure: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::relaxation_frequency_nitrogen(number::real(molar_concentration, "molar_concentration")?, number::real(temperature, "temperature")?, number::real(pressure, "pressure")?)
-}
-
-/// [`attenuation_coefficient`](super::attenuation_coefficient) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn attenuation_coefficient_ratio(
-    frequency: impl ExactNumber,
-    temperature: impl ExactNumber,
-    relative_humidity: impl ExactNumber,
-    pressure: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::attenuation_coefficient(number::real(frequency, "frequency")?, number::real(temperature, "temperature")?, number::real(relative_humidity, "relative_humidity")?, number::real(pressure, "pressure")?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn saturation_pressure_ratio_forms() {
-        assert_eq!(saturation_pressure_ratio_ratio(1_i64), super::super::saturation_pressure_ratio(1.0));
-        let big = saturation_pressure_ratio_ratio(9_007_199_254_740_993_i64);
-        assert_eq!(big.err(), Some(number::refused("temperature")));
-    }
 
     #[test]
     fn molar_concentration_water_vapour_forms() {
         assert_eq!(molar_concentration_water_vapour_ratio(50_i64, (5_863, 20), 101_325_i64), super::super::molar_concentration_water_vapour(50.0, 293.15, 101_325.0));
         let big = molar_concentration_water_vapour_ratio(9_007_199_254_740_993_i64, (5_863, 20), 101_325_i64);
         assert_eq!(big.err(), Some(number::refused("relative_humidity")));
-    }
-
-    #[test]
-    fn relaxation_frequency_oxygen_forms() {
-        assert_eq!(relaxation_frequency_oxygen_ratio(1_i64, 1_i64), super::super::relaxation_frequency_oxygen(1.0, 1.0));
-        let big = relaxation_frequency_oxygen_ratio(9_007_199_254_740_993_i64, 1_i64);
-        assert_eq!(big.err(), Some(number::refused("molar_concentration")));
-    }
-
-    #[test]
-    fn relaxation_frequency_nitrogen_forms() {
-        assert_eq!(relaxation_frequency_nitrogen_ratio(1_i64, 1_i64, 1_i64), super::super::relaxation_frequency_nitrogen(1.0, 1.0, 1.0));
-        let big = relaxation_frequency_nitrogen_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64);
-        assert_eq!(big.err(), Some(number::refused("molar_concentration")));
-    }
-
-    #[test]
-    fn attenuation_coefficient_forms() {
-        assert_eq!(attenuation_coefficient_ratio(1_i64, 1_i64, 1_i64, 1_i64), super::super::attenuation_coefficient(1.0, 1.0, 1.0, 1.0));
-        let big = attenuation_coefficient_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64);
-        assert_eq!(big.err(), Some(number::refused("frequency")));
     }
 }
