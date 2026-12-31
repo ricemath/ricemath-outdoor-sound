@@ -11,7 +11,7 @@ categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-outdoor-sound"
 include = [
     "/src/**", "/benches/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
-    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Tests of the repository itself (they read documents, tools or other languages of the repository, or start python3, node, git or a compiler) are not in the package. tools/gate.sh runs them.
     "!/tests/parts.rs", "!/tests/ada_uncertainty_gate.rs", "!/tests/ada_uncertainty_inventory.rs", "!/tests/ada_uncertainty_remaining.rs",
