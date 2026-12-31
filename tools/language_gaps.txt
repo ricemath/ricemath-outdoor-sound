@@ -5,13 +5,11 @@ attenuation_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java 
 attenuation_coefficient_propagate: ada excel excel-xll matlab perl
 attenuation_coefficient_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 attenuation_coefficient_u: ada cobol csharp excel-xll java matlab perl python r wasm
-barrier_attenuation: ada
 barrier_attenuation_f32: ada excel excel-xll go matlab r wasm
 barrier_attenuation_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 barrier_attenuation_propagate: ada excel excel-xll matlab perl
 barrier_attenuation_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 barrier_attenuation_u: ada cobol csharp excel-xll java matlab perl python r wasm
-barrier_path_difference: ada
 barrier_path_difference_f32: ada excel excel-xll go matlab r wasm
 barrier_path_difference_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 barrier_path_difference_propagate: ada excel excel-xll matlab perl
@@ -118,4 +116,3 @@ two_ray_excess_attenuation_f32_u: ada cobol csharp excel excel-xll fortran go ja
 two_ray_excess_attenuation_propagate: ada excel excel-xll matlab perl
 two_ray_excess_attenuation_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 two_ray_excess_attenuation_u: ada cobol csharp excel-xll java matlab perl python r wasm
-version: cobol excel-xll
