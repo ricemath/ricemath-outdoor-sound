@@ -1,0 +1,1 @@
+- Guides: four pages in `docs/guide/` for common tasks (level at a distance, level change, level at a listener, barrier loss), an index with a "Which function do I need?" section, and a README line. `tests/guides_doc.rs` checks each example result.
