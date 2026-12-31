@@ -178,8 +178,3 @@ pub fn fresnel_number_batch<F: Float>(
     }
     Ok(())
 }
-
-#[rustfmt::skip]
-#[path = "generated/batch.rs"]
-mod forms;
-pub use forms::*;

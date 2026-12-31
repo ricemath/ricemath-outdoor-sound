@@ -80,7 +80,7 @@ fn assigned_lists_have_all_forms_or_reasons() {
         "refraction",
         "spreading",
     ] {
-        let text = std::fs::read_to_string(folder.join(format!("{module}.tsv"))).unwrap();
+        let text = fs::read_to_string(folder.join(format!("{module}.tsv"))).unwrap();
         let mut count = 0;
         for line in text.lines().skip(1).filter(|line| !line.starts_with('#')) {
             let cells: Vec<_> = line.split('\t').collect();

@@ -681,6 +681,8 @@ def files_of(module: str) -> dict[Path, str]:
     if forms and link not in current:
         before, mark, after = current.partition("#[cfg(test)]")
         current = before.rstrip() + "\n\n" + link + (f"\n{mark}{after}" if mark else "")
+    elif not forms and link in current:
+        current = current.replace(f"\n{link}", "\n").rstrip() + "\n"
     here = source.parent / f"generated/{source.name}"
     return {LISTS / f"{module}.tsv": text, here: forms, source: current}
 
