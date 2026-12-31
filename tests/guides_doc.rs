@@ -13,7 +13,10 @@ fn guide_dir() -> PathBuf {
 }
 
 fn run_point() -> String {
-    format!("{:.2} dB", point_source_level(100.0_f64, 1.0, 50.0).unwrap())
+    format!(
+        "{:.2} dB",
+        point_source_level(100.0_f64, 1.0, 50.0).unwrap()
+    )
 }
 
 fn run_change() -> String {
@@ -21,7 +24,10 @@ fn run_change() -> String {
 }
 
 fn run_listener() -> String {
-    format!("{:.2} dB", receiver_level(100.0_f64, 3.0, &[20.0, 5.0]).unwrap())
+    format!(
+        "{:.2} dB",
+        receiver_level(100.0_f64, 3.0, &[20.0, 5.0]).unwrap()
+    )
 }
 
 fn run_barrier() -> String {
@@ -63,7 +69,10 @@ fn fences(text: &str) -> Vec<(String, String)> {
     let mut lines = text.lines();
     while let Some(line) = lines.next() {
         if let Some(lang) = line.trim_end().strip_prefix("```") {
-            let body: Vec<&str> = lines.by_ref().take_while(|l| l.trim_end() != "```").collect();
+            let body: Vec<&str> = lines
+                .by_ref()
+                .take_while(|l| l.trim_end() != "```")
+                .collect();
             out.push((lang.to_string(), body.join("\n")));
         }
     }
@@ -80,11 +89,17 @@ fn each_task_guide_prints_the_result_of_its_call() {
     for (file, call, run) in CASES {
         let text = std::fs::read_to_string(dir.join(file)).expect("guide file is missing");
         let blocks = fences(&text);
-        let at = blocks.iter().position(|b| b.0 == "rust").expect("no rust block");
+        let at = blocks
+            .iter()
+            .position(|b| b.0 == "rust")
+            .expect("no rust block");
         assert!(blocks[at].1.contains(call), "{file}: the call differs");
         assert_eq!(blocks[at + 1].0, "text", "{file}: no result block");
         assert_eq!(blocks[at + 1].1, run(), "{file}: wrong result");
-        assert!(blocks.iter().any(|b| b.0 == "python"), "{file}: no Python block");
+        assert!(
+            blocks.iter().any(|b| b.0 == "python"),
+            "{file}: no Python block"
+        );
     }
 }
 
