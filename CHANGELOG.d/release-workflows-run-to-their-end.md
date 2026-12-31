@@ -1,0 +1,3 @@
+- The CPAN workflow installs `cpanm` and sets PERL5LIB and PATH for the user Perl folder before it calls `cpanm`.
+- The Maven workflow uses the pinned `actions/setup-java` step (Temurin 25) in each job that uses Java, in place of the runner Java search.
+- A new test, `tests/workflows_run_to_end.rs`, checks the `LIB_` names, the `cpanm` and `pytest` installs and the Java setup. I found no other fault in `release.yml`, `npm.yml`, `wheels.yml` or `nuget.yml`.
