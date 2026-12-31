@@ -18,7 +18,7 @@ COPY "rm-detail.cpy".
 01 loss USAGE COMP-2 VALUE 0.005.
 01 vapour USAGE COMP-2 VALUE 0.
 01 at-listener USAGE COMP-2 VALUE 0.
-01 rounded USAGE COMP-2 VALUE 0.
+01 rounded-level USAGE COMP-2 VALUE 0.
 01 shown-num PIC -ZZZ9.99.
 01 field-text PIC X(32).
 01 reason-text PIC X(80).
@@ -51,11 +51,11 @@ PROCEDURE DIVISION.
         STOP RUN
     END-IF.
     COMPUTE at-listener = level - (loss * 50).
-    COMPUTE rounded = level + 0.005.
-    MOVE rounded TO shown-num.
+    COMPUTE rounded-level = level + 0.005.
+    MOVE rounded-level TO shown-num.
     DISPLAY "after spreading: " FUNCTION TRIM(shown-num) " dB".
-    COMPUTE rounded = at-listener + 0.005.
-    MOVE rounded TO shown-num.
+    COMPUTE rounded-level = at-listener + 0.005.
+    MOVE rounded-level TO shown-num.
     DISPLAY "at the listener: " FUNCTION TRIM(shown-num) " dB".
     CALL "rm_outdoorsound_molar_concentration_water_vapour"
         USING BY VALUE humidity-bad
