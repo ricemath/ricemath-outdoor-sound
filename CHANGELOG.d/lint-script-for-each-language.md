@@ -1,0 +1,1 @@
+- Add one shared lint entry point for every non-Rust/Python language, with branch change selection and isolated failure tests.

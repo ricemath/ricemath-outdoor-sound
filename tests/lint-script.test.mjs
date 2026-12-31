@@ -19,7 +19,7 @@ function setup(t) {
   for (const name of ['tools', 'wasm', 'capi', 'bin', 'home']) mkdirSync(join(root, name));
   copyFileSync(source, join(root, 'tools/lint.sh'));
   // Only shell utilities and git are real: no installed language tool can affect a scenario.
-  for (const name of ['dirname', 'mktemp', 'rm', 'git', 'cut', 'sort', 'grep', 'cat', 'touch', 'find', 'sed']) {
+  for (const name of ['dirname', 'mktemp', 'rm', 'git', 'cut', 'sort', 'grep', 'cat', 'touch', 'find', 'sed', 'tr']) {
     symlinkSync(`/usr/bin/${name}`, join(root, 'bin', name));
   }
   const env = { PATH: join(root, 'bin'), HOME: join(root, 'home'), LC_ALL: 'C' };
