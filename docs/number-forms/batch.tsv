@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-path_length_difference_batch	yes	native	-	rounded	yes		&[0.0, 2.0], &[1.0, 1.5], &[10.0, 100.0], &mut out	no real parameter
-specular_cos_angle_batch	yes	native	-	rounded	yes		&[1.0], &[2.0], &[4.0], &mut out	no real parameter
-fresnel_number_batch	yes	native	-	rounded	yes		&[1.0], &[2.0], &mut out	no real parameter
+path_length_difference_batch	yes	native	-	-	-			batch arrays use the plain f64 or f32 form
+specular_cos_angle_batch	yes	native	-	-	-			batch arrays use the plain f64 or f32 form
+fresnel_number_batch	yes	native	-	-	-			batch arrays use the plain f64 or f32 form

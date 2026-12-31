@@ -10,9 +10,9 @@ barrier	barrier_attenuation	yes	native	yes	rounded	yes		0.0_f64, 1.0, 1.0, 1.0, 
 barrier	kurze_anderson_attenuation	yes	native	yes	rounded	yes		0.0_f64	
 batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 batch/kernel	batch_kernel	-	-	-	-	-			no real number
-batch	path_length_difference_batch	yes	native	-	rounded	yes		&[0.0, 2.0], &[1.0, 1.5], &[10.0, 100.0], &mut out	no real parameter
-batch	specular_cos_angle_batch	yes	native	-	rounded	yes		&[1.0], &[2.0], &[4.0], &mut out	no real parameter
-batch	fresnel_number_batch	yes	native	-	rounded	yes		&[1.0], &[2.0], &mut out	no real parameter
+batch	path_length_difference_batch	yes	native	-	-	-			batch arrays use the plain f64 or f32 form
+batch	specular_cos_angle_batch	yes	native	-	-	-			batch arrays use the plain f64 or f32 form
+batch	fresnel_number_batch	yes	native	-	-	-			batch arrays use the plain f64 or f32 form
 budget	receiver_level	yes	native	-	rounded	yes		100.0_f64, 3.0, &[20.0, 5.0]	uncertain: to do
 budget	meteorological_correction	yes	native	yes	-	-			ratio: withdrawn by owner decision; integer: withdrawn by owner decision
 budget	a_weighted_level	yes	native	-	rounded	yes		&[60.0_f64], &[-3.0]	uncertain: to do
