@@ -436,7 +436,7 @@ root = Path(".")
 # The npm package and the C archive carry the same NOTICE (build script and release workflow copy it).
 for path, pattern in (
     ("wasm/build-npm.sh", r'for name in LICENSE-MIT LICENSE-APACHE NOTICE;'),
-    (".github/workflows/c-release.yml", r'cp LICENSE-MIT LICENSE-APACHE NOTICE "\$package/"'),
+    (".github/workflows/c-release.yml", r'cp LICENSE-MIT NOTICE "\$package/"'),
 ):
     if not re.search(pattern, (root / path).read_text(encoding="utf-8")):
         raise SystemExit(f"notices: {path} does not copy NOTICE")

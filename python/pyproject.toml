@@ -59,7 +59,11 @@ module-name = "pyrmathoutdoorsound._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathoutdoorsound"]
-include = ["pyrmathoutdoorsound/py.typed", "pyrmathoutdoorsound/__init__.pyi"]
+include = [
+    "pyrmathoutdoorsound/py.typed",
+    "pyrmathoutdoorsound/__init__.pyi",
+    "pyrmathoutdoorsound/assistant.json",
+]
 exclude = [
     { path = "pyo3/**", format = "wheel" },
     "tests/**",

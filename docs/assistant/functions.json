@@ -1,0 +1,1256 @@
+{
+ "library": "pyrmathoutdoorsound",
+ "groups": [
+  {
+   "id": "air_absorption",
+   "title": "Air absorption"
+  },
+  {
+   "id": "spreading",
+   "title": "Spreading"
+  },
+  {
+   "id": "ground_reflection",
+   "title": "Ground reflection"
+  },
+  {
+   "id": "ground_paths",
+   "title": "Ground paths"
+  },
+  {
+   "id": "barriers",
+   "title": "Barriers"
+  },
+  {
+   "id": "bent_sound_paths",
+   "title": "Bent sound paths"
+  },
+  {
+   "id": "combined_sound_levels",
+   "title": "Combined sound levels"
+  }
+ ],
+ "functions": [
+  {
+   "function": "a_weighted_level",
+   "summary": "Total sound level weighted for hearing from band levels and supplied hearing corrections",
+   "other_names": [
+    "overall hearing weighted noise",
+    "combined frequency band level",
+    "OUTDOORSOUND.A_WEIGHTED_LEVEL"
+   ],
+   "group": "combined_sound_levels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "band_levels",
+     "unit": "dB",
+     "meaning": "nonempty list of sound levels; each entry finite."
+    },
+    {
+     "name": "a_corrections",
+     "unit": "dB",
+     "meaning": "hearing corrections in matching band order; each entry finite and list length equal to `band_levels`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB",
+     "meaning": "Combined A-weighted level in dB, with the same reference as the band levels."
+    }
+   ],
+   "forms": [
+    "a_weighted_level_f32"
+   ],
+   "example": {
+    "arguments": {
+     "band_levels": [
+      60.0,
+      62.5
+     ],
+     "a_corrections": [
+      0.0,
+      -1.0
+     ]
+    },
+    "result": 63.824740806875866
+   },
+   "source": "eu2015996"
+  },
+  {
+   "function": "attenuation_coefficient",
+   "summary": "Sound loss per metre in air (withdrawn; always raises an error)",
+   "other_names": [
+    "air absorption rate",
+    "atmospheric sound loss",
+    "OUTDOORSOUND.ATTENUATION_COEFFICIENT"
+   ],
+   "group": "air_absorption",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "frequency",
+     "unit": "Hz",
+     "meaning": "sound frequency; finite and greater than 0."
+    },
+    {
+     "name": "temperature",
+     "unit": "K",
+     "meaning": "air temperature; finite and greater than 0."
+    },
+    {
+     "name": "relative_humidity",
+     "unit": "%",
+     "meaning": "air moisture relative to saturation; finite, from 0 to 100 inclusive."
+    },
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "air pressure; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB/m",
+     "meaning": "Withdrawn: no numeric result; always raises NoValueError. Historical quantity: Air attenuation in dB/m; multiply by the path length in m to get loss in dB."
+    }
+   ],
+   "forms": [
+    "attenuation_coefficient_f32"
+   ],
+   "example": {
+    "arguments": {
+     "frequency": 1000.0,
+     "temperature": 293.15,
+     "relative_humidity": 50.0,
+     "pressure": 101325.0
+    },
+    "result": {
+     "error": "NoValueError",
+     "reason": "withdrawn: no clear free source, see docs/WITHDRAWN.md"
+    }
+   },
+   "source": "definition",
+   "notice": "five functions and their `_propagate` and `_u` forms are withdrawn since 2026-12-25."
+  },
+  {
+   "function": "barrier_attenuation",
+   "summary": "Sound loss over a wall using supplied path difference, wavelength and barrier coefficients",
+   "other_names": [
+    "noise wall reduction",
+    "screen diffraction loss",
+    "OUTDOORSOUND.BARRIER_ATTENUATION"
+   ],
+   "group": "barriers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "path_difference",
+     "unit": "m",
+     "meaning": "signed extra path length; any finite value."
+    },
+    {
+     "name": "wavelength",
+     "unit": "m",
+     "meaning": "sound wavelength, in the same length unit as the path difference; finite and greater than 0."
+    },
+    {
+     "name": "c2",
+     "unit": "1",
+     "meaning": "caller-supplied barrier coefficient; finite and greater than 0."
+    },
+    {
+     "name": "c3",
+     "unit": "1",
+     "meaning": "caller-supplied barrier coefficient; finite and greater than 0."
+    },
+    {
+     "name": "meteorological_factor",
+     "unit": "1",
+     "meaning": "caller-supplied weather factor; finite, greater than 0 and at most 1."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB",
+     "meaning": "Barrier attenuation in dB; no upper limit is applied."
+    }
+   ],
+   "forms": [
+    "barrier_attenuation_f32"
+   ],
+   "example": {
+    "arguments": {
+     "path_difference": 0.5,
+     "wavelength": 0.343,
+     "c2": 20.0,
+     "c3": 1.0,
+     "meteorological_factor": 1.0
+    },
+    "result": 15.07242016679373
+   },
+   "source": "schall03"
+  },
+  {
+   "function": "barrier_path_difference",
+   "summary": "Extra sound path over a wall edge, signed by whether the edge is above the direct line",
+   "other_names": [
+    "wall detour length",
+    "barrier edge path excess",
+    "OUTDOORSOUND.BARRIER_PATH_DIFFERENCE"
+   ],
+   "group": "barriers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "source",
+     "unit": "m",
+     "meaning": "source coordinates `[x, y]`; each coordinate finite."
+    },
+    {
+     "name": "edge",
+     "unit": "m",
+     "meaning": "barrier edge coordinates `[x, y]`; each coordinate finite."
+    },
+    {
+     "name": "receiver",
+     "unit": "m",
+     "meaning": "listener coordinates `[x, y]`; each finite, with receiver x greater than source x."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "Signed extra path length in m; positive above the direct line, negative below it. The y direction points up. All coordinates and the result may use another single length unit."
+    }
+   ],
+   "forms": [
+    "barrier_path_difference_f32"
+   ],
+   "example": {
+    "arguments": {
+     "source": [
+      0.0,
+      1.0
+     ],
+     "edge": [
+      20.0,
+      4.0
+     ],
+     "receiver": [
+      50.0,
+      1.5
+     ]
+    },
+    "result": 0.3252349256342984
+   },
+   "source": "boeker2008"
+  },
+  {
+   "function": "delany_bazley_impedance",
+   "summary": "Ground resistance and reactance to sound from frequency and resistance to air flow",
+   "other_names": [
+    "porous ground impedance",
+    "soft soil acoustic impedance",
+    "OUTDOORSOUND.DELANY_BAZLEY_IMPEDANCE"
+   ],
+   "group": "ground_reflection",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "frequency",
+     "unit": "Hz",
+     "meaning": "sound frequency; finite and greater than 0."
+    },
+    {
+     "name": "flow_resistivity",
+     "unit": "Pa s/m²",
+     "meaning": "resistance to air flow through the ground; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Real part. Complex normalized ground impedance, with no unit."
+    },
+    {
+     "name": "im",
+     "unit": "1",
+     "meaning": "Imaginary part. Complex normalized ground impedance, with no unit."
+    }
+   ],
+   "forms": [
+    "delany_bazley_impedance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "frequency": 1000.0,
+     "flow_resistivity": 20000.0
+    },
+    "result": {
+     "re": 1.482901267442605,
+     "im": -0.6843824406559281
+    }
+   },
+   "source": "delany1970"
+  },
+  {
+   "function": "divergence_between",
+   "summary": "Sound level drop when moving between two distances from a small source",
+   "other_names": [
+    "distance doubling loss",
+    "inverse square spreading loss",
+    "OUTDOORSOUND.DIVERGENCE_BETWEEN"
+   ],
+   "group": "spreading",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "reference_distance",
+     "unit": "m",
+     "meaning": "starting source-to-receiver distance; finite and greater than 0."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "distance from the source; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB",
+     "meaning": "Spreading loss in dB; negative when the new distance is smaller."
+    }
+   ],
+   "forms": [
+    "divergence_between_f32"
+   ],
+   "example": {
+    "arguments": {
+     "reference_distance": 10.0,
+     "distance": 20.0
+    },
+    "result": 6.020599913279624
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "finite_line_source_level",
+   "summary": "Sound level beside a limited length of incoherent line source",
+   "other_names": [
+    "short road segment noise",
+    "finite railway sound level",
+    "OUTDOORSOUND.FINITE_LINE_SOURCE_LEVEL"
+   ],
+   "group": "spreading",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sound_power_level",
+     "unit": "dB re 1 pW per m",
+     "meaning": "sound power level per metre of line; any finite value."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "perpendicular distance to the line; finite and greater than 0."
+    },
+    {
+     "name": "start",
+     "unit": "m",
+     "meaning": "first endpoint along the line, measured from the nearest point to the receiver; any finite value."
+    },
+    {
+     "name": "end",
+     "unit": "m",
+     "meaning": "second endpoint in the same coordinates; finite and greater than `start`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB re 20 micropascals",
+     "meaning": "Sound pressure level in dB re 20 micropascals."
+    }
+   ],
+   "forms": [
+    "finite_line_source_level_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sound_power_level": 90.0,
+     "distance": 10.0,
+     "start": -20.0,
+     "end": 20.0
+    },
+    "result": 72.46026093061974
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "fresnel_number",
+   "summary": "Extra path around an edge relative to the sound wavelength",
+   "other_names": [
+    "diffraction path ratio",
+    "barrier wavelength number",
+    "OUTDOORSOUND.FRESNEL_NUMBER"
+   ],
+   "group": "barriers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "path_difference",
+     "unit": "m",
+     "meaning": "signed extra path length; any finite value."
+    },
+    {
+     "name": "wavelength",
+     "unit": "m",
+     "meaning": "sound wavelength, in the same length unit as the path difference; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Signed Fresnel number, with no unit; negative values are retained."
+    }
+   ],
+   "forms": [
+    "fresnel_number_f32"
+   ],
+   "example": {
+    "arguments": {
+     "path_difference": 0.5,
+     "wavelength": 0.343
+    },
+    "result": 2.9154518950437316
+   },
+   "source": "boeker2008"
+  },
+  {
+   "function": "ground_attenuation_alternative",
+   "summary": "Sound loss over ground from mean path height and source distance",
+   "other_names": [
+    "simplified ground absorption",
+    "ground height distance loss",
+    "OUTDOORSOUND.GROUND_ATTENUATION_ALTERNATIVE"
+   ],
+   "group": "combined_sound_levels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mean_height",
+     "unit": "m",
+     "meaning": "mean sound path height above ground; finite and at least 0."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "distance from the source; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB",
+     "meaning": "Ground attenuation in dB, at least 0."
+    }
+   ],
+   "forms": [
+    "ground_attenuation_alternative_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean_height": 1.5,
+     "distance": 100.0
+    },
+    "result": 4.2
+   },
+   "source": "schall03"
+  },
+  {
+   "function": "kurze_anderson_attenuation",
+   "summary": "Sound loss over a barrier from a nonnegative extra path to wavelength measure",
+   "other_names": [
+    "noise screen insertion loss",
+    "barrier loss from Fresnel number",
+    "OUTDOORSOUND.KURZE_ANDERSON_ATTENUATION"
+   ],
+   "group": "barriers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "fresnel_number",
+     "unit": "1",
+     "meaning": "extra path measure relative to the wavelength; finite and at least 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB",
+     "meaning": "Barrier attenuation in dB; the value at zero is 5 dB."
+    }
+   ],
+   "forms": [
+    "kurze_anderson_attenuation_f32"
+   ],
+   "example": {
+    "arguments": {
+     "fresnel_number": 1.0
+    },
+    "result": 13.097309072841162
+   },
+   "source": "boeker2008"
+  },
+  {
+   "function": "line_source_level",
+   "summary": "Sound level at a distance from a long incoherent line source",
+   "other_names": [
+    "long road noise",
+    "infinite line spreading",
+    "OUTDOORSOUND.LINE_SOURCE_LEVEL"
+   ],
+   "group": "spreading",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sound_power_level",
+     "unit": "dB re 1 pW per m",
+     "meaning": "sound power level per metre of line; any finite value."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "perpendicular distance to the line; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB re 20 micropascals",
+     "meaning": "Sound pressure level in dB re 20 micropascals."
+    }
+   ],
+   "forms": [
+    "line_source_level_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sound_power_level": 90.0,
+     "distance": 10.0
+    },
+    "result": 73.97940008672037
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "meteorological_correction",
+   "summary": "Weather correction to sound level (withdrawn; always raises an error)",
+   "other_names": [
+    "long term weather adjustment",
+    "meteorology noise correction",
+    "OUTDOORSOUND.METEOROLOGICAL_CORRECTION"
+   ],
+   "group": "combined_sound_levels",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "c0",
+     "unit": "dB",
+     "meaning": "caller-supplied weather constant; finite and at least 0."
+    },
+    {
+     "name": "source_height",
+     "unit": "m",
+     "meaning": "source height above ground; finite and at least 0."
+    },
+    {
+     "name": "receiver_height",
+     "unit": "m",
+     "meaning": "receiver height above ground; finite and at least 0."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "horizontal source-to-receiver distance; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB",
+     "meaning": "Withdrawn: no numeric result; always raises NoValueError. Historical quantity: Weather correction in dB."
+    }
+   ],
+   "forms": [
+    "meteorological_correction_f32"
+   ],
+   "example": {
+    "arguments": {
+     "c0": 3.0,
+     "source_height": 1.0,
+     "receiver_height": 1.5,
+     "distance": 100.0
+    },
+    "result": {
+     "error": "NoValueError",
+     "reason": "withdrawn: no clear free source, see docs/WITHDRAWN.md"
+    }
+   },
+   "source": "definition",
+   "notice": "five functions and their `_propagate` and `_u` forms are withdrawn since 2026-12-25."
+  },
+  {
+   "function": "molar_concentration_water_vapour",
+   "summary": "Water vapour share of air molecules from humidity, temperature and pressure",
+   "other_names": [
+    "water molecule percentage",
+    "absolute moisture concentration",
+    "OUTDOORSOUND.MOLAR_CONCENTRATION_WATER_VAPOUR"
+   ],
+   "group": "air_absorption",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "relative_humidity",
+     "unit": "%",
+     "meaning": "air moisture relative to saturation; finite, from 0 to 100 inclusive."
+    },
+    {
+     "name": "temperature",
+     "unit": "K",
+     "meaning": "air temperature; finite and greater than 0."
+    },
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "air pressure; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "%",
+     "meaning": "Water vapour molar concentration, in percent."
+    }
+   ],
+   "forms": [
+    "molar_concentration_water_vapour_f32"
+   ],
+   "example": {
+    "arguments": {
+     "relative_humidity": 50.0,
+     "temperature": 293.15,
+     "pressure": 101325.0
+    },
+    "result": 1.1530374798796674
+   },
+   "source": "rickley1998"
+  },
+  {
+   "function": "path_length_difference",
+   "summary": "Extra distance travelled by a ground reflection compared with the direct sound",
+   "other_names": [
+    "reflected path excess length",
+    "two ray distance difference",
+    "OUTDOORSOUND.PATH_LENGTH_DIFFERENCE"
+   ],
+   "group": "ground_paths",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "source_height",
+     "unit": "m",
+     "meaning": "source height above ground; finite and at least 0."
+    },
+    {
+     "name": "receiver_height",
+     "unit": "m",
+     "meaning": "receiver height above ground; finite and at least 0."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "horizontal source-to-receiver distance; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "Reflected path length minus direct path length, in m; any single length unit can be used for all inputs and the result."
+    }
+   ],
+   "forms": [
+    "path_length_difference_f32"
+   ],
+   "example": {
+    "arguments": {
+     "source_height": 1.0,
+     "receiver_height": 1.5,
+     "distance": 50.0
+    },
+    "result": 0.05996104874883952
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "plane_wave_reflection_coefficient",
+   "summary": "Reflected sound amplitude and phase at a surface from impedance and incidence angle",
+   "other_names": [
+    "surface echo coefficient",
+    "ground wave reflection factor",
+    "OUTDOORSOUND.PLANE_WAVE_REFLECTION_COEFFICIENT"
+   ],
+   "group": "ground_reflection",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "impedance",
+     "unit": "1",
+     "meaning": "complex normalized surface impedance; finite real part at least 0 and any finite imaginary part."
+    },
+    {
+     "name": "cos_angle",
+     "unit": "1",
+     "meaning": "cosine of the incoming angle from the surface normal; finite, from 0 to 1 inclusive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Real part. Complex reflection coefficient, with no unit."
+    },
+    {
+     "name": "im",
+     "unit": "1",
+     "meaning": "Imaginary part. Complex reflection coefficient, with no unit."
+    }
+   ],
+   "forms": [
+    "plane_wave_reflection_coefficient_f32"
+   ],
+   "example": {
+    "arguments": {
+     "impedance": {
+      "re": 3.0,
+      "im": -1.0
+     },
+     "cos_angle": 1.0
+    },
+    "result": {
+     "re": 0.5294117647058824,
+     "im": -0.11764705882352941
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "point_source_level",
+   "summary": "Sound level at a distance from a small source, including its directionality",
+   "other_names": [
+    "small source loudness",
+    "pump noise at a house",
+    "spherical spreading",
+    "OUTDOORSOUND.POINT_SOURCE_LEVEL"
+   ],
+   "group": "spreading",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sound_power_level",
+     "unit": "dB re 1 pW",
+     "meaning": "source sound power level; any finite value."
+    },
+    {
+     "name": "directivity_factor",
+     "unit": "1",
+     "meaning": "power ratio in the receiver direction compared with an equal source in all directions; finite and greater than 0."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "distance from the source; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB re 20 micropascals",
+     "meaning": "Sound pressure level in dB re 20 micropascals."
+    }
+   ],
+   "forms": [
+    "point_source_level_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sound_power_level": 100.0,
+     "directivity_factor": 1.0,
+     "distance": 50.0
+    },
+    "result": 55.028501273058666
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ray_height",
+   "summary": "Height of a bent sound path at a horizontal distance from its launch point",
+   "other_names": [
+    "curved ray vertical position",
+    "sound trajectory altitude",
+    "OUTDOORSOUND.RAY_HEIGHT"
+   ],
+   "group": "bent_sound_paths",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sound_speed",
+     "unit": "m/s",
+     "meaning": "sound speed at the reference height; finite and greater than 0."
+    },
+    {
+     "name": "gradient",
+     "unit": "1/s",
+     "meaning": "change in sound speed per metre of height; any finite value."
+    },
+    {
+     "name": "launch_angle",
+     "unit": "rad",
+     "meaning": "initial ray angle above horizontal; finite and strictly between -pi/2 and pi/2."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "horizontal distance from the launch point; finite and at least 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "Ray height relative to the launch point in m; it can be negative."
+    }
+   ],
+   "forms": [
+    "ray_height_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sound_speed": 340.0,
+     "gradient": 0.1,
+     "launch_angle": 0.1,
+     "distance": 100.0
+    },
+    "result": 8.552123265552524
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ray_radius_of_curvature",
+   "summary": "Radius of a bent sound path in air whose sound speed changes steadily with height",
+   "other_names": [
+    "sound ray bending radius",
+    "linear profile curvature",
+    "OUTDOORSOUND.RAY_RADIUS_OF_CURVATURE"
+   ],
+   "group": "bent_sound_paths",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "sound_speed",
+     "unit": "m/s",
+     "meaning": "sound speed at the reference height; finite and greater than 0."
+    },
+    {
+     "name": "gradient",
+     "unit": "1/s",
+     "meaning": "change in sound speed per metre of height; any finite value."
+    },
+    {
+     "name": "launch_angle",
+     "unit": "rad",
+     "meaning": "initial ray angle above horizontal; finite and strictly between -pi/2 and pi/2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "Ray radius in m."
+    }
+   ],
+   "forms": [
+    "ray_radius_of_curvature_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sound_speed": 340.0,
+     "gradient": 0.1,
+     "launch_angle": 0.0
+    },
+    "result": 3400.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "receiver_level",
+   "summary": "Sound level at the listener after adding direction correction and subtracting all losses",
+   "other_names": [
+    "total received noise",
+    "sound propagation budget",
+    "combined loss budget",
+    "OUTDOORSOUND.RECEIVER_LEVEL"
+   ],
+   "group": "combined_sound_levels",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sound_power_level",
+     "unit": "dB re 1 pW",
+     "meaning": "source sound power level; any finite value."
+    },
+    {
+     "name": "directivity_correction",
+     "unit": "dB",
+     "meaning": "level change in the receiver direction; any finite value."
+    },
+    {
+     "name": "attenuations",
+     "unit": "dB",
+     "meaning": "list of level losses; each entry finite, including negative values; an empty list is valid."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB re 20 micropascals",
+     "meaning": "Receiver level in dB re 20 micropascals when the supplied loss terms include the reference conversion and spreading."
+    }
+   ],
+   "forms": [
+    "receiver_level_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sound_power_level": 100.0,
+     "directivity_correction": 0.0,
+     "attenuations": [
+      45.0,
+      2.0,
+      5.0
+     ]
+    },
+    "result": 48.0
+   },
+   "source": "schall03"
+  },
+  {
+   "function": "relaxation_frequency_nitrogen",
+   "summary": "Nitrogen sound energy exchange frequency (withdrawn; always raises an error)",
+   "other_names": [
+    "nitrogen molecular relaxation",
+    "nitrogen absorption frequency",
+    "OUTDOORSOUND.RELAXATION_FREQUENCY_NITROGEN"
+   ],
+   "group": "air_absorption",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "molar_concentration",
+     "unit": "%",
+     "meaning": "water molecule share; finite and at least 0."
+    },
+    {
+     "name": "temperature",
+     "unit": "K",
+     "meaning": "air temperature; finite and greater than 0."
+    },
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "air pressure; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "Hz",
+     "meaning": "Withdrawn: no numeric result; always raises NoValueError. Historical quantity: Nitrogen relaxation frequency, in Hz."
+    }
+   ],
+   "forms": [
+    "relaxation_frequency_nitrogen_f32"
+   ],
+   "example": {
+    "arguments": {
+     "molar_concentration": 1.0,
+     "temperature": 293.15,
+     "pressure": 101325.0
+    },
+    "result": {
+     "error": "NoValueError",
+     "reason": "withdrawn: no clear free source, see docs/WITHDRAWN.md"
+    }
+   },
+   "source": "definition",
+   "notice": "five functions and their `_propagate` and `_u` forms are withdrawn since 2026-12-25."
+  },
+  {
+   "function": "relaxation_frequency_oxygen",
+   "summary": "Oxygen sound energy exchange frequency (withdrawn; always raises an error)",
+   "other_names": [
+    "oxygen molecular relaxation",
+    "oxygen absorption frequency",
+    "OUTDOORSOUND.RELAXATION_FREQUENCY_OXYGEN"
+   ],
+   "group": "air_absorption",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "molar_concentration",
+     "unit": "%",
+     "meaning": "water molecule share; finite and at least 0."
+    },
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "air pressure; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "Hz",
+     "meaning": "Withdrawn: no numeric result; always raises NoValueError. Historical quantity: Oxygen relaxation frequency, in Hz."
+    }
+   ],
+   "forms": [
+    "relaxation_frequency_oxygen_f32"
+   ],
+   "example": {
+    "arguments": {
+     "molar_concentration": 1.0,
+     "pressure": 101325.0
+    },
+    "result": {
+     "error": "NoValueError",
+     "reason": "withdrawn: no clear free source, see docs/WITHDRAWN.md"
+    }
+   },
+   "source": "definition",
+   "notice": "five functions and their `_propagate` and `_u` forms are withdrawn since 2026-12-25."
+  },
+  {
+   "function": "saturation_pressure_ratio",
+   "summary": "Water saturation pressure ratio (withdrawn; always raises an error)",
+   "other_names": [
+    "saturated vapour pressure",
+    "water condensation pressure",
+    "OUTDOORSOUND.SATURATION_PRESSURE_RATIO"
+   ],
+   "group": "air_absorption",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "temperature",
+     "unit": "K",
+     "meaning": "air temperature; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Withdrawn: no numeric result; always raises NoValueError. Historical quantity: Saturation pressure divided by 101325 Pa, with no unit."
+    }
+   ],
+   "forms": [
+    "saturation_pressure_ratio_f32"
+   ],
+   "example": {
+    "arguments": {
+     "temperature": 293.15
+    },
+    "result": {
+     "error": "NoValueError",
+     "reason": "withdrawn: no clear free source, see docs/WITHDRAWN.md"
+    }
+   },
+   "source": "definition",
+   "notice": "five functions and their `_propagate` and `_u` forms are withdrawn since 2026-12-25."
+  },
+  {
+   "function": "shadow_zone_distance",
+   "summary": "Distance where upward bending leaves a region without direct sound rays",
+   "other_names": [
+    "acoustic shadow onset",
+    "unreachable sound region distance",
+    "OUTDOORSOUND.SHADOW_ZONE_DISTANCE"
+   ],
+   "group": "bent_sound_paths",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "source_height",
+     "unit": "m",
+     "meaning": "source height above ground; finite and at least 0."
+    },
+    {
+     "name": "receiver_height",
+     "unit": "m",
+     "meaning": "receiver height above ground; finite and at least 0."
+    },
+    {
+     "name": "sound_speed",
+     "unit": "m/s",
+     "meaning": "sound speed at the reference height; finite and greater than 0."
+    },
+    {
+     "name": "gradient",
+     "unit": "1/s",
+     "meaning": "change in sound speed per metre of height; any finite value."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m",
+     "meaning": "Start distance of the shadow zone in m."
+    }
+   ],
+   "forms": [
+    "shadow_zone_distance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "source_height": 1.0,
+     "receiver_height": 1.5,
+     "sound_speed": 340.0,
+     "gradient": -0.1
+    },
+    "result": 183.43995850819476
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "specular_cos_angle",
+   "summary": "Cosine of the ground reflection angle measured from the surface normal",
+   "other_names": [
+    "ground incidence angle cosine",
+    "mirror reflection geometry",
+    "OUTDOORSOUND.SPECULAR_COS_ANGLE"
+   ],
+   "group": "ground_paths",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "source_height",
+     "unit": "m",
+     "meaning": "source height above ground; finite and at least 0."
+    },
+    {
+     "name": "receiver_height",
+     "unit": "m",
+     "meaning": "receiver height above ground; finite and at least 0."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "horizontal source-to-receiver distance; finite and greater than 0."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Cosine of the reflected path angle from the ground normal, with no unit; all input lengths may share another single unit."
+    }
+   ],
+   "forms": [
+    "specular_cos_angle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "source_height": 1.0,
+     "receiver_height": 1.5,
+     "distance": 50.0
+    },
+    "result": 0.04993761694389223
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "two_ray_excess_attenuation",
+   "summary": "Sound level change caused by interference between direct and ground reflected sound",
+   "other_names": [
+    "ground interference loss",
+    "two path cancellation",
+    "reflected sound reinforcement",
+    "OUTDOORSOUND.TWO_RAY_EXCESS_ATTENUATION"
+   ],
+   "group": "ground_paths",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "source_height",
+     "unit": "m",
+     "meaning": "source height above ground; finite and at least 0."
+    },
+    {
+     "name": "receiver_height",
+     "unit": "m",
+     "meaning": "receiver height above ground; finite and at least 0."
+    },
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "horizontal source-to-receiver distance; finite and greater than 0."
+    },
+    {
+     "name": "wavenumber",
+     "unit": "rad/m",
+     "meaning": "phase change per metre of travel; finite and greater than 0."
+    },
+    {
+     "name": "reflection",
+     "unit": "1",
+     "meaning": "complex reflected-wave coefficient; each part can be any finite value."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "dB",
+     "meaning": "Attenuation relative to the direct path alone, in dB; negative values mean an increase. All lengths may share another unit if the wavenumber uses that unit."
+    }
+   ],
+   "forms": [
+    "two_ray_excess_attenuation_f32"
+   ],
+   "example": {
+    "arguments": {
+     "source_height": 1.0,
+     "receiver_height": 1.5,
+     "distance": 50.0,
+     "wavenumber": 18.0,
+     "reflection": {
+      "re": 0.5,
+      "im": 0.0
+     }
+    },
+    "result": -2.357260672544518
+   },
+   "source": "derivation"
+  }
+ ]
+}

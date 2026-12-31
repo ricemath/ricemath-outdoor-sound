@@ -163,6 +163,8 @@ text at run time from `python3 -I tools/parts.py --show NAME` (std::process::Com
 or `read_to_string` on a joined file. A test that reads files outside of the package and cannot pass in the package gets a line `"!/tests/NAME.rs"`
 in `include` of Cargo.toml.
 
+The licence of this library is MIT, by decision (owner, 2026-12-06).
+
 ## Number forms
 
 Each public function with real numbers has the forms `name` (`f64`), `name_f32`, `name_u` (measured numbers) and `name_ratio`
