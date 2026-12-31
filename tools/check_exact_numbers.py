@@ -72,7 +72,9 @@ def mark_line(comment: str, active: set[str]) -> tuple[bool, str | None]:
 
 def is_decimal(literal: str) -> bool:
     """Distinguish Rust decimal float tokens from integer and based literals."""
-    if literal.startswith(("0x", "0o", "0b")):
+    if literal.startswith(("0x", "0o", "0b")) or re.search(
+        r"[iu](?:8|16|32|64|128|size)$", literal
+    ):
         return False
     return "." in literal or "e" in literal.lower() or literal.endswith(("f32", "f64"))
 
@@ -117,16 +119,34 @@ def self_test() -> None:
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7 + 0xFF + 0b1 + 0o7 + 1_000",
+        "1usize + 2isize + 3_u64 + 4i128 + 0xff_u8",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
         '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "'x'; '\\n'; '\\u{31}'; '\\x31'; b'x'; r\"0.1\"; br##\"0.2\"##",
+        "r###\"0.1 \"# 0.2\"###; c\"0.3\"; cr#\"0.3\"#",
+        "1..=2; 2.; 2.f64_method(); item_0_1; 0xdead_beefusize",
+        "// exact-ok-begin: generator sqrt(2)\n1.4142135623730951\n// exact-ok-end",
+        "// cited-begin: source\n0.1; // an ordinary comment\n// cited-end",
+        "\"#[cfg(test)]\"; /* #[cfg(test)] */ 0.5",
+
     )
     failures = (
         "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
         "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
         "// cited-begin:", "// cited-end\n0.1", "0.1; // note: cited: x",
+        "// exact-ok-begin:", "// exact-ok-begin: \t", "// cited: \t",
+        "// exact-ok-begin: generator\n0.3\n// exact-ok-end\n0.3",
+        "\"// cited: source\"; 0.1", "/* // cited: source */ 0.1",
+        "r#\"#[cfg(test)]\"#; 0.1", "// #[cfg(test)]\n0.1",
+        "/* outer /* nested */ end */\n0.1",
+        "'x'; 0.1; fn f<'a>(x: &'a f64) {}",
+        "1usize; 0.1; 2isize", "value.0 + 0.1", "1..2; 0.1",
+        "// cited-begin: source\n0.1\n// cited-end\n0.2",
+        "0.1; // exact-ok-begin:",
+
     )
     for source in passes:
         assert not check_text("case.rs", source), source
