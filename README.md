@@ -1805,6 +1805,8 @@ Each function that can fail returns `Result<T, Error>`. `Error` has two cases:
 ## Number types
 
 - Every sound function is generic over the trait `Float`. Use `f32` or `f64`. The `Float` trait is public. Its methods are in the Functions section.
+- For a function named `fresnel_number`, the plain form accepts `f64`, `fresnel_number_f32` accepts `f32` and rounds the result once, `fresnel_number_u` accepts measured numbers, and `fresnel_number_ratio` accepts integers and exact ratios. For example, `fresnel_number(0.5_f64, 0.25)` gives `Ok(4.0)`, `fresnel_number_f32(0.5_f32, 0.25)` gives `Ok(4.0)`, `fresnel_number_u` gives a measured result, and `fresnel_number_ratio((1, 2), (1, 4))` gives the exact ratio `Fraction { numerator: 4, denominator: 1 }`.
+- A ratio result is exact when the formula uses only addition, subtraction, multiplication, division and whole-number powers. Other ratio forms round each input ratio once to `f64` and return the plain form's result. A 64-bit integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
 - `Complex<T>` has two public fields, `re` and `im`. Make one with `Complex::new(re, im)`.
 - The wave convention advances phase with time and decreases phase along a travelling wave. A passive ground impedance has a negative imaginary part.
 - The spreading functions assume an air impedance of 400 pascal seconds per metre.
