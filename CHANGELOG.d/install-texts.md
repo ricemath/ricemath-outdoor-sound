@@ -1,0 +1,1 @@
+- Install texts: each user page gives the install command before the build steps; the page check fails on a sentence that says a package is absent from a registry.

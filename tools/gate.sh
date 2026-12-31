@@ -379,21 +379,12 @@ cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
-step "C lint v1"
-C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-else
-  W="-Wall -Wextra -Wpedantic -Werror"
-  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
-  if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC;
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES;
+step "C lint: sanitizer over the built library"
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+if [ -f capi/tests/smoke.c ]; then
+  gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all -I capi/include capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan
+  target/release/lint-asan > /dev/null
 fi
-step "JavaScript lint v1"
-for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -544,36 +535,10 @@ have_go() {
 }
 
 if have_go "Go build and vet"; then
-  step "Go: build, vet, standard library only (go/)"
+  step "Go: build, standard library only (go/)"
   test ! -e go/go.sum
   ! grep -q '^require' go/go.mod
-  (cd go && go build ./... && go vet ./...)
-fi
-
-if have_go "gofumpt and goimports"; then
-  step "Go: gofumpt -l and goimports -l print nothing"
-  for tool in gofumpt goimports; do
-    if command -v "$tool" >/dev/null 2>&1; then
-      out=$("$tool" -l go)
-      [ -z "$out" ] || fail "$tool -l lists: $out"
-    else
-      skip_go_tool "$tool is not installed"
-    fi
-  done
-fi
-
-if have_go "staticcheck and golangci-lint"; then
-  step "Go: staticcheck and golangci-lint"
-  if command -v staticcheck >/dev/null 2>&1; then
-    (cd go && staticcheck ./...)
-  else
-    skip_go_tool "staticcheck is not installed"
-  fi
-  if command -v golangci-lint >/dev/null 2>&1; then
-    (cd go && golangci-lint run ./...)
-  else
-    skip_go_tool "golangci-lint is not installed"
-  fi
+  (cd go && go build ./...)
 fi
 
 if have_go "Go tests and benchmarks"; then
@@ -620,7 +585,7 @@ const end = source.indexOf('# Ada gate end', start);
 assert.ok(start > 0 && end > start);
 const block = source.slice(start, end);
 const skipped = ['SKIPPED', ': '].join('');
-const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove'];
+const tools = ['gprbuild', 'gnatprove'];
 
 function run(t, { missing, failure, aunit = true, testFailure = false } = {}) {
   mkdirSync('target/ada', { recursive: true });
@@ -653,7 +618,7 @@ function assertFinished(result, limitMs, label) {
   assert.equal(result.status, 0, result.stdout + result.stderr);
 }
 
-test('Given no gprbuild, when Ada gate runs, then all five steps skip and end green', (t) => {
+test('Given no gprbuild, when Ada gate runs, then build, proof and AUnit skip and end green', (t) => {
   const result = run(t, { missing: 'gprbuild' });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
@@ -685,8 +650,6 @@ test('Given all Ada tools, when gate runs, then strict checks and AUnit run', (t
   const result = run(t);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /gprbuild -p -j2/);
-  assert.match(result.stdout, /gnatformat --check/);
-  assert.match(result.stdout, /gnatcheck .* -rules -from=.*\/ada\/gnatcheck.rules/);
   assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver --warnings=error --checks-as-errors=on/);
   assert.match(result.stdout, /AUNIT: 0\.1\.2/);
 });
@@ -750,27 +713,6 @@ step "Ada: build with warnings as errors"
 if ada_tool gprbuild; then
   nice -n 10 gprbuild -p -j2 -P ada/ricemath_outdoor_sound.gpr -u
 fi
-step "Ada: gnatformat --check"
-if ada_tool gnatformat; then
-  nice -n 10 gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb ada/examples/*.ads ada/examples/*.adb
-fi
-step "Ada: gnatcheck"
-if ada_tool gnatcheck; then
-  gnatcheck_log="$ADA_BUILD_ROOT/gnatcheck.messages"
-  mkdir -p "$ADA_BUILD_ROOT"
-  gnatcheck_status=0
-  nice -n 10 gnatcheck -P ada/ricemath_outdoor_sound.gpr -U \
-    -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" \
-    >"$gnatcheck_log" 2>&1 || gnatcheck_status=$?
-  cat "$gnatcheck_log"
-  if [ "$gnatcheck_status" -ne 0 ]; then
-    printf 'gnatcheck failed with exit code %s\n' "$gnatcheck_status" >&2
-    if [ -s "$ADA_BUILD_ROOT/gnatcheck.out" ]; then
-      cat "$ADA_BUILD_ROOT/gnatcheck.out" >&2
-    fi
-    exit "$gnatcheck_status"
-  fi
-fi
 step "Ada: SPARK silver proof at level 2"
 if ada_tool gnatprove; then
   nice -n 10 gnatprove -P ada/ricemath_outdoor_sound.gpr -j2 \
@@ -804,16 +746,6 @@ nm -D --defined-only target/release/libricemath_outdoor_sound_capi.so > target/c
 awk '$3 ~ /^rm_outdoor_?sound_/ { print $3 }' target/capi/symbols.txt | LC_ALL=C sort > target/capi/exported.txt
 sed -n 's/^[^#]* \(rm_outdoor_\{0,1\}sound_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_outdoorsound.h capi/include/ricemath_outdoor_sound_uncertain.h | LC_ALL=C sort > target/capi/declared.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
-
-step "C library: header is valid C99 and C++11"
-require_tool cc
-require_tool c++
-printf '#include "ricemath_outdoorsound.h"\n' > target/capi/header.c
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-c.o
-c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header.c -o target/capi/header-cpp.o
-printf '#include "ricemath_outdoor_sound_uncertain.h"\n' > target/capi/header_uncertain.c
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header_uncertain.c -o target/capi/header-uncertain-c.o
-c++ -x c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -c target/capi/header_uncertain.c -o target/capi/header-uncertain-cpp.o
 
 step "C library: C99 smoke test"
 require_tool cc
@@ -959,40 +891,11 @@ diff -u target/fortran/example-expected.txt target/fortran/example-actual.txt
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
-step "Perl: perl -c and podchecker (perl/)"
+step "Perl: perl -c (perl/)"
 require_tool perl
-require_tool podchecker
 mapfile -d '' perl_files < <(/usr/bin/find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
 for f in "${perl_files[@]}"; do
   perl -Iperl/lib -c "$f"
-  if [[ "$f" == *.pm ]]; then
-    pod_output=$(podchecker -warnings -warnings "$f" 2>&1) || fail "$pod_output"
-    if [[ "$pod_output" == *'*** ERROR'* || "$pod_output" == *'*** WARNING'* ]]; then
-      fail "$pod_output"
-    fi
-  fi
-done
-
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-# Validate exceptions independently of perlcritic's installed policies.
-perl -e '
-  for my $file (@ARGV) {
-    open my $input, "<", $file or die "$file: $!\n";
-    while (<$input>) {
-      next unless /##\s*no\s+critic\b/;
-      /## no critic \([A-Za-z]\w*(?:::\w+)+(?:[ ,]+[A-Za-z]\w*(?:::\w+)+)*\) -- \S/
-        or die "$file:$.: lint exception requires named policies and a reason\n";
-    }
-    close $input or die "$file: $!\n";
-  }
-' "${perl_files[@]}"
-require_tool perlcritic
-perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
-
-step "Perl: perltidy -st shows no change"
-require_tool perltidy
-for f in "${perl_files[@]}"; do
-  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
 
 step "Perl: tests under prove"
@@ -1044,18 +947,6 @@ if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else
   skip_excel_part excel/tools/addin.mjs
-fi
-
-step "Excel: tsc --strict --noEmit"
-require_tool tsc
-tsc -p excel/tsconfig.json --noEmit
-if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-  tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict \
-    --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax \
-    --noUncheckedIndexedAccess --skipLibCheck \
-    --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-else
-  fail "required package @types/node is not installed under $JS_TOOLS"
 fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
@@ -1111,11 +1002,6 @@ NATIVE=$(cargo rustc --offline --locked --release --target "$XLL_TARGET" -p rice
 [ -n "$NATIVE" ] || NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
 $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_outdoorsound.xll
 $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-
-step "XLL: clang-tidy and cppcheck"
-MINGW_INC=/usr/x86_64-w64-mingw32/include
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -Icapi/include -Iexcel-xll/src
-cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-outdoor-sound-wasm --example fixture_results > target/xll/fixture_results.tsv

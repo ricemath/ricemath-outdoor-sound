@@ -9,7 +9,18 @@ Use Java 22 or later. No JNI or extra Java package is needed.
 
 ## Install and run
 
-The package is not on Maven Central yet. Until then, build it from the source. Use a copy of the repository. The Java source is in the
+Add the Maven dependency for version 0.1.2:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-outdoor-sound</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+For Gradle: `implementation("com.ricemath:ricemath-outdoor-sound:0.1.2")`.
+If the registry does not have this version, build it from the source. Use a copy of the repository. The Java source is in the
 [Java directory](https://github.com/ricemath/ricemath-outdoor-sound/tree/main/java).
 For Linux:
 

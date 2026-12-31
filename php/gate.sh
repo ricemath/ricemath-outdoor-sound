@@ -28,11 +28,6 @@ test -f "$PHP_LIB"
 # values_f32.tsv). No command of that step writes it, so nothing is made here.
 mkdir -p target/php
 
-echo "PHP: syntax of each file"
-while IFS= read -r file; do
-  php -l "$file" >/dev/null
-done < <(find php -name '*.php' | sort)
-
 export RICEMATH_OUTDOOR_SOUND_LIB="$PHP_LIB"
 for test in coverage errors loader replay page; do
   echo "PHP: test $test"

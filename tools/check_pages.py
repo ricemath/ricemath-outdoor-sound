@@ -125,6 +125,11 @@ def check_functions(path: str, text: str, reference: dict[str, str]) -> list[str
     return errors
 
 
+# A user page must not say that a package is absent from a registry: the text would be untrue
+# once the package is published, and a registry keeps its page for ever. Use the install command.
+ABSENT_REGISTRY = re.compile(
+    r"\bnot (?:yet )?(?:on|in) (?:the )?(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE)
 REPO_PREFIX = "https://github.com/ricemath/ricemath-outdoor-sound/blob/main/"
 TEMPLATE_MARK = re.compile(r"@@[A-Z][A-Z0-9_]*@@")
 LINK = re.compile(r"\[[^\]\n]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"\n]*\")?\s*\)")
@@ -230,7 +235,24 @@ def check(root: Path) -> list[str]:
         if path.is_file():
             errors.extend(check_page(path.relative_to(root).as_posix(),
                                      path.read_text(encoding="utf-8"), reference))
-    return errors + link_errors(root)
+    return errors + absent_errors(root, paths) + link_errors(root)
+
+
+def absent_text(page: str, text: str) -> list[str]:
+    """Name each line of a page that says a package is absent from a registry."""
+    return [f"{page}:{text.count(chr(10), 0, match.start()) + 1}: "
+            f"says the package is absent from a registry: {match[0]}"
+            for match in ABSENT_REGISTRY.finditer(text)]
+
+
+def absent_errors(root: Path, paths: set[Path]) -> list[str]:
+    """Check the absent-from-registry sentence on every page of the check."""
+    errors = []
+    for path in sorted(paths):
+        if path.is_file():
+            errors.extend(absent_text(path.relative_to(root).as_posix(),
+                                      path.read_text(encoding="utf-8")))
+    return errors
 
 
 def self_test() -> None:
@@ -280,6 +302,11 @@ def self_test() -> None:
                        + "no-such.md).\n", ROOT)
     assert len(gone) == 2, gone
     assert all("link to missing file" in error for error in gone), gone
+    absent = absent_text("docs/nuget.md", "# Title\nThe package is not on NuGet yet\n")
+    assert len(absent) == 1, absent
+    assert absent[0].startswith("docs/nuget.md:2: "), absent
+    assert not absent_text("docs/nuget.md", "Install: dotnet add package RiceMath.OutdoorSound\n")
+    assert absent_text("docs/npm.md", "It is NOT YET ON npm.\n")
     assert {"attenuation_coefficient", "new", "ln_1p"} <= public_names(ROOT)
     assert not check(ROOT)
     print("page check: self-test passed")

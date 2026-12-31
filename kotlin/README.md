@@ -10,7 +10,8 @@ The package is for the desktop and server JVM with Java 22 or later. It does not
 
 ## Install and run
 
-The package is not on Maven Central. Build it from the source folder. Use a copy of the repository.
+Add the Gradle dependency for version 0.1.2: `implementation("com.ricemath:ricemath-outdoor-sound:0.1.2")`.
+If the registry does not have this version, build it from the source folder. Use a copy of the repository.
 You need Rust, a JDK 22 or later (`javac`, `java`) and `kotlinc` with its `kotlin-stdlib.jar`.
 For Linux:
 
