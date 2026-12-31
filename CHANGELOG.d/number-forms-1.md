@@ -1,0 +1,1 @@
+- Add exact-ratio and integer inputs to the active scalar and slice functions of absorption, barriers, budgets, ground, reflection, refraction and spreading, with an exact fraction for the Fresnel number. Record existing native f32 forms and reasons for unsupported or withdrawn forms.

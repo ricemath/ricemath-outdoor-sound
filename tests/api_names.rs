@@ -46,10 +46,28 @@ fn plain_functions() -> BTreeSet<String> {
     let entries = register
         .lines()
         .filter_map(|line| line.strip_prefix("[\"")?.strip_suffix("\"]"));
+    // Generated forms use the plain function's fixtures and validation report.
+    let generated: BTreeSet<String> =
+        fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| fs::read_to_string(entry.ok()?.path()).ok())
+            .flat_map(|source| {
+                source
+                    .lines()
+                    .filter_map(|line| {
+                        line.strip_prefix("pub fn ")?
+                            .split(['<', '('])
+                            .next()
+                            .map(str::to_owned)
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .collect();
     let all: BTreeSet<&str> = exports
         .chain(entries)
         .map(|name| name.rsplit("::").next().unwrap_or(name))
-        .filter(|name| words(name).count() == 1)
+        .filter(|name| words(name).count() == 1 && !generated.contains(*name))
         .collect();
     let second = |name: &str| {
         FORMS.iter().any(|form| {

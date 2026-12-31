@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+path_length_difference	yes	native	yes	rounded	yes		0.0_f64, 1.0, 10.0	
+specular_cos_angle	yes	native	yes	rounded	yes		1.0_f64, 2.0, 4.0	
+two_ray_excess_attenuation	yes	native	yes	rounded	yes		2.0_f64, 1.0, 50.0, 3.0, Complex::new(0.0, 0.0)	

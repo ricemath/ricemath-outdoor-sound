@@ -592,3 +592,8 @@ pub fn finite_line_source_level_u<T: Float + Copy>(
     )
     .map(|p| p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/spreading.rs"]
+mod forms;
+pub use forms::*;

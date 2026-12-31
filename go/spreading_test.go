@@ -1,6 +1,7 @@
 package outdoorsound
 
 import (
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -97,10 +98,25 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	src, err := os.ReadFile(filepath.Join("testdata", "lib.rs"))
 	ensure(t, err == nil, "read lib.rs: %v", err)
+	// Generated forms follow the plain function; other language tasks supply their bindings.
+	generated := map[string]bool{}
+	dir := filepath.Join("..", "src", "generated")
+	entries, err := os.ReadDir(dir)
+	ensure(t, err == nil || os.IsNotExist(err), "read generated forms: %v", err)
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".rs") {
+			continue
+		}
+		body, readErr := fs.ReadFile(os.DirFS(dir), entry.Name())
+		ensure(t, readErr == nil, "read generated form: %v", readErr)
+		for _, match := range regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`).FindAllStringSubmatch(string(body), -1) {
+			generated[match[1]] = true
+		}
+	}
 	names := map[string]bool{}
 	for _, m := range regexp.MustCompile(`(?s)pub use [a-z_]+::(\{[^}]*\}|[A-Za-z_]+);`).FindAllStringSubmatch(string(src), -1) {
 		for _, n := range strings.Split(strings.Trim(m[1], "{}"), ",") {
-			if n = strings.TrimSpace(n); n != "" && n != "Error" && n != "Float" && n != "Complex" {
+			if n = strings.TrimSpace(n); n != "" && n != "Error" && n != "Float" && n != "Complex" && !generated[n] {
 				names[n] = true
 			}
 		}

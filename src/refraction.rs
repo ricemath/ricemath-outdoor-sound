@@ -663,3 +663,8 @@ pub fn shadow_zone_distance_u<T: Float + Copy>(
     )
     .map(|p| p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/refraction.rs"]
+mod forms;
+pub use forms::*;
