@@ -1,0 +1,31 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+absorption	saturation_pressure_ratio	yes	native	yes	-	-			ratio: withdrawn by owner decision; integer: withdrawn by owner decision
+absorption	molar_concentration_water_vapour	yes	native	yes	rounded	yes		50.0_f64, 293.15, 101_325.0	
+absorption	relaxation_frequency_oxygen	yes	native	yes	-	-			ratio: withdrawn by owner decision; integer: withdrawn by owner decision
+absorption	relaxation_frequency_nitrogen	yes	native	yes	-	-			ratio: withdrawn by owner decision; integer: withdrawn by owner decision
+absorption	attenuation_coefficient	yes	native	yes	-	-			ratio: withdrawn by owner decision; integer: withdrawn by owner decision
+barrier	barrier_path_difference	yes	native	yes	-	-		[0.0_f64, 0.0], [5.0, 2.0], [10.0, 0.0]	ratio: point arrays are not supported by the generator; integer: point arrays are not supported by the generator
+barrier	fresnel_number	yes	native	yes	exact	yes	2 * path_difference / wavelength	0.5_f64, 0.25	
+barrier	barrier_attenuation	yes	native	yes	rounded	yes		0.0_f64, 1.0, 1.0, 1.0, 1.0	
+barrier	kurze_anderson_attenuation	yes	native	yes	rounded	yes		0.0_f64	
+batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch	path_length_difference_batch	yes	native	-	rounded	yes		&[0.0, 2.0], &[1.0, 1.5], &[10.0, 100.0], &mut out	no real parameter
+batch	specular_cos_angle_batch	yes	native	-	rounded	yes		&[1.0], &[2.0], &[4.0], &mut out	no real parameter
+batch	fresnel_number_batch	yes	native	-	rounded	yes		&[1.0], &[2.0], &mut out	no real parameter
+budget	receiver_level	yes	native	-	rounded	yes		100.0_f64, 3.0, &[20.0, 5.0]	uncertain: to do
+budget	meteorological_correction	yes	native	yes	-	-			ratio: withdrawn by owner decision; integer: withdrawn by owner decision
+budget	a_weighted_level	yes	native	-	rounded	yes		&[60.0_f64], &[-3.0]	uncertain: to do
+budget	ground_attenuation_alternative	yes	native	yes	rounded	yes		0.0_f64, 100.0	
+ground	path_length_difference	yes	native	yes	rounded	yes		0.0_f64, 1.0, 10.0	
+ground	specular_cos_angle	yes	native	yes	rounded	yes		1.0_f64, 2.0, 4.0	
+ground	two_ray_excess_attenuation	yes	native	yes	rounded	yes		2.0_f64, 1.0, 50.0, 3.0, Complex::new(0.0, 0.0)	
+reflection	delany_bazley_impedance	yes	native	yes	rounded	yes		1000.0_f64, 1_000_000.0	
+reflection	plane_wave_reflection_coefficient	yes	native	yes	rounded	yes		Complex::new(1.0_f64, 0.0), 1.0	
+refraction	ray_radius_of_curvature	yes	native	yes	rounded	yes		340.0_f64, 0.1, 0.0	
+refraction	ray_height	yes	native	yes	rounded	yes		340.0_f64, 0.0, 0.0, 100.0	
+refraction	shadow_zone_distance	yes	native	yes	rounded	yes		0.0_f64, 0.0, 340.0, -0.1	
+spreading	point_source_level	yes	native	yes	rounded	yes		90.0_f64, 1.0, 1.0	
+spreading	divergence_between	yes	native	yes	rounded	yes		1.0_f64, 10.0	
+spreading	line_source_level	yes	native	yes	rounded	yes		90.0_f64, 0.25	
+spreading	finite_line_source_level	yes	native	yes	rounded	yes		90.0_f64, 1.0, -1.0, 1.0	
