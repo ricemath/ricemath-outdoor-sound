@@ -19,7 +19,7 @@ function setup(t) {
   for (const name of ['tools', 'wasm', 'capi', 'bin', 'home']) mkdirSync(join(root, name));
   copyFileSync(source, join(root, 'tools/lint.sh'));
   // Only shell utilities and git are real: no installed language tool can affect a scenario.
-  for (const name of ['dirname', 'mktemp', 'rm', 'git', 'cut', 'sort', 'grep', 'cat', 'touch', 'find', 'sed', 'tr']) {
+  for (const name of ['dirname', 'mktemp', 'rm', 'git', 'cut', 'sort', 'grep', 'cat', 'touch', 'find', 'sed', 'tr', 'nice', 'mkdir']) {
     symlinkSync(`/usr/bin/${name}`, join(root, 'bin', name));
   }
   const env = { PATH: join(root, 'bin'), HOME: join(root, 'home'), LC_ALL: 'C' };
@@ -60,7 +60,8 @@ test('Given an untracked language file, when lint runs, then only that language 
 
 test('Given a finding, when lint runs, then exit 1 names the language', (t) => {
   const s = setup(t); if (!s) return;
-  s.linter(7);
+  s.linter(0);
+  writeFileSync(join(s.root, 'bin/node'), '#!/bin/sh\ncase "$2" in *new.js) echo fake-node; exit 7;; esac\n');
   writeFileSync(join(s.root, 'wasm/new.js'), '// new\n');
   const out = s.run();
   assert.equal(out.status, 1, out.stdout + out.stderr);
@@ -99,3 +100,25 @@ test('Given --all or --list, when lint runs, then every present language is sele
   assert.match(out.stdout, /lint: capi has findings/);
   assert.match(out.stdout, /lint: wasm is done/);
 });
+
+// These checks moved from the Ada gate; keep their strict flags and failure coverage.
+for (const tool of ['gnatformat', 'gnatcheck']) {
+  test(`Given failing or missing ${tool}, when Ada lint runs, then it fails`, (t) => {
+    const s = setup(t); if (!s) return;
+    mkdirSync(join(s.root, 'ada'));
+    for (const name of ['gnatformat', 'gnatcheck']) {
+      const path = join(s.root, 'bin', name);
+      writeFileSync(path, `#!/bin/sh\necho CALLED: ${name} "$*"\nexit ${name === tool ? 7 : 0}\n`);
+      chmodSync(path, 0o755);
+    }
+    const out = s.run('ada');
+    assert.equal(out.status, 1, out.stdout + out.stderr);
+    assert.match(out.stdout, /lint: ada has findings/);
+    assert.match(out.stdout, /gnatformat --check --no-project/);
+    if (tool === 'gnatcheck') assert.match(out.stdout, /gnatcheck .* -rules -from=.*ada\/gnatcheck.rules/);
+    rmSync(join(s.root, 'bin', tool));
+    const missing = s.run('ada');
+    assert.equal(missing.status, 1, missing.stdout + missing.stderr);
+    assert.match(missing.stdout, /lint: ada has findings/);
+  });
+}

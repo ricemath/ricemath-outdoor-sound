@@ -535,7 +535,7 @@ have_go() {
 }
 
 if have_go "Go build and vet"; then
-  step "Go: build, vet, standard library only (go/)"
+  step "Go: build, standard library only (go/)"
   test ! -e go/go.sum
   ! grep -q '^require' go/go.mod
   (cd go && go build ./...)
@@ -901,15 +901,14 @@ diff -u target/fortran/example-expected.txt target/fortran/example-actual.txt
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
-step "Perl: perl -c and podchecker (perl/)"
+step "Perl: perl -c (perl/)"
 require_tool perl
 mapfile -d '' perl_files < <(/usr/bin/find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
 for f in "${perl_files[@]}"; do
   perl -Iperl/lib -c "$f"
-
 done
 
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+step "Perl: lint exception reasons"
 # Validate exceptions independently of perlcritic's installed policies.
 perl -e '
   for my $file (@ARGV) {
