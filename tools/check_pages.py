@@ -56,7 +56,13 @@ def public_names(root: Path) -> set[str]:
             body = body.split("macro_rules!", 1)[0]
             names.update(re.findall(r"^    fn (\w+)", body, re.MULTILINE))
         names.update(re.findall(r"^    pub (?:const )?fn (\w+)", body, re.MULTILINE))
-    return names
+    # Generated forms follow their plain function's documentation and language bindings.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
+    return names - generated
 
 
 def normalize(name: str, *, go: bool = False) -> str:
