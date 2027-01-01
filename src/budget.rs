@@ -440,6 +440,90 @@ pub fn receiver_level_u<T: Float + Copy>(
     })
 }
 
+/// Combines measured band levels and A corrections with independent uncertainties. Use it when each band level or correction has a standard deviation.
+///
+/// The caller provides `work` with at least twice as many elements as `band_levels`.
+/// It is overwritten with nominal inputs so that [`a_weighted_level`] supplies the value
+/// bit for bit, without allocation or a limit on the number of bands.
+/// For corrected energies `E_j`, both input slopes are `E_j / sum(E)`.
+///
+/// Precision: slopes and standard deviations are calculated in `f64`, with one final
+/// rounding for `f32`. The first-order rule assumes independent inputs.
+///
+/// # How it fits
+/// [`a_weighted_level`] is the plain call. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError::Plain`] for invalid nominal inputs or a non-finite plain result.
+/// [`UncertainError::Unavailable`] for short work space or a non-finite standard deviation.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{budget::a_weighted_level_u, uncertain::Measured};
+/// let bands = [Measured::new(60.0_f64, 3.0).unwrap()];
+/// let corrections = [Measured::new(-3.0, 4.0).unwrap()];
+/// let r = a_weighted_level_u(&bands, &corrections, &mut [0.0; 2]).unwrap();
+/// assert_eq!(r.value.to_bits(), 57.0_f64.to_bits());
+/// assert!((r.std_dev - 5.0).abs() < 1e-12);
+/// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `a_weighted_level`.
+/// <!-- bibliography:end -->
+pub fn a_weighted_level_u<T: Float + Copy>(
+    band_levels: &[Measured<T>],
+    a_corrections: &[Measured<T>],
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
+    if band_levels.is_empty() {
+        return Err(invalid("band_levels", "must not be empty").into());
+    }
+    for band in band_levels {
+        check_finite("band_levels", band.value())?;
+    }
+    if a_corrections.len() != band_levels.len() {
+        return Err(invalid("a_corrections", "must match the number of band levels").into());
+    }
+    for correction in a_corrections {
+        check_finite("a_corrections", correction.value())?;
+    }
+    let no_work = || UncertainError::Unavailable(Unavailable {
+        reason: "work must hold two values per band",
+    });
+    let count = band_levels.len();
+    let used = count.checked_mul(2).ok_or_else(no_work)?;
+    let work = work.get_mut(..used).ok_or_else(no_work)?;
+    let (levels, corrections) = work.split_at_mut(count);
+    for (slot, band) in levels.iter_mut().zip(band_levels) {
+        *slot = band.value();
+    }
+    for (slot, correction) in corrections.iter_mut().zip(a_corrections) {
+        *slot = correction.value();
+    }
+    let value = a_weighted_level(levels, corrections)?;
+    // Subtract the maximum in the input type before widening, as in the plain sum.
+    let maximum = levels.iter().zip(corrections.iter())
+        .fold(T::NEG_INFINITY, |m, (&l, &a)| m.max(l + a));
+    let energy = |l: &Measured<T>, a: &Measured<T>| {
+        libm::pow(10.0, (l.value().to_f64() + a.value().to_f64() - maximum.to_f64()) / 10.0)
+    };
+    let total = band_levels.iter().zip(a_corrections)
+        .fold(0.0, |sum, (l, a)| sum + energy(l, a));
+    let mut sd = 0.0;
+    for (band, correction) in band_levels.iter().zip(a_corrections) {
+        let weight = energy(band, correction) / total;
+        sd = libm::hypot(sd, weight * band.std_dev().to_f64());
+        sd = libm::hypot(sd, weight * correction.std_dev().to_f64());
+    }
+    let std_dev = T::from_f64(sd);
+    if !std_dev.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the std_dev is not finite",
+        }));
+    }
+    Ok(Uncertain { value, std_dev, warning: None })
+}
+
 #[rustfmt::skip]
 #[path = "generated/budget.rs"]
 mod forms;
