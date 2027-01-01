@@ -246,17 +246,17 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
         "        assert(want == 0 && got == 0);",
         "        if (got == 0) {",
     ]
+    cast = "(double)" if form == "f32" else ""
+    tolerance = "1e-5" if form == "f32" else "1e-12"
     if exact:
         lines.append("            close_value((double)out.num / (double)out.den, plain, 1e-12);")
     elif complex_out:
         lines += [
-            f"            close_value({'(double)' if form == 'f32' else ''}out.{part}, plain.{part}, 1e-5);"
+            f"            close_value({cast}out.{part}, plain.{part}, 1e-5);"
             for part in ("re", "im")
         ]
     else:
-        lines.append(
-            f"            close_value({'(double)' if form == 'f32' else ''}out, plain, {'1e-5' if form == 'f32' else '1e-12'});"
-        )
+        lines.append(f"            close_value({cast}out, plain, {tolerance});")
     return "\n".join([*lines, "        }", "}"])
 
 
