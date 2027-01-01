@@ -41,16 +41,17 @@ def _is_float32(value: object) -> bool:
     return numpy is not None and type(value) is numpy.float32
 
 
-def _error(message: str) -> Exception:
+def _error(name: str, reason: str) -> Exception:
     """Return the error of the library for an input that a float cannot hold."""
-    return _native.InvalidInputError(message)
+    text = f"invalid input `{name}`: {reason}"
+    return _native.InvalidInputError(1, "invalid_input", name, reason, text)  # type: ignore[attr-defined]
 
 
 def _to_float(value: object) -> object:
     """Return a float for an `int` or `Fraction`; an `int` that a float cannot hold is an error."""
     if isinstance(value, int):
         if abs(value) > _LIMIT:
-            raise _error(f"the integer {value} is not exact as a float (limit 2**53)")
+            raise _error("integer", f"{value} is not exact as a float (limit 2**53)")
         return float(value)
     if isinstance(value, Fraction):
         return float(value)
@@ -106,9 +107,12 @@ def make(
         bound = signature.bind(*args, **kwargs)
         rounded = {k: _convert(v) for k, v in bound.arguments.items()}
         if kind == "exact" and formula is not None:
-            result = formula(*[_exact(v) for v in bound.arguments.values()])
-            plain(*rounded.values())  # the library refuses a value that is not valid
-            return result
+            approx = [float(v) for v in bound.arguments.values()]  # type: ignore[arg-type]
+            plain(*approx)  # the library refuses a value that is not valid
+            try:
+                return formula(*[_exact(v) for v in bound.arguments.values()])
+            except ZeroDivisionError:
+                raise _error("denominator", "a denominator of 0") from None
         return plain(*rounded.values())
 
     function.__name__ = name
