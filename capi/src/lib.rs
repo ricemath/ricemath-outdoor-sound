@@ -9,6 +9,8 @@ fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
+mod number_forms;
+pub use number_forms::*;
 mod uncertain;
 pub use uncertain::*;
 /// Success.
