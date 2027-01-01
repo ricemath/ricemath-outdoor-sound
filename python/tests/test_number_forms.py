@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pyrmathoutdoorsound as ods
 import pytest
+
 native = importlib.import_module("pyrmathoutdoorsound._native_pyo3")
 from pyrmathoutdoorsound._forms_table import FORMS
 
