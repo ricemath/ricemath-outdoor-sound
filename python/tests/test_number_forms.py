@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import ast
+import asyncio
 import importlib
 import math
-import multiprocessing
 import re
 import struct
 import sys
@@ -123,15 +123,28 @@ def test_f32_form_equals_the_named_f32_function(row: dict[str, str]) -> None:
     assert bits(getattr(ods, name)(*[single(a) for a in args])) == bits(want)
 
 
-def _numpy_loaded_after_import() -> bool:
-    """Import the package in a fresh interpreter and tell whether numpy is loaded."""
-    return "numpy" in sys.modules
-
-
 def test_numpy_is_not_imported_by_the_package() -> None:
     """Given a fresh interpreter, when the package loads, then numpy is not imported."""
-    with multiprocessing.get_context("spawn").Pool(1) as pool:
-        assert pool.apply(_numpy_loaded_after_import) is False
+
+    async def run() -> tuple[int | None, bytes, bytes]:
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-I",
+            "-c",
+            "import sys; import pyrmathoutdoorsound; assert 'numpy' not in sys.modules",
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            out, err = await asyncio.wait_for(proc.communicate(), timeout=10)
+        finally:
+            if proc.returncode is None:
+                proc.kill()
+                await proc.wait()
+        return proc.returncode, out, err
+
+    code, out, err = asyncio.run(run())
+    assert code == 0, (out, err)
 
 
 def test_an_integer_that_a_float_cannot_hold_is_an_error() -> None:
