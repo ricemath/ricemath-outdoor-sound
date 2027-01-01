@@ -32,7 +32,8 @@ for (const word of ['factory-progress', 'dev-0', 'plan.md', 'mutants', 'lint sta
 
 // Plain functions have full sections; generated number forms share the Number types section.
 const body = declarations.match(/export interface Functions\s*\{([^}]+)\}/)[1];
-const functions = [...new Set([...body.matchAll(/^\s*(\w+)\s*\(/gm)].map((m) => m[1]))].filter((n) => n !== 'call' && n !== 'propagate' && !/(F32|Ratio|I64)$/.test(n));
+const signatures = new Set([...body.matchAll(/^\s*(\w+)\s*\(/gm)].map((m) => m[1]));
+const functions = [...new Set([...body.matchAll(/^\s*(\w+)\s*\(/gm)].map((m) => m[1]))].filter((n) => n !== 'call' && n !== 'propagate' && !(/(F32|Ratio|I64)$/.test(n) && signatures.has(n.replace(/(F32|Ratio|I64)$/, ''))));
 assert.equal(functions.length, 25, 'function count');
 const parts = readme.split(/^### `(\w+)`\n/m);
 const sections = new Map();

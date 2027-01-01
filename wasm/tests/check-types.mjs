@@ -19,8 +19,8 @@ const members = [...new Set(signatures.map((m) => m[1]))].sort();
 for (const name of members.filter((n) => n !== 'call' && n !== 'propagate')) {
   const own = signatures.filter((m) => m[1] === name);
   assert.ok(own.length <= 2, `${name}: at most a plain and an uncertain signature`);
-  if (name.endsWith('Ratio')) {
-    assert.match(own[0][2], /RatioInput|RatioComplex/, `${name}: exact input types`);
+  if (/RatioInput|RatioComplex/.test(own[0][2])) {
+    assert.ok(name.endsWith('Ratio'), `${name}: exact input member ending`);
   } else {
     assert.ok(!/Input|Measured|Uncertain/.test(own[0][2]), `${name}: plain signature first`);
   }

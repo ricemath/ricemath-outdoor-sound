@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { load } from '../js/outdoor-sound.js';
 
 const root = new URL('../../', import.meta.url);
-const bytes = await readFile(new URL('target/wasm32-unknown-unknown/release/ricemath_outdoor_sound_wasm.wasm', root));
+const bytes = await readFile(new URL('target/wasm/ricemath_outdoor_sound_wasm.wasm', root));
 const m = await load(bytes);
 const text = await readFile(new URL('docs/number-forms.tsv', root), 'utf8');
 const [header, ...lines] = text.trimEnd().split('\n').map((line) => line.split('\t'));
