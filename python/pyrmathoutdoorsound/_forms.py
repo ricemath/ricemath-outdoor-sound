@@ -92,7 +92,8 @@ def make(
         if any(isinstance(v, bool) for v in values):
             msg = f"{name}: a bool is not a number here"
             raise TypeError(msg)
-        if has_f32 and values and all(_is_float32(v) for v in values):
+        reals = [v for v in values if not isinstance(v, complex)]
+        if has_f32 and reals and all(_is_float32(v) for v in reals):
             return single(*_float32_args(args), **_float32_args(kwargs))
         whole = [v for v in values if isinstance(v, (int, Fraction))]
         if kind == "-" or not whole:
@@ -105,7 +106,6 @@ def make(
         ):
             return plain(*_convert(args), **_convert_map(kwargs))  # type: ignore[arg-type]
         bound = signature.bind(*args, **kwargs)
-        rounded = {k: _convert(v) for k, v in bound.arguments.items()}
         if kind == "exact" and formula is not None:
             approx = [float(v) for v in bound.arguments.values()]  # type: ignore[arg-type]
             plain(*approx)  # the library refuses a value that is not valid
@@ -113,7 +113,7 @@ def make(
                 return formula(*[_exact(v) for v in bound.arguments.values()])
             except ZeroDivisionError:
                 raise _error("denominator", "a denominator of 0") from None
-        return plain(*rounded.values())
+        return plain(*[_convert(v) for v in bound.arguments.values()])
 
     function.__name__ = name
     return function
