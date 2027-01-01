@@ -40,7 +40,8 @@ test('Kotlin, PHP and Swift exclude the new C names with a reason', () => {
   ]) {
     const wrapper = source(folder, ending);
     const exceptions = new Map(readFileSync(`${language}/not-in-this-package.tsv`, 'utf8')
-      .trim().split('\n').map((line) => line.split('\t')));
+      .trim().split('\n').filter((line) => !line.startsWith('#'))
+      .map((line) => line.split('\t')));
     for (const name of names) {
       assert.ok(wrapper.includes(name) || exceptions.get(name)?.trim(), `${language}: ${name}`);
     }
