@@ -1,0 +1,2 @@
+- Add an exact-number gate check and in-memory self-tests for 12 hand-written Rust source files.
+- Leave existing arithmetic unchanged; excluded sources and refused literal counts: `src/absorption.rs` (10), `src/barrier.rs` (1), `src/budget.rs` (2), `src/reflection.rs` (7), `src/uncertain.rs` (4) (24 literals total).
