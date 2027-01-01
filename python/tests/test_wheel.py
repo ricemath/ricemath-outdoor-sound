@@ -37,7 +37,7 @@ def test_installed_wheel_is_in_use() -> None:
     assert module.parent == Path(ods.__file__).parent
     assert module.name.endswith(".abi3.so") or module.suffix == ".pyd", module.name
     assert native.__name__ == f"{PACKAGE}._native_pyo3"
-    assert ods._native is native  # noqa: SLF001
+    assert ods._native is native
     got = ods.ray_height(340.0, 0.0, 0.0, 100.0)
     want = native.ray_height(340.0, 0.0, 0.0, 100.0)
     assert struct.pack("<d", got) == struct.pack("<d", want)
@@ -51,7 +51,15 @@ def test_wheel_contents() -> None:
     package = {name for name in files if name.startswith(f"{PACKAGE}/")}
     native = {name for name in package if name.startswith(f"{PACKAGE}/_native_pyo3.")}
     assert len(native) == 1, sorted(files)
-    names = ("__init__.py", "_forms.py", "_forms_table.py", "_uncertain.py", "__init__.pyi", "py.typed", "assistant.json")
+    names = (
+        "__init__.py",
+        "_forms.py",
+        "_forms_table.py",
+        "_uncertain.py",
+        "__init__.pyi",
+        "py.typed",
+        "assistant.json",
+    )
     rest = {f"{PACKAGE}/{name}" for name in names}
     assert package - native == rest
     assert all(name.startswith(f"{PACKAGE}-") for name in files - package), sorted(

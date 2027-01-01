@@ -59,8 +59,22 @@ def _uncertain_annotation(arg: str, ann: str) -> str:
     return f"{arg}: {ann.replace('complex', '_Number | complex')}"
 
 
+def _ratio_rows() -> dict[str, str]:
+    """Return the ratio kind of each function that has a ratio or integer form."""
+    tsv = Path(__file__).resolve().parents[1] / "docs" / "number-forms.tsv"
+    lines = tsv.read_text(encoding="utf-8").splitlines()
+    head = lines[0].split("\t")
+    rows = [dict(zip(head, ln.split("\t"), strict=False)) for ln in lines[1:] if ln]
+    return {
+        r["function"]: r["ratio"] if r["ratio"] != "-" else "rounded"
+        for r in rows
+        if r["ratio"] != "-" or r["integer"] != "-"
+    }
+
+
 def main() -> None:
     """Rewrite the stub."""
+    kinds = _ratio_rows()
     text = STUB.read_text(encoding="utf-8")
     tree = ast.parse(text)
     lines = text.splitlines()
@@ -119,6 +133,12 @@ def main() -> None:
         )
         ret = ast.unparse(node.returns or ast.Name("object"))
         out.extend(("@overload", f"def {name}({plain}) -> {ret}: ..."))
+        if name in kinds and not name.endswith("_f32"):
+            wide = ", ".join(
+                f"{a}: _Real" if ann[a] == "float" else f"{a}: {ann[a]}" for a in args
+            )
+            exact = "Fraction" if kinds[name] == "exact" else ret
+            out.extend(("@overload", f"def {name}({wide}) -> {exact}: ..."))
         out.append("@overload")
         if any(a in ARRAYS for a in args):
             unc = ", ".join(

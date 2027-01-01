@@ -124,8 +124,10 @@ def _float32_args(values: object) -> object:
     if isinstance(values, dict):
         return {k: _float32_args(v) for k, v in values.items()}
     if isinstance(values, (list, tuple)):
-        return [_float32_args(v) for v in values] if isinstance(values, list) else tuple(
-            _float32_args(v) for v in values
+        return (
+            [_float32_args(v) for v in values]
+            if isinstance(values, list)
+            else tuple(_float32_args(v) for v in values)
         )
     return float(values) if _is_float32(values) else values  # type: ignore[arg-type]
 

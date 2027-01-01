@@ -38,7 +38,7 @@ def check_formula(text: str, params: list[str]) -> None:
     """Fail unless the formula has only + - * /, numbers and the parameters."""
     tree = ast.parse(text, mode="eval")
     for node in ast.walk(tree):
-        ok = isinstance(node, ALLOWED) or isinstance(node, ALLOWED_OPS)
+        ok = isinstance(node, (ALLOWED, ALLOWED_OPS))
         if isinstance(node, ast.Name) and node.id not in params:
             ok = False
         if isinstance(node, ast.Constant) and not isinstance(node.value, int):
@@ -63,7 +63,7 @@ def render() -> str:
         "",
         "from __future__ import annotations",
         "",
-        "from typing import Callable",
+        "from collections.abc import Callable",
         "",
         "FORMS: dict[str, tuple[bool, str, Callable[..., object] | None]] = {",
     ]

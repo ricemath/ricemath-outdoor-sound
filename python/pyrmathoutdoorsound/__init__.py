@@ -6,6 +6,8 @@ The compiled module `pyrmathoutdoorsound._native_pyo3` holds the functions and t
 from __future__ import annotations
 
 from . import _native_pyo3 as _native  # pyright: ignore[reportAttributeAccessIssue]
+from ._forms import make as _make
+from ._forms_table import FORMS as _FORMS
 from ._native_pyo3 import (  # pyright: ignore[reportAttributeAccessIssue]
     InvalidInputError,
     NoValueError,
@@ -63,8 +65,6 @@ from ._native_pyo3 import (  # pyright: ignore[reportAttributeAccessIssue]
     two_ray_excess_attenuation_f32,
 )
 from ._uncertain import NearLimitWarning, UncertainInputError
-from ._forms import make as _make
-from ._forms_table import FORMS as _FORMS
 from ._uncertain import wrap as _wrap
 
 for _name in (
@@ -123,9 +123,7 @@ for _name in (
 del _name
 
 for _name, _form in _FORMS.items():
-    globals()[_name] = _make(
-        _name, globals()[_name], globals()[_name + "_f32"], _form
-    )
+    globals()[_name] = _make(_name, globals()[_name], globals()[_name + "_f32"], _form)
 del _name, _form
 
 __all__ = [

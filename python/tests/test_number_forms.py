@@ -19,7 +19,9 @@ BIG = 2**53 + 1
 
 def rows() -> list[dict[str, str]]:
     """Return the rows of docs/number-forms.tsv for the functions of this package."""
-    lines = (ROOT / "docs" / "number-forms.tsv").read_text(encoding="utf-8").splitlines()
+    lines = (
+        (ROOT / "docs" / "number-forms.tsv").read_text(encoding="utf-8").splitlines()
+    )
     head = lines[0].split("\t")
     found = [dict(zip(head, ln.split("\t"), strict=False)) for ln in lines[1:] if ln]
     return [r for r in found if hasattr(ods, r["function"]) and r["f64"] != "-"]
@@ -29,7 +31,7 @@ def example(row: dict[str, str]) -> list[object]:
     """Return the arguments of the example of a row as Python values."""
     text = re.sub(r"(?<=[\d.])_(?=\d)|_f64", "", row["example"]).replace("&", "")
     text = text.replace("Complex::new", "complex")
-    return list(eval(f"[{text}]", {"__builtins__": {}}, {"complex": complex}))  # noqa: S307
+    return list(eval(f"[{text}]", {"__builtins__": {}}, {"complex": complex}))
 
 
 def exact(value: object) -> object:
@@ -122,7 +124,7 @@ def test_numpy_is_not_imported_by_the_package() -> None:
     import subprocess
 
     code = "import sys, pyrmathoutdoorsound; assert 'numpy' not in sys.modules"
-    subprocess.run([sys.executable, "-c", code], check=True)  # noqa: S603
+    subprocess.run([sys.executable, "-c", code], check=True)
 
 
 def test_an_integer_that_a_float_cannot_hold_is_an_error() -> None:
@@ -131,7 +133,9 @@ def test_an_integer_that_a_float_cannot_hold_is_an_error() -> None:
         ods.path_length_difference(0, 1, BIG)
     with pytest.raises(ods.InvalidInputError):
         ods.path_length_difference(0.0, 1.0, BIG)
-    assert ods.path_length_difference(0, 1, 2**53) == ods.path_length_difference(0.0, 1.0, 2.0**53)
+    assert ods.path_length_difference(0, 1, 2**53) == ods.path_length_difference(
+        0.0, 1.0, 2.0**53
+    )
 
 
 def test_the_exact_form_is_exact_for_a_large_integer() -> None:
