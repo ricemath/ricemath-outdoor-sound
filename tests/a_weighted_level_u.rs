@@ -54,6 +54,20 @@ fn exact_inputs_extreme_levels_and_long_lists_preserve_plain_bits() {
             .to_bits()
     );
     assert!((r.std_dev - 0.5_f32.sqrt()).abs() <= 1e-6);
+    // f32 addition rounds here; slope normalization must use f64 corrected levels.
+    let r = a_weighted_level_u(
+        &[Measured::new(1e20_f32, 3.0).unwrap()],
+        &[Measured::new(3e20_f32, 4.0).unwrap()],
+        &mut [0.0; 2],
+    )
+    .unwrap();
+    assert_eq!(
+        r.value.to_bits(),
+        a_weighted_level(&[1e20_f32], &[3e20_f32])
+            .unwrap()
+            .to_bits()
+    );
+    assert!((r.std_dev - 5.0).abs() <= 1e-6);
 }
 
 #[test]
