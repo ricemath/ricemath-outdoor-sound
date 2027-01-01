@@ -588,9 +588,11 @@ int main(void) {
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_INVALID_INPUT);
         assert(detail.code == code && strcmp(detail.field, "sound_power_level") == 0);
         assert(out == 123.0);
-        code = rm_outdoorsound_point_source_level_ratio((rm_ratio){big, 1}, (rm_ratio){1, 1}, (rm_ratio){1, 1}, &out, NULL);
+        code = rm_outdoorsound_point_source_level_ratio((rm_ratio){big, 1},
+            (rm_ratio){1, 1}, (rm_ratio){1, 1}, &out, NULL);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_INVALID_INPUT);
-        code = rm_outdoorsound_fresnel_number_ratio((rm_ratio){1, 1}, (rm_ratio){1, 0}, &exact, &detail);
+        code = rm_outdoorsound_fresnel_number_ratio((rm_ratio){1, 1},
+            (rm_ratio){1, 0}, &exact, &detail);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_INVALID_INPUT);
         assert(strcmp(detail.field, "wavelength") == 0 && exact.num == 123);
         assert(rm_outdoorsound_fresnel_number_i64(big, 2, &exact, &detail) == 0);
@@ -598,9 +600,11 @@ int main(void) {
         code = rm_outdoorsound_fresnel_number_i64(INT64_MAX, 1, &exact, &detail);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NO_VALUE);
         assert(exact.num == big && exact.den == 1);
-        code = rm_outdoorsound_fresnel_number_ratio((rm_ratio){1, INT64_MAX}, (rm_ratio){INT64_MAX, 1}, &exact, NULL);
+        code = rm_outdoorsound_fresnel_number_ratio((rm_ratio){1, INT64_MAX},
+            (rm_ratio){INT64_MAX, 1}, &exact, NULL);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NO_VALUE);
-        assert(rm_outdoorsound_fresnel_number_ratio((rm_ratio){-1, -2}, (rm_ratio){1, 4}, &exact, NULL) == 0);
+        assert(rm_outdoorsound_fresnel_number_ratio((rm_ratio){-1, -2},
+            (rm_ratio){1, 4}, &exact, NULL) == 0);
         assert(exact.num == 4 && exact.den == 1);
         code = rm_outdoorsound_fresnel_number_i64(1, 2, NULL, &detail);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NULL_POINTER);
@@ -608,7 +612,8 @@ int main(void) {
     }
     {
         float out = 123.0f;
-        int32_t code = rm_outdoorsound_ray_radius_of_curvature_f32(FLT_MAX, FLT_MIN, 0.0f, &out, NULL);
+        int32_t code = rm_outdoorsound_ray_radius_of_curvature_f32(FLT_MAX, FLT_MIN,
+            0.0f, &out, NULL);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NO_VALUE);
         assert(out == 123.0f);
     }

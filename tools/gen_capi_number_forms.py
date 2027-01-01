@@ -64,7 +64,8 @@ def wrapper(row: dict[str, str], params: list[tuple[str, str]], form: str) -> st
         "/// must not overlap. Detail may be null. Outputs are written only on success.",
         "#[unsafe(no_mangle)]",
         "#[rustfmt::skip]",
-        f'pub unsafe extern "C" fn {name}({signature}, detail: *mut RmOutdoorsoundErrorDetail) -> i32 {{',
+        f'pub unsafe extern "C" fn {name}({signature}, '
+        "detail: *mut RmOutdoorsoundErrorDetail) -> i32 {",
         f"    let result = run(&[{checks}], &[{names}], || {{",
     ]
     args = []
@@ -86,7 +87,8 @@ def wrapper(row: dict[str, str], params: list[tuple[str, str]], form: str) -> st
                 for i in range(2)
             ]
             lines.append(
-                f'        let {p} = r::Complex::new({parts[0]}.real("{p}")?, {parts[1]}.real("{p}")?);'
+                f'        let {p} = r::Complex::new({parts[0]}.real("{p}")?, '
+                f'{parts[1]}.real("{p}")?);'
             )
         args.append(p)
     call = f"r::{row['function']}{'_ratio' if exact else ''}({', '.join(args)})"
@@ -221,7 +223,8 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
         else:
             intype = "float" if form == "f32" else "rm_ratio" if form == "ratio" else "int64_t"
             lines += [
-                f"        const {intype} {name}[] = {{{', '.join(c_value(x, form) for x in nums)}}};",
+                f"        const {intype} {name}[] = "
+                f"{{{', '.join(c_value(x, form) for x in nums)}}};",
                 f"        const double {name}_plain[] = {{{', '.join(doubles)}}};",
             ]
             args.append(name)
@@ -259,9 +262,11 @@ EDGES = """    {
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_INVALID_INPUT);
         assert(detail.code == code && strcmp(detail.field, "sound_power_level") == 0);
         assert(out == 123.0);
-        code = rm_outdoorsound_point_source_level_ratio((rm_ratio){big, 1}, (rm_ratio){1, 1}, (rm_ratio){1, 1}, &out, NULL);
+        code = rm_outdoorsound_point_source_level_ratio((rm_ratio){big, 1},
+            (rm_ratio){1, 1}, (rm_ratio){1, 1}, &out, NULL);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_INVALID_INPUT);
-        code = rm_outdoorsound_fresnel_number_ratio((rm_ratio){1, 1}, (rm_ratio){1, 0}, &exact, &detail);
+        code = rm_outdoorsound_fresnel_number_ratio((rm_ratio){1, 1},
+            (rm_ratio){1, 0}, &exact, &detail);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_INVALID_INPUT);
         assert(strcmp(detail.field, "wavelength") == 0 && exact.num == 123);
         assert(rm_outdoorsound_fresnel_number_i64(big, 2, &exact, &detail) == 0);
@@ -269,9 +274,11 @@ EDGES = """    {
         code = rm_outdoorsound_fresnel_number_i64(INT64_MAX, 1, &exact, &detail);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NO_VALUE);
         assert(exact.num == big && exact.den == 1);
-        code = rm_outdoorsound_fresnel_number_ratio((rm_ratio){1, INT64_MAX}, (rm_ratio){INT64_MAX, 1}, &exact, NULL);
+        code = rm_outdoorsound_fresnel_number_ratio((rm_ratio){1, INT64_MAX},
+            (rm_ratio){INT64_MAX, 1}, &exact, NULL);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NO_VALUE);
-        assert(rm_outdoorsound_fresnel_number_ratio((rm_ratio){-1, -2}, (rm_ratio){1, 4}, &exact, NULL) == 0);
+        assert(rm_outdoorsound_fresnel_number_ratio((rm_ratio){-1, -2},
+            (rm_ratio){1, 4}, &exact, NULL) == 0);
         assert(exact.num == 4 && exact.den == 1);
         code = rm_outdoorsound_fresnel_number_i64(1, 2, NULL, &detail);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NULL_POINTER);
@@ -279,7 +286,8 @@ EDGES = """    {
     }
     {
         float out = 123.0f;
-        int32_t code = rm_outdoorsound_ray_radius_of_curvature_f32(FLT_MAX, FLT_MIN, 0.0f, &out, NULL);
+        int32_t code = rm_outdoorsound_ray_radius_of_curvature_f32(FLT_MAX, FLT_MIN,
+            0.0f, &out, NULL);
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NO_VALUE);
         assert(out == 123.0f);
     }
