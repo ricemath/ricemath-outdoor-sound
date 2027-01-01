@@ -1004,11 +1004,43 @@ For more about the package, read [the Python documentation](https://github.com/r
 
 ## Number types
 
-- A number argument can be a `float` or an `int`.
-- A complex value is a Python `complex`.
-- A point is a pair `(x, y)` of numbers, in metres.
-- A list argument is a list or tuple of numbers.
-- A `_f32` function calculates in single precision. It still returns a Python `float` or `complex`.
+One name serves all forms. The function looks at the types of its number arguments:
+
+- All `float`: the normal form. The result is the same as before.
+- An `int` or a `fractions.Fraction` and no `float`: the ratio form. A function that is a fixed sum, product or quotient of its inputs gives an exact `Fraction`. The other functions round each input to a `float` and give a `float` or `complex`.
+- A `float` beside an `int`: the normal form. Each `int` must fit a `float` without rounding, so an `int` above 2**53 is an `InvalidInputError`.
+- `numpy.float32` in all arguments: the single-precision form (the same as the `_f32` function). The package does not import numpy.
+- `bool` is not a number here and raises a `TypeError`. A denominator of 0 raises an `InvalidInputError`.
+
+```python
+from fractions import Fraction
+import pyrmathoutdoorsound as ods
+
+print(ods.fresnel_number(1.0, 3.0))
+print(ods.fresnel_number(1, 3))
+print(ods.fresnel_number(Fraction(1, 4), Fraction(1, 2)))
+print(ods.point_source_level(90, 1, 10))
+```
+
+```text
+0.6666666666666666
+2/3
+1
+59.00790135977904
+```
+
+```python
+import numpy as np
+import pyrmathoutdoorsound as ods
+
+print(ods.point_source_level(np.float32(90), np.float32(1), np.float32(10)))
+```
+
+```text
+59.007904052734375
+```
+
+These functions have no integer or ratio form, so they take `float` only: `saturation_pressure_ratio`, `relaxation_frequency_oxygen`, `relaxation_frequency_nitrogen`, `attenuation_coefficient` and `meteorological_correction` (withdrawn), and `barrier_path_difference` (its arguments are point arrays). Their `_f32` forms exist.
 
 ## Accuracy
 
