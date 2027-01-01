@@ -1087,6 +1087,7 @@ Each function below has a form `_u` for measured inputs. It takes one `Measured`
 - `kurze_anderson_attenuation_u`: corner at `fresnel_number = 0` (5 dB): warning near_limit; the standard deviation is the one of the full slope of the right side.
 - `meteorological_correction_u`: corner at `distance = 10 (source_height + receiver_height)`: warning near_limit.
 - `ground_attenuation_alternative_u`: corner at the clamp of the result at 0: warning near_limit.
+- `a_weighted_level_u`: measured band levels and A corrections, with caller work space; value and standard deviation in dB. Precision: analytic energy-fraction slopes in `f64`, rounded once for `f32`.
 - `receiver_level_u`: one `Measured` for each input and a slice of `Measured` losses; no warning.
 - `path_length_difference_u`: warning near_limit near 0 of an input.
 
@@ -1104,7 +1105,7 @@ In Excel the form is a separate function with `_U` at the end of the name: the a
 
 No function of this part has a jump of the value, so no output is unavailable except at a point with an infinite slope (see `ray_height_u` and `shadow_zone_distance_u`). A negative, infinite or NaN standard deviation is an error.
 
-Functions that are not in scope take plain numbers only: `receiver_level` and `a_weighted_level` (they take arrays), the batch functions, the number-type helpers (`new`, `from_f64`, `abs`, `sqrt`, `ln` and the rest of that group) and the checks `is_nan` and `is_finite`. [The guide](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+Functions that are not in scope take plain numbers only: the batch functions, the number-type helpers (`new`, `from_f64`, `abs`, `sqrt`, `ln` and the rest of that group) and the checks `is_nan` and `is_finite`. [The guide](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
 
 The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are shared by the ricemath libraries: they come from `ricemath-core` (`num_core::measured`) and this library re-exports them at `uncertain::`. A `Measured` value of another ricemath library goes into a `_u` function with no conversion; `Measured::from_fraction` makes an input with no uncertainty.
 

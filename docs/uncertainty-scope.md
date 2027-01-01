@@ -9,7 +9,8 @@ test `tests/plain_api_unchanged.rs` pins their signatures and result bits.
 - **In scope:** a function that takes real numbers (`f64` or `f32`) and returns a number or a small
   record of numbers.
 - **Not in scope:** exact and integer functions, functions that take arrays or callbacks, batch and
-  SIMD functions, and helpers.
+  SIMD functions, and helpers. Array sums with simple analytic slopes can provide a measured
+  form, as `a_weighted_level_u` does using caller work space.
 
 ## Seam rule
 
@@ -55,7 +56,7 @@ symmetric input spread is skewed (see the slopes).
 | `kurze_anderson_attenuation` | in scope | `fresnel_number >= 0`. Seam: clamp at 0 (corner). |
 | `receiver_level` | not in scope | takes a slice of attenuations (array input). |
 | `meteorological_correction` | in scope | `c0`, `source_height`, `receiver_height` `>= 0`; `distance > 0`. Seam: `distance = 10 (hs + hr)` (corner). |
-| `a_weighted_level` | not in scope | takes two slices (array input). |
+| `a_weighted_level` | in scope | Independent band levels and corrections use `a_weighted_level_u` with caller work space. |
 | `ground_attenuation_alternative` | in scope | `mean_height >= 0`; `distance > 0`. Seam: clamp at 0 (corner). |
 | `path_length_difference` | in scope | heights `>= 0`; `distance > 0`. No seam. |
 | `specular_cos_angle` | in scope | heights `>= 0`; `distance > 0`. No seam. |
@@ -93,6 +94,7 @@ symmetric input spread is skewed (see the slopes).
 | `meteorological_correction_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
 | `ground_attenuation_alternative_u` | in scope | One `Measured` for each input; the value has the bits of `ground_attenuation_alternative`; warning near_limit: corner at the clamp at 0. No jump. |
 | `ground_attenuation_alternative_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `a_weighted_level_u` | in scope | Analytic energy-fraction slopes for independent measured bands and corrections; caller work space holds nominal inputs. |
 | `receiver_level_u` | in scope | One `Measured` for the source level, the directivity correction and each loss; the value has the bits of `receiver_level`; the standard deviation is the root of the sum of squares. No warning, no jump. |
 | `path_length_difference_u` | in scope | One `Measured` for each input; the value has the bits of `path_length_difference`; warning near_limit: heights `>= 0`; `distance > 0`. No jump. |
 | `path_length_difference_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
