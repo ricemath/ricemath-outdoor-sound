@@ -13,8 +13,6 @@ language are in `tools/language_gaps.txt`; that list becomes shorter and gets no
 | excel-xll | version | a worksheet function returns a number or a text of its own; the library version is not a worksheet function |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
-| python | *_ratio | the forms of this language come with its own task |
-| python | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |

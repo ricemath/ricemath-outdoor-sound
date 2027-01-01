@@ -61,7 +61,9 @@ pub unsafe extern "C" fn rm_outdoorsound_molar_concentration_water_vapour_ratio(
         r::molar_concentration_water_vapour(relative_humidity, temperature, pressure)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `molar_concentration_water_vapour`; f64 result.
 ///
@@ -78,7 +80,9 @@ pub unsafe extern "C" fn rm_outdoorsound_molar_concentration_water_vapour_i64(re
         r::molar_concentration_water_vapour(relative_humidity, temperature, pressure)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `fresnel_number`; exact ratio result.
 ///
@@ -94,7 +98,9 @@ pub unsafe extern "C" fn rm_outdoorsound_fresnel_number_ratio(path_difference: R
         RmRatio::from_fraction(r::fresnel_number_ratio(path_difference, wavelength)?)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `fresnel_number`; exact ratio result.
 ///
@@ -110,7 +116,9 @@ pub unsafe extern "C" fn rm_outdoorsound_fresnel_number_i64(path_difference: i64
         RmRatio::from_fraction(r::fresnel_number_ratio(path_difference, wavelength)?)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `barrier_attenuation`; f64 result.
 ///
@@ -129,7 +137,9 @@ pub unsafe extern "C" fn rm_outdoorsound_barrier_attenuation_ratio(path_differen
         r::barrier_attenuation(path_difference, wavelength, c2, c3, meteorological_factor)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `barrier_attenuation`; f64 result.
 ///
@@ -148,7 +158,9 @@ pub unsafe extern "C" fn rm_outdoorsound_barrier_attenuation_i64(path_difference
         r::barrier_attenuation(path_difference, wavelength, c2, c3, meteorological_factor)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `kurze_anderson_attenuation`; f64 result.
 ///
@@ -163,7 +175,9 @@ pub unsafe extern "C" fn rm_outdoorsound_kurze_anderson_attenuation_ratio(fresne
         r::kurze_anderson_attenuation(fresnel_number)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `kurze_anderson_attenuation`; f64 result.
 ///
@@ -178,7 +192,9 @@ pub unsafe extern "C" fn rm_outdoorsound_kurze_anderson_attenuation_i64(fresnel_
         r::kurze_anderson_attenuation(fresnel_number)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `ground_attenuation_alternative`; f64 result.
 ///
@@ -194,7 +210,9 @@ pub unsafe extern "C" fn rm_outdoorsound_ground_attenuation_alternative_ratio(me
         r::ground_attenuation_alternative(mean_height, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `ground_attenuation_alternative`; f64 result.
 ///
@@ -210,7 +228,9 @@ pub unsafe extern "C" fn rm_outdoorsound_ground_attenuation_alternative_i64(mean
         r::ground_attenuation_alternative(mean_height, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `path_length_difference`; f64 result.
 ///
@@ -227,7 +247,9 @@ pub unsafe extern "C" fn rm_outdoorsound_path_length_difference_ratio(source_hei
         r::path_length_difference(source_height, receiver_height, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `path_length_difference`; f64 result.
 ///
@@ -244,7 +266,9 @@ pub unsafe extern "C" fn rm_outdoorsound_path_length_difference_i64(source_heigh
         r::path_length_difference(source_height, receiver_height, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `specular_cos_angle`; f64 result.
 ///
@@ -261,7 +285,9 @@ pub unsafe extern "C" fn rm_outdoorsound_specular_cos_angle_ratio(source_height:
         r::specular_cos_angle(source_height, receiver_height, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `specular_cos_angle`; f64 result.
 ///
@@ -278,7 +304,9 @@ pub unsafe extern "C" fn rm_outdoorsound_specular_cos_angle_i64(source_height: i
         r::specular_cos_angle(source_height, receiver_height, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `two_ray_excess_attenuation`; f64 result.
 ///
@@ -299,7 +327,9 @@ pub unsafe extern "C" fn rm_outdoorsound_two_ray_excess_attenuation_ratio(source
         r::two_ray_excess_attenuation(source_height, receiver_height, distance, wavenumber, reflection)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `two_ray_excess_attenuation`; f64 result.
 ///
@@ -320,7 +350,9 @@ pub unsafe extern "C" fn rm_outdoorsound_two_ray_excess_attenuation_i64(source_h
         r::two_ray_excess_attenuation(source_height, receiver_height, distance, wavenumber, reflection)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `delany_bazley_impedance`; f64 result.
 ///
@@ -336,7 +368,9 @@ pub unsafe extern "C" fn rm_outdoorsound_delany_bazley_impedance_ratio(frequency
         r::delany_bazley_impedance(frequency, flow_resistivity).map(Into::into)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `delany_bazley_impedance`; f64 result.
 ///
@@ -352,7 +386,9 @@ pub unsafe extern "C" fn rm_outdoorsound_delany_bazley_impedance_i64(frequency: 
         r::delany_bazley_impedance(frequency, flow_resistivity).map(Into::into)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `plane_wave_reflection_coefficient`; f64 result.
 ///
@@ -370,7 +406,9 @@ pub unsafe extern "C" fn rm_outdoorsound_plane_wave_reflection_coefficient_ratio
         r::plane_wave_reflection_coefficient(impedance, cos_angle).map(Into::into)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `plane_wave_reflection_coefficient`; f64 result.
 ///
@@ -388,7 +426,9 @@ pub unsafe extern "C" fn rm_outdoorsound_plane_wave_reflection_coefficient_i64(i
         r::plane_wave_reflection_coefficient(impedance, cos_angle).map(Into::into)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `ray_radius_of_curvature`; f64 result.
 ///
@@ -405,7 +445,9 @@ pub unsafe extern "C" fn rm_outdoorsound_ray_radius_of_curvature_ratio(sound_spe
         r::ray_radius_of_curvature(sound_speed, gradient, launch_angle)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `ray_radius_of_curvature`; f64 result.
 ///
@@ -422,7 +464,9 @@ pub unsafe extern "C" fn rm_outdoorsound_ray_radius_of_curvature_i64(sound_speed
         r::ray_radius_of_curvature(sound_speed, gradient, launch_angle)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `ray_height`; f64 result.
 ///
@@ -440,7 +484,9 @@ pub unsafe extern "C" fn rm_outdoorsound_ray_height_ratio(sound_speed: RmRatio, 
         r::ray_height(sound_speed, gradient, launch_angle, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `ray_height`; f64 result.
 ///
@@ -458,7 +504,9 @@ pub unsafe extern "C" fn rm_outdoorsound_ray_height_i64(sound_speed: i64, gradie
         r::ray_height(sound_speed, gradient, launch_angle, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `shadow_zone_distance`; f64 result.
 ///
@@ -476,7 +524,9 @@ pub unsafe extern "C" fn rm_outdoorsound_shadow_zone_distance_ratio(source_heigh
         r::shadow_zone_distance(source_height, receiver_height, sound_speed, gradient)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `shadow_zone_distance`; f64 result.
 ///
@@ -494,7 +544,9 @@ pub unsafe extern "C" fn rm_outdoorsound_shadow_zone_distance_i64(source_height:
         r::shadow_zone_distance(source_height, receiver_height, sound_speed, gradient)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `point_source_level`; f64 result.
 ///
@@ -511,7 +563,9 @@ pub unsafe extern "C" fn rm_outdoorsound_point_source_level_ratio(sound_power_le
         r::point_source_level(sound_power_level, directivity_factor, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `point_source_level`; f64 result.
 ///
@@ -528,7 +582,9 @@ pub unsafe extern "C" fn rm_outdoorsound_point_source_level_i64(sound_power_leve
         r::point_source_level(sound_power_level, directivity_factor, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `divergence_between`; f64 result.
 ///
@@ -544,7 +600,9 @@ pub unsafe extern "C" fn rm_outdoorsound_divergence_between_ratio(reference_dist
         r::divergence_between(reference_distance, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `divergence_between`; f64 result.
 ///
@@ -560,7 +618,9 @@ pub unsafe extern "C" fn rm_outdoorsound_divergence_between_i64(reference_distan
         r::divergence_between(reference_distance, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `line_source_level`; f64 result.
 ///
@@ -576,7 +636,9 @@ pub unsafe extern "C" fn rm_outdoorsound_line_source_level_ratio(sound_power_lev
         r::line_source_level(sound_power_level, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `line_source_level`; f64 result.
 ///
@@ -592,7 +654,9 @@ pub unsafe extern "C" fn rm_outdoorsound_line_source_level_i64(sound_power_level
         r::line_source_level(sound_power_level, distance)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `finite_line_source_level`; f64 result.
 ///
@@ -610,7 +674,9 @@ pub unsafe extern "C" fn rm_outdoorsound_finite_line_source_level_ratio(sound_po
         r::finite_line_source_level(sound_power_level, distance, start, end)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
 /// Exact inputs for `finite_line_source_level`; f64 result.
 ///
@@ -628,5 +694,7 @@ pub unsafe extern "C" fn rm_outdoorsound_finite_line_source_level_i64(sound_powe
         r::finite_line_source_level(sound_power_level, distance, start, end)
     });
     // SAFETY: run checked out; the caller supplies separate writable output and detail.
-    unsafe { finish(put(out, result), detail) }
+    let result = unsafe { put(out, result) };
+    // SAFETY: detail is writable or null, separate from the output.
+    unsafe { finish(result, detail) }
 }
