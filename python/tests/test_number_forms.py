@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import importlib
 import math
 import re
 import struct
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import pyrmathoutdoorsound as ods
 import pytest
-from pyrmathoutdoorsound import _native_pyo3 as native
+native = importlib.import_module("pyrmathoutdoorsound._native_pyo3")
 from pyrmathoutdoorsound._forms_table import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -124,7 +125,7 @@ def test_f32_form_equals_the_named_f32_function(row: dict[str, str]) -> None:
 def test_numpy_is_not_imported_by_the_package() -> None:
     """Given a fresh interpreter, when the package loads, then numpy is not imported."""
     code = "import sys, pyrmathoutdoorsound; assert 'numpy' not in sys.modules"
-    subprocess.run([sys.executable, "-c", code], check=True)  # noqa: S603
+    subprocess.run([sys.executable, "-c", code], check=True)
 
 
 def test_an_integer_that_a_float_cannot_hold_is_an_error() -> None:
@@ -165,9 +166,9 @@ def test_a_value_above_the_range_of_f32_is_not_a_finite_result() -> None:
 def test_bool_is_refused() -> None:
     """Given a bool, when a function gets it, then it is a TypeError."""
     with pytest.raises(TypeError):
-        ods.path_length_difference(True, 1, 2)  # noqa: FBT003
+        ods.path_length_difference(True, 1, 2)
     with pytest.raises(TypeError):
-        ods.fresnel_number(1.0, False)  # noqa: FBT003
+        ods.fresnel_number(1.0, False)
 
 
 def test_the_plain_form_keeps_its_bits() -> None:

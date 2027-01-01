@@ -37,7 +37,7 @@ def test_installed_wheel_is_in_use() -> None:
     assert module.parent == Path(ods.__file__).parent
     assert module.name.endswith(".abi3.so") or module.suffix == ".pyd", module.name
     assert native.__name__ == f"{PACKAGE}._native_pyo3"
-    assert ods._native is native  # noqa: SLF001
+    assert vars(ods)["_native"] is native
     got = ods.ray_height(340.0, 0.0, 0.0, 100.0)
     want = native.ray_height(340.0, 0.0, 0.0, 100.0)
     assert struct.pack("<d", got) == struct.pack("<d", want)

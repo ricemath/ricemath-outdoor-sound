@@ -122,9 +122,13 @@ for _name in (
     globals()[_name] = _wrap(getattr(_native, _name))
 del _name
 
-for _name, _form in _FORMS.items():
-    globals()[_name] = _make(_name, globals()[_name], globals()[_name + "_f32"], _form)
-del _name, _form
+def _install_forms() -> None:
+    for name, form in _FORMS.items():
+        globals()[name] = _make(name, globals()[name], globals()[name + "_f32"], form)
+
+
+_install_forms()
+del _install_forms
 
 __all__ = [
     "InvalidInputError",
