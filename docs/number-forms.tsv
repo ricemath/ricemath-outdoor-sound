@@ -15,7 +15,7 @@ batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 batch/kernel	batch_kernel	-	-	-	-	-			no real number
 budget	receiver_level	yes	native	yes	rounded	yes		100.0_f64, 3.0, &[20.0, 5.0]	
 budget	meteorological_correction	yes	native	yes	-	-			ratio: withdrawn by owner decision; integer: withdrawn by owner decision
-budget	a_weighted_level	yes	native	-	rounded	yes		&[60.0_f64], &[-3.0]	uncertain: to do
+budget	a_weighted_level	yes	native	yes	rounded	yes		&[60.0_f64], &[-3.0]	
 budget	ground_attenuation_alternative	yes	native	yes	rounded	yes		0.0_f64, 100.0	
 ground	path_length_difference	yes	native	yes	rounded	yes		0.0_f64, 1.0, 10.0	
 ground	specular_cos_angle	yes	native	yes	rounded	yes		1.0_f64, 2.0, 4.0	

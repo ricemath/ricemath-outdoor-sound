@@ -24,3 +24,17 @@ Calculates `Ag = max(0, 4.8 - (2 hm / d) (17 + 300 / d))` in dB from the mean he
 
 Source: 16. BImSchV, Anlage 2 (Schall 03), section 6, Gl. 14 (register: read directly; official text without copyright). Same form and constants as the code.
 Steps: check hm >= 0 and d > 0; compute `4.8 - ((2 hm) / d) (17 + 300 / d)`; a negative or zero value is replaced by 0. NoValue when not finite.
+
+## a_weighted_level_u
+
+For `E_j = 10^((L_j + A_j)/10)` and `S = sum E_j`, differentiating
+`10 log10 S` gives `dLA/dL_j = dLA/dA_j = E_j/S`: the logarithm and
+exponential factors cancel. Independent uncertainties therefore give
+`u(LA)^2 = sum (E_j/S)^2 (u(L_j)^2 + u(A_j)^2)`.
+
+The nominal value comes directly from `a_weighted_level` after copying measured
+values into caller work space. Slopes use a maximum-shifted energy sum in f64;
+`libm::hypot` accumulates contributions without squaring large uncertainties.
+The same finite-input and matching-length rules apply as for the plain call.
+Short work space or a standard deviation outside the result type is unavailable.
+This is first-order propagation for independent inputs; correlations are not represented.

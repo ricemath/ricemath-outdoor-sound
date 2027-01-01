@@ -501,11 +501,11 @@ pub fn a_weighted_level_u<T: Float + Copy>(
         *slot = correction.value();
     }
     let value = a_weighted_level(levels, corrections)?;
-    // Subtract the maximum in the input type before widening, as in the plain sum.
-    let maximum = levels.iter().zip(corrections.iter())
-        .fold(T::NEG_INFINITY, |m, (&l, &a)| m.max(l + a));
+    // Normalize energies in f64, including when the nominal inputs are f32.
+    let maximum = band_levels.iter().zip(a_corrections)
+        .fold(f64::NEG_INFINITY, |m, (l, a)| m.max(l.value().to_f64() + a.value().to_f64()));
     let energy = |l: &Measured<T>, a: &Measured<T>| {
-        libm::pow(10.0, (l.value().to_f64() + a.value().to_f64() - maximum.to_f64()) / 10.0)
+        libm::pow(10.0, (l.value().to_f64() + a.value().to_f64() - maximum) / 10.0)
     };
     let total = band_levels.iter().zip(a_corrections)
         .fold(0.0, |sum, (l, a)| sum + energy(l, a));

@@ -988,6 +988,14 @@ Ok(58.3377592035625)
 
 - **Method:** Sums corrected band energies after removing the largest corrected level to avoid overflow.
 
+The measured form `budget::a_weighted_level_u` accepts slices of `Measured<T>`
+for the band levels and A corrections, followed by a mutable work slice with
+at least twice the number of bands. It returns an `Uncertain<T>` in dB using
+independent first-order uncertainties and preserves the plain result's bits.
+
+Precision: the standard deviation uses analytic energy-fraction slopes in
+`f64`, rounded once for `f32`.
+
 ### `ground_attenuation_alternative`
 
 - **In plain words:** Estimates the sound reduction due to ground with a simple height-and-distance model. Use it when the alternative ground method suits your case.
