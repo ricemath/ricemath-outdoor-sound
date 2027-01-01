@@ -203,7 +203,7 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
         else "double"
     )
     lines = [
-        "    {",
+        f"static void {row['function']}_{form}_example(void) {{",
         f"        {outtype} out;",
         f"        {'rm_outdoorsound_complex' if complex_out else 'double'} plain;",
     ]
@@ -214,7 +214,9 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
             continue
         nums = values(next(inputs))
         if form == "i64":
-            nums = [Fraction(int(x)) for x in nums]
+            nums = [
+                Fraction(int(x) if abs(x) >= 1 or x == 0 else (1 if x > 0 else -1)) for x in nums
+            ]
         # Widen the actual float input for the plain comparison.
         doubles = [
             f"(double){c_value(x, 'f32')}" if form == "f32" else c_value(x, "plain") for x in nums
@@ -237,11 +239,11 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
                 args.append(str(len(nums)))
                 plain.append(str(len(nums)))
     name = "rm_outdoorsound_" + row["function"]
-    # An integer example can leave a function's domain (e.g. a wavelength of 0).
+    # The i64 example uses whole values in place of fractional inputs.
     lines += [
         f"        int32_t want = {name}({', '.join(plain)}, &plain, NULL);",
         f"        int32_t got = {name}_{form}({', '.join(args)}, &out, NULL);",
-        "        assert(rm_outdoorsound_error_kind(got) == rm_outdoorsound_error_kind(want));",
+        "        assert(want == 0 && got == 0);",
         "        if (got == 0) {",
     ]
     if exact:
@@ -254,7 +256,7 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
         lines.append(
             f"            close_value(out, plain, {'1e-5' if form == 'f32' else '1e-12'});"
         )
-    return "\n".join([*lines, "        }", "    }"])
+    return "\n".join([*lines, "        }", "}"])
 
 
 EDGES = """    {
@@ -312,20 +314,32 @@ def generate() -> dict[Path, str]:
         "static void close_value(double got, double want, double tolerance) {",
         "    assert(fabs(got - want) <= tolerance * fmax(1.0, fabs(want)));",
         "}",
-        "int main(void) {",
     ]
+    calls = []
     for row in rows:
         params = exports.get(row["function"])
         if not params:
             continue
         if row["example"] and row["f32"] != "-":
             tests.append(example_test(row, params, "f32"))
+            calls.append(f"    {row['function']}_f32_example();")
         if supported(row, params):
             for form, column in (("ratio", "ratio"), ("i64", "integer")):
                 if row[column] != "-":
                     source += wrapper(row, params, form)
                     tests.append(example_test(row, params, form))
-    tests += [EDGES, "    return 0;", "}", ""]
+                    calls.append(f"    {row['function']}_{form}_example();")
+    tests += [
+        "static void edges(void) {",
+        EDGES,
+        "}",
+        "int main(void) {",
+        *calls,
+        "    edges();",
+        "    return 0;",
+        "}",
+        "",
+    ]
     return {SOURCE: source, TEST: "\n".join(tests)}
 
 
