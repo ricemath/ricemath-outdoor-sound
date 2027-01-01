@@ -241,7 +241,7 @@ def self_test() -> int:
             (["capi/x.h"], None),
             (["tools/gate.d/70-php.sh"], {"php"}),
             (["tools/gate.d/64-language-gate-tools.sh"], None),
-            (["tools/lint/java/a.xml"], {"java"}),
+            (["tools/lint/java/a.xml"], {"java", "kotlin"}),
             (["tools/language_gaps.txt"], None),
             (["README.md", "docs/guide.md"], {TEXT}),
             (["docs/php.md"], {"php"}),
