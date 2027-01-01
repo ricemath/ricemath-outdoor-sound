@@ -1,0 +1,1 @@
+- Generate JavaScript F32, Ratio and I64 members and TypeScript declarations from the shared number-form catalogue; validate bigint ranges and retain exact Fresnel ratios.

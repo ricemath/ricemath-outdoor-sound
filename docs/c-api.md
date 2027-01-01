@@ -2155,6 +2155,8 @@ Report a problem at [the issue tracker](https://github.com/ricemath/ricemath-out
 
 ## Numbers with an uncertainty
 
+`a_weighted_level_u`: not exported, the C form comes with its own task.
+
 The plain calls above do not change. This section is for a caller who knows the standard deviation of an input. Include `ricemath_outdoor_sound_uncertain.h` after the plain header. The plain header alone is enough for the plain calls. The release archive holds both headers in `include/`.
 
 **Side by side.** Each plain call has a measured call with `_u` (`double`) or `_f32_u` (`float`) after the name. Each real input becomes a pair `{ value, std_dev }` in the same order. The result is `{ value, std_dev, note, reserved }`.
