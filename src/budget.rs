@@ -223,7 +223,8 @@ pub fn ground_attenuation_alternative<T: Float>(mean_height: T, distance: T) -> 
 }
 
 use crate::uncertain::{
-    Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, corner, run,
+    Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, Unavailable, corner,
+    run,
 };
 
 /// Withdrawn: the only free source has an unclear copyright status; see [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound/blob/main/docs/WITHDRAWN.md).
@@ -377,6 +378,66 @@ pub fn ground_attenuation_alternative_u<T: Float + Copy>(
         None,
     )
     .map(|p| p.output)
+}
+
+/// Finds the level at the receiver for measured inputs. Use it when the source level, the directivity correction and each loss have a standard deviation; the value has the same bits as the plain call.
+///
+/// One [`Measured`] for each input, in the order of [`receiver_level`]. The result is a sum with slope 1 or -1 for each input, so for independent inputs the standard deviation is the root of the sum of the squares of the standard deviations.
+///
+/// # How it fits
+/// [`receiver_level`] is the plain call. Read about [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # Errors
+/// [`UncertainError::Plain`] for an error of the plain call. [`UncertainError::Unavailable`] when the standard deviation is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_outdoor_sound::{budget::{receiver_level, receiver_level_u}, uncertain::Measured};
+/// let a = [Measured::new(20.0_f64, 1.0).unwrap(), Measured::new(5.0, 2.0).unwrap()];
+/// let r = receiver_level_u(Measured::new(100.0_f64, 0.5).unwrap(), Measured::exact(3.0), &a).unwrap();
+/// assert_eq!(r.value.to_bits(), receiver_level(100.0_f64, 3.0, &[20.0, 5.0]).unwrap().to_bits());
+/// assert!((r.std_dev - 5.25_f64.sqrt()).abs() < 1e-12);
+/// ```
+/// # References
+/// <!-- bibliography:begin -->
+/// - Same method as `receiver_level`.
+/// <!-- bibliography:end -->
+pub fn receiver_level_u<T: Float + Copy>(
+    sound_power_level: Measured<T>,
+    directivity_correction: Measured<T>,
+    attenuations: &[Measured<T>],
+) -> Result<Uncertain<T>, UncertainError> {
+    let mut plain = [T::ZERO; 64];
+    let Some(buffer) = plain.get_mut(..attenuations.len()) else {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "more than 64 attenuations",
+        }));
+    };
+    for (slot, a) in buffer.iter_mut().zip(attenuations) {
+        *slot = a.value();
+    }
+    let value = receiver_level(
+        sound_power_level.value(),
+        directivity_correction.value(),
+        buffer,
+    )?;
+    let mut sd = libm::hypot(
+        sound_power_level.std_dev().to_f64(),
+        directivity_correction.std_dev().to_f64(),
+    );
+    for a in attenuations {
+        sd = libm::hypot(sd, a.std_dev().to_f64());
+    }
+    if !sd.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the std_dev is not finite",
+        }));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev: T::from_f64(sd),
+        warning: None,
+    })
 }
 
 #[rustfmt::skip]

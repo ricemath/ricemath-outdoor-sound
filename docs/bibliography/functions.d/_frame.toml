@@ -236,6 +236,10 @@ of = "ground_attenuation_alternative"
 kind = "same-as"
 of = "ground_attenuation_alternative"
 
+["receiver_level_u"]
+kind = "same-as"
+of = "receiver_level"
+
 ["path_length_difference_propagate"]
 kind = "same-as"
 of = "path_length_difference"
