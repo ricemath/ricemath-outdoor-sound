@@ -20,7 +20,9 @@ ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "tests" / "data" / "uncertain_reference.tsv"
 WITHDRAWN = {
     line.split("\t")[0]
-    for line in (ROOT / "docs" / "withdrawn.txt").read_text(encoding="utf-8").splitlines()
+    for line in (ROOT / "docs" / "withdrawn.txt")
+    .read_text(encoding="utf-8")
+    .splitlines()
     if line.strip()
 }
 _SD: dict[int, float] = {}
@@ -293,7 +295,7 @@ def test_stub_overloads_plain_first() -> None:
         assert len(nodes) == 2, name
         assert all(
             ast.unparse(a.annotation)  # pyright: ignore[reportAttributeAccessIssue]
-            in ("float", "complex", "Iterable[float]", "_PlainPoint")
+            in ("float", "_Real", "complex", "Iterable[float]", "_PlainPoint")
             for a in nodes[0].args.args
         ), name
         assert [a.arg for a in nodes[0].args.args] == [

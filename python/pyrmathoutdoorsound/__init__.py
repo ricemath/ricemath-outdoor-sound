@@ -6,6 +6,8 @@ The compiled module `pyrmathoutdoorsound._native_pyo3` holds the functions and t
 from __future__ import annotations
 
 from . import _native_pyo3 as _native  # pyright: ignore[reportAttributeAccessIssue]
+from ._forms import make as _make
+from ._forms_table import FORMS as _FORMS
 from ._native_pyo3 import (  # pyright: ignore[reportAttributeAccessIssue]
     InvalidInputError,
     NoValueError,
@@ -119,6 +121,14 @@ for _name in (
 ):
     globals()[_name] = _wrap(getattr(_native, _name))
 del _name
+
+def _install_forms() -> None:
+    for name, form in _FORMS.items():
+        globals()[name] = _make(name, globals()[name], globals()[name + "_f32"], form)
+
+
+_install_forms()
+del _install_forms
 
 __all__ = [
     "InvalidInputError",
