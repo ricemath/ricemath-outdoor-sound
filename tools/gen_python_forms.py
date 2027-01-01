@@ -13,6 +13,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import sys
+from operator import itemgetter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,13 +71,13 @@ def render() -> str:
         "",
         "FORMS: dict[str, tuple[bool, str, Callable[..., object] | None]] = {",
     ]
-    for row in sorted(rows(), key=lambda r: r["function"]):
+    for row in sorted(rows(), key=itemgetter("function")):
         has_f32 = row["f32"] != "-" and row["f64"] != "-"
         kind = row["ratio"]
         integer = row["integer"]
         if row["module"].startswith("batch") or row["f64"] == "-":
             continue
-        if not has_f32 and kind == "-" and integer == "-":
+        if not has_f32 and kind == integer == "-":
             continue
         if kind not in ("-", "exact", "rounded"):
             sys.exit(f"{row['function']}: unknown ratio kind {kind}")
