@@ -5,18 +5,18 @@ from __future__ import annotations
 import ast
 import importlib
 import math
+import multiprocessing
 import re
 import struct
-import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
 
 import pyrmathoutdoorsound as ods
 import pytest
+from pyrmathoutdoorsound._forms_table import FORMS
 
 native = importlib.import_module("pyrmathoutdoorsound._native_pyo3")
-from pyrmathoutdoorsound._forms_table import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python" / "README.md").read_text(encoding="utf-8")
@@ -123,10 +123,15 @@ def test_f32_form_equals_the_named_f32_function(row: dict[str, str]) -> None:
     assert bits(getattr(ods, name)(*[single(a) for a in args])) == bits(want)
 
 
+def _numpy_loaded_after_import() -> bool:
+    """Import the package in a fresh interpreter and tell whether numpy is loaded."""
+    return "numpy" in sys.modules
+
+
 def test_numpy_is_not_imported_by_the_package() -> None:
     """Given a fresh interpreter, when the package loads, then numpy is not imported."""
-    code = "import sys, pyrmathoutdoorsound; assert 'numpy' not in sys.modules"
-    subprocess.run([sys.executable, "-c", code], check=True)
+    with multiprocessing.get_context("spawn").Pool(1) as pool:
+        assert pool.apply(_numpy_loaded_after_import) is False
 
 
 def test_an_integer_that_a_float_cannot_hold_is_an_error() -> None:
@@ -166,10 +171,11 @@ def test_a_value_above_the_range_of_f32_is_not_a_finite_result() -> None:
 
 def test_bool_is_refused() -> None:
     """Given a bool, when a function gets it, then it is a TypeError."""
+    flag = bool(1)
     with pytest.raises(TypeError):
-        ods.path_length_difference(True, 1, 2)
+        ods.path_length_difference(flag, 1, 2)
     with pytest.raises(TypeError):
-        ods.fresnel_number(1.0, False)
+        ods.fresnel_number(1.0, not flag)
 
 
 def test_the_plain_form_keeps_its_bits() -> None:
