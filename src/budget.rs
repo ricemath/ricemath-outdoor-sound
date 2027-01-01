@@ -487,9 +487,11 @@ pub fn a_weighted_level_u<T: Float + Copy>(
     for correction in a_corrections {
         check_finite("a_corrections", correction.value())?;
     }
-    let no_work = || UncertainError::Unavailable(Unavailable {
-        reason: "work must hold two values per band",
-    });
+    let no_work = || {
+        UncertainError::Unavailable(Unavailable {
+            reason: "work must hold two values per band",
+        })
+    };
     let count = band_levels.len();
     let used = count.checked_mul(2).ok_or_else(no_work)?;
     let work = work.get_mut(..used).ok_or_else(no_work)?;
@@ -502,12 +504,21 @@ pub fn a_weighted_level_u<T: Float + Copy>(
     }
     let value = a_weighted_level(levels, corrections)?;
     // Normalize energies in f64, including when the nominal inputs are f32.
-    let maximum = band_levels.iter().zip(a_corrections)
-        .fold(f64::NEG_INFINITY, |m, (l, a)| m.max(l.value().to_f64() + a.value().to_f64()));
+    let maximum = band_levels
+        .iter()
+        .zip(a_corrections)
+        .fold(f64::NEG_INFINITY, |m, (l, a)| {
+            m.max(l.value().to_f64() + a.value().to_f64())
+        });
     let energy = |l: &Measured<T>, a: &Measured<T>| {
-        libm::pow(10.0, (l.value().to_f64() + a.value().to_f64() - maximum) / 10.0)
+        libm::pow(
+            10.0,
+            (l.value().to_f64() + a.value().to_f64() - maximum) / 10.0,
+        )
     };
-    let total = band_levels.iter().zip(a_corrections)
+    let total = band_levels
+        .iter()
+        .zip(a_corrections)
         .fold(0.0, |sum, (l, a)| sum + energy(l, a));
     let mut sd = 0.0;
     for (band, correction) in band_levels.iter().zip(a_corrections) {
@@ -521,7 +532,11 @@ pub fn a_weighted_level_u<T: Float + Copy>(
             reason: "the std_dev is not finite",
         }));
     }
-    Ok(Uncertain { value, std_dev, warning: None })
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: None,
+    })
 }
 
 #[rustfmt::skip]
