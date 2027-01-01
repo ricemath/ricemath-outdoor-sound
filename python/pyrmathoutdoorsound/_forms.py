@@ -51,7 +51,9 @@ def _to_float(value: object) -> object:
     """Return a float for an `int` or `Fraction`; an `int` that a float cannot hold is an error."""
     if isinstance(value, int):
         if abs(value) > _LIMIT:
-            raise _error("integer", f"{value} is not exact as a float (limit 2**53)")
+            reason = f"{value} is not exact as a float (limit 2**53)"
+            field = "integer"
+            raise _error(field, reason)
         return float(value)
     if isinstance(value, Fraction):
         return float(value)
@@ -68,6 +70,41 @@ def _convert(value: object) -> object:
 def _exact(value: object) -> Fraction:
     """Return the exact value of an `int`, a `Fraction` or a `float`."""
     return Fraction(value)  # type: ignore[arg-type]
+
+
+def _ratio(
+    plain: Callable[..., object],
+    signature: inspect.Signature,
+    formula: Callable[..., object] | None,
+    args: tuple[object, ...],
+    kwargs: dict[str, object],
+) -> object:
+    """Run the ratio form: all real arguments are `int` or `Fraction` (or complex)."""
+    bound = signature.bind(*args, **kwargs)
+    if formula is None:
+        return plain(*[_convert(v) for v in bound.arguments.values()])
+    approx = [float(v) for v in bound.arguments.values()]  # type: ignore[arg-type]
+    plain(*approx)  # the library refuses a value that is not valid
+    try:
+        return formula(*[_exact(v) for v in bound.arguments.values()])
+    except ZeroDivisionError:
+        reason = "a denominator of 0"
+        field = "denominator"
+        raise _error(field, reason) from None
+
+
+def _form_of(values: list[object], *, has_f32: bool) -> str:
+    """Return `f32`, `ratio`, `mixed` or `plain` for the real arguments."""
+    reals = [v for v in values if not isinstance(v, complex)]
+    if has_f32 and reals and all(_is_float32(v) for v in reals):
+        return "f32"
+    if not any(isinstance(v, (int, Fraction)) for v in values):
+        return "plain"
+    if all(isinstance(v, (int, Fraction, complex)) for v in values):
+        return "ratio"
+    if all(isinstance(v, (int, Fraction, float, complex)) for v in values):
+        return "mixed"
+    return "plain"
 
 
 def make(
@@ -92,28 +129,14 @@ def make(
         if any(isinstance(v, bool) for v in values):
             msg = f"{name}: a bool is not a number here"
             raise TypeError(msg)
-        reals = [v for v in values if not isinstance(v, complex)]
-        if has_f32 and reals and all(_is_float32(v) for v in reals):
-            return single(*_float32_args(args), **_float32_args(kwargs))
-        whole = [v for v in values if isinstance(v, (int, Fraction))]
-        if kind == "-" or not whole:
+        which = _form_of(values, has_f32=has_f32)
+        if which == "f32":
+            return single(*_float32_args(args), **_float32_args(kwargs))  # type: ignore[arg-type]
+        if kind == "-" or which == "plain":
             return plain(*args, **kwargs)
-        others = [v for v in values if not isinstance(v, (int, Fraction))]
-        if others and not all(isinstance(v, (float, complex)) for v in others):
-            return plain(*args, **kwargs)
-        if any(isinstance(v, float) for v in others) or any(
-            isinstance(v, complex) for v in others
-        ):
+        if which == "mixed":
             return plain(*_convert(args), **_convert_map(kwargs))  # type: ignore[arg-type]
-        bound = signature.bind(*args, **kwargs)
-        if kind == "exact" and formula is not None:
-            approx = [float(v) for v in bound.arguments.values()]  # type: ignore[arg-type]
-            plain(*approx)  # the library refuses a value that is not valid
-            try:
-                return formula(*[_exact(v) for v in bound.arguments.values()])
-            except ZeroDivisionError:
-                raise _error("denominator", "a denominator of 0") from None
-        return plain(*[_convert(v) for v in bound.arguments.values()])
+        return _ratio(plain, signature, formula, args, kwargs)
 
     function.__name__ = name
     return function
