@@ -12,14 +12,29 @@ const [header, ...lines] = text.trimEnd().split('\n').map((line) => line.split('
 const rows = lines.map((line) => Object.fromEntries(header.map((key, i) => [key, line[i] ?? ''])));
 const camel = (name) => name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
 
-test('catalogue coverage names every available form or its page exception', async () => {
-  const page = await readFile(new URL('wasm/js/README.md', root), 'utf8');
+function checkCoverage(api, page) {
   for (const row of rows) {
     for (const [kind, suffix] of [['f32', 'F32'], ['ratio', 'Ratio'], ['integer', 'I64']]) {
       if (row[kind] === '-') continue;
       const member = camel(row.function) + suffix;
-      if (typeof m.f64[member] !== 'function') assert.ok(page.includes('`' + member + '`'), `missing ${member} or page reason`);
+      if (typeof api[member] !== 'function') assert.ok(page.includes('`' + member + '`'), `missing ${member} or page reason`);
     }
+  }
+}
+
+test('catalogue coverage names every available form or its page exception', async () => {
+  const page = await readFile(new URL('wasm/js/README.md', root), 'utf8');
+  checkCoverage(m.f64, page);
+  checkCoverage(m.f32, page);
+});
+
+test('coverage fails when a generated form disappears', async () => {
+  const page = await readFile(new URL('wasm/js/README.md', root), 'utf8');
+  for (const ending of ['F32', 'Ratio', 'I64']) {
+    const incomplete = { ...m.f64 };
+    const member = 'pointSourceLevel' + ending;
+    delete incomplete[member];
+    assert.throws(() => checkCoverage(incomplete, page), new RegExp(`missing ${member}`));
   }
 });
 

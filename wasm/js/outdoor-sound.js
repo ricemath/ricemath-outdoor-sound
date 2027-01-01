@@ -170,7 +170,6 @@ function measuredItems(v, label) {
   return [one(o, label)];
 }
 
-
 /** Map the real components of one scalar, point, complex value, or list. */
 function mapNumber(/** @type {any} */ v, /** @type {(v: any) => number} */ convert) {
   if (v !== null && typeof v === 'object' && !('num' in v || 'den' in v)) {
@@ -280,7 +279,7 @@ export async function load(source) {
   };
 
   const make = (/** @type {string} */ callName) => {
-    const call = (/** @type {string} */ name, /** @type {ArrayLike<number>} */ args, single = false) => {
+    const invoke = (/** @type {string} */ name, /** @type {ArrayLike<number>} */ args, single = false) => {
       const number = functionNames.indexOf(name);
       if (number < 0) {
         throw new OutdoorSoundError(STATUS.BAD_CALL, 'bad_call', 'name', `unknown function ${String(name)}`);
@@ -296,6 +295,7 @@ export async function load(source) {
       if (COMPLEX.has(name)) return Object.freeze({ re: values[0], im: values[1] });
       return values[0];
     };
+    const call = (/** @type {string} */ name, /** @type {ArrayLike<number>} */ args) => invoke(name, args);
     /**
      * Propagate uncertainty. `inputs` are [value, stdDev, name] items in the flat input order;
      * `correlation` is null or a square matrix (rows or flat list) over those inputs.
@@ -382,7 +382,7 @@ export async function load(source) {
           const values = flatten(mapNumber(value, convert));
           return argNames[i].endsWith('[]') ? [values.length, ...values] : values;
         });
-        return call(name, flat, asSingle);
+        return invoke(name, flat, asSingle);
       };
       if (single) api[member + 'F32'] = (...args) => flatCall(args, (v) => {
         if (typeof v !== 'number') throw new TypeError('F32 inputs must be numbers');
