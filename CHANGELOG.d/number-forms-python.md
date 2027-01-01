@@ -1,0 +1,1 @@
+- Python: one name serves the f32, integer and ratio forms. `float` gives the plain form, `int` or `Fraction` the ratio form (an exact `Fraction` for `fresnel_number`), `numpy.float32` the f32 form, and an `int` above 2**53 beside a `float` is an error. `tools/gen_python_forms.py` writes `_forms_table.py` from `docs/number-forms.tsv`.

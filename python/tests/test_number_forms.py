@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import ast
 import math
 import re
 import struct
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
 
 import pyrmathoutdoorsound as ods
 import pytest
+from pyrmathoutdoorsound import _native_pyo3 as native
+from pyrmathoutdoorsound._forms_table import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python" / "README.md").read_text(encoding="utf-8")
@@ -30,8 +34,8 @@ def rows() -> list[dict[str, str]]:
 def example(row: dict[str, str]) -> list[object]:
     """Return the arguments of the example of a row as Python values."""
     text = re.sub(r"(?<=[\d.])_(?=\d)|_f64", "", row["example"]).replace("&", "")
-    text = text.replace("Complex::new", "complex")
-    return list(eval(f"[{text}]", {"__builtins__": {}}, {"complex": complex}))
+    text = re.sub(r"Complex::new\(([^,]+),\s*([^)]+)\)", r"(\1+\2j)", text)
+    return list(ast.literal_eval(f"[{text}]"))
 
 
 def exact(value: object) -> object:
@@ -69,9 +73,7 @@ def ids(rs: list[dict[str, str]]) -> list[str]:
 
 
 def test_coverage_each_form_of_the_list_is_here_or_on_the_page() -> None:
-    """Given the list of forms, when the package is read, then each form is here or the page says why not."""
-    from pyrmathoutdoorsound._forms_table import FORMS
-
+    """Given the list, when the package is read, then each form is here or the page says why."""
     for r in ROWS:
         name = r["function"]
         if r["f32"] != "-":
@@ -86,7 +88,7 @@ def test_coverage_each_form_of_the_list_is_here_or_on_the_page() -> None:
 
 @pytest.mark.parametrize("row", RATIO, ids=ids(RATIO))
 def test_ratio_and_integer_forms_equal_the_plain_function(row: dict[str, str]) -> None:
-    """Given the example, when the integer and the ratio form run, then they equal the plain result."""
+    """Given the example, when the integer and ratio forms run, then they equal the plain result."""
     args = example(row)
     name = row["function"]
     plain = getattr(ods, name)(*args)
@@ -121,10 +123,8 @@ def test_f32_form_equals_the_named_f32_function(row: dict[str, str]) -> None:
 
 def test_numpy_is_not_imported_by_the_package() -> None:
     """Given a fresh interpreter, when the package loads, then numpy is not imported."""
-    import subprocess
-
     code = "import sys, pyrmathoutdoorsound; assert 'numpy' not in sys.modules"
-    subprocess.run([sys.executable, "-c", code], check=True)
+    subprocess.run([sys.executable, "-c", code], check=True)  # noqa: S603
 
 
 def test_an_integer_that_a_float_cannot_hold_is_an_error() -> None:
@@ -165,14 +165,12 @@ def test_a_value_above_the_range_of_f32_is_not_a_finite_result() -> None:
 def test_bool_is_refused() -> None:
     """Given a bool, when a function gets it, then it is a TypeError."""
     with pytest.raises(TypeError):
-        ods.path_length_difference(True, 1, 2)
+        ods.path_length_difference(True, 1, 2)  # noqa: FBT003
     with pytest.raises(TypeError):
-        ods.fresnel_number(1.0, False)
+        ods.fresnel_number(1.0, False)  # noqa: FBT003
 
 
 def test_the_plain_form_keeps_its_bits() -> None:
     """Given floats, when the name is called, then the bits are those of the compiled function."""
-    from pyrmathoutdoorsound import _native_pyo3 as native
-
     got = ods.path_length_difference(1.5, 2.5, 10.0)
     assert bits(got) == bits(native.path_length_difference(1.5, 2.5, 10.0))
