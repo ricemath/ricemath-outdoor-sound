@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Swift gate: build the C library, check the generated files, run the XCTest tests and the
-# example of the page. A missing swift is the only reason for SKIPPED; all other faults exit 1.
+# example of the page. A missing swift stops the script with status 1 and names the tool; all other faults also exit 1.
 set -euo pipefail
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 here=${BASH_SOURCE[0]}
 case $here in */*) here=${here%/*} ;; *) here=. ;; esac
 cd "$here/.."

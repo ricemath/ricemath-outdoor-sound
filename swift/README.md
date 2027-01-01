@@ -48,7 +48,7 @@ To test the package and run the example of this page, use the script of the repo
 bash swift/gate.sh
 ```
 
-The script prints `SKIPPED: Swift:` and stops when `swift` is not installed.
+The script stops with status 1 and names the tool (`MISSING TOOL: swift`) when `swift` is not installed.
 
 ## Example
 
