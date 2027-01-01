@@ -9,7 +9,8 @@ test `tests/plain_api_unchanged.rs` pins their signatures and result bits.
 - **In scope:** a function that takes real numbers (`f64` or `f32`) and returns a number or a small
   record of numbers.
 - **Not in scope:** exact and integer functions, functions that take arrays or callbacks, batch and
-  SIMD functions, and helpers.
+  SIMD functions, and helpers. Array sums with simple analytic slopes can provide a measured
+  form, as `a_weighted_level_u` does using caller work space.
 
 ## Seam rule
 
