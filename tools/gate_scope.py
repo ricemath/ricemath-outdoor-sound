@@ -60,10 +60,32 @@ SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
+TEXT = "#text"  # A page that no language step reads; the checks that read it still run.
+RUST = "#rust"  # A test of the Rust core: the Rust steps run, and no language step.
+PAGES = re.compile(r"(AGENTS\.md|README\.md|docs/.+\.(md|txt))")
+PARTS = ("tools/gate.d/", "tools/lint/")
+
+
+def part_language(name: str) -> str | None:
+    """Return the one language that a gate part, a lint file or the gap list names, or None."""
+    base = name.rsplit("/", 1)[-1]
+    tokens = set(re.split(r"[-_.]", base.lower()))
+    found = {lang for lang, (_, _, stems) in LANGUAGES.items() if tokens & set(stems)}
+    return found.pop() if len(found) == 1 else None
+
+
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith(PARTS) or name.startswith("tools/language_gaps"):
+        found = part_language(name)
+        if found or name.startswith("tools/lint/") and name.count("/") > 2:
+            sub = name.split("/")[2] if name.startswith("tools/lint/") else ""
+            found = found or (sub if sub in LANGUAGES else None)
+        return found
+    if name.startswith("tests/"):
+        return RUST
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -71,6 +93,8 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if PAGES.fullmatch(name):
+        return TEXT
     return None
 
 
@@ -79,6 +103,7 @@ def kept(changed: list[str]) -> set[str] | None:
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
+    marks = {x for x in owners if x and x.startswith("#")}
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
@@ -160,7 +185,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or (CORE.match(title) and RUST not in langs) or TOGETHER.search(title))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,6 +236,17 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], {RUST}),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/x.h"], None),
+            (["tools/gate.d/70-php.sh"], {"php"}),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/lint/java/a.xml"], {"java"}),
+            (["tools/language_gaps.txt"], None),
+            (["README.md", "docs/guide.md"], {TEXT}),
+            (["docs/php.md"], {"php"}),
+            (["mystery.bin"], None),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
     ]
