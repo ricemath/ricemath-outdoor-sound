@@ -97,3 +97,22 @@ test('exact-input forms validate component types, endpoints and complex inputs',
   assert.deepEqual(m.f64.planeWaveReflectionCoefficientRatio({ re: 1n, im: 0n }, 1n), m.f64.planeWaveReflectionCoefficient({ re: 1, im: 0 }, 1));
   assert.throws(() => m.f64.planeWaveReflectionCoefficientRatio({ re: 1n, im: { num: 1n, den: 0n } }, 1n));
 });
+
+test('catalogue-disabled forms are absent and available forms are exercised', () => {
+  for (const row of rows.filter((r) => m.functionNames.includes(r.function))) {
+    const member = camel(row.function);
+    for (const [kind, suffix] of [['f32', 'F32'], ['ratio', 'Ratio'], ['integer', 'I64']]) {
+      if (row[kind] === '-') assert.equal(m.f64[member + suffix], undefined, member + suffix);
+      // The closed functions have no value example; every active member must have one.
+      if (typeof m.f64[member + suffix] === 'function' && row.ratio !== '-') assert.ok(row.example, member + suffix);
+    }
+  }
+});
+
+test('rounded ratio conversion checks integers after reduction', () => {
+  assert.throws(() => m.f64.pointSourceLevelRatio({ num: -9007199254740993n, den: -1n }, 1n, 1n), RangeError);
+  assert.equal(m.f64.pointSourceLevelRatio({ num: 4n, den: 2n }, 1n, 1n), m.f64.pointSourceLevel(2, 1, 1));
+  const exactlyRepresentable = 1n << 60n;
+  assert.equal(m.f64.pointSourceLevelI64(exactlyRepresentable, 1n, 1n), m.f64.pointSourceLevel(Number(exactlyRepresentable), 1, 1));
+  assert.throws(() => m.f64.pointSourceLevelRatio(90n, 1n, 1n, 1n), TypeError);
+});

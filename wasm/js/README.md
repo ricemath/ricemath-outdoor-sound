@@ -1166,7 +1166,9 @@ fit a signed 64-bit integer. A zero denominator is an error. An integer that can
 be represented exactly by a JavaScript number is an error for a rounded form.
 An exact form preserves it. Exact results are reduced `{ num, den }` objects with
 a positive denominator and signed 64-bit components; other results are numbers
-(or `{ re, im }` numbers). An exact result outside that range is an error.
+(or `{ re, im }` numbers). An exact result outside that range is an error. Invalid component types throw
+`TypeError`; invalid integer ranges or denominators throw `RangeError`. The usual
+acoustic input checks still throw `OutdoorSoundError`.
 
 ```js
 import { load } from '@ricemath/outdoor-sound';
