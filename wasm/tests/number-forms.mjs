@@ -41,3 +41,59 @@ test('F32 rounds inputs and result and rejects input overflow through core valid
   assert.equal(m.f64.fresnelNumberF32(0.1, 0.3), m.f32.fresnelNumber(Math.fround(0.1), Math.fround(0.3)));
   assert.throws(() => m.f64.pointSourceLevelF32(90, 1, 1e40));
 });
+
+// Parse only the literal example syntax in the catalogue, without executing its text.
+function example(text) {
+  const json = '[' + text.replace(/Complex::new\(([^,()]+),\s*([^()]+)\)/g, '{"re":$1,"im":$2}')
+    .replace(/_f(?:32|64)/g, '').replaceAll('_', '').replace(/&(?=\[)/g, '') + ']';
+  return JSON.parse(json);
+}
+function mapComponents(value, convert) {
+  if (Array.isArray(value)) return value.map((v) => mapComponents(v, convert));
+  if (value !== null && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, mapComponents(v, convert)]));
+  return convert(value);
+}
+function asRatio(value) {
+  const [whole, decimals = ''] = String(value).split('.');
+  return decimals ? { num: BigInt(whole + decimals), den: 10n ** BigInt(decimals.length) } : BigInt(value);
+}
+for (const row of rows.filter((r) => r.example && m.functionNames.includes(r.function))) {
+  const member = camel(row.function);
+  for (const precision of ['f64', 'f32']) {
+    test(`${precision}.${member} forms use the catalogue example`, () => {
+      const api = m[precision];
+      const args = example(row.example);
+      if (row.f32 !== '-') {
+        assert.equal(typeof api[member + 'F32'], 'function');
+        const rounded = mapComponents(args, Math.fround);
+        assert.deepEqual(api[member + 'F32'](...args), m.f32[member](...rounded));
+      }
+      if (typeof api[member + 'Ratio'] === 'function') {
+        const exactArgs = mapComponents(args, asRatio);
+        const actual = api[member + 'Ratio'](...exactArgs);
+        if (row.ratio === 'exact') assert.deepEqual(actual, { num: 4n, den: 1n });
+        else assert.deepEqual(actual, api[member](...args));
+      }
+      if (typeof api[member + 'I64'] === 'function') {
+        // Whole inputs use the nearest integer, with a nonzero fraction rounded away from zero.
+        const wholeArgs = mapComponents(args, (x) => x === 0 ? 0 : Math.sign(x) * Math.ceil(Math.abs(x)));
+        const integerArgs = mapComponents(wholeArgs, BigInt);
+        const actual = api[member + 'I64'](...integerArgs);
+        if (row.ratio === 'exact') assert.deepEqual(actual, { num: 2n, den: 1n });
+        else assert.deepEqual(actual, api[member](...wholeArgs));
+      }
+    });
+  }
+}
+
+test('exact-input forms validate component types, endpoints and complex inputs', () => {
+  for (const invalid of [1, '1', null, { num: 1n, den: 2 }, { num: 1, den: 2n }, { num: 1n, den: 1n << 63n }, -(1n << 63n) - 1n]) {
+    assert.throws(() => m.f64.fresnelNumberRatio(invalid, 1n));
+  }
+  assert.throws(() => m.f64.fresnelNumberI64({ num: 1n, den: 1n }, 1n));
+  assert.deepEqual(m.f64.fresnelNumberRatio(-(1n << 63n), 2n), { num: -(1n << 63n), den: 1n });
+  assert.throws(() => m.f64.fresnelNumberRatio((1n << 63n) - 1n, 1n));
+  assert.throws(() => m.f64.fresnelNumberRatio(1n, -1n));
+  assert.deepEqual(m.f64.planeWaveReflectionCoefficientRatio({ re: 1n, im: 0n }, 1n), m.f64.planeWaveReflectionCoefficient({ re: 1, im: 0 }, 1));
+  assert.throws(() => m.f64.planeWaveReflectionCoefficientRatio({ re: 1n, im: { num: 1n, den: 0n } }, 1n));
+});
