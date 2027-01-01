@@ -2128,6 +2128,7 @@ come from the present C binding:
 - `rm_outdoorsound_a_weighted_level_ratio`: converting an unbounded input array needs caller work storage that the present binding does not carry.
 - `rm_outdoorsound_a_weighted_level_i64`: converting an unbounded input array needs caller work storage that the present binding does not carry.
 
+Not in this language: new, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, log10, exp10, powf, sin, cos, tanh, atan2, hypot, is_nan, is_finite
 
 ## Accuracy
 
