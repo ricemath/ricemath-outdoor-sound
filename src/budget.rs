@@ -223,7 +223,7 @@ pub fn ground_attenuation_alternative<T: Float>(mean_height: T, distance: T) -> 
 }
 
 use crate::uncertain::{
-    Measured, NON_NEGATIVE, POSITIVE, Propagated, Uncertain, UncertainError, Unavailable, corner,
+    Measured, NON_NEGATIVE, POSITIVE, Propagated, Unavailable, Uncertain, UncertainError, corner,
     run,
 };
 
