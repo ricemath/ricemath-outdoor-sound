@@ -74,18 +74,17 @@ def part_language(name: str) -> str | None:
     return found.pop() if len(found) == 1 else None
 
 
-def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
-    if name.startswith((*PARTS, "tools/language_gaps")):
-        found = part_language(name)
-        if found or name.startswith("tools/lint/") and name.count("/") > 2:
-            sub = name.split("/")[2] if name.startswith("tools/lint/") else ""
-            found = found or (sub if sub in LANGUAGES else None)
+def gate_part_owner(name: str) -> str | None:
+    """Return the language of a gate part, a lint file or the gap list, or None."""
+    found = part_language(name)
+    if found or not (name.startswith("tools/lint/") and name.count("/") > 2):
         return found
-    if name.startswith("tests/"):
-        return RUST
+    sub = name.split("/")[2]
+    return sub if sub in LANGUAGES else None
+
+
+def language_owner(name: str) -> str | None:
+    """Return the language whose folder or named files hold the file, or None."""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -93,9 +92,21 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    if PAGES.fullmatch(name):
-        return TEXT
     return None
+
+
+def owner(name: str) -> str | None:
+    """Return the language of a changed file, "" for a neutral file and None for each other file."""
+    if name.startswith(NEUTRAL):
+        return ""
+    if name.startswith((*PARTS, "tools/language_gaps")):
+        return gate_part_owner(name)
+    if name.startswith("tests/"):
+        return RUST
+    found = language_owner(name)
+    if found is None and PAGES.fullmatch(name):
+        return TEXT
+    return found
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -184,7 +195,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and RUST not in langs) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and RUST not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
