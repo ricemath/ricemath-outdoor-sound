@@ -64,8 +64,10 @@ def wrapper(row: dict[str, str], params: list[tuple[str, str]], form: str) -> st
         "/// must not overlap. Detail may be null. Outputs are written only on success.",
         "#[unsafe(no_mangle)]",
         "#[rustfmt::skip]",
-        f'pub unsafe extern "C" fn {name}({signature}, '
-        "detail: *mut RmOutdoorsoundErrorDetail) -> i32 {",
+        (
+            f'pub unsafe extern "C" fn {name}({signature}, '
+            "detail: *mut RmOutdoorsoundErrorDetail) -> i32 {"
+        ),
         f"    let result = run(&[{checks}], &[{names}], || {{",
     ]
     args = []
@@ -223,8 +225,10 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
         else:
             intype = "float" if form == "f32" else "rm_ratio" if form == "ratio" else "int64_t"
             lines += [
-                f"        const {intype} {name}[] = "
-                f"{{{', '.join(c_value(x, form) for x in nums)}}};",
+                (
+                    f"        const {intype} {name}[] = "
+                    f"{{{', '.join(c_value(x, form) for x in nums)}}};"
+                ),
                 f"        const double {name}_plain[] = {{{', '.join(doubles)}}};",
             ]
             args.append(name)
