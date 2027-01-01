@@ -1,0 +1,1 @@
+- The Kotlin, PHP, Swift and Visual Basic gate scripts now stop with status 1 and print `MISSING TOOL: <tool>` when their tool is not installed; they no longer print a skipped line and exit 0 (LIB-GAT-02/outdoorsound). The new step tools/gate.d/64-language-gate-tools.sh checks this.
