@@ -52,3 +52,20 @@ test('Kotlin, PHP and Swift exclude the new C names with a reason', () => {
   }
   run('php', ['-d', 'ffi.enable=1', 'php/tests/coverage_test.php']);
 });
+
+test('Java documents each C ratio and integer form pending its own task', () => {
+  const header = readFileSync('capi/include/ricemath_outdoorsound.h', 'utf8');
+  const readme = readFileSync('java/README.md', 'utf8');
+  const names = new Set([...header.matchAll(/\b(rm_outdoorsound_\w+)\s*\(/g)]
+    .map((match) => match[1]));
+  const forms = [...names].filter((name) => /_(ratio|i64)$/.test(name));
+  assert.ok(forms.length > 0, 'the C header must declare number forms');
+  for (const name of forms) {
+    assert.ok(names.has(name.replace(/_(ratio|i64)$/, '')), `${name}: missing plain function`);
+    assert.ok(readme.includes(`Excluded C function: \`${name}\` — the forms of this language come with its own task`),
+      `Java has no reason for ${name}`);
+  }
+  for (const [, name] of readme.matchAll(/Excluded C function: `(rm_outdoorsound_\w+)`/g)) {
+    assert.ok(names.has(name), `Java excludes an unknown C function: ${name}`);
+  }
+});
