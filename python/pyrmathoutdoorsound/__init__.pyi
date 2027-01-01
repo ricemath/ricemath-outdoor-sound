@@ -100,10 +100,6 @@ def a_weighted_level(
 ) -> float: ...
 @overload
 def a_weighted_level(
-    band_levels: Iterable[float], a_corrections: Iterable[float]
-) -> float: ...
-@overload
-def a_weighted_level(
     band_levels: Iterable[_Uncertain], a_corrections: Iterable[_Uncertain]
 ) -> NoReturn: ...
 @overload
@@ -136,14 +132,6 @@ def attenuation_coefficient_f32(
     relative_humidity: _Number,
     pressure: _Number,
 ) -> _Value: ...
-@overload
-def barrier_attenuation(
-    path_difference: float,
-    wavelength: float,
-    c2: float,
-    c3: float,
-    meteorological_factor: float,
-) -> float: ...
 @overload
 def barrier_attenuation(
     path_difference: _Real,
@@ -193,8 +181,6 @@ def barrier_path_difference_f32(
     source: _Point, edge: _Point, receiver: _Point
 ) -> _Value: ...
 @overload
-def delany_bazley_impedance(frequency: float, flow_resistivity: float) -> complex: ...
-@overload
 def delany_bazley_impedance(frequency: _Real, flow_resistivity: _Real) -> complex: ...
 @overload
 def delany_bazley_impedance(
@@ -209,8 +195,6 @@ def delany_bazley_impedance_f32(
     frequency: _Number, flow_resistivity: _Number
 ) -> _Value: ...
 @overload
-def divergence_between(reference_distance: float, distance: float) -> float: ...
-@overload
 def divergence_between(reference_distance: _Real, distance: _Real) -> float: ...
 @overload
 def divergence_between(reference_distance: _Number, distance: _Number) -> _Value: ...
@@ -220,10 +204,6 @@ def divergence_between_f32(reference_distance: float, distance: float) -> float:
 def divergence_between_f32(
     reference_distance: _Number, distance: _Number
 ) -> _Value: ...
-@overload
-def finite_line_source_level(
-    sound_power_level: float, distance: float, start: float, end: float
-) -> float: ...
 @overload
 def finite_line_source_level(
     sound_power_level: _Real, distance: _Real, start: _Real, end: _Real
@@ -241,17 +221,13 @@ def finite_line_source_level_f32(
     sound_power_level: _Number, distance: _Number, start: _Number, end: _Number
 ) -> _Value: ...
 @overload
-def fresnel_number(path_difference: float, wavelength: float) -> float: ...
-@overload
-def fresnel_number(path_difference: _Real, wavelength: _Real) -> Fraction: ...
+def fresnel_number(path_difference: _Real, wavelength: _Real) -> float | Fraction: ...
 @overload
 def fresnel_number(path_difference: _Number, wavelength: _Number) -> _Value: ...
 @overload
 def fresnel_number_f32(path_difference: float, wavelength: float) -> float: ...
 @overload
 def fresnel_number_f32(path_difference: _Number, wavelength: _Number) -> _Value: ...
-@overload
-def ground_attenuation_alternative(mean_height: float, distance: float) -> float: ...
 @overload
 def ground_attenuation_alternative(mean_height: _Real, distance: _Real) -> float: ...
 @overload
@@ -267,8 +243,6 @@ def ground_attenuation_alternative_f32(
     mean_height: _Number, distance: _Number
 ) -> _Value: ...
 @overload
-def kurze_anderson_attenuation(fresnel_number: float) -> float: ...
-@overload
 def kurze_anderson_attenuation(fresnel_number: _Real) -> float: ...
 @overload
 def kurze_anderson_attenuation(fresnel_number: _Number) -> _Value: ...
@@ -276,8 +250,6 @@ def kurze_anderson_attenuation(fresnel_number: _Number) -> _Value: ...
 def kurze_anderson_attenuation_f32(fresnel_number: float) -> float: ...
 @overload
 def kurze_anderson_attenuation_f32(fresnel_number: _Number) -> _Value: ...
-@overload
-def line_source_level(sound_power_level: float, distance: float) -> float: ...
 @overload
 def line_source_level(sound_power_level: _Real, distance: _Real) -> float: ...
 @overload
@@ -304,10 +276,6 @@ def meteorological_correction_f32(
 ) -> _Value: ...
 @overload
 def molar_concentration_water_vapour(
-    relative_humidity: float, temperature: float, pressure: float
-) -> float: ...
-@overload
-def molar_concentration_water_vapour(
     relative_humidity: _Real, temperature: _Real, pressure: _Real
 ) -> float: ...
 @overload
@@ -322,10 +290,6 @@ def molar_concentration_water_vapour_f32(
 def molar_concentration_water_vapour_f32(
     relative_humidity: _Number, temperature: _Number, pressure: _Number
 ) -> _Value: ...
-@overload
-def path_length_difference(
-    source_height: float, receiver_height: float, distance: float
-) -> float: ...
 @overload
 def path_length_difference(
     source_height: _Real, receiver_height: _Real, distance: _Real
@@ -344,10 +308,6 @@ def path_length_difference_f32(
 ) -> _Value: ...
 @overload
 def plane_wave_reflection_coefficient(
-    impedance: complex, cos_angle: float
-) -> complex: ...
-@overload
-def plane_wave_reflection_coefficient(
     impedance: complex, cos_angle: _Real
 ) -> complex: ...
 @overload
@@ -362,10 +322,6 @@ def plane_wave_reflection_coefficient_f32(
 def plane_wave_reflection_coefficient_f32(
     impedance: _Number | complex, cos_angle: _Number
 ) -> _Value: ...
-@overload
-def point_source_level(
-    sound_power_level: float, directivity_factor: float, distance: float
-) -> float: ...
 @overload
 def point_source_level(
     sound_power_level: _Real, directivity_factor: _Real, distance: _Real
@@ -384,10 +340,6 @@ def point_source_level_f32(
 ) -> _Value: ...
 @overload
 def ray_height(
-    sound_speed: float, gradient: float, launch_angle: float, distance: float
-) -> float: ...
-@overload
-def ray_height(
     sound_speed: _Real, gradient: _Real, launch_angle: _Real, distance: _Real
 ) -> float: ...
 @overload
@@ -404,10 +356,6 @@ def ray_height_f32(
 ) -> _Value: ...
 @overload
 def ray_radius_of_curvature(
-    sound_speed: float, gradient: float, launch_angle: float
-) -> float: ...
-@overload
-def ray_radius_of_curvature(
     sound_speed: _Real, gradient: _Real, launch_angle: _Real
 ) -> float: ...
 @overload
@@ -422,12 +370,6 @@ def ray_radius_of_curvature_f32(
 def ray_radius_of_curvature_f32(
     sound_speed: _Number, gradient: _Number, launch_angle: _Number
 ) -> _Value: ...
-@overload
-def receiver_level(
-    sound_power_level: float,
-    directivity_correction: float,
-    attenuations: Iterable[float],
-) -> float: ...
 @overload
 def receiver_level(
     sound_power_level: _Real,
@@ -494,10 +436,6 @@ def saturation_pressure_ratio_f32(temperature: float) -> float: ...
 def saturation_pressure_ratio_f32(temperature: _Number) -> _Value: ...
 @overload
 def shadow_zone_distance(
-    source_height: float, receiver_height: float, sound_speed: float, gradient: float
-) -> float: ...
-@overload
-def shadow_zone_distance(
     source_height: _Real, receiver_height: _Real, sound_speed: _Real, gradient: _Real
 ) -> float: ...
 @overload
@@ -520,10 +458,6 @@ def shadow_zone_distance_f32(
 ) -> _Value: ...
 @overload
 def specular_cos_angle(
-    source_height: float, receiver_height: float, distance: float
-) -> float: ...
-@overload
-def specular_cos_angle(
     source_height: _Real, receiver_height: _Real, distance: _Real
 ) -> float: ...
 @overload
@@ -538,14 +472,6 @@ def specular_cos_angle_f32(
 def specular_cos_angle_f32(
     source_height: _Number, receiver_height: _Number, distance: _Number
 ) -> _Value: ...
-@overload
-def two_ray_excess_attenuation(
-    source_height: float,
-    receiver_height: float,
-    distance: float,
-    wavenumber: float,
-    reflection: complex,
-) -> float: ...
 @overload
 def two_ray_excess_attenuation(
     source_height: _Real,

@@ -125,20 +125,23 @@ def main() -> None:
     for name, node in functions.items():
         args = [a.arg for a in node.args.args]
         ann = {
-            a.arg: ast.unparse(a.annotation or ast.Name("object"))
+            a.arg: ast.unparse(a.annotation or ast.Name("object")).replace(
+                "_Real", "float"
+            )
             for a in node.args.args
         }
+        wide = name in kinds and not name.endswith("_f32")
         plain = ", ".join(
-            f"{a}: {'_PlainPoint' if ann[a] in POINTS else ann[a]}" for a in args
+            f"{a}: {'_PlainPoint' if ann[a] in POINTS else ann[a]}"
+            if not (wide and ann[a] == "float")
+            else f"{a}: _Real"
+            for a in args
         )
         ret = ast.unparse(node.returns or ast.Name("object"))
+        ret = "float" if ret == "float | Fraction" else ret
+        if wide and kinds[name] == "exact":
+            ret = "float | Fraction"
         out.extend(("@overload", f"def {name}({plain}) -> {ret}: ..."))
-        if name in kinds and not name.endswith("_f32"):
-            wide = ", ".join(
-                f"{a}: _Real" if ann[a] == "float" else f"{a}: {ann[a]}" for a in args
-            )
-            exact = "Fraction" if kinds[name] == "exact" else ret
-            out.extend(("@overload", f"def {name}({wide}) -> {exact}: ..."))
         out.append("@overload")
         if any(a in ARRAYS for a in args):
             unc = ", ".join(
