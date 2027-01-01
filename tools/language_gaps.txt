@@ -1,117 +1,117 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-a_weighted_level_f32: ada excel excel-xll go matlab r wasm
-attenuation_coefficient_f32: ada excel excel-xll go matlab r wasm
+a_weighted_level_f32: ada excel excel-xll go matlab r
+attenuation_coefficient_f32: ada excel excel-xll go matlab r
 attenuation_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 attenuation_coefficient_propagate: ada excel excel-xll matlab perl
 attenuation_coefficient_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 attenuation_coefficient_u: ada cobol csharp excel-xll java matlab perl python r wasm
-barrier_attenuation_f32: ada excel excel-xll go matlab r wasm
+barrier_attenuation_f32: ada excel excel-xll go matlab r
 barrier_attenuation_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 barrier_attenuation_propagate: ada excel excel-xll matlab perl
 barrier_attenuation_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 barrier_attenuation_u: ada cobol csharp excel-xll java matlab perl python r wasm
-barrier_path_difference_f32: ada excel excel-xll go matlab r wasm
+barrier_path_difference_f32: ada excel excel-xll go matlab r
 barrier_path_difference_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 barrier_path_difference_propagate: ada excel excel-xll matlab perl
 barrier_path_difference_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 barrier_path_difference_u: ada cobol csharp excel-xll java matlab perl python r wasm
-delany_bazley_impedance_f32: ada excel excel-xll go matlab r wasm
+delany_bazley_impedance_f32: ada excel excel-xll go matlab r
 delany_bazley_impedance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 delany_bazley_impedance_propagate: ada excel excel-xll matlab perl
 delany_bazley_impedance_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 delany_bazley_impedance_u: ada cobol csharp excel-xll java matlab perl python r wasm
-divergence_between_f32: ada excel excel-xll go matlab r wasm
+divergence_between_f32: ada excel excel-xll go matlab r
 divergence_between_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 divergence_between_propagate: ada excel excel-xll matlab perl
 divergence_between_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 divergence_between_u: ada cobol csharp excel-xll java matlab perl python r wasm
-finite_line_source_level_f32: ada excel excel-xll go matlab r wasm
+finite_line_source_level_f32: ada excel excel-xll go matlab r
 finite_line_source_level_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 finite_line_source_level_propagate: ada excel excel-xll matlab perl
 finite_line_source_level_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 finite_line_source_level_u: ada cobol csharp excel-xll java matlab perl python r wasm
-fresnel_number_f32: ada excel excel-xll go matlab r wasm
+fresnel_number_f32: ada excel excel-xll go matlab r
 fresnel_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 fresnel_number_propagate: ada excel excel-xll matlab perl
 fresnel_number_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 fresnel_number_u: ada cobol csharp excel-xll java matlab perl python r wasm
-ground_attenuation_alternative_f32: ada excel excel-xll go matlab r wasm
+ground_attenuation_alternative_f32: ada excel excel-xll go matlab r
 ground_attenuation_alternative_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 ground_attenuation_alternative_propagate: ada excel excel-xll matlab perl
 ground_attenuation_alternative_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 ground_attenuation_alternative_u: ada cobol csharp excel-xll java matlab perl python r wasm
-kurze_anderson_attenuation_f32: ada excel excel-xll go matlab r wasm
+kurze_anderson_attenuation_f32: ada excel excel-xll go matlab r
 kurze_anderson_attenuation_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 kurze_anderson_attenuation_propagate: ada excel excel-xll matlab perl
 kurze_anderson_attenuation_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 kurze_anderson_attenuation_u: ada cobol csharp excel-xll java matlab perl python r wasm
-line_source_level_f32: ada excel excel-xll go matlab r wasm
+line_source_level_f32: ada excel excel-xll go matlab r
 line_source_level_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 line_source_level_propagate: ada excel excel-xll matlab perl
 line_source_level_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 line_source_level_u: ada cobol csharp excel-xll java matlab perl python r wasm
-meteorological_correction_f32: ada excel excel-xll go matlab r wasm
+meteorological_correction_f32: ada excel excel-xll go matlab r
 meteorological_correction_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 meteorological_correction_propagate: ada excel excel-xll matlab perl
 meteorological_correction_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 meteorological_correction_u: ada cobol csharp excel-xll java matlab perl python r wasm
-molar_concentration_water_vapour_f32: ada excel excel-xll go matlab r wasm
+molar_concentration_water_vapour_f32: ada excel excel-xll go matlab r
 molar_concentration_water_vapour_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 molar_concentration_water_vapour_propagate: ada excel excel-xll matlab perl
 molar_concentration_water_vapour_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 molar_concentration_water_vapour_u: ada cobol csharp excel-xll java matlab perl python r wasm
-path_length_difference_f32: ada excel excel-xll go matlab r wasm
+path_length_difference_f32: ada excel excel-xll go matlab r
 path_length_difference_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 path_length_difference_propagate: ada excel excel-xll matlab perl
 path_length_difference_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 path_length_difference_u: ada cobol csharp excel-xll java matlab perl python r wasm
-plane_wave_reflection_coefficient_f32: ada excel excel-xll go matlab r wasm
+plane_wave_reflection_coefficient_f32: ada excel excel-xll go matlab r
 plane_wave_reflection_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 plane_wave_reflection_coefficient_propagate: ada excel excel-xll matlab perl
 plane_wave_reflection_coefficient_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 plane_wave_reflection_coefficient_u: ada cobol csharp excel-xll java matlab perl python r wasm
-point_source_level_f32: ada excel excel-xll go matlab r wasm
+point_source_level_f32: ada excel excel-xll go matlab r
 point_source_level_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 point_source_level_propagate: ada excel excel-xll matlab perl
 point_source_level_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 point_source_level_u: ada cobol csharp excel-xll java matlab perl python r wasm
-ray_height_f32: ada excel excel-xll go matlab r wasm
+ray_height_f32: ada excel excel-xll go matlab r
 ray_height_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 ray_height_propagate: ada excel excel-xll matlab perl
 ray_height_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 ray_height_u: ada cobol csharp excel-xll java matlab perl python r wasm
-ray_radius_of_curvature_f32: ada excel excel-xll go matlab r wasm
+ray_radius_of_curvature_f32: ada excel excel-xll go matlab r
 ray_radius_of_curvature_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 ray_radius_of_curvature_propagate: ada excel excel-xll matlab perl
 ray_radius_of_curvature_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 ray_radius_of_curvature_u: ada cobol csharp excel-xll java matlab perl python r wasm
-receiver_level_f32: ada excel excel-xll go matlab r wasm
-relaxation_frequency_nitrogen_f32: ada excel excel-xll go matlab r wasm
+receiver_level_f32: ada excel excel-xll go matlab r
+relaxation_frequency_nitrogen_f32: ada excel excel-xll go matlab r
 relaxation_frequency_nitrogen_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 relaxation_frequency_nitrogen_propagate: ada excel excel-xll matlab perl
 relaxation_frequency_nitrogen_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 relaxation_frequency_nitrogen_u: ada cobol csharp excel-xll java matlab perl python r wasm
-relaxation_frequency_oxygen_f32: ada excel excel-xll go matlab r wasm
+relaxation_frequency_oxygen_f32: ada excel excel-xll go matlab r
 relaxation_frequency_oxygen_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 relaxation_frequency_oxygen_propagate: ada excel excel-xll matlab perl
 relaxation_frequency_oxygen_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 relaxation_frequency_oxygen_u: ada cobol csharp excel-xll java matlab perl python r wasm
-saturation_pressure_ratio_f32: ada excel excel-xll go matlab r wasm
+saturation_pressure_ratio_f32: ada excel excel-xll go matlab r
 saturation_pressure_ratio_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 saturation_pressure_ratio_propagate: ada excel excel-xll matlab perl
 saturation_pressure_ratio_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 saturation_pressure_ratio_u: ada cobol csharp excel-xll java matlab perl python r wasm
-shadow_zone_distance_f32: ada excel excel-xll go matlab r wasm
+shadow_zone_distance_f32: ada excel excel-xll go matlab r
 shadow_zone_distance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 shadow_zone_distance_propagate: ada excel excel-xll matlab perl
 shadow_zone_distance_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 shadow_zone_distance_u: ada cobol csharp excel-xll java matlab perl python r wasm
-specular_cos_angle_f32: ada excel excel-xll go matlab r wasm
+specular_cos_angle_f32: ada excel excel-xll go matlab r
 specular_cos_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 specular_cos_angle_propagate: ada excel excel-xll matlab perl
 specular_cos_angle_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
 specular_cos_angle_u: ada cobol csharp excel-xll java matlab perl python r wasm
-two_ray_excess_attenuation_f32: ada excel excel-xll go matlab r wasm
+two_ray_excess_attenuation_f32: ada excel excel-xll go matlab r
 two_ray_excess_attenuation_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl python r wasm
 two_ray_excess_attenuation_propagate: ada excel excel-xll matlab perl
 two_ray_excess_attenuation_propagate_f32: ada csharp excel excel-xll fortran go matlab perl r
