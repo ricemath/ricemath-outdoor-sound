@@ -78,7 +78,7 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
-    if name.startswith(PARTS) or name.startswith("tools/language_gaps"):
+    if name.startswith((*PARTS, "tools/language_gaps")):
         found = part_language(name)
         if found or name.startswith("tools/lint/") and name.count("/") > 2:
             sub = name.split("/")[2] if name.startswith("tools/lint/") else ""
@@ -103,7 +103,6 @@ def kept(changed: list[str]) -> set[str] | None:
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    marks = {x for x in owners if x and x.startswith("#")}
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
