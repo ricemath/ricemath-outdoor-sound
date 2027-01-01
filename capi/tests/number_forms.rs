@@ -31,7 +31,15 @@ fn number_forms_examples_and_edges() -> Result<(), String> {
     let root = root();
     run(
         env!("CARGO"),
-        &["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-outdoor-sound-capi"],
+        &[
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "-p",
+            "ricemath-outdoor-sound-capi",
+        ],
         &root,
     )?;
     let lib = root.join("target/debug/libricemath_outdoor_sound_capi.a");

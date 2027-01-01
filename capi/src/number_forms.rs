@@ -36,7 +36,9 @@ impl RmRatio {
         })
     }
     fn from_fraction(value: Fraction) -> Result<Self, Error> {
-        let fail = |_| Error::NoValue { reason: "the exact result does not fit in rm_ratio" };
+        let fail = |_| Error::NoValue {
+            reason: "the exact result does not fit in rm_ratio",
+        };
         Ok(Self {
             num: i64::try_from(value.numer()).map_err(fail)?,
             den: i64::try_from(value.denom()).map_err(fail)?,

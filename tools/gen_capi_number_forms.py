@@ -19,7 +19,7 @@ def read_rows():
         rows = list(csv.DictReader(stream, delimiter="\t"))
     text = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
     exports = {}
-    for name, args in re.findall(r'^export!\("[^"\n]+", rm_outdoorsound_(\w+), \w+, \(([^)]*)\)', text, re.M):
+    for name, args in re.findall(r'^export!\("[^"\n]+", rm_outdoorsound_(\w+), \w+, \(([^)]*)\)', text, re.MULTILINE):
         exports[name] = [tuple(p.split(": ")) for p in args.split(", ")]
     return rows, exports
 
@@ -42,14 +42,14 @@ def wrapper(row, params, form):
     lines = [f"/// Exact inputs for `{row['function']}`; {'exact ratio' if exact else 'f64'} result.", "///", "/// # Safety", "/// Pointers must be aligned and valid; points have two elements. Outputs and detail", "/// must not overlap. Detail may be null. Outputs are written only on success.", "#[unsafe(no_mangle)]", "#[rustfmt::skip]", f'pub unsafe extern "C" fn {name}({signature}, detail: *mut RmOutdoorsoundErrorDetail) -> i32 {{', f"    let result = run(&[{checks}], &[{names}], || {{"]
     args = []
     for p, kind in params[:-1]:
-        convert = f"{p}.fraction(\"{p}\")?" if exact else f"{p}.real(\"{p}\")?"
+        convert = f'{p}.fraction("{p}")?' if exact else f'{p}.real("{p}")?'
         if kind == "real":
             if form == "i64":
-                convert = f'RmRatio {{ num: {p}, den: 1 }}.' + (f'fraction("{p}")?' if exact else f'real("{p}")?')
+                convert = f"RmRatio {{ num: {p}, den: 1 }}." + (f'fraction("{p}")?' if exact else f'real("{p}")?')
             lines.append(f"        let {p} = {convert};")
         elif kind == "point":
             lines += ["        // SAFETY: run checked null; the caller supplies two readable elements.", f"        let {p} = unsafe {{ {p}.cast::<[{scalar}; 2]>().read() }};"]
-            parts = [f'{p}[{i}]' if form == "ratio" else f'RmRatio {{ num: {p}[{i}], den: 1 }}' for i in range(2)]
+            parts = [f"{p}[{i}]" if form == "ratio" else f"RmRatio {{ num: {p}[{i}], den: 1 }}" for i in range(2)]
             lines.append(f'        let {p} = r::Complex::new({parts[0]}.real("{p}")?, {parts[1]}.real("{p}")?);')
         args.append(p)
     call = f"r::{row['function']}{'_ratio' if exact else ''}({', '.join(args)})"
@@ -63,7 +63,7 @@ def wrapper(row, params, form):
     return "\n".join(lines)
 
 
-HELPERS = '''//! Exact integer and ratio inputs at the C boundary.
+HELPERS = """//! Exact integer and ratio inputs at the C boundary.
 use crate::{RmOutdoorsoundComplex, RmOutdoorsoundErrorDetail, finish, put, run};
 use ricemath_outdoor_sound::{self as r, Error, ExactNumber, Fraction};
 
@@ -108,7 +108,7 @@ impl RmRatio {
     }
 }
 
-'''
+"""
 
 
 def split(text):
@@ -177,7 +177,7 @@ def example_test(row, params, form):
     return "\n".join([*lines, "        }", "    }"])
 
 
-EDGES = '''    {
+EDGES = """    {
         double out = 123.0;
         rm_ratio exact = {123, 1};
         const int64_t big = INT64_C(9007199254740993);
@@ -210,7 +210,7 @@ EDGES = '''    {
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NO_VALUE);
         assert(out == 123.0f);
     }
-'''
+"""
 
 
 def generate():
