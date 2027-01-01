@@ -23,7 +23,11 @@ const wasm = await readFile(env("RICEMATH_OUTDOOR_SOUND_WASM"));
 
 await test("every wrapper f64 member has one custom function", async (): Promise<void> => {
   const module = await load(wasm);
-  const missing = Object.keys(module.f64).filter((m) => m !== "call" && !bound.has(m));
+  // Excel cells carry doubles, not bigint ratios; single precision stays a JavaScript option.
+  const numberForms = /(?:F32|Ratio|I64)$/;
+  const missing = Object.keys(module.f64).filter(
+    (m) => m !== "call" && !bound.has(m) && !numberForms.test(m),
+  );
   assert.deepEqual(missing, [], `no custom function for member: ${missing.join(", ")}`);
 });
 

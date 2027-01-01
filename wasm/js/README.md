@@ -1155,11 +1155,54 @@ a straight ray has no finite radius
 
 ## Number types
 
-- A number argument is a JavaScript `number`. Do not use a string or a `BigInt`.
-- A complex value is an object `{ re, im }`. A complex result is a frozen object of the same form.
-- A point is an object `{ x, y }`, in metres.
-- A list argument is an array or a typed array of numbers.
-- The `f32` functions calculate in single precision. They still return a JavaScript `number` or a `{ re, im }` object.
+Plain calls take JavaScript numbers. `f64` uses double precision; `f32` uses single
+precision. Both objects also offer the `F32` ending, which rounds every input with
+`Math.fround` and returns single precision (both parts for a complex result).
+
+`Ratio` accepts a `bigint` or `{ num, den }` with bigint parts for each real input;
+you can mix them in one call. `I64` accepts bigint inputs only. Complex inputs
+keep their `{ re, im }` shape, with these same component types. Each bigint must
+fit a signed 64-bit integer. A zero denominator is an error. An integer that cannot
+be represented exactly by a JavaScript number is an error for a rounded form.
+An exact form preserves it. Exact results are reduced `{ num, den }` objects with
+a positive denominator and signed 64-bit components; other results are numbers
+(or `{ re, im }` numbers). An exact result outside that range is an error.
+
+```js
+import { load } from '@ricemath/outdoor-sound';
+
+const { f64 } = await load();
+console.log(f64.fresnelNumberF32(0.5, 0.25));
+console.log(f64.fresnelNumberI64(1n, 2n));
+console.log(f64.fresnelNumberRatio({ num: 1n, den: 2n }, { num: 1n, den: 4n }));
+console.log(f64.pointSourceLevelRatio(90n, 1n, 1n).toFixed(2));
+```
+
+```text
+4
+{ num: 1n, den: 1n }
+{ num: 4n, den: 1n }
+79.01
+```
+
+Forms that are unavailable:
+
+- `receiverLevelRatio`, `receiverLevelI64`, `aWeightedLevelRatio`, and
+  `aWeightedLevelI64`: these slice inputs need caller work storage to convert exact
+  components without allocation by the core library. The present binding has no
+  such storage parameter. Their plain and F32 forms remain available.
+- `barrierPathDifferenceRatio` and `barrierPathDifferenceI64`: the catalogue has
+  no exact-input form for point arrays. Its F32 form takes the usual points.
+- `pathLengthDifferenceBatchF32`, `specularCosAngleBatchF32`, and
+  `fresnelNumberBatchF32`: the present wasm binding has no batch interface or
+  caller output-buffer parameter. Use the scalar forms for individual calls.
+- The ratio and integer forms of `saturationPressureRatio`,
+  `relaxationFrequencyOxygen`, `relaxationFrequencyNitrogen`,
+  `attenuationCoefficient`, and `meteorologicalCorrection` are withdrawn in the
+  catalogue. Their existing plain and single precision calls give an error.
+
+The package supports measured numbers as `{ value, stdDev }` records; see the
+uncertainty examples below. JavaScript numbers are not exact decimal numbers.
 
 ## Accuracy
 

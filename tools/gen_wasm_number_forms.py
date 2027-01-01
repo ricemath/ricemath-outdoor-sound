@@ -63,7 +63,10 @@ def generate() -> dict[Path, str]:
                     "Ratio" if suffix != "F32" and row["ratio"] == "exact" else result
                 )
                 declarations.append(f"  {member}{suffix}({signature}): {output};")
-    annotation = "/** @type {[string, string, string[], boolean, boolean, boolean, null | ((a: {num: bigint, den: bigint}[]) => {num: bigint, den: bigint})][]} */"
+    annotation = (
+        "/** @type {[string, string, string[], boolean, boolean, boolean, "
+        "null | ((a: {num: bigint, den: bigint}[]) => {num: bigint, den: bigint})][]} */"
+    )
     forms = annotation + "\nconst NUMBER_FORMS = [\n" + "\n".join(table) + "\n];"
     return {
         ROOT / "wasm/js/outdoor-sound.js": MARK
@@ -82,9 +85,8 @@ def main() -> None:
     for path, text in generate().items():
         if args.check:
             if not path.exists() or path.read_text(encoding="utf-8") != text:
-                raise SystemExit(
-                    f"{path.relative_to(ROOT)}: run tools/gen_wasm_number_forms.py --write"
-                )
+                message = f"{path.relative_to(ROOT)}: run tools/gen_wasm_number_forms.py --write"
+                raise SystemExit(message)
         else:
             path.write_text(text, encoding="utf-8")
     print("wasm number forms: generated files agree with the catalogue")
