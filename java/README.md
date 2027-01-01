@@ -565,8 +565,77 @@ Withdrawn: see [WITHDRAWN.md](https://github.com/ricemath/ricemath-outdoor-sound
 
 ## C coverage and exclusions
 
-Every function in the C header is callable. No C function is excluded.
+The plain and single precision C functions are callable. The ratio and integer forms
+are excluded below; the forms of this language come with its own task.
 The header declares no callback or solver function, so this API needs no callback interface.
+Excluded C function: `rm_outdoorsound_barrier_attenuation_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_barrier_attenuation_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_delany_bazley_impedance_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_delany_bazley_impedance_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_divergence_between_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_divergence_between_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_finite_line_source_level_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_finite_line_source_level_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_fresnel_number_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_fresnel_number_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_ground_attenuation_alternative_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_ground_attenuation_alternative_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_kurze_anderson_attenuation_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_kurze_anderson_attenuation_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_line_source_level_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_line_source_level_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_molar_concentration_water_vapour_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_molar_concentration_water_vapour_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_path_length_difference_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_path_length_difference_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_plane_wave_reflection_coefficient_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_plane_wave_reflection_coefficient_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_point_source_level_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_point_source_level_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_ray_height_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_ray_height_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_ray_radius_of_curvature_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_ray_radius_of_curvature_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_shadow_zone_distance_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_shadow_zone_distance_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_specular_cos_angle_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_specular_cos_angle_ratio` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_two_ray_excess_attenuation_i64` — the forms of this language come with its own task.
+
+Excluded C function: `rm_outdoorsound_two_ray_excess_attenuation_ratio` — the forms of this language come with its own task.
+
 The Rust float trait and its constructor have no corresponding C functions:
 
 Not in this language: new, from_f64, to_f64, abs, min, max, sqrt, exp, exp_m1, ln, ln_1p, log10, exp10, powf, sin, cos, tanh, atan2, hypot, is_nan, is_finite

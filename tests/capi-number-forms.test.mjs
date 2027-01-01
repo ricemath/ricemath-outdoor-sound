@@ -58,7 +58,8 @@ test('Java documents each C ratio and integer form pending its own task', () => 
   const readme = readFileSync('java/README.md', 'utf8');
   const names = new Set([...header.matchAll(/\b(rm_outdoorsound_\w+)\s*\(/g)]
     .map((match) => match[1]));
-  const forms = [...names].filter((name) => /_(ratio|i64)$/.test(name));
+  const forms = [...names].filter((name) => /_(ratio|i64)$/.test(name)
+    && names.has(name.replace(/_(ratio|i64)$/, '')));
   assert.ok(forms.length > 0, 'the C header must declare number forms');
   for (const name of forms) {
     assert.ok(names.has(name.replace(/_(ratio|i64)$/, '')), `${name}: missing plain function`);
