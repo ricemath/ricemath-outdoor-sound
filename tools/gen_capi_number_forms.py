@@ -290,6 +290,8 @@ EDGES = """    {
         assert(rm_outdoorsound_error_kind(code) == RM_OUTDOORSOUND_NULL_POINTER);
         assert(strcmp(detail.field, "out") == 0);
     }
+}
+static void float_edge(void) {
     {
         float out = 123.0f;
         int32_t code = rm_outdoorsound_ray_radius_of_curvature_f32(FLT_MAX, FLT_MIN,
@@ -336,6 +338,7 @@ def generate() -> dict[Path, str]:
         "int main(void) {",
         *calls,
         "    edges();",
+        "    float_edge();",
         "    return 0;",
         "}",
         "",
