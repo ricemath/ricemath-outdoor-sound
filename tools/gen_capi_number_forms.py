@@ -250,12 +250,12 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]], form: str) 
         lines.append("            close_value((double)out.num / (double)out.den, plain, 1e-12);")
     elif complex_out:
         lines += [
-            f"            close_value((double)out.{part}, plain.{part}, 1e-5);"
+            f"            close_value({'(double)' if form == 'f32' else ''}out.{part}, plain.{part}, 1e-5);"
             for part in ("re", "im")
         ]
     else:
         lines.append(
-            f"            close_value((double)out, plain, {'1e-5' if form == 'f32' else '1e-12'});"
+            f"            close_value({'(double)' if form == 'f32' else ''}out, plain, {'1e-5' if form == 'f32' else '1e-12'});"
         )
     return "\n".join([*lines, "        }", "}"])
 

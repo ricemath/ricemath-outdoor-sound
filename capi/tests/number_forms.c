@@ -25,7 +25,7 @@ static void molar_concentration_water_vapour_ratio_example(void) {
         int32_t got = rm_outdoorsound_molar_concentration_water_vapour_ratio((rm_ratio){50, 1}, (rm_ratio){5863, 20}, (rm_ratio){101325, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void molar_concentration_water_vapour_i64_example(void) {
@@ -35,7 +35,7 @@ static void molar_concentration_water_vapour_i64_example(void) {
         int32_t got = rm_outdoorsound_molar_concentration_water_vapour_i64(50, 293, 101325, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void barrier_path_difference_f32_example(void) {
@@ -101,7 +101,7 @@ static void barrier_attenuation_ratio_example(void) {
         int32_t got = rm_outdoorsound_barrier_attenuation_ratio((rm_ratio){0, 1}, (rm_ratio){1, 1}, (rm_ratio){1, 1}, (rm_ratio){1, 1}, (rm_ratio){1, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void barrier_attenuation_i64_example(void) {
@@ -111,7 +111,7 @@ static void barrier_attenuation_i64_example(void) {
         int32_t got = rm_outdoorsound_barrier_attenuation_i64(0, 1, 1, 1, 1, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void kurze_anderson_attenuation_f32_example(void) {
@@ -131,7 +131,7 @@ static void kurze_anderson_attenuation_ratio_example(void) {
         int32_t got = rm_outdoorsound_kurze_anderson_attenuation_ratio((rm_ratio){0, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void kurze_anderson_attenuation_i64_example(void) {
@@ -141,7 +141,7 @@ static void kurze_anderson_attenuation_i64_example(void) {
         int32_t got = rm_outdoorsound_kurze_anderson_attenuation_i64(0, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void receiver_level_f32_example(void) {
@@ -187,7 +187,7 @@ static void ground_attenuation_alternative_ratio_example(void) {
         int32_t got = rm_outdoorsound_ground_attenuation_alternative_ratio((rm_ratio){0, 1}, (rm_ratio){100, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void ground_attenuation_alternative_i64_example(void) {
@@ -197,7 +197,7 @@ static void ground_attenuation_alternative_i64_example(void) {
         int32_t got = rm_outdoorsound_ground_attenuation_alternative_i64(0, 100, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void path_length_difference_f32_example(void) {
@@ -217,7 +217,7 @@ static void path_length_difference_ratio_example(void) {
         int32_t got = rm_outdoorsound_path_length_difference_ratio((rm_ratio){0, 1}, (rm_ratio){1, 1}, (rm_ratio){10, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void path_length_difference_i64_example(void) {
@@ -227,7 +227,7 @@ static void path_length_difference_i64_example(void) {
         int32_t got = rm_outdoorsound_path_length_difference_i64(0, 1, 10, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void specular_cos_angle_f32_example(void) {
@@ -247,7 +247,7 @@ static void specular_cos_angle_ratio_example(void) {
         int32_t got = rm_outdoorsound_specular_cos_angle_ratio((rm_ratio){1, 1}, (rm_ratio){2, 1}, (rm_ratio){4, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void specular_cos_angle_i64_example(void) {
@@ -257,7 +257,7 @@ static void specular_cos_angle_i64_example(void) {
         int32_t got = rm_outdoorsound_specular_cos_angle_i64(1, 2, 4, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void two_ray_excess_attenuation_f32_example(void) {
@@ -281,7 +281,7 @@ static void two_ray_excess_attenuation_ratio_example(void) {
         int32_t got = rm_outdoorsound_two_ray_excess_attenuation_ratio((rm_ratio){2, 1}, (rm_ratio){1, 1}, (rm_ratio){50, 1}, (rm_ratio){3, 1}, reflection, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void two_ray_excess_attenuation_i64_example(void) {
@@ -293,7 +293,7 @@ static void two_ray_excess_attenuation_i64_example(void) {
         int32_t got = rm_outdoorsound_two_ray_excess_attenuation_i64(2, 1, 50, 3, reflection, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void delany_bazley_impedance_f32_example(void) {
@@ -314,8 +314,8 @@ static void delany_bazley_impedance_ratio_example(void) {
         int32_t got = rm_outdoorsound_delany_bazley_impedance_ratio((rm_ratio){1000, 1}, (rm_ratio){1000000, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out.re, plain.re, 1e-5);
-            close_value((double)out.im, plain.im, 1e-5);
+            close_value(out.re, plain.re, 1e-5);
+            close_value(out.im, plain.im, 1e-5);
         }
 }
 static void delany_bazley_impedance_i64_example(void) {
@@ -325,8 +325,8 @@ static void delany_bazley_impedance_i64_example(void) {
         int32_t got = rm_outdoorsound_delany_bazley_impedance_i64(1000, 1000000, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out.re, plain.re, 1e-5);
-            close_value((double)out.im, plain.im, 1e-5);
+            close_value(out.re, plain.re, 1e-5);
+            close_value(out.im, plain.im, 1e-5);
         }
 }
 static void plane_wave_reflection_coefficient_f32_example(void) {
@@ -351,8 +351,8 @@ static void plane_wave_reflection_coefficient_ratio_example(void) {
         int32_t got = rm_outdoorsound_plane_wave_reflection_coefficient_ratio(impedance, (rm_ratio){1, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out.re, plain.re, 1e-5);
-            close_value((double)out.im, plain.im, 1e-5);
+            close_value(out.re, plain.re, 1e-5);
+            close_value(out.im, plain.im, 1e-5);
         }
 }
 static void plane_wave_reflection_coefficient_i64_example(void) {
@@ -364,8 +364,8 @@ static void plane_wave_reflection_coefficient_i64_example(void) {
         int32_t got = rm_outdoorsound_plane_wave_reflection_coefficient_i64(impedance, 1, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out.re, plain.re, 1e-5);
-            close_value((double)out.im, plain.im, 1e-5);
+            close_value(out.re, plain.re, 1e-5);
+            close_value(out.im, plain.im, 1e-5);
         }
 }
 static void ray_radius_of_curvature_f32_example(void) {
@@ -385,7 +385,7 @@ static void ray_radius_of_curvature_ratio_example(void) {
         int32_t got = rm_outdoorsound_ray_radius_of_curvature_ratio((rm_ratio){340, 1}, (rm_ratio){1, 10}, (rm_ratio){0, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void ray_radius_of_curvature_i64_example(void) {
@@ -395,7 +395,7 @@ static void ray_radius_of_curvature_i64_example(void) {
         int32_t got = rm_outdoorsound_ray_radius_of_curvature_i64(340, 1, 0, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void ray_height_f32_example(void) {
@@ -415,7 +415,7 @@ static void ray_height_ratio_example(void) {
         int32_t got = rm_outdoorsound_ray_height_ratio((rm_ratio){340, 1}, (rm_ratio){0, 1}, (rm_ratio){0, 1}, (rm_ratio){100, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void ray_height_i64_example(void) {
@@ -425,7 +425,7 @@ static void ray_height_i64_example(void) {
         int32_t got = rm_outdoorsound_ray_height_i64(340, 0, 0, 100, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void shadow_zone_distance_f32_example(void) {
@@ -445,7 +445,7 @@ static void shadow_zone_distance_ratio_example(void) {
         int32_t got = rm_outdoorsound_shadow_zone_distance_ratio((rm_ratio){0, 1}, (rm_ratio){0, 1}, (rm_ratio){340, 1}, (rm_ratio){-1, 10}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void shadow_zone_distance_i64_example(void) {
@@ -455,7 +455,7 @@ static void shadow_zone_distance_i64_example(void) {
         int32_t got = rm_outdoorsound_shadow_zone_distance_i64(0, 0, 340, -1, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void point_source_level_f32_example(void) {
@@ -475,7 +475,7 @@ static void point_source_level_ratio_example(void) {
         int32_t got = rm_outdoorsound_point_source_level_ratio((rm_ratio){90, 1}, (rm_ratio){1, 1}, (rm_ratio){1, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void point_source_level_i64_example(void) {
@@ -485,7 +485,7 @@ static void point_source_level_i64_example(void) {
         int32_t got = rm_outdoorsound_point_source_level_i64(90, 1, 1, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void divergence_between_f32_example(void) {
@@ -505,7 +505,7 @@ static void divergence_between_ratio_example(void) {
         int32_t got = rm_outdoorsound_divergence_between_ratio((rm_ratio){1, 1}, (rm_ratio){10, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void divergence_between_i64_example(void) {
@@ -515,7 +515,7 @@ static void divergence_between_i64_example(void) {
         int32_t got = rm_outdoorsound_divergence_between_i64(1, 10, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void line_source_level_f32_example(void) {
@@ -535,7 +535,7 @@ static void line_source_level_ratio_example(void) {
         int32_t got = rm_outdoorsound_line_source_level_ratio((rm_ratio){90, 1}, (rm_ratio){1, 4}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void line_source_level_i64_example(void) {
@@ -545,7 +545,7 @@ static void line_source_level_i64_example(void) {
         int32_t got = rm_outdoorsound_line_source_level_i64(90, 1, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void finite_line_source_level_f32_example(void) {
@@ -565,7 +565,7 @@ static void finite_line_source_level_ratio_example(void) {
         int32_t got = rm_outdoorsound_finite_line_source_level_ratio((rm_ratio){90, 1}, (rm_ratio){1, 1}, (rm_ratio){-1, 1}, (rm_ratio){1, 1}, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void finite_line_source_level_i64_example(void) {
@@ -575,7 +575,7 @@ static void finite_line_source_level_i64_example(void) {
         int32_t got = rm_outdoorsound_finite_line_source_level_i64(90, 1, -1, 1, &out, NULL);
         assert(want == 0 && got == 0);
         if (got == 0) {
-            close_value((double)out, plain, 1e-12);
+            close_value(out, plain, 1e-12);
         }
 }
 static void edges(void) {
