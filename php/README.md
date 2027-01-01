@@ -135,6 +135,40 @@ Supply table coefficients and limits yourself. The equations do not replace engi
 | `errorKindName` | none | Return a static, zero-terminated kind name. |
 | `version` | none | Return the static, zero-terminated core version. |
 | `noteText` | none | Static text of an encoded note. |
+| `rm_outdoorsound_molar_concentration_water_vapour_ratio` | `relativeHumidity`, `temperature`, `pressure` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_molar_concentration_water_vapour_i64` | `relativeHumidity`, `temperature`, `pressure` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_fresnel_number_ratio` | `pathDifference`, `wavelength` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_fresnel_number_i64` | `pathDifference`, `wavelength` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_barrier_attenuation_ratio` | `pathDifference`, `wavelength`, `c2`, `c3`, `meteorologicalFactor` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_barrier_attenuation_i64` | `pathDifference`, `wavelength`, `c2`, `c3`, `meteorologicalFactor` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_kurze_anderson_attenuation_ratio` | `fresnelNumber` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_kurze_anderson_attenuation_i64` | `fresnelNumber` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_ground_attenuation_alternative_ratio` | `meanHeight`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_ground_attenuation_alternative_i64` | `meanHeight`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_path_length_difference_ratio` | `sourceHeight`, `receiverHeight`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_path_length_difference_i64` | `sourceHeight`, `receiverHeight`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_specular_cos_angle_ratio` | `sourceHeight`, `receiverHeight`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_specular_cos_angle_i64` | `sourceHeight`, `receiverHeight`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_two_ray_excess_attenuation_ratio` | `sourceHeight`, `receiverHeight`, `distance`, `wavenumber`, `reflection` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_two_ray_excess_attenuation_i64` | `sourceHeight`, `receiverHeight`, `distance`, `wavenumber`, `reflection` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_delany_bazley_impedance_ratio` | `frequency`, `flowResistivity` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_delany_bazley_impedance_i64` | `frequency`, `flowResistivity` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_plane_wave_reflection_coefficient_ratio` | `impedance`, `cosAngle` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_plane_wave_reflection_coefficient_i64` | `impedance`, `cosAngle` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_ray_radius_of_curvature_ratio` | `soundSpeed`, `gradient`, `launchAngle` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_ray_radius_of_curvature_i64` | `soundSpeed`, `gradient`, `launchAngle` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_ray_height_ratio` | `soundSpeed`, `gradient`, `launchAngle`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_ray_height_i64` | `soundSpeed`, `gradient`, `launchAngle`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_shadow_zone_distance_ratio` | `sourceHeight`, `receiverHeight`, `soundSpeed`, `gradient` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_shadow_zone_distance_i64` | `sourceHeight`, `receiverHeight`, `soundSpeed`, `gradient` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_point_source_level_ratio` | `soundPowerLevel`, `directivityFactor`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_point_source_level_i64` | `soundPowerLevel`, `directivityFactor`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_divergence_between_ratio` | `referenceDistance`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_divergence_between_i64` | `referenceDistance`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_line_source_level_ratio` | `soundPowerLevel`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_line_source_level_i64` | `soundPowerLevel`, `distance` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_finite_line_source_level_ratio` | `soundPowerLevel`, `distance`, `start`, `end` | Not in this package: the forms of this language come with its own task |
+| `rm_outdoorsound_finite_line_source_level_i64` | `soundPowerLevel`, `distance`, `start`, `end` | Not in this package: the forms of this language come with its own task |
 
 ### saturationPressureRatio
 

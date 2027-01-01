@@ -318,7 +318,12 @@ def build_methods(funcs: list[Func]) -> tuple[list[tuple[Func, Shape, str]], lis
     """Return the wrapped functions with their PHP text and the functions left out."""
     done: list[tuple[Func, Shape, str]] = []
     left: list[Func] = []
+    names = {f.name for f in funcs}
     for func in funcs:
+        # The forms of this language come with its own task.
+        if func.name.endswith(("_ratio", "_i64")) and func.name.rsplit("_", 1)[0] in names:
+            left.append(func)
+            continue
         shape = classify(func)
         method = None
         if func.name in INFO:

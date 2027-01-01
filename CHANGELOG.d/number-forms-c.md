@@ -1,0 +1,2 @@
+- Add generated C ratio and int64 input forms, exact Fresnel results, indexed coverage and C99 example/edge tests.
+- Document the C ratio and integer exports omitted from C# and check both Java and C# exclusions against the C header.

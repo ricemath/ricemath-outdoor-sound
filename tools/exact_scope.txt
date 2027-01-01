@@ -10,3 +10,4 @@ src/simd/aarch64.rs
 src/simd/x86_64.rs
 src/spreading.rs
 src/types.rs
+capi/src/number_forms.rs

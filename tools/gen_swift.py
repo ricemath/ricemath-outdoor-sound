@@ -600,7 +600,11 @@ def build(root: Path) -> dict[str, str]:
     if missing:
         message = f"the header lost: {sorted(missing)}"
         raise GenError(message)
-    generic = [f for f in funcs if f.name not in CUSTOM]
+    # The forms of this language come with its own task; keep other unknown types visible.
+    names = {f.name for f in funcs}
+    generic = [f for f in funcs if f.name not in CUSTOM and not (
+        f.name.endswith(("_ratio", "_i64")) and f.name.rsplit("_", 1)[0] in names
+    )]
     files = {f"{LIB_DIR}/Support.swift": emit_support()}
     for kind, title, file in (
         ("plain", "Plain calls with numbers.", "Plain"),
