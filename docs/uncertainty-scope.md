@@ -93,6 +93,7 @@ symmetric input spread is skewed (see the slopes).
 | `meteorological_correction_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
 | `ground_attenuation_alternative_u` | in scope | One `Measured` for each input; the value has the bits of `ground_attenuation_alternative`; warning near_limit: corner at the clamp at 0. No jump. |
 | `ground_attenuation_alternative_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
+| `receiver_level_u` | in scope | One `Measured` for the source level, the directivity correction and each loss; the value has the bits of `receiver_level`; the standard deviation is the root of the sum of squares. No warning, no jump. |
 | `path_length_difference_u` | in scope | One `Measured` for each input; the value has the bits of `path_length_difference`; warning near_limit: heights `>= 0`; `distance > 0`. No jump. |
 | `path_length_difference_propagate` | in scope | Arrays of values and standard deviations, optional correlation matrix; gives the full gradient. |
 | `specular_cos_angle_u` | in scope | One `Measured` for each real input; the value has the bits of `specular_cos_angle`; warning near_limit: heights `>= 0`; `distance > 0`. No jump. |

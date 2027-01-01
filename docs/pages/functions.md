@@ -1087,6 +1087,7 @@ Each function below has a form `_u` for measured inputs. It takes one `Measured`
 - `kurze_anderson_attenuation_u`: corner at `fresnel_number = 0` (5 dB): warning near_limit; the standard deviation is the one of the full slope of the right side.
 - `meteorological_correction_u`: corner at `distance = 10 (source_height + receiver_height)`: warning near_limit.
 - `ground_attenuation_alternative_u`: corner at the clamp of the result at 0: warning near_limit.
+- `receiver_level_u`: one `Measured` for each input and a slice of `Measured` losses; no warning.
 - `path_length_difference_u`: warning near_limit near 0 of an input.
 
 - `specular_cos_angle_u`: warning near_limit near 0 of a height and of `distance`.
